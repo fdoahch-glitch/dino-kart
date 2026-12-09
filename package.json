@@ -1,0 +1,55 @@
+{
+  "name": "dino-kart-chile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dino Kart Chile para Android y PC",
+  "author": "dino",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "build:web": "node scripts/build-web.cjs",
+    "android:add": "cap add android",
+    "android:sync": "npm run build:web && cap sync android",
+    "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug",
+    "android:open": "cap open android",
+    "desktop:dir": "electron-builder --dir",
+    "desktop:windows": "electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "electron": "^45.6.2",
+    "electron-builder": "26.18.0"
+  },
+  "overrides": {
+    "tar": "^8.1.5"
+  },
+  "build": {
+    "appId": "cl.dinokart.game",
+    "productName": "Dino Kart Chile",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "babylon_libs/**/*",
+      "assets/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

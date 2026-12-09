@@ -72,8 +72,8 @@ body.tilt #bl,body.tilt #br{display:none}
 <div id="title"><div class="logo">DINO KART<small>CHILE</small></div><div style="font-weight:800;font-size:17px;text-shadow:0 3px 0 rgba(0,0,0,.4)">Carrera jurásica con dinosaurios chilenos</div><button id="playbtn">PLAY</button><button id="gear" data-a="gear">⚙️</button></div>
 <div id="menu" class="panel"></div><div id="over" class="panel"></div>
 <script>
-const SRC=['/babylon_libs/babylon.js','/babylon_libs/babylon.js'];
-(function ld(i){if(i>=SRC.length){document.getElementById('load').textContent='No se pudo cargar Babylon.js. Revisa tu conexión.';return}
+const SRC=['./babylon_libs/babylon.js'];
+(function ld(i){if(i>=SRC.length){document.getElementById('load').textContent='No se pudo cargar Babylon.js. Revisa la instalación.';return}
 const s=document.createElement('script');s.src=SRC[i];s.onload=()=>main().catch(e=>{document.getElementById('load').textContent='Error: '+e.message});s.onerror=()=>ld(i+1);document.head.appendChild(s)})(0);
 
 async function main(){
