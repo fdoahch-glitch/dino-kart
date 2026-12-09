@@ -62,14 +62,144 @@ button{font-family:inherit;cursor:pointer}
 .mt{position:absolute;left:0;right:0;top:35%;text-align:center;font-weight:800;font-size:28px;color:#fff;text-shadow:0 3px 0 #0006;opacity:0;transition:opacity .2s}
 .msplat{position:absolute;inset:0;opacity:0}.msplat svg{width:100%;height:100%}.msplat.on{animation:spl 4.6s ease-out forwards}
 body.tilt #bl,body.tilt #br{display:none}
+:root{--ink:#18324f;--card:rgba(255,255,255,.97);--mut:#536b84;--bd:rgba(35,78,126,.2);--blue:#3478f6;--sun:#ffcb45;--mint:#2abf8c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f4f8ff;--card:rgba(24,41,70,.97);--mut:#c0d0e6;--bd:rgba(160,197,245,.25)}}
+:root[data-theme="dark"]{--ink:#f4f8ff;--card:rgba(24,41,70,.97);--mut:#c0d0e6;--bd:rgba(160,197,245,.25)}
+html,body{background:#75c8e8;color:var(--ink)}
+.panel{bottom:max(env(safe-area-inset-bottom,0px),10px);width:min(940px,calc(100vw - 24px));max-height:min(92vh,840px);overflow:auto;background:var(--card);border:1px solid rgba(255,255,255,.8);border-bottom:1px solid rgba(255,255,255,.8);border-radius:28px;padding:22px 24px calc(env(safe-area-inset-bottom,0px) + 18px);box-shadow:0 24px 80px rgba(13,40,75,.3);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+h1{color:var(--ink);font-size:clamp(25px,3vw,34px);line-height:1.04;letter-spacing:-.4px}
+.b{background:linear-gradient(180deg,#fff,#eaf4ff);color:#18324f;box-shadow:0 4px 0 rgba(35,78,126,.18);transition:transform .15s,filter .15s}
+.b:active{transform:translateY(2px);filter:brightness(.97)}
+.pri{background:linear-gradient(180deg,#4a91ff,#2868e8);color:#fff;box-shadow:0 5px 0 #1748ae}
+.on{outline:3px solid var(--sun);outline-offset:1px}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.chip{color:var(--ink);background:linear-gradient(140deg,#fff8d8,var(--card));border-color:rgba(255,193,52,.65);font-size:16px}
+.small{font-size:14px;line-height:1.35;color:var(--mut)}
+#title{isolation:isolate;justify-content:center;gap:clamp(14px,4vh,32px);padding:calc(env(safe-area-inset-top,0px) + 28px) 20px calc(env(safe-area-inset-bottom,0px) + 24px)}
+#title:before{z-index:-1;opacity:.62}
+#title:after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(180deg,rgba(100,211,255,.24),rgba(255,206,94,.08) 55%,rgba(20,65,123,.2));mix-blend-mode:screen}
+#title>*{position:relative;z-index:1}
+#title .logo{font-size:clamp(48px,10vw,94px);color:#ffe35b;-webkit-text-stroke:5px #163c78;text-shadow:0 7px 0 #163c78,0 12px 28px rgba(10,33,66,.42);transform:rotate(-2deg)}
+#title .logo small{color:#fff;-webkit-text-stroke:4px #d84c50;text-shadow:0 4px 0 #b93445;letter-spacing:clamp(4px,1vw,8px)}
+.title-brand{display:grid;justify-items:center;gap:12px}
+.title-kicker{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.78);border-radius:999px;padding:6px 14px;background:rgba(14,55,103,.42);color:#fff;font-size:clamp(11px,2vw,14px);font-weight:800;letter-spacing:1.5px;text-shadow:0 2px 6px #173a65}
+.title-copy{max-width:560px;margin:0;padding:10px 18px;border:1px solid rgba(255,255,255,.64);border-radius:18px;background:rgba(17,54,94,.4);color:#fff;font-size:clamp(14px,2.4vw,19px);font-weight:700;line-height:1.3;text-shadow:0 2px 6px rgba(11,39,71,.65);backdrop-filter:blur(7px)}
+.title-tags{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:2px}
+.title-tags span{padding:5px 11px;border:1px solid rgba(255,255,255,.75);border-radius:999px;background:rgba(255,255,255,.84);color:#193858;font-size:13px;font-weight:800}
+.title-actions{display:grid;justify-items:center;gap:12px}
+#playbtn{border:4px solid #fff;border-radius:999px;padding:8px clamp(36px,8vw,72px);font:800 clamp(28px,6vw,42px) "Baloo 2",system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#43d79a,#16a978);box-shadow:0 7px 0 #087b58,0 14px 28px rgba(7,40,66,.32);text-shadow:0 2px 0 rgba(0,0,0,.12)}
+#updatebtn{border:2px solid rgba(255,255,255,.88);border-radius:999px;padding:7px 18px;color:#fff;background:rgba(20,59,101,.72);box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:clamp(13px,2vw,16px);font-weight:800}
+#updatebtn:disabled{opacity:.72}
+#gear{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;border:2px solid rgba(255,255,255,.9);background:rgba(20,59,101,.72);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.title-tip{max-width:600px;color:#fff;font-weight:700;font-size:clamp(12px,2vw,15px);text-shadow:0 2px 6px rgba(12,39,71,.75)}
+.screen-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:0 0 12px}
+.screen-head h1{margin-top:3px}
+.screen-subtitle{margin:5px 0 0;color:var(--mut);font-size:14px;line-height:1.3}
+.eyebrow{margin:0;color:#3478d6;font-size:12px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase}
+.flow-steps{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:var(--mut);font-size:12px;font-weight:800}
+.flow-steps span{padding:5px 10px;border-radius:999px;background:rgba(65,121,184,.1)}
+.flow-steps .active{background:#e5f1ff;color:#215eb6;box-shadow:inset 0 0 0 1px rgba(52,120,246,.2)}
+.flow-steps i{width:24px;height:2px;background:rgba(63,103,145,.24)}
+.pick-layout{display:grid;grid-template-columns:minmax(250px,.95fr) minmax(290px,1.05fr);gap:18px;align-items:stretch}
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:9px;overflow:visible;padding:2px}
+.dc{min-width:0;width:100%;border:2px solid rgba(255,255,255,.9);border-radius:18px;background:linear-gradient(155deg,#fff,#eaf5ff);padding:8px 4px 7px;color:#18324f;box-shadow:0 4px 0 rgba(27,65,106,.13);transition:transform .16s,box-shadow .16s}
+.dc:hover{transform:translateY(-2px)}
+.dc.on{border-color:#ffcb45;outline:3px solid #ffcb45;outline-offset:1px;transform:translateY(-2px);box-shadow:0 7px 0 rgba(27,65,106,.14)}
+.dc small{display:block;min-height:28px;font-size:clamp(10px,1.5vw,13px);line-height:1.05;overflow-wrap:anywhere}
+.dc em{display:block;font-size:11px}
+.av{width:52px;height:52px;margin:2px auto 6px;font-size:30px;overflow:hidden}
+.av img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
+.dino-detail{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:18px;border:1px solid rgba(255,255,255,.92);border-radius:24px;background:linear-gradient(145deg,rgba(227,245,255,.92),rgba(255,255,255,.8));box-shadow:inset 0 1px rgba(255,255,255,.9)}
+.dino-label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+.dino-label span{padding:4px 9px;border-radius:999px;background:#d8f6ea;color:#087752;font-size:11px;font-weight:900}
+.dino-hero{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.dino-portrait{flex:0 0 112px;width:112px;height:112px;object-fit:contain;border:1px solid rgba(255,255,255,.95);border-radius:20px;background:#fff;box-shadow:0 5px 14px rgba(27,65,106,.13)}
+.dino-identity{flex:1;min-width:0}
+.dino-identity .dino-label{flex-wrap:wrap}
+.dino-identity h2{margin:0;color:#18324f;font-size:clamp(21px,2.6vw,28px);line-height:1.05;overflow-wrap:anywhere}
+.dino-identity .card p{margin:6px 0 0;text-align:left;color:#536b84;font-size:13px;line-height:1.3}
+.dino-detail h2{margin:0;color:#18324f;font-size:clamp(21px,2.6vw,28px);line-height:1.05;overflow-wrap:anywhere}
+.dino-detail .card p{margin:6px 0 12px;text-align:left;color:#536b84;font-size:14px;line-height:1.35}
+.stat-stack{display:grid;gap:8px}
+.st{gap:10px;color:#18324f;font-size:13px}
+.st span{width:94px}
+.st i{height:11px;background:rgba(39,81,123,.14)}
+.st b{border-radius:9px;background:linear-gradient(90deg,#35c894,#42a7f5,#8a72ed)}
+.powerup-note{margin-top:12px;padding:9px 11px;border-radius:14px;background:rgba(255,207,75,.19);color:var(--ink);font-size:12px;line-height:1.4}
+.screen-footer{position:sticky;bottom:-1px;margin:12px -4px -4px;padding:10px 4px 4px;background:linear-gradient(180deg,transparent 0,var(--card) 22%);z-index:2}
+.screen-footer .row{margin:6px 0 0}
+.screen-footer .pri{min-height:50px}
+.track-intro{margin:0 0 10px;color:var(--mut);font-size:13px;line-height:1.3}
+.track-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:min(50vh,400px);overflow:auto;padding:3px 4px 7px;overscroll-behavior:contain}
+.tc{min-width:0;min-height:132px;border:2px solid rgba(255,255,255,.92);border-radius:20px;padding:6px 10px;text-align:left;color:#18324f!important;box-shadow:0 4px 0 rgba(24,54,83,.13);transition:transform .15s,box-shadow .15s;overflow:hidden}
+.tc:hover{transform:translateY(-2px)}
+.tc.on{outline:3px solid #ffcb45;outline-offset:1px;box-shadow:0 7px 0 rgba(24,54,83,.15)}
+.track-title{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.track-icon{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.62);font-size:19px}
+.track-title b{font-size:16px;line-height:1.08;overflow-wrap:anywhere}
+.tc .track-desc{display:-webkit-box;min-height:28px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12px;line-height:1.2;font-weight:650}
+.tc .track-meta{display:-webkit-box;margin-top:2px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:1;font-size:11px;line-height:1.25;font-weight:700}
+.tc.on .track-meta:nth-of-type(4){-webkit-line-clamp:2}
+.tc .track-best{display:block;margin-top:4px;padding-top:3px;border-top:1px solid rgba(22,51,78,.15);font-size:11px;font-weight:800}
+.mode-row{display:flex;gap:7px;margin:8px 0}
+.mode-row .b{flex:1;min-width:0;padding:7px 6px;font-size:14px}
+.mode-row .on{background:#fff4c9}
+.pc-options{margin:4px 0;padding:8px 10px;border-radius:14px;background:rgba(53,115,180,.08)}
+.pc-options .row{margin:0}
+.result-head{text-align:center;padding:5px 0 10px}
+.result-head h1{margin:4px 0 8px}
+.result-badges{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
+.result-badges span{padding:5px 10px;border-radius:999px;background:#e8f3ff;color:#25578a;font-size:13px;font-weight:800}
+.results-list{max-height:26vh;overflow:auto;margin:8px 0 4px;padding:7px 12px;border:1px solid rgba(46,90,133,.13);border-radius:18px;background:rgba(224,239,252,.52)}
+.res{align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(37,76,115,.1);font-size:15px;color:#18324f}
+.res:last-child{border-bottom:0}
+.res.winner{color:#9a5500;font-weight:900}
+.result-fact{margin:8px 0;padding:10px 12px;border-radius:16px;background:rgba(255,204,69,.19);color:#18324f;font-size:13px;line-height:1.4}
+.result-actions{position:sticky;bottom:-1px;margin-bottom:-2px;padding:10px 0 3px;background:linear-gradient(180deg,transparent,var(--card) 25%)}
+@media(max-width:700px){.panel{bottom:0;width:100%;max-height:min(92vh,92dvh);border-bottom:0;border-radius:25px 25px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 14px)}.pick-layout{grid-template-columns:1fr;gap:10px}.dl{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.dc{border-radius:14px;padding:6px 2px}.av{width:40px;height:40px;font-size:24px}.dc small{font-size:10px;min-height:22px}.dc em{font-size:9px}.dino-detail{padding:13px 15px}.dino-portrait{flex-basis:88px;width:88px;height:88px;border-radius:16px}.dino-hero{gap:10px}.dino-label span{padding:4px 7px;font-size:9px}.dino-identity .card p{font-size:12px}.stat-stack{grid-template-columns:1fr 1fr;column-gap:14px;row-gap:7px}.st span{width:78px;font-size:11px}.track-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(39vh,310px);gap:8px}.tc{min-height:126px;padding:9px}.track-title b{font-size:14px}.track-icon{flex-basis:30px;width:30px;height:30px;font-size:19px}.tc .track-desc{font-size:11px}.tc .track-meta,.tc .track-best{font-size:10px}.screen-head{margin-bottom:9px}.screen-footer{margin-top:8px}.screen-footer .pri{min-height:46px}.results-list{max-height:24vh}#title{gap:clamp(12px,3vh,22px)}.title-tags span{font-size:11px;padding:4px 8px}.title-tip{max-width:340px}}
+@media(max-width:380px){.panel{padding-left:12px;padding-right:12px}.dl{gap:4px}.dc small{font-size:9px}.track-grid{gap:6px}.tc{padding:8px}.track-title{gap:5px}.track-title b{font-size:13px}.mode-row{gap:4px}.mode-row .b{font-size:12px}}
+@media(hover:none){.title-tip .desktop-tip{display:none}.title-tip .touch-tip{display:inline}}
+@media(hover:hover){.title-tip .touch-tip{display:none}}
+#rotate{position:fixed;inset:0;z-index:20;display:none;place-items:center;text-align:center;padding:24px;background:#171b16;color:#fff;font-weight:800}
+#rotate div{max-width:320px}
+#rotate b{display:block;font-size:28px;margin-bottom:8px}
+#rotate span{display:block;font-size:64px;margin-bottom:12px;animation:turn 1.8s ease-in-out infinite}
+@keyframes turn{50%{transform:rotate(90deg)}}
+#mm{padding:4px;opacity:.96;background:rgba(7,28,58,.78);border:2px solid rgba(255,255,255,.92);border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.42)}
+#lap{background:linear-gradient(#2788f2,#0c3f96 72%);border:3px solid #d5f3ff;border-radius:10px;text-shadow:0 2px 0 #092b65;box-shadow:0 4px 0 #08295d,0 7px 14px rgba(0,0,0,.35)}
+#nit{background:rgba(0,0,0,.62);overflow:visible;box-shadow:0 3px 8px rgba(0,0,0,.42)}
+#nit:before{content:"TURBO";position:absolute;bottom:calc(100% + 4px);left:0;padding:1px 7px;border-radius:7px;background:rgba(7,28,58,.82);color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;text-shadow:0 1px 2px #000}
+#nit i{border-radius:7px;box-shadow:0 0 8px rgba(39,200,255,.8)}
+#it{border-color:#8ce8ff;background:radial-gradient(circle at 35% 25%,#256fc1,#092a65 72%);text-shadow:0 2px 4px #000;box-shadow:0 4px 0 #071c43,0 6px 12px rgba(0,0,0,.4)}
+#it:empty:before{content:"?";font-size:34px;color:#d9f7ff}
+#it:empty:after{content:"OBJETO";position:absolute;top:calc(100% + 5px);right:0;padding:1px 5px;border:1px solid #fff;border-radius:6px;background:rgba(7,28,58,.9);font-size:9px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+#amb{background:rgba(7,28,58,.9);border:2px solid #ffe7a0;border-radius:12px;text-shadow:0 2px 2px #000;box-shadow:0 4px 10px rgba(0,0,0,.38)}
+@media (orientation:portrait) and (pointer:coarse){#rotate{display:grid}}
+@media (orientation:landscape) and (max-height:600px){
+ #title{gap:clamp(5px,1.3vh,10px);padding:calc(env(safe-area-inset-top,0px) + 8px) 16px calc(env(safe-area-inset-bottom,0px) + 8px)}
+ #title .logo{font-size:clamp(40px,8vh,64px)}
+ .title-brand{gap:6px}
+ .title-copy{padding:6px 12px;font-size:clamp(12px,2.2vh,15px)}
+ .title-tags span{padding:3px 8px;font-size:11px}
+ .title-actions{display:flex;gap:8px}
+ #playbtn{padding:6px 32px;font-size:clamp(24px,5vh,32px)}
+ #updatebtn{padding:6px 14px}
+ .title-tip{font-size:11px}
+ #gear{top:calc(env(safe-area-inset-top,0px) + 8px)}
+ #mm{width:72px;height:102px}
+ #nit{bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}
+ #pad{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+ .pb{width:78px;height:78px}.pb#dr{width:96px;height:96px}
+}
 </style></head><body>
 <div id="load">Cargando el mundo prehistórico…</div>
+<div id="rotate"><div><span>↻</span><b>Gira tu teléfono</b>Dino Kart Chile se juega en horizontal.</div></div>
 <canvas id="c"></canvas>
 <div id="splat"><svg viewBox="0 0 100 200" preserveAspectRatio="none"><g fill="#fff7d6" stroke="#e6d894" stroke-width=".6"><ellipse cx="30" cy="55" rx="26" ry="20"/><ellipse cx="72" cy="85" rx="24" ry="22"/><ellipse cx="45" cy="115" rx="30" ry="22"/><ellipse cx="80" cy="42" rx="16" ry="14"/><rect x="22" y="60" width="7" height="60" rx="3.5"/><rect x="66" y="90" width="6" height="74" rx="3"/><rect x="48" y="118" width="8" height="50" rx="4"/></g><g fill="#ffc21a"><circle cx="32" cy="55" r="11"/><circle cx="72" cy="85" r="10"/><circle cx="47" cy="115" r="12"/></g><g fill="#fff" opacity=".6"><circle cx="28" cy="50" r="3"/><circle cx="68" cy="80" r="3"/><circle cx="43" cy="110" r="3.5"/></g></svg></div>
 <div id="hud"><canvas id="mm" width="168" height="236"></canvas><div id="lap">🏁 <span id="lp">1/3</span></div><div id="pos"><span id="ps">4º</span></div><div id="nit"><i></i></div><button id="it"></button><button id="pz">⏸</button><button id="rs">↻</button><div id="amb">🟠 0/10</div><div id="warn">☄️ ¡METEORO! Usa el escudo 🛡️</div></div>
 <div id="fx"></div><div id="vg"></div><div id="mh"></div><div id="toast"></div>
 <div id="pad"><div><button class="pb" id="bl">◀</button><button class="pb" id="br">▶</button></div><button class="pb" id="dr">DERRAPE</button></div>
-<div id="title"><div class="logo">DINO KART<small>CHILE</small></div><div style="font-weight:800;font-size:17px;text-shadow:0 3px 0 rgba(0,0,0,.4)">Carrera jurásica con dinosaurios chilenos</div><button id="playbtn">PLAY</button><button id="gear" data-a="gear">⚙️</button></div>
+<div id="title"><button id="gear" data-a="gear" aria-label="Abrir ajustes">⚙️</button><div class="title-brand"><span class="title-kicker">🏁 AVENTURA PREHISTÓRICA · CHILE</span><div class="logo">DINO KART<small>CHILE</small></div><p class="title-copy">¡Elige tu dinosaurio, derrapa y corre por mundos inspirados en Chile!</p><div class="title-tags"><span>🦖 Pilotos únicos</span><span>🌋 Pistas sorprendentes</span><span>⚡ Turbos y power-ups</span></div></div><div class="title-actions"><button id="playbtn">¡JUGAR!</button><button id="updatebtn" type="button" aria-live="polite">🔄 Buscar actualización</button></div><div class="title-tip"><span class="desktop-tip">🎮 Flechas o A/D para girar · Espacio para derrapar</span><span class="touch-tip">👆 Gira con ◀ ▶ · mantén DERRAPE para cargar turbo</span></div></div>
 <div id="menu" class="panel"></div><div id="over" class="panel"></div>
 <script>
 const SRC=['./babylon_libs/babylon.js'];
@@ -90,7 +220,7 @@ if(navigator.gpu){try{const e=new B.WebGPUEngine(mkCanvas(),{antialias:true,adap
  await Promise.race([e.initAsync(),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),5000))]);engine=e;mode='WebGPU'}catch(e){engine=null}}
 if(!engine)engine=new B.Engine(mkCanvas(),true,{antialias:true,adaptToDeviceRatio:true,powerPreference:'high-performance'});
 const scene=new B.Scene(engine);
-const ip=scene.imageProcessingConfiguration;ip.toneMappingEnabled=true;ip.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=1.3;ip.contrast=1.12;ip.vignetteEnabled=true;ip.vignetteWeight=1.3;
+const ip=scene.imageProcessingConfiguration;ip.toneMappingEnabled=true;ip.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=1.3;ip.contrast=1.12;ip.vignetteEnabled=true;ip.vignetteWeight=.25;
 const cam=new B.FreeCamera('cam',new V3(0,5,-30),scene);cam.fov=1;cam.fovMode=B.Camera.FOVMODE_VERTICAL_FIXED;cam.minZ=1;cam.maxZ=3500;
 const hemi=new B.HemisphericLight('h',new V3(0,1,-.3),scene);hemi.intensity=.85;hemi.diffuse=new B.Color3(1,.97,.9);hemi.groundColor=new B.Color3(.6,.52,.5);
 const DIR=new V3(.35,-1,.45).normalize(),dl=new B.DirectionalLight('d',DIR,scene);dl.intensity=1.05;dl.autoUpdateExtends=false;dl.orthoLeft=-22;dl.orthoRight=22;dl.orthoTop=22;dl.orthoBottom=-22;dl.shadowMinZ=5;dl.shadowMaxZ=95;
@@ -152,7 +282,7 @@ const m=MB.CreateLathe('h',{shape:p,tessellation:48});warp(m,(x,y,z)=>[x*(1+.1*n
 return col(m,(x,y,z)=>sc(l.hill,.8+.3*ss(0,16,y)+.06*nz(x*.2,y*.2,z*.2)))}
 function mkCloud(){const P=[];for(const o of [[0,0,0,16],[12,-1,2,12],[-12,-2,-1,13],[5,6,0,11],[-5,5,2,10]]){const s=MB.CreateSphere('c',{diameter:o[3],segments:14});s.position.set(o[0],o[1],o[2]);P.push(col(s,(x,y,z,nx,ny)=>mix([.82,.86,.94],[1,1,1],ss(-.6,.7,ny))))}return B.Mesh.MergeMeshes(P,true)}
 
-function dinoOn(carNode,P){const N=P.neck;
+function dinoOn(carNode,P){const N=P.neck*.88;
  const root=new B.TransformNode('dino',scene);root.parent=carNode;
  const sk=mat([1,1,1],.18,0,40);sk.diffuseTexture=tex('scale');sk.diffuseTexture.uScale=3;sk.diffuseTexture.vScale=2;
  const skinF=(x,y,z,nx,ny)=>{let c=mix(P.c,P.b,Math.max(ss(.1,-.5,ny),ss(.45,.95,nx)*.5));if(P.stripe&&ny>.1)c=mix(c,P.st,ss(.5,.7,Math.sin(x*7))*.9);if(P.spot&&ny>0&&Math.sin(x*8)*Math.sin(z*10+y*4)>.62)c=mix(c,P.st,.8);return c};
@@ -160,7 +290,7 @@ function dinoOn(carNode,P){const N=P.neck;
  add(MB.CreateSphere('b',{segments:64,diameterX:2.3,diameterY:1.6,diameterZ:1.55}),sk,skinF,[-.05,1,0]);
  const np=spl([[.35,1.05,0],[.5+.15*N,1.05+.45*N,0],[.7+.3*N,1.05+.95*N,0],[.95+.4*N,1.05+1.3*N,0]],36);
  add(MB.CreateTube('n',{path:np,radiusFunction:i=>P.nr*(1.2-.55*i/(np.length-1)),tessellation:28}),sk,skinF);
- const tp=spl([[-.9,.95,0],[-.9-.4*P.tail,.75,0],[-.9-.75*P.tail,.9,0],[-.9-P.tail,1.35,0]],40);
+ const tail=P.tail*.9,tp=spl([[-.9,.95,0],[-.9-.4*tail,.75,0],[-.9-.75*tail,.9,0],[-.9-tail,1.35,0]],40);
  const tm=add(MB.CreateTube('t',{path:tp,radiusFunction:i=>P.nr*1.35*Math.pow(1-i/(tp.length-1),.9)+.03,tessellation:24}),sk,skinF);const tl=new B.TransformNode('tl',scene);tl.parent=root;tl.position.set(-.9,.95,0);tm.parent=tl;tm.position.set(.9,-.95,0);P.tl=tl;
  if(P.blade){const e=tp[tp.length-1],bl=MB.CreateSphere('bl',{segments:24,diameterX:1.5,diameterY:.1,diameterZ:.7});col(bl,()=>mix(P.st,[.98,.88,.55],.4));bl.material=mat([1,1,1],.4,0,48);bl.parent=tl;bl.position.set(e.x-.55+.9,e.y+.15-.95,0);
  for(const z of [-1,1])for(let k=0;k<5;k++){const sp=MB.CreateCylinder('s',{diameterTop:0,diameterBottom:.14,height:.32,tessellation:12});sp.rotation.x=z*Math.PI/2;sp.position.set(e.x-.55+.9+(k-2)*.3,e.y+.15-.95,z*.4);sp.material=mat(P.st,.4);sp.parent=tl}}
@@ -222,19 +352,24 @@ mkHill=function(l,sd){const p=[];for(let i=0;i<=24;i++){const a=i/24*Math.PI/2;p
   for(let k=0;k<40;k++){const q=rn()>.5?255:0;g.fillStyle='rgba('+q+','+q+','+q+','+(.04+rn()*.07)+')';g.fillRect(x+rn()*110,y+rn()*110,2+rn()*3,2+rn()*3)}}
  t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=8;t.update();return t}}
 const D=[
-{n:'Chilesaurus',f:'Patagonia · pariente herbívoro de T. rex',c:[.38,.74,.4],b:[.99,.92,.66],st:[.2,.52,.3],neck:1.2,nr:.44,head:1.2,tail:2.7,spot:1,car:[.96,.47,.16],stats:{v:3,a:4,h:4,t:3},cost:0,fact:'Es un terópodo que, curiosamente, comía plantas.'},
-{n:'Atacamatitan',f:'Atacama · titán de cuello larguísimo',c:[.88,.56,.34],b:[.99,.92,.72],st:[.62,.3,.18],neck:2.6,nr:.52,head:1,tail:3.4,pl:1,car:[.86,.26,.3],stats:{v:4,a:2,h:2,t:4},cost:200,fact:'Un titanosaurio del desierto de Atacama.'},
-{n:'Arackar licanantay',f:'Atacama · titanosaurio rayado',c:[.46,.64,.85],b:[.97,.92,.82],st:[.25,.38,.66],neck:2,nr:.47,head:1,tail:3.1,stripe:1,car:[.18,.56,.86],stats:{v:5,a:2,h:3,t:3},cost:350,fact:'Su nombre viene del pueblo licanantay, de Atacama.'},
-{n:'Gonkoken nanoi',f:'Magallanes · hadrosaurio de pico ancho',c:[.64,.5,.82],b:[.96,.9,.92],st:[.4,.28,.6],neck:1.5,nr:.45,head:1.2,tail:2.9,bill:1,spot:1,gk:1,car:[.55,.3,.82],stats:{v:3,a:3,h:5,t:3},cost:500,fact:'Un hadrosaurio de pico ancho de la Patagonia chilena.'},
-{n:'Stegouros elengassen',f:'Magallanes · anquilosaurio de cola-espada',c:[.66,.42,.3],b:[.96,.85,.65],st:[.97,.66,.2],neck:.7,nr:.5,head:1.1,tail:2.1,pl:1,blade:1,car:[.96,.72,.14],stats:{v:2,a:5,h:4,t:5},cost:700,fact:'Su cola terminaba en una hoja con filo, como una espada.'}];
+{n:'Chilesaurus',f:'Aysén · herbívoro de clasificación debatida',img:'./assets/dinos/chilesaurus.jpeg',c:[.38,.74,.4],b:[.99,.92,.66],st:[.2,.52,.3],neck:1.2,nr:.44,head:1.2,tail:2.7,spot:1,car:[.96,.47,.16],stats:{v:3,a:4,h:4,t:3},cost:0,fact:'Tenía rasgos de terópodo y una dieta herbívora; su posición evolutiva sigue en debate.'},
+{n:'Atacamatitan',f:'Antofagasta · titanosaurio de cuello largo',img:'./assets/dinos/atacamatitan.jpg',c:[.88,.56,.34],b:[.99,.92,.72],st:[.62,.3,.18],neck:2.6,nr:.52,head:1,tail:3.4,pl:1,car:[.86,.26,.3],stats:{v:4,a:2,h:2,t:4},cost:200,fact:'Un titanosaurio descrito a partir de fósiles hallados en la Región de Antofagasta.'},
+{n:'Arackar licanantay',f:'Atacama · titanosaurio rayado',img:'./assets/dinos/arackar-licanantay.jpeg',c:[.46,.64,.85],b:[.97,.92,.82],st:[.25,.38,.66],neck:2,nr:.47,head:1,tail:3.1,stripe:1,car:[.18,.56,.86],stats:{v:5,a:2,h:3,t:3},cost:350,fact:'Su nombre viene del pueblo licanantay, de Atacama.'},
+{n:'Gonkoken nanoi',f:'Magallanes · hadrosauroideo de pico ancho',img:'./assets/dinos/gonkoken-nanoi.jpeg',c:[.64,.5,.82],b:[.96,.9,.92],st:[.4,.28,.6],neck:1.5,nr:.45,head:1.2,tail:2.9,bill:1,spot:1,gk:1,car:[.55,.3,.82],stats:{v:3,a:3,h:5,t:3},cost:500,fact:'Era un hadrosauroideo de pico ancho, no un hadrosaurio propiamente tal.'},
+{n:'Stegouros elengassen',f:'Magallanes · acorazado con cola-arma',img:'./assets/dinos/stegouros-elengassen.jpeg',c:[.66,.42,.3],b:[.96,.85,.65],st:[.97,.66,.2],neck:.7,nr:.5,head:1.1,tail:2.1,pl:1,blade:1,car:[.96,.72,.14],stats:{v:2,a:5,h:4,t:5},cost:700,fact:'Su cola tenía osteodermos fusionados en un arma aplanada, comparada con un macuahuitl.'}];
 const L=[
-{n:'Desierto del Triásico',d:'Arena, roca roja y cícadas gigantes.',st:'★☆☆',dec:0,rt:'dirt',gt:'gsand',tw:[12,8],cb:[[.32,.18,.11],[.96,.88,.68]],fs:200,fe:1500,sky:[[1,.86,.62],[.34,.6,.9]],fog:[.97,.8,.6],road:[.97,.86,.64],sh:[.74,.42,.25],rock:[.72,.36,.2],deep:[.4,.2,.12],top:[.88,.58,.34],mt:[.7,.42,.34],seed:1,g:'linear-gradient(#ffd08a,#d9803a)'},
-{n:'Selva Jurásica',d:'Helechos gigantes, barro y neblina.',st:'★★☆',dec:1,rt:'mud',gt:'gjungle',tw:[16,10],cb:[[.3,.5,.22],[.5,.36,.22]],fs:70,fe:800,sky:[[.76,.9,.82],[.3,.58,.78]],fog:[.66,.82,.74],road:[.74,.54,.38],sh:[.45,.64,.38],rock:[.45,.4,.34],deep:[.2,.2,.16],top:[.6,.82,.45],mt:[.28,.48,.42],seed:2,g:'linear-gradient(#a8dcc0,#2f7a3c)'},
-{n:'Volcán Cretácico',d:'Roca negra, lava y cielo de ceniza.',st:'★★★',dec:2,rt:'slab',gt:'gash',tw:[18,10],cb:[[.2,.18,.21],[1,.5,.12]],fs:120,fe:1000,sky:[[1,.6,.32],[.22,.16,.3]],fog:[.82,.46,.28],road:[.88,.84,.88],sh:[.44,.4,.43],rock:[.3,.26,.3],deep:[.12,.1,.12],top:[.42,.32,.32],mt:[.3,.22,.25],seed:3,g:'linear-gradient(#ff9a4a,#3a2438)'}];
+{n:'Desierto de Atacama',d:'Dunas, salares y cordillera de tonos rojizos.',region:'Norte Grande · Atacama y Antofagasta',bio:'Arackar licanantay · Atacama; Atacamatitan · Antofagasta.',st:'★☆☆',dec:0,rt:'dirt',gt:'gsand',tw:[12,8],cb:[[.32,.18,.11],[.96,.88,.68]],fs:200,fe:1500,sky:[[1,.86,.62],[.34,.6,.9]],fog:[.97,.8,.6],road:[.97,.86,.64],sh:[.74,.42,.25],rock:[.72,.36,.2],deep:[.4,.2,.12],top:[.88,.58,.34],mt:[.7,.42,.34],seed:1,g:'linear-gradient(#ffd08a,#d9803a)'},
+{n:'Bosque de Aysén',d:'Bosque austral, helechos y neblina de montaña.',region:'Región de Aysén',bio:'Chilesaurus · dinosaurio hallado en la zona de Aysén.',st:'★★☆',dec:1,rt:'mud',gt:'gjungle',tw:[16,10],cb:[[.3,.5,.22],[.5,.36,.22]],fs:70,fe:800,sky:[[.76,.9,.82],[.3,.58,.78]],fog:[.66,.82,.74],road:[.52,.43,.3],sh:[.3,.5,.32],rock:[.38,.42,.38],deep:[.16,.22,.17],top:[.48,.68,.42],mt:[.36,.48,.48],seed:2,g:'linear-gradient(#a8dcc0,#2f7a3c)'},
+{n:'Volcán Cretácico',d:'Circuito de fantasía entre lava y ceniza.',region:'Escenario original de fantasía',bio:'No representa una localidad fósil concreta.',st:'★★★',dec:2,rt:'slab',gt:'gash',tw:[18,10],cb:[[.2,.18,.21],[1,.5,.12]],fs:120,fe:1000,sky:[[1,.6,.32],[.22,.16,.3]],fog:[.82,.46,.28],road:[.88,.84,.88],sh:[.44,.4,.43],rock:[.3,.26,.3],deep:[.12,.1,.12],top:[.42,.32,.32],mt:[.3,.22,.25],seed:3,g:'linear-gradient(#ff9a4a,#3a2438)'},
+{n:'Valle del Toqui',d:'Un valle cretácico de helechos, cícadas y fósiles.',region:'Aysén · Formación Toqui',bio:'Chilesaurus diegosuarezi · descrito en la zona.',st:'★★☆',dec:3,rt:'dirt',gt:'gjungle',tw:[15,9],cb:[[.28,.34,.2],[.76,.65,.38]],fs:85,fe:900,sky:[[.78,.84,.7],[.34,.55,.62]],fog:[.64,.68,.52],road:[.67,.49,.3],sh:[.4,.49,.28],rock:[.5,.4,.29],deep:[.2,.21,.14],top:[.66,.62,.39],mt:[.34,.43,.38],seed:4,g:'linear-gradient(#bac78a,#7a5839)'},
+{n:'Humedal de Hornitos',d:'Costa norte, pozas someras y juncos entre salares.',region:'Costa de Antofagasta',bio:'Circuito ficticio inspirado en el paisaje costero actual.',st:'★★★',dec:4,rt:'dirt',gt:'gsand',tw:[17,11],cb:[[.32,.27,.18],[.83,.72,.48]],fs:100,fe:950,sky:[[.78,.9,.93],[.27,.62,.78]],fog:[.64,.79,.8],road:[.76,.67,.47],sh:[.47,.56,.42],rock:[.56,.5,.39],deep:[.25,.25,.19],top:[.67,.7,.48],mt:[.42,.52,.55],hill:[.68,.6,.44],seed:5,g:'linear-gradient(#a9dfe1,#6a9c7a)'},
+{n:'Llanura de Magallanes',d:'Estepa abierta, rocas frías y cumbres nevadas.',region:'Región de Magallanes',bio:'Stegouros elengassen · Gonkoken nanoi.',st:'★★★',dec:5,rt:'dirt',gt:'gsand',tw:[20,12],cb:[[.27,.3,.3],[.82,.77,.62]],fs:110,fe:1050,sky:[[.76,.87,.96],[.32,.48,.65]],fog:[.68,.78,.87],road:[.7,.66,.56],sh:[.48,.53,.49],rock:[.4,.46,.48],deep:[.18,.22,.25],top:[.65,.69,.67],mt:[.42,.5,.61],seed:6,g:'linear-gradient(#b8d7e8,#797d72)'}];
 let S={coins:0,dino:0,lvl:0,own:[1,0,0,0,0],bp:[9,9,9],bt:[0,0,0],tut:0,set:{q:2,fx:1,assist:0}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('dinokart2')||'{}'))}catch(e){}
 if(!S.set||S.set.v!==3){S.set={q:2,fx:1,assist:0,v:3}}
 S.own=[1,1,1,1,1];
+S.bp=Array.from({length:L.length},(_,i)=>S.bp&&Number.isFinite(S.bp[i])?S.bp[i]:9);
+S.bt=Array.from({length:L.length},(_,i)=>S.bt&&Number.isFinite(S.bt[i])?S.bt[i]:0);
 const save=()=>{try{localStorage.setItem('dinokart2',JSON.stringify(S))}catch(e){}};
 let world,Lv,K=[],C,Nr,Tg,NP,cum,CH,pads=[],boxes=[],projs=[],flyers=[],fxm=[],shk=0,dres=1,srcEgg,frameN=0,rkF=-1,rkV=[],HT=[],SEG=1,ramps=[],specs=[],fxs=[],ambers=[],metMat,markMat,rev=0,lastRk=-1,lastLap=-1,srcBone,srcTrap,state='title',cd=0,tAcc=0,camH=0,mm,inp={l:0,r:0,d:0},nitros=0,cup={on:0,r:0,pts:[0,0,0,0,0]},bd=null,nH=1,cams=[],paused=0,tt=0,rt=0,pipe=null,dustTex;
 const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
@@ -274,7 +409,7 @@ function mkTrack(){
  const arch=MB.CreateTube('arch',{path:pa,radius:.5,tessellation:16});arch.material=mat([.94,.9,.8],.4);arch.parent=ga;
  for(const sx of [-1,1]){const pl=MB.CreateCylinder('pl',{diameter:1.1,height:7.6,tessellation:24});pl.material=mat([.45,.3,.18],.2);pl.parent=ga;pl.position.set(sx*11.6,3.8,0);const cap=MB.CreateSphere('cp',{diameter:1.5,segments:16});cap.material=mat([.94,.9,.8],.4);cap.parent=ga;cap.position.set(sx*11.6,7.6,0)}
  const bt=new B.DynamicTexture('bn',{width:512,height:128},scene,true),bg=bt.getContext(),gr=bg.createLinearGradient(0,0,512,0);gr.addColorStop(0,'#4a2c12');gr.addColorStop(.5,'#7a4a1e');gr.addColorStop(1,'#2a5a2e');bg.fillStyle=gr;bg.fillRect(0,0,512,128);for(let k=0;k<32;k++){bg.fillStyle=k%2?'#fff':'#111';bg.fillRect(k*16,0,16,10);bg.fillStyle=k%2?'#111':'#fff';bg.fillRect(k*16,118,16,10)}
- bg.font='bold 62px sans-serif';bg.textAlign='center';bg.fillStyle='#ffd23f';bg.strokeStyle='#4a1a00';bg.lineWidth=8;bg.strokeText('DINO KART · CHILE',256,84);bg.fillText('DINO KART · CHILE',256,84);bt.update();
+ const sign='DINO KART · CHILE';let signSize=54;bg.textAlign='center';bg.textBaseline='alphabetic';do{bg.font=`900 ${signSize}px sans-serif`}while(signSize-->34&&bg.measureText(sign).width>470);bg.fillStyle='#ffd23f';bg.strokeStyle='#4a1a00';bg.lineWidth=8;bg.strokeText(sign,256,84);bg.fillText(sign,256,84);bt.update();
  const bm=mat([1,1,1],0,.9);bm.diffuseTexture=bt;bm.backFaceCulling=true;const bp=MB.CreatePlane('bnr',{width:21,height:3.4},scene);bp.material=bm;bp.parent=ga;bp.position.set(0,6.3,-.03);const bp2=MB.CreatePlane('bnr2',{width:21,height:3.4},scene);bp2.material=bm;bp2.parent=ga;bp2.rotation.y=Math.PI;bp2.position.set(0,6.3,.03);
 }
 const fr=(bx,by,bz,a,len,w,rise,drp,c1,c2)=>{const c=Math.cos(a),s2=Math.sin(a),sp=spl([[bx,by,bz],[bx+c*len*.35,by+rise,bz+s2*len*.35],[bx+c*len*.7,by+rise*.95,bz+s2*len*.7],[bx+c*len,by+rise*.9-drp,bz+s2*len]],14),Lp=[],Rp=[];
@@ -306,14 +441,24 @@ function decor(){
   return B.Mesh.MergeMeshes(P,true)};
  const bush=()=>{const P=[];for(const o of [[0,.7,0,1.6],[.8,.5,.3,1.1],[-.7,.5,-.2,1.2]]){const s=MB.CreateSphere('b',{diameter:o[3],segments:14});s.position.set(o[0],o[1],o[2]);P.push(col(s,(x,y,z,nx,ny)=>mix([.12,.4,.18],[.34,.66,.28],ss(-.4,.9,ny))))}
   for(let k=0;k<7;k++){const a=k*.9,b=MB.CreateLathe('c',{shape:[0,.1,.17,.2,.1,0].map((r,j)=>new V3(r*1.2,-j*.12,0)),tessellation:12});smooth(b);b.position.set(Math.cos(a)*.7,.9+(k%3)*.25,Math.sin(a)*.7);col(b,(x,y)=>mix([.9,.1,.2],[1,.55,.6],ss(-.5,0,y)));P.push(b)}return B.Mesh.MergeMeshes(P,true)};
+ const reeds=()=>{const P=[];for(let k=0;k<8;k++){const a=k*.785,x=Math.cos(a)*.35,z=Math.sin(a)*.35,h=2.1+(k%3)*.35;
+  P.push(col(MB.CreateTube('rs',{path:spl([[x,0,z],[x+.08,h*.55,z],[x,h,z]],8),radius:.045,tessellation:8}),()=>[.42,.53,.25]));
+  const head=MB.CreateSphere('rh',{diameterX:.16,diameterY:.42,diameterZ:.16,segments:8});head.position.set(x,h-.16,z);P.push(col(head,()=>[.4,.23,.12]));
+  P.push(fr(x,0,z,a+Math.PI/2,1.05,.14,.08,.2,[.18,.38,.22],[.48,.58,.28]))}
+  return B.Mesh.MergeMeshes(P,true)};
  if(Lv.dec==0)V.push(mkCycad(),mkCycad(),mkHorsetail([.5,.62,.3]),mkRibs(),mkRock(Lv.rock,Lv.top),mkAmmonite(),mkCactus(g1),grass([.88,.78,.35]));
  else if(Lv.dec==1)V.push(mkTreeFern(),mkTreeFern(),mkFern(),mkFern(),mkTree(0),mkHorsetail([.2,.55,.25]),mkRock(Lv.rock,[.3,.55,.25]),bush());
- else V.push(mkDeadTree(),mkDeadTree(),mkLavaRock(),mkLavaRock(),mkRibs(),mkSpire([.25,.22,.27],[.12,.1,.12]),mkCycad(),mkAmmonite());
+ else if(Lv.dec==2)V.push(mkDeadTree(),mkDeadTree(),mkLavaRock(),mkLavaRock(),mkRibs(),mkSpire([.25,.22,.27],[.12,.1,.12]),mkCycad(),mkAmmonite());
+ else if(Lv.dec==3)V.push(mkTreeFern(),mkFern(),mkCycad(),mkRibs(),mkRock(Lv.rock,Lv.top),mkAmmonite(),grass([.72,.65,.36]),bush());
+ else if(Lv.dec==4)V.push(reeds(),mkHorsetail([.35,.58,.42]),mkFern(),bush(),mkRock(Lv.rock,Lv.top),grass([.62,.68,.42]));
+ else V.push(grass([.58,.65,.42]),mkRock(Lv.rock,Lv.top),mkSpire([.55,.64,.72],[.9,.95,1]),mkHorsetail([.46,.53,.44]),mkDeadTree());
  for(const v of V){v.material=vc;v.isVisible=false;v.parent=world}
  const rad=V.map(v=>{const e=v.getBoundingInfo().boundingBox.extendSize;return Math.max(e.x,e.z)}),pl=[];
  for(let i=0;i<NP;i+=3)for(const s of [-1,1]){if(i<16||i>NP-12||Math.random()<.4)continue;const vi=Math.floor(Math.random()*V.length),sc2=.8+Math.random()*.6,r=rad[vi]*sc2,o=(12.5+r+Math.random()*Math.max(0,8.5-r))*s,c=C[i],x=c.x+Nr[i].x*o,z=c.z+Nr[i].z*o;if(pl.some(q=>(q[0]-x)**2+(q[1]-z)**2<(q[2]+r)**2*.8))continue;pl.push([x,z,r]);const m=V[vi].createInstance('d');m.parent=world;m.position.set(x,HT[i]-.1,z);m.rotation.y=Math.random()*6.28;m.scaling.setAll(sc2);m.freezeWorldMatrix()}
+ if(Lv.dec==4){const pond=MB.CreateSphere('pond',{diameter:1,segments:16}),water=mat([.22,.58,.62],.3,.15,20);water.alpha=.78;pond.material=water;pond.isVisible=false;pond.parent=world;
+  for(let i=14;i<NP-14;i+=27)for(const s of [-1,1]){const m=pond.createInstance('pond');m.parent=world;m.position.set(C[i].x+Nr[i].x*s*29,HT[i]-.35,C[i].z+Nr[i].z*s*29);m.rotation.y=Math.atan2(Tg[i].x,Tg[i].z);m.scaling.set(10,.04,16)}}
  const cl=mkCloud();cl.material=vc;cl.isVisible=false;cl.parent=world;for(let k=0;k<14;k++){const m=cl.createInstance('c'),a=k*.45;m.parent=world;m.position.set(Math.cos(a)*600,90+(k%3)*25,Math.sin(a)*600);m.scaling.setAll(1.5+(k%3)*.5)}
- for(let k=0;k<12;k++){const m=mkMtn(Lv,k*1.9+Lv.seed),a=k*.5236;m.material=vc;m.parent=world;m.position.set(Math.cos(a)*(620+(k%3)*60),-8,Math.sin(a)*(620+(k%3)*60));m.scaling.setAll(1.6+(k%4)*.35)}
+ for(let k=0;k<12;k++){const m=Lv.dec==4?mkHill(Lv,k*1.9+Lv.seed):mkMtn(Lv,k*1.9+Lv.seed),a=k*.5236;m.material=vc;m.parent=world;m.position.set(Math.cos(a)*(620+(k%3)*60),-8,Math.sin(a)*(620+(k%3)*60));m.scaling.setAll(1.6+(k%4)*.35)}
  const baby=c=>{const P=[],b=MB.CreateSphere('b',{segments:16,diameterX:.9,diameterY:1,diameterZ:.8});b.position.y=.5;col(b,(x,y,z,nx,ny)=>mix(c,[.98,.92,.7],ss(.2,-.6,ny)));P.push(b);
   const h=MB.CreateSphere('h',{segments:16,diameter:.7});h.position.set(0,1.25,.1);col(h,()=>c);P.push(h);
   for(const sd of [-1,1]){const e=MB.CreateSphere('e',{diameter:.2,segments:8});e.position.set(sd*.2,1.35,.38);col(e,()=>[1,1,1]);P.push(e);const pu=MB.CreateSphere('p',{diameter:.1,segments:8});pu.position.set(sd*.2,1.35,.46);col(pu,()=>[.05,.05,.08]);P.push(pu);
@@ -332,7 +477,7 @@ function decor(){
  const bs=[[.4,.78,.45],[.5,.7,.95],[.98,.62,.3],[.85,.5,.8]].map(baby);
  for(let i=2;i<NP;i+=(i<NP/12||i>NP*11/12)?3:7)for(const sd of [-1,1]){if(Math.random()<.35)continue;const o=sd*(11.7+Math.random()*.5),m=bs[Math.floor(Math.random()*4)].createInstance('sp');m.parent=world;const x=C[i].x+Nr[i].x*o,z=C[i].z+Nr[i].z*o;m.position.set(x,HT[i]-.1,z);m.rotation.y=Math.atan2(-sd*Nr[i].x,-sd*Nr[i].z);m.scaling.setAll(1+Math.random()*.4);specs.push({y0:HT[i]-.1,m,ph:Math.random()*6,j:.4+Math.random()*.6})}
  for(let q=0;q<5;q++){const a=q*1.2566+Lv.seed,rd=265+((q*37)%40);let m;
-  if(Lv.dec==0){m=mkRock(Lv.rock,Lv.top);m.scaling.set(30,22+q*6,18)}else if(Lv.dec==1){m=mkSpire([.82,.8,.76],[.3,.28,.3]);m.scaling.setAll(4+q%3)}else{m=mkMtn(Lv,q*3+1);m.scaling.setAll(1.4+q*.2)}
+  if(Lv.dec==0){m=mkRock(Lv.rock,Lv.top);m.scaling.set(30,22+q*6,18)}else if(Lv.dec==1){m=mkSpire([.82,.8,.76],[.3,.28,.3]);m.scaling.setAll(4+q%3)}else if(Lv.dec==4){m=mkHill(Lv,q*3+1);m.scaling.setAll(2.2+q*.25)}else{m=mkMtn(Lv,q*3+1);m.scaling.setAll(1.4+q*.2)}
   m.material=vc;m.parent=world;m.position.set(Math.cos(a)*rd,Lv.dec==0?0:-4,Math.sin(a)*rd);
   if(Lv.dec==2&&q<2){const sc3=1.4+q*.2,cx=Math.cos(a)*rd,cz=Math.sin(a)*rd,ty=-4+50*sc3*.97,gl=MB.CreateSphere('lv',{diameter:14*sc3,segments:16});gl.scaling.y=.45;gl.position.set(cx,ty,cz);const lm=mat([1,.45,.1],0,1);lm.disableLighting=true;lm.fogEnabled=false;gl.material=lm;gl.parent=world;
    if(S.set.fx)try{const ps=new B.ParticleSystem('sm',80,scene);ps.particleTexture=softTex();ps.emitter=new V3(cx,ty,cz);ps.minEmitBox=new V3(-3,0,-3);ps.maxEmitBox=new V3(3,0,3);ps.color1=new B.Color4(.25,.22,.22,.6);ps.color2=new B.Color4(.4,.3,.28,.4);ps.colorDead=new B.Color4(.2,.2,.2,0);ps.minSize=25;ps.maxSize=55;ps.minLifeTime=4;ps.maxLifeTime=8;ps.emitRate=10;ps.gravity=new V3(0,1.5,0);ps.direction1=new V3(-.5,5,-.5);ps.direction2=new V3(.5,8,.5);ps.minEmitPower=1;ps.maxEmitPower=3;ps.start();fxs.push(ps)}catch(e){}}}
@@ -428,7 +573,7 @@ function build(){
  fxs.forEach(f=>f.dispose());fxs=[];specs=[];ramps=[];flyers=[];
  world=new B.TransformNode('w',scene);Lv=L[S.lvl];const par=m=>{m.parent=world;return m};
  scene.clearColor=new B.Color4(Lv.fog[0],Lv.fog[1],Lv.fog[2],1);scene.fogMode=B.Scene.FOGMODE_LINEAR;scene.fogColor=new B.Color3(...Lv.fog);scene.fogStart=Lv.fs;scene.fogEnd=Lv.fe;
- const sky=par(MB.CreateSphere('sky',{diameter:2400,segments:24,sideOrientation:B.Mesh.BACKSIDE}));col(sky,(x,y)=>mix(Lv.sky[0],Lv.sky[1],ss(-.05,.9,y/1200)));const sm=new B.StandardMaterial('sk',scene);sm.disableLighting=true;sm.emissiveColor=new B.Color3(1,1,1);sm.fogEnabled=false;sm.backFaceCulling=false;sky.material=sm;sky.infiniteDistance=true;
+ const sky=par(MB.CreateSphere('sky',{diameter:2400,segments:24,sideOrientation:B.Mesh.BACKSIDE}));col(sky,(x,y)=>mix(Lv.sky[0],Lv.sky[1],ss(-.05,.9,y/1200)));const sm=new B.StandardMaterial('sk',scene);sm.disableLighting=true;sm.useVertexColors=true;sm.emissiveColor=new B.Color3(1,1,1);sm.fogEnabled=false;sm.backFaceCulling=false;sky.material=sm;sky.infiniteDistance=true;
  for(const [d,a] of [[90,1],[230,.2]]){const m=par(MB.CreateSphere('sun',{diameter:d,segments:20})),q=new B.StandardMaterial('sn',scene);q.disableLighting=true;q.emissiveColor=new B.Color3(1,.96,.82);q.alpha=a;q.fogEnabled=false;m.material=q;m.infiniteDistance=true;m.position.set(260,230,1000)}
  mkTrack();decor();
  /* cajas de ámbar y proyectiles */
@@ -485,7 +630,7 @@ function useItem(k){if(k.item<0||k.rollT>0)return;const t=k.item;k.item=-1;k.cel
   const o={y:k.gy,m,t,own:k,life:fw?3.5:25,x:k.x+(fw?fx*3:-fx*3),z:k.z+(fw?fz*3:-fz*3),vx:fw?fx*52+k.vx*.3:0,vz:fw?fz*52+k.vz*.3:0};m.position.set(o.x,o.y+.6,o.z);m.rotation.y=k.psi;projs.push(o)}}
 function hitEgg(k){if(k.shield>0){k.shield=0;if(k.hum>=0)ptoast(k,'¡Escudo!',700);return}k.splat=4.5;k.vx*=.75;k.vz*=.75;k.amb=Math.floor((k.amb||0)*.7);if(k.hum>=0){splat(k);ptoast(k,'¡Huevazo!',800)}}
 function raceCam(c,p,dt){const gy=p.gy||0,ar=engine.getRenderWidth()*(c.vw||1)/(engine.getRenderHeight()*(c.vh||1));c.fovMode=ar<1?B.Camera.FOVMODE_HORIZONTAL_FIXED:B.Camera.FOVMODE_VERTICAL_FIXED;
- c.h+=ang(p.psi+p.dof*.5-c.h)*Math.min(1,dt*3.2);const back=10.4+(p.boost>0?1.3:0)+p.spd*.03,sx=Math.sin(c.h),cz0=Math.cos(c.h);let cx=p.x-sx*back,cz2=p.z-cz0*back,cy=gy+4.4+p.hy*.4;
+ c.h+=ang(p.psi+p.dof*.5-c.h)*Math.min(1,dt*3.2);const landscape=ar>=1.45,back=(landscape?12.8:10.4)+(p.boost>0?1.3:0)+p.spd*.03,sx=Math.sin(c.h),cz0=Math.cos(c.h);let cx=p.x-sx*back,cz2=p.z-cz0*back,cy=gy+(landscape?3.8:4.4)+p.hy*.4;
  {const ci=p.idx,lt=(cx-C[ci].x)*Nr[ci].x+(cz2-C[ci].z)*Nr[ci].z;if(Math.abs(lt)>9.4){const e=Math.min(5,Math.abs(lt)-9.4)*Math.sign(lt);cx-=Nr[ci].x*e;cz2-=Nr[ci].z*e}const dd=Math.hypot(cx-p.x,cz2-p.z);if(dd>back+1.5){cx=p.x+(cx-p.x)/dd*back;cz2=p.z+(cz2-p.z)/dd*back}cy=Math.min(Math.max(cy,gy+3.2),gy+8)}
  const sh=(p.boost>0?.05:.015)*clamp(p.spd/30,0,1)+(p.shk||0)*.3;c.position.set(cx+Math.sin(tAcc*53)*sh,cy+Math.cos(tAcc*47)*sh,cz2);c.setTarget(TV.set(p.x+sx*18,gy+.8,p.z+cz0*18));
  const fb=ar<1?1.28:1;c.fov+=((p.boost>0?fb*1.12:fb+p.spd*.003)-c.fov)*Math.min(1,dt*5)}
@@ -564,27 +709,30 @@ function tutor(){if(S.tut)return;S.tut=1;save();[['Toca DERRAPE sin parar para a
 const crown='<svg viewBox="0 0 120 70" width="90"><path d="M10 60 L16 22 Q30 40 38 30 Q44 10 60 6 Q76 10 82 30 Q90 40 104 22 L110 60 Z" fill="#ffc531" stroke="#a96a00" stroke-width="4" stroke-linejoin="round"/><path d="M26 22 Q22 8 30 2 M60 6 Q52 -4 62 -6 M94 22 Q98 8 90 2" stroke="#fff3b0" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
 function endRace(){const r0=rank(),pl=r0.indexOf(0),pay=PAY[pl]+nitros*10;S.coins+=pay;S.bp[S.lvl]=Math.min(S.bp[S.lvl],pl+1);if(tt&&(!S.bt[S.lvl]||rt<S.bt[S.lvl]))S.bt[S.lvl]=rt;save();
  r0.forEach((j,pos)=>{if(cup.on)cup.pts[j]+=PTS[pos]});state='over';$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='none';setViews(1);
- const rows=(cup.on&&cup.r==2?r0.slice().sort((a,b)=>cup.pts[b]-cup.pts[a]):r0).map((j,i)=>`<div class=res style="${j==0?'font-weight:800;color:#ff8a2b':''}"><span>${ORD[i]} <i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:rgb(${K[j].P.car.map(v=>v*255|0)})"></i> ${D[K[j].did].n}${nH>1&&K[j].hum>=0?' (J'+(K[j].hum+1)+')':''}</span><b>${cup.on?cup.pts[j]+' pts':''}</b></div>`).join('');
- const fin=cup.on&&cup.r==2,w=fin?r0.slice().sort((a,b)=>cup.pts[b]-cup.pts[a])[0]:r0[0];
- $('#over').innerHTML=`<div style="text-align:center">${(fin||!cup.on)&&w==0?crown:''}<h1>${fin?(w==0?'¡Campeón de la Copa!':'Copa terminada'):(pl==0?'¡Ganaste la carrera!':'Llegaste '+ORD[pl])}</h1><div class=small>${Lv.n}${cup.on?' · carrera '+(cup.r+1)+'/3':''} · +🟠 ${pay}</div><div class=small>⏱ ${fmt(rt)}${tt&&S.bt[S.lvl]?' · mejor '+fmt(S.bt[S.lvl]):''}</div></div>${rows}<div class=small style="margin-top:6px">🦖 ${D[S.dino].fact}</div>
- <div class=row><button class=b data-a=menu style="flex:1">Menú</button><button class="b pri" data-a=${cup.on&&!fin?'next':'go'} style="flex:2;font-size:22px">${cup.on?(fin?'Nueva copa':'Siguiente pista'):'Otra vez'}</button></div>`;$('#over').style.display='block'}
+ const fin=cup.on&&cup.r==L.length-1,w=fin?r0.slice().sort((a,b)=>cup.pts[b]-cup.pts[a])[0]:r0[0];
+ const order=cup.on&&cup.r==L.length-1?r0.slice().sort((a,b)=>cup.pts[b]-cup.pts[a]):r0;
+ const rows=order.map((j,i)=>`<div class="res ${j==w?'winner':''}"><span>${ORD[i]} <i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:rgb(${K[j].P.car.map(v=>v*255|0)})"></i> ${D[K[j].did].n}${nH>1&&K[j].hum>=0?' (J'+(K[j].hum+1)+')':''}</span><b>${cup.on?cup.pts[j]+' pts':''}</b></div>`).join('');
+ const heading=fin?(w==0?'¡Campeón de la Copa!':'Copa terminada'):(pl==0?'¡Ganaste la carrera!':'¡Llegaste '+ORD[pl]+'!');
+ $('#over').innerHTML=`<div class="result-head">${(fin||!cup.on)&&w==0?crown:''}<h1>${heading}</h1><div class="result-badges"><span>🏁 ${Lv.n}</span><span>🟠 +${pay}</span><span>⏱ ${fmt(rt)}${tt&&S.bt[S.lvl]?' · mejor '+fmt(S.bt[S.lvl]):''}</span></div></div><div class="results-list">${rows}</div><div class="result-fact">🦖 <b>${D[S.dino].n}:</b> ${D[S.dino].fact}</div>
+ <div class="row result-actions"><button class="b" data-a="menu" style="flex:1">Menú</button><button class="b pri" data-a="${cup.on&&!fin?'next':'go'}" style="flex:2;font-size:20px">${cup.on?(fin?'Nueva copa':'Siguiente pista'):'Otra vez'}</button></div>`;$('#over').style.display='block'}
 const stat=(l,v)=>`<div class=st><span>${l}</span><i><b style="width:${v*20}%"></b></i></div>`;
 function screen(){const p=$('#menu');$('#over').style.display='none';$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='none';setViews(1);if(!pipe)mkPipe();if(nH==1&&S.set.q>1&&dres>=.8)dl.shadowEnabled=true;
  if(state=='title'){$('#title').style.display='flex';p.style.display='none';return}$('#title').style.display='none';
  if(state=='set'){const o3=(k,ls)=>ls.map((l,i)=>`<button class="b ${S.set[k]==i?'on':''}" data-a=set data-k=${k} data-i=${i}>${l}</button>`).join('');
-  p.innerHTML=`<h1>Ajustes</h1><div class=row><span style="flex:1">Calidad gráfica</span>${o3('q',['Baja','Media','Alta'])}</div><div class=row><span style="flex:1">Polvo y efectos</span>${o3('fx',['No','Sí'])}</div><div class=row><span style="flex:1">Ayuda de dirección</span>${o3('assist',['No','Sí'])}</div><div class=row><span style="flex:1">Girar inclinando el teléfono</span>${o3('tilt',['No','Sí'])}</div><div class=row><span style="flex:1">Invertir inclinación</span>${o3('tinv',['No','Sí'])}</div><div class=small>${S.set.tilt?(tiltOK?'✔ Sensor detectado. Se calibra al final de la cuenta atrás: sostén el teléfono como quieras jugar.':'Aún sin datos del sensor: mueve el teléfono. Si no responde, abre el juego en el navegador.'):''}</div><div class=small>Sonido: próximamente.</div><div class=row><button class=b data-a=reset>Borrar progreso</button><button class="b pri" data-a=back2>Listo</button></div>`;p.style.display='block';return}
+  p.innerHTML=`<div class="screen-head"><div><p class="eyebrow">Personaliza la aventura</p><h1>Ajustes</h1></div></div><div class=row><span style="flex:1">Calidad gráfica</span>${o3('q',['Baja','Media','Alta'])}</div><div class=row><span style="flex:1">Polvo y efectos</span>${o3('fx',['No','Sí'])}</div><div class=row><span style="flex:1">Ayuda de dirección</span>${o3('assist',['No','Sí'])}</div><div class=row><span style="flex:1">Girar inclinando el teléfono</span>${o3('tilt',['No','Sí'])}</div><div class=row><span style="flex:1">Invertir inclinación</span>${o3('tinv',['No','Sí'])}</div><div class=small>${S.set.tilt?(tiltOK?'✔ Sensor detectado. Se calibra al final de la cuenta atrás: sostén el teléfono como quieras jugar.':'Aún sin datos del sensor: mueve el teléfono. Si no responde, abre el juego en el navegador.'):''}</div><div class=small>Sonido: próximamente.</div><div class="row screen-footer"><button class=b data-a=reset>Borrar progreso</button><button class="b pri" data-a=back2>Listo</button></div>`;p.style.display='block';return}
  if(state=='pick'){const d=D[S.dino],own=S.own[S.dino];
-  p.innerHTML=`<div class=row style="justify-content:space-between;margin-top:0"><h1>Elige tu dino</h1><span class=chip>🟠 ${S.coins}</span></div>
-  <div class=dl>${D.map((x,i)=>`<button class="dc ${i==S.dino?'on':''}" data-a=ds data-i=${i}><span class=av style="background:rgb(${x.c.map(v=>v*255|0)});box-shadow:0 0 0 4px rgb(${x.car.map(v=>v*255|0)})">🦖</span><small>${x.n.split(' ')[0]}</small>${S.own[i]?'':'<em>🔒 '+x.cost+'</em>'}</button>`).join('')}</div>
-  <div class=card style="margin:6px 0"><b style="font-size:21px">${d.n}</b><p>${d.f}</p></div>${stat('Velocidad',d.stats.v)}${stat('Aceleración',d.stats.a)}${stat('Manejo',d.stats.h)}${stat('Turbo',d.stats.t)}
-  <div class=small style="margin:6px 0">Power-ups: 🌋 turbo · 🦴 hueso · 🟠 trampa de ámbar · 🛡️ escudo. Derrapa para cargar turbos azul, naranja y morado.</div>
-  <div class=row><button class=b data-a=back>◀</button>${own?'<button class="b pri" data-a=tk>Elegir pista</button>':`<button class="b pri" data-a=buy ${S.coins<d.cost?'disabled':''}>Desbloquear · 🟠 ${d.cost}</button>`}</div>`}
- else if(state=='track'){
-  p.innerHTML=`<div class=row style="justify-content:space-between;margin-top:0"><h1>Elige la pista</h1><span class=chip>🟠 ${S.coins}</span></div>
-  <div class=tl>${L.map((l,i)=>`<button class="tc ${i==S.lvl?'on':''}" data-a=lv data-i=${i} style="background:${l.g}"><b>${l.n}</b><span>${l.d}</span><span>Dificultad ${l.st}</span><span>Mejor: ${S.bp[i]>5?'—':ORD[S.bp[i]-1]}${S.bt[i]?' · '+fmt(S.bt[i]):''}</span></button>`).join('')}</div>
-  <div class=row><button class="b ${cup.on?'on':''}" data-a=cup style="flex:1">🏆 Copa</button><button class="b ${!cup.on&&!tt?'on':''}" data-a=quick style="flex:1">⚡ Rápida</button><button class="b ${tt?'on':''}" data-a=tt style="flex:1">⏱ Contrarreloj</button></div>
- ${isPC?`<div class=row><span style="flex:1">👥 Jugadores (pantalla dividida)</span>${[1,2,3,4].map(n=>`<button class="b ${nH==n?'on':''}" data-a=np data-i=${n}>${n}</button>`).join('')}</div>${nH>1?'<div class=small>J1: A D · S derrapa · W ítem — J2: ← → · ↓ derrapa · ↑ ítem — J3: J L · K derrapa · I ítem — J4: 4 6 · 5 derrapa · 8 ítem. También funcionan mandos.</div>':''}`:''}
-  <div class=row><button class=b data-a=pk>◀</button><button class="b pri" data-a=go>¡A correr!</button></div>`}
+  p.innerHTML=`<div class="screen-head"><div><p class="eyebrow">Elige a tu piloto</p><h1>¡Tu dino, tu estilo!</h1><p class="screen-subtitle">Cada dinosaurio tiene habilidades diferentes.</p></div><span class=chip>🟠 ${S.coins}</span></div>
+  <div class=flow-steps><span class=active>1 · Piloto</span><i></i><span>2 · Pista</span></div>
+  <div class=pick-layout><div class=dl>${D.map((x,i)=>`<button class="dc ${i==S.dino?'on':''}" data-a=ds data-i=${i} aria-pressed="${i==S.dino}" aria-label="Elegir ${x.n}"><span class=av style="background:rgb(${x.c.map(v=>v*255|0)});box-shadow:0 0 0 4px rgb(${x.car.map(v=>v*255|0)})"><img src="${x.img}" alt=""></span><small>${x.n}</small>${S.own[i]?'':'<em>🔒 '+x.cost+'</em>'}</button>`).join('')}</div>
+  <section class=dino-detail><div class=dino-hero><img class=dino-portrait src="${d.img}" alt="Ilustración de ${d.n}"><div class=dino-identity><div class=dino-label><span>${own?'PILOTO DISPONIBLE':'DESBLOQUEA ESTE PILOTO'}</span><span>🦖 DINO CHILENO</span></div><h2>${d.n}</h2><div class="card"><p>${d.f}</p></div></div></div><div class=stat-stack>${stat('Velocidad',d.stats.v)}${stat('Aceleración',d.stats.a)}${stat('Manejo',d.stats.h)}${stat('Turbo',d.stats.t)}</div><div class=powerup-note><b>⚡ En carrera:</b> derrapa para cargar turbos azul, naranja y morado. Recoge power-ups para sorprender a tus rivales.</div></section></div>
+  <div class=screen-footer><div class=row><button class=b data-a=back>← Menú</button>${own?'<button class="b pri" data-a=tk style="flex:2">Elegir pista →</button>':`<button class="b pri" data-a=buy style="flex:2" ${S.coins<d.cost?'disabled':''}>Desbloquear · 🟠 ${d.cost}</button>`}</div></div>`}
+ else if(state=='track'){const trackIcons=['🌵','🌲','🌋','🌿','🌊','❄️'];
+  p.innerHTML=`<div class="screen-head"><div><p class="eyebrow">Elige tu desafío</p><h1>¿A qué mundo viajamos?</h1></div><span class=chip>🟠 ${S.coins}</span></div>
+  <div class=flow-steps><span>✓ Piloto: ${D[S.dino].n}</span><i></i><span class=active>2 · Pista</span></div><p class=track-intro>Corre por paisajes inspirados en Chile. Cada mundo trae un reto distinto.</p>
+  <div class=track-grid>${L.map((l,i)=>`<button class="tc ${i==S.lvl?'on':''}" data-a=lv data-i=${i} aria-pressed="${i==S.lvl}" style="background:${['linear-gradient(135deg,#fff1b7,#ffd18c)','linear-gradient(135deg,#d9f6d4,#a6dfaa)','linear-gradient(135deg,#ffe0af,#ffc0a3)','linear-gradient(135deg,#eff3bf,#d1e69b)','linear-gradient(135deg,#d8f6f7,#a9e3da)','linear-gradient(135deg,#e4f0ff,#b9d8f5)'][i]}"><span class=track-title><span class=track-icon>${trackIcons[i]}</span><b>${l.n}</b></span><span class=track-desc title="${l.d}">${l.d}</span><span class=track-meta title="${l.region}">📍 ${l.region}</span><span class=track-meta title="${l.bio}">🦴 ${l.bio}</span><span class=track-best>Reto ${l.st} · Mejor: ${S.bp[i]>5?'—':ORD[S.bp[i]-1]}${S.bt[i]?' · '+fmt(S.bt[i]):''}</span></button>`).join('')}</div>
+  <div class=screen-footer><div class=mode-row><button class="b ${cup.on?'on':''}" data-a=cup aria-pressed="${!!cup.on}">🏆 Copa</button><button class="b ${!cup.on&&!tt?'on':''}" data-a=quick aria-pressed="${!cup.on&&!tt}">⚡ Rápida</button><button class="b ${tt?'on':''}" data-a=tt aria-pressed="${!!tt}">⏱ Tiempo</button></div>
+  ${isPC?`<div class=pc-options><div class=row><b style="flex:1">👥 Jugadores locales</b>${[1,2,3,4].map(n=>`<button class="b ${nH==n?'on':''}" data-a=np data-i=${n} aria-pressed="${nH==n}">${n}</button>`).join('')}</div>${nH>1?'<div class=small>J1: A/D · S derrapa · W ítem — J2: ←/→ · ↓ derrapa · ↑ ítem. También funcionan mandos.</div>':''}</div>`:''}
+  <div class=row><button class=b data-a=pk>← Dino</button><button class="b pri" data-a=go style="flex:2">¡A correr! 🏁</button></div></div>`}
  p.style.display='block'}
 function go(){rev=0;lastRk=-1;lastLap=-1;rt=0;paused=0;build();nitros=0;step.n=0;if(cup.on&&cup.r==0)cup.pts=[0,0,0,0,0];state='cd';cd=3.99;if(nH==1)tutor();$('#menu').style.display=$('#over').style.display=$('#title').style.display='none';if(nH>1){if(pipe){pipe.dispose();pipe=null}dl.shadowEnabled=false;setViews(nH);panels();$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='block'}else{$('#hud').style.display='block';$('#pad').style.display='flex';$('#mh').style.display='none';setViews(1)}document.body.classList.toggle('tilt',!!(S.set.tilt&&tiltOK&&nH==1));tiltBase=null;step.cal=0}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,i=+t.dataset.i;
@@ -601,7 +749,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a=='set'){if(t.dataset.k=='tilt'&&+t.dataset.i==1)askTilt();S.set[t.dataset.k]=+t.dataset.i;save();applyQuality();if(t.dataset.k=='fx')mkKarts();screen()}
  else if(a=='reset'){try{localStorage.removeItem('dinokart2')}catch(e){}location.reload()}
  else if(a=='resume'){paused=0;$('#over').style.display='none'}else if(a=='quit'){paused=0;cup.r=0;state='title';build();screen()}
- else if(a=='go'){if(cup.on&&cup.r>2)cup.r=0;go()}
+ else if(a=='go'){if(cup.on&&cup.r>=L.length-1)cup.r=0;go()}
  else if(a=='next'){cup.r++;S.lvl=cup.r;save();go()}
  else if(a=='menu'){cup.r=0;state='title';build();screen()}});
 const bind=(id,k)=>{const b=$(id),on=v=>e=>{e.preventDefault();inp[k]=v};b.addEventListener('pointerdown',on(1));['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,on(0)))};bind('#bl','l');bind('#br','r');bind('#dr','d');
@@ -609,11 +757,20 @@ $('#it').addEventListener('pointerdown',e=>{e.preventDefault();if(state=='race')
 $('#rs').addEventListener('pointerdown',e=>{e.preventDefault();if(state=='race')respawn(K[0])});
 $('#pz').addEventListener('pointerdown',e=>{e.preventDefault();if(state!='race'&&state!='cd')return;paused=1;$('#over').innerHTML='<h1>Pausa</h1><div class=row><button class=b data-a=cal style="flex:1">Recalibrar</button><button class=b data-a=quit style="flex:1">Salir</button><button class="b pri" data-a=resume style="flex:2">Continuar</button></div>';$('#over').style.display='block'});
 $('#playbtn').addEventListener('click',()=>{state='pick';grid();screen()});
+const updateButton=$('#updatebtn'),releasePage='https://github.com/fdoahch-glitch/dino-kart/releases/latest';
+let updateAvailable=false;
+function versionParts(v){const m=/^v?(\d+)\.(\d+)\.(\d+)$/.exec(String(v||''));return m?m.slice(1).map(Number):null}
+function isNewerVersion(latest,current){const a=versionParts(latest),b=versionParts(current);if(!a||!b)return false;for(let i=0;i<3;i++){if(a[i]!==b[i])return a[i]>b[i]}return false}
+function openReleasePage(){if(window.DinoKartNative){if(!window.DinoKartNative.openLatestRelease())toast('No se pudo abrir GitHub en este dispositivo.',2500);return}const w=window.open(releasePage,'_blank');if(!w)toast('No se pudo abrir la página de actualizaciones.',2500)}
+async function checkForUpdates(){updateButton.disabled=true;updateButton.textContent='Buscando…';try{const r=await fetch('https://api.github.com/repos/fdoahch-glitch/dino-kart/releases/latest',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});if(r.status===404){toast('Aún no hay versiones publicadas en GitHub.',2800);return}if(!r.ok)throw new Error(`GitHub respondió ${r.status}`);const release=await r.json(),latest=release.tag_name,current=(window.DinoKartNative&&window.DinoKartNative.getVersion())||new URLSearchParams(location.search).get('appVersion')||'1.0.0';if(!latest||!versionParts(latest))throw new Error('La versión publicada no tiene formato válido');if(!isNewerVersion(latest,current)){toast(`Ya tienes la última versión (${current}).`,2500);return}updateAvailable=true;updateButton.textContent=`Descargar ${latest}`;toast(`¡Hay una nueva versión ${latest}! Toca el botón para abrir GitHub.`,3200)}catch(error){console.error('No se pudo comprobar si hay actualizaciones:',error);toast('No se pudo comprobar. Revisa tu conexión e inténtalo otra vez.',3000)}finally{updateButton.disabled=false;if(!updateAvailable)updateButton.textContent='🔄 Buscar actualización'}}
+updateButton.addEventListener('click',()=>{if(updateAvailable){openReleasePage();return}checkForUpdates()});
 const km={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',' ':'d',Shift:'d'};
 let tiltSt=0,tiltBase=null,tiltOK=0,tiltRaw=0;
 function onTilt(e){if(e.gamma==null&&e.beta==null)return;const o=(screen.orientation&&screen.orientation.angle)||window.orientation||0;let v=(Math.abs(o)==90||o==270)?(e.beta||0)*(o==90?-1:1):(e.gamma||0)*(o==180?-1:1);tiltOK=1;tiltRaw=v*(S.set.tinv?-1:1)}
 addEventListener('deviceorientation',onTilt);
 function askTilt(){try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(e){}tiltBase=null;setTimeout(()=>{if(state=='set')screen()},1600)}
+function lockLandscape(){try{if(screen.orientation&&typeof screen.orientation.lock==='function')screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+lockLandscape();
 const KM2={a:[0,'l'],d:[0,'r'],s:[0,'d'],w:[0,'it'],arrowleft:[1,'l'],arrowright:[1,'r'],arrowdown:[1,'d'],arrowup:[1,'it'],j:[2,'l'],l:[2,'r'],k:[2,'d'],i:[2,'it'],'4':[3,'l'],'6':[3,'r'],'5':[3,'d'],'8':[3,'it']};
 addEventListener('keydown',e=>{if(e.key=='Escape'){$('#pz').dispatchEvent(new Event('pointerdown'));return}if(nH>1){const m=KM2[e.key.toLowerCase()];if(m){PI[m[0]][m[1]]=1;e.preventDefault()}return}if(km[e.key])inp[km[e.key]]=1;if(e.key=='r'&&state=='race')respawn(K[0]);if((e.key=='e'||e.key=='ArrowUp'||e.key=='w')&&state=='race')useItem(K[0])});
 addEventListener('keyup',e=>{if(nH>1){const m=KM2[e.key.toLowerCase()];if(m)PI[m[0]][m[1]]=0;return}if(km[e.key])inp[km[e.key]]=0});addEventListener('resize',()=>engine.resize());

@@ -7,8 +7,17 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 - **Android:** aplicación Capacitor; puede instalarse como APK.
 - **PC Windows:** aplicación Electron; genera instalador `.exe`.
 - **Web local:** servidor Express opcional para ejecutar el juego en navegador.
+- El juego está diseñado para jugarse en horizontal; Android bloquea la orientación en paisaje y la interfaz avisa si un dispositivo móvil está en vertical.
 
 El motor principal está en [index.html](index.html). El prototipo anterior se conserva en [index-old.html](index-old.html).
+
+## Mundos y dinosaurios
+
+Las pistas recorren el Desierto de Atacama, el Bosque de Aysén, el Valle del Toqui, el Humedal de Hornitos y la Llanura de Magallanes. También se conserva un circuito volcánico de fantasía, que no representa una localidad fósil concreta. Los escenarios mezclan paisajes chilenos con elementos prehistóricos por motivos de juego; no son reconstrucciones científicas exactas de cada ambiente.
+
+El elenco incluye Chilesaurus, Atacamatitan, Arackar licanantay, Gonkoken nanoi y Stegouros elengassen. Las fichas evitan presentar como certezas la clasificación debatida de Chilesaurus o llamar hadrosaurio a Gonkoken; el arma de cola de Stegouros se representa como osteodermos aplanados.
+
+Referencias paleontológicas: [Chilesaurus](https://doi.org/10.1038/nature14307), [Atacamatitan](https://doi.org/10.1590/s0001-37652011000100011), [Arackar](https://doi.org/10.1016/j.cretres.2021.104802), [Gonkoken](https://doi.org/10.1126/sciadv.adg2456) y [Stegouros](https://doi.org/10.1038/s41586-021-04147-1).
 
 ## Ejecutar en navegador
 
