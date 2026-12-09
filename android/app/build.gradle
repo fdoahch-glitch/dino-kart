@@ -11,6 +11,9 @@ def packageVersion = new groovy.json.JsonSlurper().parse(rootProject.file("../pa
 android {
     namespace = "cl.dinokart.game"
     compileSdk = rootProject.ext.compileSdkVersion
+    buildFeatures {
+        buildConfig = true
+    }
     signingConfigs {
         release {
             storeFile file(System.getenv("ANDROID_KEYSTORE_PATH") ?: "release.keystore")
