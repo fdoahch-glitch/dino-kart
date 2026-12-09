@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dino Cart - Carrera Jurásica de Chile</title>
+    <style>
+        /* ===== VARIABLES Y BASE ===== */
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --accent-orange: #d94f2a;
+            --accent-green: #4b7f52;
+            --text-primary: #e6e6e6;
+            --text-secondary: #8b949e;
+            --card-bg: rgba(20, 27, 35, 0.9);
+            --border-color: #30363d;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: var(--bg-primary);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* ===== CONTENEDOR PRINCIPAL ===== */
+        #gameContainer {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: var(--bg-primary);
+        }
+
+        canvas {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            image-rendering: optimizeSpeed;
+        }
+
+        /* ===== CAPAS Y Z-INDEX ===== */
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: auto;
+            z-index: var(--z-index, 10);
+        }
+
+        .layer-top {
+            z-index: var(--z-index-top, 20);
+        }
+
+        /* ===== HUD MEJORADO ===== */
+        .hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 0 20px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .hud h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            color: var(--accent-orange);
+            margin: 0 0 8px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .hud p {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin: 2px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hud .score {
+            font-size: 0.9rem;
+            color: var(--accent-orange);
+            min-width: 80px;
+        }
+
+        .hud .lap {
+            color: var(--accent-green);
+        }
+
+        .hud .boost {
+            color: var(--accent-orange);
+        }
+
+        /* ===== MENÚ PRINCIPAL REDISEÑADO ===== */
+        .main-menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 50px 40px;
+            text-align: center;
+            z-index: 30;
+            box-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(48, 54, 61, 0.5);
+            min-width: 340px;
+            backdrop-filter: blur(10px);
+            display: block;
+            animation: menuIn 0.3s ease-out;
+        }
+
+        @keyframes menuIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -45%) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .main-menu h2 {
+            color: var(--accent-orange);
+            font-size: 2rem;
+            margin: 0 0 20px 0;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .main-menu p {
+            color: var(--text-secondary);
+            margin: 0 0 30px 0;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .main-menu .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .main-menu .btn {
+            display: inline-block;
+            padding: 14px 36px;
+            margin: 6px 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            background: var(--accent-orange);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 140px;
+        }
+
+        .main-menu .btn:hover {
+            background: #d35400;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3);
+        }
+
+        .main-menu .btn:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 2px 6px rgba(230, 126, 34, 0.2);
+        }
+
+        .main-menu .btn.secondary {
+            background: var(--text-secondary);
+            color: var(--bg-primary);
+        }
+
+        .main-menu .btn.secondary:hover {
+            background: #6e7681;
+        }
+
+        /* ===== MENÚ DE PAUSA ===== */
+        .pause-menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 40px 35px;
+            text-align: center;
+            z-index: 30;
+            box-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(48, 54, 61, 0.5);
+            backdrop-filter: blur(10px);
+            display: none;
+            min-width: 300px;
+            animation: pauseIn 0.2s ease-out;
+        }
+
+        @keyframes pauseIn {
+            from { opacity: 0; transform: translate(-50%, -48%) scale(0.9); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .pause-menu h2 {
+            color: var(--accent-orange);
+            font-size: 1.4rem;
+            margin: 0 0 25px 0;
+        }
+
+        .pause-menu p {
+            color: var(--text-secondary);
+            margin: 0 0 25px 0;
+            font-size: 0.85rem;
+        }
+
+        .pause-menu .btn {
+            padding: 10px 24px;
+            font-size: 0.9rem;
+            min-width: 120px;
+        }
+
+        /* ===== VICTORIA ===== */
+        .victory-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            pointer-events: auto;
+            z-index: 40;
+            display: none;
+        }
+
+        .victory-screen.active { display: block; }
+
+        .victory-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 50px 45px;
+            max-width: 440px;
+            z-index: 50;
+            text-align: center;
+            box-shadow: 
+                0 8px 30px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(48, 54, 61, 0.5);
+            backdrop-filter: blur(10px);
+            animation: victoryIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes victoryIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -45%) scale(0.85);
+                filter: blur(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .victory-content h2 {
+            color: var(--accent-green);
+            font-size: 2.4rem;
+            margin: 0 0 15px 0;
+            font-weight: 600;
+        }
+
+        .victory-content p {
+            color: var(--text-secondary);
+            margin: 0 0 35px 0;
+            font-size: 1rem;
+        }
+
+        .victory-content .btn {
+            padding: 14px 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            background: var(--accent-orange);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .victory-content .btn:hover {
+            background: #d35400;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3);
+        }
+
+        /* ===== CONTROLES SUPERIOR ===== */
+        .controls-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(13, 17, 23, 0.8);
+            border-top: 1px solid var(--border-color);
+            padding: 12px 20px;
+            pointer-events: none;
+            z-index: 20;
+            font-size: 0.7rem;
+        }
+
+        .controls-overlay div {
+            background: transparent;
+            padding: 0;
+            margin: 0 8px;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ===== RESPONSIVE MEJORADO ===== */
+        @media (max-width: 600px) {
+            .main-menu {
+                min-width: 280px;
+                padding: 35px 20px;
+            }
+            .main-menu h2 { font-size: 1.6rem; }
+            .main-menu p { font-size: 0.75rem; margin-bottom: 20px; }
+            .main-menu .btn { padding: 12px 24px; min-width: 120px; font-size: 0.9rem; }
+            .victory-content { padding: 35px 25px; max-width: 360px; }
+            .victory-content h2 { font-size: 2rem; }
+            .victory-content p { font-size: 0.9rem; }
+        }
+
+        @media (max-width: 400px) {
+            .main-menu { padding: 30px 15px; }
+            .main-menu .btn-group { gap: 8px; }
+            .main-menu .btn { min-width: 110px; padding: 10px 20px; font-size: 0.85rem; }
+            .victory-content { padding: 30px 20px; max-width: 320px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="renderCanvas"></canvas>
+
+        <div class="ui-layer">
+            <!-- HUD Superior -->
+            <div class="hud" id="hud" style="display: none;">
+                <h1>Dino Cart</h1>
+                <div class="score"><span>Era: <span id="lapCount">1</span>/3</span></div>
+                <div class="score"><span>Furia: <span id="boost">100</span></span></div>
+            </div>
+
+            <!-- Controles inferiores -->
+            <div class="controls-overlay">
+                <div>← →: Mover | Space: Furia | Shift: Derrape</div>
+            </div>
+        </div>
+
+        <div class="main-menu" id="menuLayer">
+            <h2>Dino Cart</h2>
+            <p>Corre por los paisajes jurásicos y cretácicos de Chile junto a dinosaurios autóctonos legendarios</p>
+            <div class="btn-group">
+                <button class="btn" id="startBtn">Iniciar Expedición</button>
+                <button class="btn secondary" id="controlsBtn">Ver Controles</button>
+            </div>
+        </div>
+
+        <div class="victory-screen" id="victoryScreen">
+            <div class="victory-content">
+                <h2>¡VICTORIA!</h2>
+                <p>Has completado la expedición por 3 eras</p>
+                <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn" id="playAgainBtn">Jugar de Nuevo</button>
+                    <button class="btn secondary" id="mainMenuBtn">Menú Principal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== INICIALIZACIÓN DE ELEMENTOS =====
+        const canvas = document.getElementById('renderCanvas');
+        const ctx = canvas.getContext('2d');
+        const hud = document.getElementById('hud');
+        const menuLayer = document.getElementById('menuLayer');
+        const startBtn = document.getElementById('startBtn');
+        const victoryScreen = document.getElementById('victoryScreen');
+
+        // Verificación crítica - debe ir al inicio
+        if (!ctx) {
+            document.body.innerHTML = '<h1 style="color: white; padding: 30px; text-align: center; font-family: sans-serif;">ERROR CRÍTICO</h1>' +
+                '<p style="color: #8b949e; text-align: center; font-family: sans-serif; margin-top: 15px;">No se pudo inicializar Canvas 2D.</p>' +
+                '<p style="color: #e67e22; text-align: center; font-family: sans-serif; margin-top: 10px;">Actualiza tu navegador o habilita HTML5.</p>';
+            throw new Error('Canvas 2D not available');
+        }
+
+        // ===== CONFIGURACIÓN DE CANVAS =====
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // ===== DISEÑO INICIAL =====
+        // Fondo y confirmación de carga
+        ctx.fillStyle = '#0d1117';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#e67e22';
+        ctx.font = '32px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Dino Cart Cargado', canvas.width / 2, canvas.height / 2);
+
+        ctx.fillStyle = '#8b949e';
+        ctx.font = '16px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('Haz clic en "Iniciar Expedición"', canvas.width / 2, canvas.height / 2 + 50);
+
+        // ===== EVENTOS DEL MENÚ =====
+        if (startBtn) {
+            startBtn.addEventListener('click', () => {
+                // Animación de salida del menú
+                menuLayer.style.animation = 'menuOut 0.3s ease-in forwards';
+                
+                setTimeout(() => {
+                    menuLayer.style.display = 'none';
+                    hud.style.display = 'block';
+                    hud.style.animation = 'hudIn 0.4s ease-out forwards';
+                }, 300);
+            });
+        }
+
+        // Evento de ayuda
+        if (document.getElementById('controlsBtn')) {
+            document.getElementById('controlsBtn').addEventListener('click', () => {
+                alert('Controles:\n\nFlechas ← →: Mover dinosaurio\nSpace: Furia (agota y recarga en puntos de fósil)\nShift: Derrape para curvas cerradas\nObjetivo: Completar 3 eras ganando posiciones');
+            });
+        }
+
+        // ===== ESTADO DEL JUEGO =====
+        const CONFIG = {
+            maxSpeed: 14,
+            acceleration: 0.25,
+            friction: 0.04,
+            boostAmount: 20,
+            boostRecharge: 2,
+            numLaps: 3,
+            NUM_OPPONENTS: 3
+        };
+
+        const keys = { Left: false, Right: false, Space: false, Shift: false };
+
+        // ===== ESTADO DEL JUGADOR =====
+        const player = {
+            x: 0,
+            z: 0,
+            angle: Math.PI / 2,
+            speed: 0,
+            boost: 100,
+            laps: 1,
+            score: 0,
+            invincible: 0
+        };
+
+        // ===== PISTA PROCEDURAL =====
+        const trackPoints = [];
+        for (let i = 0; i < 40; i++) {
+            const progress = i / 39;
+            const radius = 50 + Math.sin(progress * 5) * 8;
+            const angle = progress * Math.PI * 2;
+            const x = Math.sin(angle) * radius;
+            const z = Math.cos(angle) * radius;
+            trackPoints.push({ x, z });
+        }
+
+        // Checkpoints (8 puntos en la pista)
+        const checkpoints = [];
+        for (let i = 0; i < 8; i++) {
+            const idx = Math.floor(i * trackPoints.length / 8);
+            checkpoints.push({
+                position: { x: trackPoints[idx].x, z: trackPoints[idx].z },
+                passed: false
+            });
+        }
+        checkpoints[0].passed = true;
+
+        // ===== OPONENTES AI =====
+        const AICars = [
+            {
+                id: 'ai_0',
+                name: 'Chilesaurus',
+                x: 0,
+                z: -20,
+                angle: Math.PI / 2,
+                speed: 2,
+                color: '#c94c35',
+                targetIdx: 0
+            },
+            {
+                id: 'ai_1',
+                name: 'Gonkoken',
+                x: 0,
+                z: 20,
+                angle: Math.PI / 2,
+                speed: 1.8,
+                color: '#3f7d70',
+                targetIdx: 0
+            }
+        ];
+
+        // ===== FUNCIONES DE ACTUALIZACIÓN =====
+
+        function updateGameState() {
+            // Controles del jugador
+            if (keys.Left) player.angle -= 0.05;
+            if (keys.Right) player.angle += 0.05;
+
+            // Boost con Space
+            if (keys.Space && player.boost > 0) {
+                player.boost = Math.max(0, player.boost - CONFIG.boostAmount);
+                player.speed = CONFIG.maxSpeed * 1.5;
+            } else {
+                player.speed += (CONFIG.maxSpeed - player.speed) * 0.1;
+            }
+
+            // Fricción
+            player.speed *= CONFIG.friction;
+            player.speed = Math.max(0, Math.min(CONFIG.maxSpeed, player.speed));
+
+            // Movimiento
+            player.x += Math.sin(player.angle) * player.speed * 0.3;
+            player.z += Math.cos(player.angle) * player.speed * 0.3;
+
+            // Limites de la pista
+            player.x = Math.max(-50, Math.min(50, player.x));
+            player.z = Math.max(-60, Math.min(80, player.z));
+
+            // Tiempo de invencibilidad
+            if (player.invincible > 0) player.invincible--;
+        }
+
+        function updateAI() {
+            for (let ai of AICars) {
+                // Encontrar checkpoint más cercano
+                let nearestDist = Infinity;
+                let nearestIdx = 0;
+
+                for (let i = 0; i < checkpoints.length; i++) {
+                    const cp = checkpoints[i];
+                    const d = Math.hypot(ai.x - cp.position.x, ai.z - cp.position.z);
+                    if (d < nearestDist) {
+                        nearestDist = d;
+                        nearestIdx = i;
+                    }
+                }
+
+                const targetCp = checkpoints[nearestIdx];
+                
+                // Direccion hacia checkpoint
+                if (targetCp) {
+                    const dx = targetCp.position.x - ai.x;
+                    const dz = targetCp.position.z - ai.z;
+                    let targetAngle = Math.atan2(dx, dz);
+                    
+                    // Girar suavemente
+                    let angleDiff = targetAngle - ai.angle;
+                    while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+                    while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+                    
+                    ai.angle += angleDiff * 0.1;
+                    
+                    // Mover hacia adelante
+                    ai.x += Math.sin(ai.angle) * ai.speed * 0.2;
+                    ai.z += Math.cos(ai.angle) * ai.speed * 0.2;
+                }
+            }
+        }
+
+        function checkCollisions() {
+            for (let ai of AICars) {
+                const d = Math.hypot(player.x - ai.x, player.z - ai.z);
+                if (d < 35 && !player.invincible) {
+                    player.x = 0;
+                    player.z = 0;
+                    player.speed = 0;
+                    player.invincible = 60;
+                }
+            }
+        }
+
+        // ===== ACTUALIZAR UI =====
+        function updateUI() {
+            const lapElement = document.getElementById('lapCount');
+            if (lapElement) lapElement.innerText = player.laps || 1;
+
+            const boostElement = document.getElementById('boost');
+            if (boostElement) {
+                boostElement.innerText = Math.ceil(player.boost || 100);
+                boostElement.style.width = Math.max(0, Math.min(100, player.boost)) + '%';
+                
+                // Color según el nivel
+                if (boostElement.style.background) {
+                    if (player.boost > 70) {
+                        boostElement.style.background = 'linear-gradient(90deg, #2ecc71, #1abc9c)';
+                    } else if (player.boost > 30) {
+                        boostElement.style.background = 'linear-gradient(90deg, #f1c40f, #f39c12)';
+                    } else {
+                        boostElement.style.background = 'linear-gradient(90deg, #e67e22, #d35400)';
+                    }
+                }
+            }
+        }
+
+        // ===== RENDERIZADO =====
+        function render() {
+            // Limpiar canvas
+            ctx.fillStyle = '#0d1117';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Dibujar pista - línea central con borde
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2 + trackPoints[0].x / 2, canvas.height / 2 + trackPoints[0].z / 2);
+            for (let i = 1; i < trackPoints.length; i++) {
+                const p = trackPoints[i];
+                ctx.lineTo(canvas.width / 2 + p.x / 2, canvas.height / 2 + p.z / 2);
+            }
+            ctx.strokeStyle = '#2c3e50';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+
+            // Línea interior más delgada
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2 + trackPoints[0].x / 2, canvas.height / 2 + trackPoints[0].z / 2);
+            for (let i = 1; i < trackPoints.length; i++) {
+                const p = trackPoints[i];
+                ctx.lineTo(canvas.width / 2 + p.x / 2, canvas.height / 2 + p.z / 2);
+            }
+            ctx.strokeStyle = '#1a1a2e';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Líneas de división en la pista (cada 6 puntos)
+            ctx.strokeStyle = '#e67e22';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([15, 10]);
+            for (let i = 0; i < trackPoints.length; i += 6) {
+                ctx.beginPath();
+                ctx.moveTo(canvas.width / 2 + trackPoints[i].x / 2, canvas.height / 2 + trackPoints[i].z / 2);
+                ctx.lineTo(canvas.width / 2 + trackPoints[Math.min(i + 3, trackPoints.length - 1)].x / 2, canvas.height / 2 + trackPoints[Math.min(i + 3, trackPoints.length - 1)].z / 2);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+
+            // Dibujar checkpoints (círculos en la pista)
+            for (let i = 0; i < checkpoints.length; i++) {
+                const cp = checkpoints[i];
+                const a = (i / checkpoints.length) * Math.PI * 2;
+                const r = 48;
+                const cx2 = canvas.width / 2 + Math.sin(a) * r;
+                const cy2 = canvas.height / 2 + Math.cos(a) * r;
+
+                ctx.beginPath();
+                ctx.arc(cx2, cy2, 11, 0, Math.PI * 2);
+                ctx.strokeStyle = cp.passed ? '#238636' : '#e67e22';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Número del checkpoint
+                ctx.fillStyle = cp.passed ? '#238636' : '#e67e22';
+                ctx.font = 'bold 11px "Segoe UI", system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(i + 1, cx2, cy2);
+            }
+
+            // Dibujar AI cars
+            for (let ai of AICars) {
+                // Encontrar punto más cercano en la pista
+                let nearestDist = Infinity;
+                nearestPt = null;
+
+                for (const p of trackPoints) {
+                    const d = Math.hypot(p.x - ai.x, p.z - ai.z);
+                    if (d < nearestDist) {
+                        nearestDist = d;
+                        nearestPt = p;
+                    }
+                }
+
+                if (nearestPt) {
+                    const ca = ai.angle;
+                    const cxc = canvas.width / 2 + nearestPt.x / 2;
+                    const cyc = canvas.height / 2 + nearestPt.z / 2;
+
+                    // Dinosaurio rival
+                    ctx.save();
+                    ctx.translate(cxc, cyc);
+                    ctx.rotate(ai.angle);
+
+                    ctx.fillStyle = ai.color;
+                    ctx.strokeStyle = '#30363d';
+                    ctx.lineWidth = 2;
+
+                    ctx.beginPath();
+                    ctx.ellipse(0, 1, 11, 7, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(9, 0);
+                    ctx.lineTo(16, -5);
+                    ctx.lineTo(13, 2);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = '#30363d';
+                    ctx.beginPath();
+                    ctx.arc(-7, 7, 2.5, 0, Math.PI * 2);
+                    ctx.arc(7, 7, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Nombre AI
+                    ctx.restore();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '9px "Segoe UI", system-ui, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(ai.name, cxc, cyc - 18);
+                }
+            }
+
+            // Dibujar jugador (kart naranja)
+            const px = canvas.width / 2 + player.x / 2;
+            const py = canvas.height / 2 + player.z / 2;
+
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(player.angle);
+
+            // Efecto de drift si está activado
+            if (player.boost < 100 && Math.random() > 0.7) {
+                ctx.fillStyle = '#f1c40f';
+                ctx.beginPath();
+                ctx.moveTo(-12, 8);
+                ctx.lineTo(-20, -8);
+                ctx.lineTo(-12, 16);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(12, 8);
+                ctx.lineTo(20, -8);
+                ctx.lineTo(12, 16);
+                ctx.fill();
+            }
+
+            // Chilesaurus: dinosaurio jugador de Chile
+            ctx.fillStyle = '#d94f2a';
+            ctx.strokeStyle = '#30363d';
+            ctx.lineWidth = 3;
+
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 13, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(11, -1);
+            ctx.lineTo(19, -7);
+            ctx.lineTo(16, 2);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#30363d';
+            ctx.beginPath();
+            ctx.arc(-8, 8, 3, 0, Math.PI * 2);
+            ctx.arc(8, 8, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Partículas de boost
+            if (keys.Space && player.boost > 0) {
+                ctx.fillStyle = '#e67e22';
+                ctx.beginPath();
+                ctx.arc(0, -10, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(0, -10, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+
+            // Barra de boost superior derecha
+            const bp = player.boost || 100;
+            const barWidth = 180;
+            const barHeight = 8;
+            const barX = canvas.width - 28;
+            const barY = 22;
+
+            // Fondo de la barra
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+            ctx.fillRect(barX, barY, barWidth, barHeight);
+
+            // Barra de boost llena
+            ctx.fillStyle = bp > 70 ? '#2ecc71' : (bp > 30 ? '#f1c40f' : '#e67e22');
+            ctx.fillRect(barX + 2, barY + 2, (barWidth - 4) * (bp / 100), barHeight - 4);
+
+            // Texto del boost
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '10px "Segoe UI", system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Furia: ' + Math.ceil(bp) + '%', barX + 8, barY + 14);
+        }
+
+        // ===== BUCLE PRINCIPAL =====
+        function gameLoop() {
+            updateGameState();
+            updateAI();
+            checkCollisions();
+            render();
+            updateUI();
+            requestAnimationFrame(gameLoop);
+        }
+
+        setTimeout(gameLoop, 1000 / 60);
+
+        // ===== EVENTOS TECLADO =====
+        window.addEventListener('keydown', e => {
+            if (keys.hasOwnProperty(e.key)) keys[e.key] = true;
+        });
+
+        window.addEventListener('keyup', e => {
+            if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
+        });
+
+        // ===== EVENTOS DE INTERFAZ =====
+        if (startBtn) {
+            startBtn.addEventListener('click', () => {
+                if (menuLayer) menuLayer.style.display = 'none';
+                if (hud) hud.style.display = 'block';
+            });
+        }
+    </script>
+</body>
+</html>
