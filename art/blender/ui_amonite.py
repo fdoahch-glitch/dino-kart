@@ -12,7 +12,7 @@ m = bpy.data.materials.new('concha'); m.use_nodes = True
 n = m.node_tree.nodes; l = m.node_tree.links; b = n['Principled BSDF']; b.inputs['Roughness'].default_value = .45
 tc = n.new('ShaderNodeTexCoord'); vl = n.new('ShaderNodeVectorMath'); vl.operation = 'LENGTH'
 mp = n.new('ShaderNodeMapRange'); mp.inputs['From Min'].default_value = .2; mp.inputs['From Max'].default_value = 1.2
-rp = n.new('ShaderNodeValToRGB'); rp.color_ramp.elements[0].color = (.55, .22, .06, 1); rp.color_ramp.elements[1].color = (1, .78, .45, 1)
+rp = n.new('ShaderNodeValToRGB'); rp.color_ramp.elements[0].color = (.85, .25, .04, 1); rp.color_ramp.elements[1].color = (1, .88, .38, 1)
 l.new(tc.outputs['Object'], vl.inputs[0]); l.new(vl.outputs['Value'], mp.inputs['Value']); l.new(mp.outputs['Result'], rp.inputs['Fac']); l.new(rp.outputs['Color'], b.inputs['Base Color'])
 no = n.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 14; bu = n.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .5
 l.new(no.outputs['Fac'], bu.inputs['Height']); l.new(bu.outputs['Normal'], b.inputs['Normal'])
