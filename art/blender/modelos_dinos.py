@@ -22,7 +22,7 @@ def build(name, P):
     sc = reset(); random.seed(7)
     sk = mat('piel', P['c'], .5); be = mat('panza', P['b'], .55); st = mat('detalle', P['st'], .5)
     wh = mat('ojo', (1, 1, 1), .25); bk = mat('pupila', (.04, .03, .05), .3); mo = mat('boca', (.9, .35, .4), .5)
-    sph = lambda loc, sc3, m, **k: sphere(loc, sc3, m, k.get('seg', 18), k.get('rings', 12))
+    sph = lambda loc, sc3, m, seg=18, rings=12: sphere(loc, sc3, m, seg, rings)
     sph((-.05, 0, 1.0), (1.15, .78, .8), sk, seg=28, rings=18)
     sph((.02, 0, .8), (1.1, .76, .62), be, seg=24, rings=14)
     N = P['neck']*.88; h = P['head']
