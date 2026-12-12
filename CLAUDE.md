@@ -11,7 +11,7 @@ Juego de karts con dinosaurios para niños, en Babylon.js (un solo `index.html`,
 - Todo original: prohibido copiar modelos, texturas, sonidos, pistas o logos de Mario Kart/Nintendo u otras marcas. Solo CC0 (Kenney, Quaternius, Poly Haven, ambientCG) o hecho aquí.
 
 ## Cómo trabajar
-- Cambios en rama aparte y Pull Request; nunca empujar directo a `main`.
+- Cambios en rama aparte; a `main` solo se sube cuando el usuario lo autoriza de forma explícita (él pide "subir todo").
 - Blender corre SOLO en GitHub (workflow "Assets 3D"), nunca localmente. Scripts en `art/blender/*.py` (`blender -b -P`); exportar GLB a `assets/models/raw/` y una imagen de vista previa a `assets/models/preview/` (Cycles en CPU, 32 muestras, 640 px; no usar Eevee). El workflow optimiza los GLB a `assets/models/` y sube las previsualizaciones como artefacto para revisarlas desde el celular.
 - Al subir un script a `art/blender/` el workflow corre solo y guarda los resultados en `main`. Las imágenes de interfaz se activan en el juego con la clase CSS `stone` (se aplica sola si el PNG existe).
 - Interfaz: renders PNG (botones de piedra, marcos de fósil, iconos) a `assets/ui/`.
@@ -21,3 +21,7 @@ Juego de karts con dinosaurios para niños, en Babylon.js (un solo `index.html`,
 
 ## Mecánicas ya existentes (no rehacer)
 7 ítems con reparto por posición, escudo, ámbar, derrape con turbo por niveles, protección tras golpe (`k.inv`).
+
+## Sonido
+- Música: archivos mp3 en `assets/audio/` generados con ACE-Step (MIT) por el workflow "Musica IA" (`art/music/`): una canción por mundo (`carrera_<mundo>.mp3`), `menu`, `seleccion`, `final`, `derrota`.
+- Efectos y rugidos: síntesis en código (Web Audio, módulo `SND`). Sin sonidos de terceros.

@@ -191,6 +191,9 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
  #pad{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
  .pb{width:78px;height:78px}.pb#dr{width:96px;height:96px}
 }
+[id$=amb]::before{content:'🟠 '}.amberimg #amb::before,.amberimg [id$=amb]::before{content:'';display:inline-block;width:1.15em;height:1.15em;background:url(assets/ui/ambar.png) center/contain no-repeat;vertical-align:-.22em;margin-right:.25em}
+.fossil .panel{border:22px solid transparent!important;border-image:url(assets/ui/marco-fosil.png) 90/22px stretch!important;background-clip:padding-box!important;border-radius:0!important;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.amon{width:84px;height:84px;display:block;margin:0 auto 10px;animation:amspin 2.6s linear infinite}@keyframes amspin{to{transform:rotate(360deg)}}
 .stone .pri,.stone #playbtn{box-sizing:border-box!important;border-style:solid!important;border-color:transparent!important;border-width:0 30px!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 6px 4px rgba(0,0,0,.28))}
 .stone .pri{border-image:url(assets/ui/boton-piedra.png) 0 120 fill/0 30px stretch!important;text-shadow:0 2px 0 rgba(70,30,5,.6)}
 .stone #playbtn{border-image:url(assets/ui/boton-piedra-verde.png) 0 120 fill/0 30px stretch!important;padding:12px clamp(8px,3vw,34px) 16px!important;text-shadow:0 3px 0 rgba(10,60,20,.6)}
@@ -199,7 +202,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 <div id="rotate"><div><span>↻</span><b>Gira tu teléfono</b>Dino Kart Chile se juega en horizontal.</div></div>
 <canvas id="c"></canvas>
 <div id="splat"><svg viewBox="0 0 100 200" preserveAspectRatio="none"><g fill="#fff7d6" stroke="#e6d894" stroke-width=".6"><ellipse cx="30" cy="55" rx="26" ry="20"/><ellipse cx="72" cy="85" rx="24" ry="22"/><ellipse cx="45" cy="115" rx="30" ry="22"/><ellipse cx="80" cy="42" rx="16" ry="14"/><rect x="22" y="60" width="7" height="60" rx="3.5"/><rect x="66" y="90" width="6" height="74" rx="3"/><rect x="48" y="118" width="8" height="50" rx="4"/></g><g fill="#ffc21a"><circle cx="32" cy="55" r="11"/><circle cx="72" cy="85" r="10"/><circle cx="47" cy="115" r="12"/></g><g fill="#fff" opacity=".6"><circle cx="28" cy="50" r="3"/><circle cx="68" cy="80" r="3"/><circle cx="43" cy="110" r="3.5"/></g></svg></div>
-<div id="hud"><canvas id="mm" width="168" height="236"></canvas><div id="lap">🏁 <span id="lp">1/3</span></div><div id="pos"><span id="ps">4º</span></div><div id="nit"><i></i></div><button id="it"></button><button id="pz">⏸</button><button id="rs">↻</button><div id="amb">🟠 0/10</div><div id="warn">☄️ ¡METEORO! Usa el escudo 🛡️</div></div>
+<div id="hud"><canvas id="mm" width="168" height="236"></canvas><div id="lap">🏁 <span id="lp">1/3</span></div><div id="pos"><span id="ps">4º</span></div><div id="nit"><i></i></div><button id="it"></button><button id="pz">⏸</button><button id="rs">↻</button><div id="amb">0/10</div><div id="warn">☄️ ¡METEORO! Usa el escudo 🛡️</div></div>
 <div id="fx"></div><div id="vg"></div><div id="mh"></div><div id="toast"></div>
 <div id="pad"><div><button class="pb" id="bl">◀</button><button class="pb" id="br">▶</button></div><button class="pb" id="dr">DERRAPE</button><button class="pb" id="tl">COLA</button></div>
 <div id="title"><button id="gear" data-a="gear" aria-label="Abrir ajustes">⚙️</button><div class="title-brand"><span class="title-kicker">🏁 AVENTURA PREHISTÓRICA · CHILE</span><div class="logo">DINO KART<small>CHILE</small></div><p class="title-copy">¡Elige tu dinosaurio, derrapa y corre por mundos inspirados en Chile!</p><div class="title-tags"><span>🦖 Pilotos únicos</span><span>🌋 Pistas sorprendentes</span><span>⚡ Turbos y power-ups</span></div></div><div class="title-actions"><button id="playbtn">¡JUGAR!</button><button id="updatebtn" type="button" aria-live="polite">🔄 Buscar actualización</button></div><div class="title-tip"><span class="desktop-tip">🎮 Flechas o A/D para girar · Espacio para derrapar</span><span class="touch-tip">👆 Gira con ◀ ▶ · mantén DERRAPE para cargar turbo</span></div></div>
@@ -526,6 +529,16 @@ const mkDeadTree=()=>{const P=[],c=[.2,.16,.14];P.push(col(MB.CreateTube('t',{pa
  for(const [a,h,l] of [[.5,3.2,2],[2.6,4.3,1.8],[4.4,4.9,1.4]])P.push(col(MB.CreateTube('b',{path:spl([[0,h,0],[Math.cos(a)*l*.5,h+.7,Math.sin(a)*l*.5],[Math.cos(a)*l,h+1.4,Math.sin(a)*l]],8),radiusFunction:i=>.12-.08*i/8,tessellation:8}),()=>c));return B.Mesh.MergeMeshes(P,true)};
 const mkLavaRock=()=>{const m=mkRock(Lv.rock,Lv.top);return col(m,(x,y,z,nx,ny)=>nz(x*3,y*3,z*3)>.55?[1,.45,.1]:mix([.22,.2,.22],[.35,.3,.32],ss(.3,.9,ny)))};
 const softTex=()=>{if(!dustTex){const t=new B.DynamicTexture('dt',64,scene,true),g=t.getContext(),gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);t.hasAlpha=true;t.update();dustTex=t}return dustTex};
+const PRP={helecho:[1,3,4],hueso_gigante:[0,2,5],costilla_gigante:[0,2,3],volcan:[2]};let propTok=0;
+async function loadGLB(n){const r=await B.SceneLoader.ImportMeshAsync('','assets/models/',n+'.glb',scene),ms=r.meshes.filter(m=>m.getTotalVertices()>0);if(!ms.length)return null;ms.forEach(m=>m.setParent(null));const m=ms.length>1?B.Mesh.MergeMeshes(ms,true,true,undefined,false,true):ms[0];m.parent=world;m.isVisible=false;r.meshes.forEach(x=>{if(x!==m&&!x.getTotalVertices())x.dispose()});return m}
+async function blenderProps(){const tok=++propTok;
+ for(const n in PRP){if(!PRP[n].includes(Lv.dec))continue;
+  try{const src=await loadGLB(n);if(!src||tok!==propTok)continue;
+   const big=n=='volcan',cnt=big?5:n=='helecho'?46:n=='hueso_gigante'?14:8;
+   for(let k=0;k<cnt;k++){const i=Math.floor(Math.random()*(NP-30))+15,s=Math.random()<.5?-1:1,o=big?(70+Math.random()*60):(14+Math.random()*(n=='helecho'?10:20)),c=C[i],m=src.createInstance(n);m.parent=world;
+    m.position.set(c.x+Nr[i].x*o*s,HT[i]-.1,c.z+Nr[i].z*o*s);m.rotation.y=Math.random()*6.28;m.scaling.setAll(big?5+Math.random()*4:n=='helecho'?1.3+Math.random()*.9:2+Math.random()*1.6);m.freezeWorldMatrix()}
+  }catch(e){}}}
+async function eggBoxes(){const bx=boxes;try{const src=await loadGLB('huevo_item');if(!src||bx!==boxes)return;for(const b of bx){const o=src.createInstance('egg');o.parent=world;o.position.set(b.x,b.y0,b.z);b.o.dispose();b.o=o}}catch(e){}}
 function decor(){
  const g1=[.3,.58,.32],V=[],vc=mat([1,1,1],0,0);vc.specularColor=new B.Color3(.05,.05,.05);
  const grass=c=>{const P=[];for(let k=0;k<16;k++){const a=k*.39,l=.8+.9*((k*7)%5)/5,x=Math.cos(a),z=Math.sin(a);P.push(col(MB.CreateTube('g',{path:spl([[x*.1,0,z*.1],[x*.4,l*.6,z*.4],[x*.9,l*.8,z*.9]],6),radiusFunction:i=>.08*(1-i/6)+.01,tessellation:6}),(px,py)=>sc(c,.7+.5*py/1.2)))}return B.Mesh.MergeMeshes(P,true)};
@@ -593,36 +606,7 @@ function optimize(n){const ex=m=>{let p=m;while(p&&p!==n){if(['pv','jw','fl','ar
 function flag(n){const t=new B.DynamicTexture('fg',128,scene,true),g=t.getContext();g.fillStyle='#fff';g.fillRect(0,0,128,128);g.fillStyle='#d52b1e';g.fillRect(0,64,128,64);g.fillStyle='#0039a6';g.fillRect(0,0,64,64);g.fillStyle='#fff';g.beginPath();for(let i=0;i<10;i++){const a=i*.628-1.57,r=i%2?7:16;g.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r)}g.fill();t.update();
  const m=mat([1,1,1],0,.5);m.diffuseTexture=t;const p=MB.CreatePlane('flg',{width:.8,height:.8},scene);p.material=m;p.rotation.y=Math.PI/2;p.position.set(0,1.75,-1.55);p.parent=n;p.scaling.y=.62;
  const a=MB.CreateCylinder('ant',{diameter:.04,height:1.1,tessellation:8});a.material=mat([.2,.2,.2],.5);a.position.set(0,1.45,-1.55);a.parent=n}
-function mkKart(P){const n=new B.TransformNode('k',scene);n.parent=world;const o={n,w:[],fp:[],f:[]},ac=P.st;
- const paint=mat([1,1,1],.6,0,80),acc=mat(ac,.5,0,64),dark=mat([.17,.17,.2],.5,0,48),gold=mat([1,.78,.25],.95,.1,80),rub=mat([.08,.08,.09],.12,0,16),met=mat([.78,.78,.84],.9,0,90),cream=mat([.98,.93,.8],.4,0,40);
- const put=(m,mt,x,y,z)=>{m.material=mt;m.parent=n;m.position.set(x,y,z);return m};
- /* carrocería */
- const body=box(.94,.34,1.62,.66,.72);col(body,(x,y,z,nx,ny)=>{let c=ny>.6?sc(P.car,.9):P.car;if(ny>.6&&Math.abs(x)<.1)c=[.98,.93,.82];if(Math.abs(y+.02)<.04)c=sc(ac,1.1);return ny<-.6?sc(c,.5):c});put(body,paint,0,.12,0);
- put(box(1.02,.14,1.62,.5,.5),dark,0,-.1,0);
- put(box(.7,.22,.5,.75,.75),dark,0,.0,1.5);for(const s of [-1,1]){put(MB.CreateSphere('l',{diameter:.3,segments:20}),mat([1,.85,.4],.9,.9),s*.38,.18,1.72);
-  for(const zz of [.95,-.95]){const fe=MB.CreateTube('fe',{path:Array.from({length:14},(_,q)=>{const th=(.12+.76*q/13)*Math.PI;return new V3(0,Math.sin(th)*.74,Math.cos(th)*.74)}),radius:.12,tessellation:14});fe.scaling.x=2.3;put(fe,acc,s*1.14,0,zz)}
-  const bn=new B.TransformNode('bn',scene);bn.parent=n;bn.position.set(s*.9,.14,.1);for(const z of [-.28,.28])put(MB.CreateSphere('bs',{diameter:.17,segments:12}),cream,0,0,z).parent=bn;put(MB.CreateCylinder('bc',{diameter:.07,height:.56,tessellation:12}),cream,0,0,0).parent=bn;bn.getChildMeshes().forEach(m=>{if(m.name=='bc')m.rotation.x=Math.PI/2})}
- /* garra de nariz */
- const cl=MB.CreateTube('cl',{path:spl([[0,.12,1.5],[0,.4,1.72],[0,.78,1.7]],10),radiusFunction:i=>.13*(1-i/10)+.02,tessellation:14});put(cl,cream,0,0,0);
- /* alerón y barra antivuelco */
- {const wg=MB.CreateTube('wg',{path:Array.from({length:12},(_,q)=>{const x=-.95+1.9*q/11;return new V3(x,1.04+.1*Math.cos(x*1.7),0)}),radius:.07,tessellation:12});wg.scaling.z=3;put(wg,acc,0,0,-1.55)}for(const s of [-1,1]){put(MB.CreateCylinder('st',{diameter:.07,height:.55,tessellation:10}),met,s*.4,.78,-1.5);put(box(.05,.2,.26,.8,.8),paint,s*.95,1.06,-1.55)}
- put(MB.CreateTube('rb',{path:spl([[-.55,.3,-.5],[-.5,.85,-.5],[0,1.18,-.5],[.5,.85,-.5],[.55,.3,-.5]],14),radius:.055,tessellation:12}),met,0,0,0);
- put(box(.52,.5,.12,.4,.4),cream,0,.55,-.66);
- /* motor y escapes */
- put(box(.5,.28,.42,.5,.5),met,0,.5,-1.0);for(let k=-1;k<=1;k++)put(MB.CreateCylinder('p',{diameter:.12,height:.16,tessellation:14}),gold,k*.15,.72,-1.0);
- for(const s of [-1,1]){put(MB.CreateCylinder('e',{diameter:.28,height:.8,tessellation:24}),gold,s*.45,.5,-1.5).rotation.x=Math.PI/2;
-  const f=MB.CreateCylinder('fl',{diameterTop:0,diameterBottom:.34,height:1.4,tessellation:16}),fm=mat([1,.55,.1],0,1);fm.alpha=.85;fm.disableLighting=true;put(f,fm,s*.45,.5,-2.55).rotation.x=-Math.PI/2;f.setEnabled(false);o.f.push(f)}
- /* ruedas con taco */
- const lug=MB.CreateSphere('lug',{diameterX:.22,diameterY:.1,diameterZ:.2,segments:8});lug.material=rub;lug.isVisible=false;lug.parent=n;
- for(const sx of [-1,1])for(const sz of [-1,1]){const pv=new B.TransformNode('pv',scene);pv.parent=n;const w=new B.TransformNode('w',scene);w.parent=pv;
-  const t=MB.CreateTorus('t',{diameter:.66,thickness:.44,tessellation:80});t.rotation.z=Math.PI/2;t.material=rub;t.parent=w;
-  for(let k=0;k<18;k++){const a=k/18*6.2832,l=MB.CreateSphere('lg',{diameterX:.22,diameterY:.1,diameterZ:.2,segments:8});l.material=rub;l.parent=w;l.position.set(0,Math.cos(a)*.55,Math.sin(a)*.55);l.rotation.x=-a}
-  const h=MB.CreateCylinder('h',{diameter:.5,height:.1,tessellation:40});h.rotation.z=Math.PI/2;put(h,acc,0,0,0).parent=w;h.position.x=sx*.2;
-  const cp=MB.CreateSphere('c',{diameter:.2,segments:16});put(cp,gold,0,0,0).parent=w;cp.position.x=sx*.26;
-  for(let k=0;k<5;k++){const a=k*1.2566,b=MB.CreateSphere('b',{diameter:.06,segments:8});put(b,met,0,0,0).parent=w;b.position.set(sx*.25,Math.cos(a)*.16,Math.sin(a)*.16)}
-  {const mm=B.Mesh.MergeMeshes(w.getChildMeshes(false),true,true,undefined,false,true);mm.parent=w}pv.position.set(sx*1.14,0,sz*.95);o.w.push(w);if(sz>0)o.fp.push(pv)}
- for(const z of [-.95,.95]){const a=MB.CreateCylinder('ax',{diameter:.1,height:2.3,tessellation:12});a.rotation.z=Math.PI/2;put(a,met,0,0,z)}
- dinoOn(n,P);const d=n.getChildren().find(c=>c.name=='dino');d.scaling.setAll(.8);d.rotation.y=-Math.PI/2;d.position.set(0,.2,-.15);o.dn=d;flag(n);optimize(n);extras(o,P,n);return o}
+
 function extras(o,P,n){
  const bub=MB.CreateSphere('shb',{diameter:4.4,segments:20}),bmt=mat([1,.8,.35],0,.6);bmt.alpha=.28;bmt.disableLighting=true;bub.material=bmt;bub.parent=n;bub.position.y=.9;bub.setEnabled(false);o.shb=bub;
  o.spm=mat([1,1,1],0,1);o.spm.disableLighting=true;o.spm.alpha=.9;
@@ -670,12 +654,12 @@ function build(){
  scene.clearColor=new B.Color4(Lv.fog[0],Lv.fog[1],Lv.fog[2],1);scene.fogMode=B.Scene.FOGMODE_LINEAR;scene.fogColor=new B.Color3(...Lv.fog);scene.fogStart=Lv.fs;scene.fogEnd=Lv.fe;
  const sky=par(MB.CreateSphere('sky',{diameter:2400,segments:24,sideOrientation:B.Mesh.BACKSIDE}));col(sky,(x,y)=>mix(Lv.sky[0],Lv.sky[1],ss(-.05,.9,y/1200)));const sm=new B.StandardMaterial('sk',scene);sm.disableLighting=true;sm.useVertexColors=true;sm.emissiveColor=new B.Color3(1,1,1);sm.fogEnabled=false;sm.backFaceCulling=false;sky.material=sm;sky.infiniteDistance=true;
  for(const [d,a] of [[90,1],[230,.2]]){const m=par(MB.CreateSphere('sun',{diameter:d,segments:20})),q=new B.StandardMaterial('sn',scene);q.disableLighting=true;q.emissiveColor=new B.Color3(1,.96,.82);q.alpha=a;q.fogEnabled=false;m.material=q;m.infiniteDistance=true;m.position.set(260,230,1000)}
- mkTrack();decor();
+ mkTrack();decor();blenderProps();
  /* cajas de ámbar y proyectiles */
  const am=mat([1,.72,.2],.9,.5,48);am.alpha=.82;am.emissiveColor=new B.Color3(.5,.28,.04);
  const orb=par(MB.CreateSphere('orb',{diameter:1.3,segments:20}));orb.material=am;orb.isVisible=false;
  const rg=par(MB.CreateTorus('rg',{diameter:1.7,thickness:.14,tessellation:40}));rg.material=mat([1,.85,.3],.9,.4,64);rg.isVisible=false;
- boxes=[];for(let q=0;q<6;q++){const i=Math.floor((q+.3)*NP/6);for(const l of [-4,0,4]){const o=orb.createInstance('b'),r=rg.createInstance('r');o.parent=r.parent=world;const x=C[i].x+Nr[i].x*l,z=C[i].z+Nr[i].z*l;const y0=HT[i]+1.3;o.position.set(x,y0,z);r.position.set(x,y0,z);boxes.push({o,r,x,z,t:0,y0})}}
+ boxes=[];for(let q=0;q<6;q++){const i=Math.floor((q+.3)*NP/6);for(const l of [-4,0,4]){const o=orb.createInstance('b'),r=rg.createInstance('r');o.parent=r.parent=world;const x=C[i].x+Nr[i].x*l,z=C[i].z+Nr[i].z*l;const y0=HT[i]+1.3;o.position.set(x,y0,z);r.position.set(x,y0,z);boxes.push({o,r,x,z,t:0,y0})}}eggBoxes();
  const bn=[MB.CreateCylinder('bc',{diameter:.22,height:1.1,tessellation:14}),MB.CreateSphere('b1',{diameter:.45,segments:12}),MB.CreateSphere('b2',{diameter:.45,segments:12})];bn[0].rotation.x=Math.PI/2;bn[1].position.z=.55;bn[2].position.z=-.55;bn.forEach(m=>col(m,()=>[.98,.94,.82]));
  srcBone=B.Mesh.MergeMeshes(bn,true);srcBone.material=mat([1,1,1],.4);srcBone.isVisible=false;srcBone.parent=world;
  srcTrap=par(MB.CreateSphere('tr',{diameter:1.6,segments:20}));srcTrap.scaling.y=.45;srcTrap.material=am;srcTrap.isVisible=false;projs=[];
@@ -698,7 +682,7 @@ function tail(k){if((k.tcd||0)>0||k.spin>0||state!='race')return;k.tcd=3;SND.tai
   o.vx=(o.vx+dx/d*14)*.8;o.vz=(o.vz+dz/d*14)*.8;o.spin=.4;o.inv=.9;o.charge=0;o.dr=0;n++;if(o.hum>=0){o.shk=.5;ptoast(o,'¡Coletazo!',700)}}
  if(k.hum>=0&&n)ptoast(k,'¡Coletazo!',600);
  const rm=MB.CreateTorus('tg',{diameter:2.4,thickness:.3,tessellation:32}),rmt=mat([1,.45,.6],0,1);rmt.alpha=.8;rmt.disableLighting=true;rm.material=rmt;rm.parent=world;rm.position.set(k.x,k.gy+.6,k.z);fxm.push({m:rm,mt:rmt,t:0})}
-const DI=k=>Math.max(0,D.findIndex(d=>d.n==k.P.n));function hit(k){if(k.inv>0)return;if(k.hold&&k.item>=0){holdBreak(k);return}if(k.shield>0){k.shield=0;SND.shield(k.hum>=0);if(k.hum>=0)ptoast(k,'¡Escudo!',700);return}k.inv=2.4;SND.hit(k.hum>=0,DI(k));k.amb=Math.floor((k.amb||0)/2);k.spin=1.1;k.vx*=.35;k.vz*=.35;k.charge=0;k.dr=0;if(k.hum>=0)ptoast(k,'¡Ay!',700)}
+const WT={'Atacamatitan':1.5,'Arackar licanantay':1.2,'Stegouros elengassen':1.15,'Gonkoken nanoi':1.05,'Chilesaurus':.8},KW=k=>WT[k.P.n]||1,DF=()=>S.set.diff==null?1:S.set.diff;const DI=k=>Math.max(0,D.findIndex(d=>d.n==k.P.n));function hit(k){if(k.inv>0)return;if(k.hold&&k.item>=0){holdBreak(k);return}if(k.shield>0){k.shield=0;SND.shield(k.hum>=0);if(k.hum>=0)ptoast(k,'¡Escudo!',700);return}k.inv=2.4;SND.hit(k.hum>=0,DI(k));k.amb=Math.floor((k.amb||0)/2);k.spin=1.1;k.vx*=.35;k.vz*=.35;k.charge=0;k.dr=0;if(k.hum>=0)ptoast(k,'¡Ay!',700)}
 function drive(k,dt,st,dr){
  if(k.sl){k.vx-=Math.sin(k.psi)*k.sl*8*dt;k.vz-=Math.cos(k.psi)*k.sl*8*dt}
  const T=k.P.stats,vmx=(30+T.v*2.4)*(1+k.amb*.012)*(k.dg?1.06:1)*(k.boost>0?1.35:1),road=Math.abs(k.lat)<7.9;
@@ -721,9 +705,14 @@ function drive(k,dt,st,dr){
  if(Math.abs(k.lat)>8.4){const sg2=Math.sign(k.lat),e=Math.abs(k.lat)-8.4,vn=k.vx*Nr[i].x*sg2+k.vz*Nr[i].z*sg2;k.x-=Nr[i].x*sg2*e;k.z-=Nr[i].z*sg2*e;if(vn>0){k.vx-=Nr[i].x*sg2*vn*1.2;k.vz-=Nr[i].z*sg2*vn*1.2;k.vx*=1-Math.min(.2,vn*.01);k.vz*=1-Math.min(.2,vn*.01)}k.psi+=ang(Math.atan2(Tg[i].x,Tg[i].z)-k.psi)*Math.min(1,dt*2.5)}
  if(k.pi>NP*.75&&i<NP*.25)k.lap++;else if(k.pi<NP*.25&&i>NP*.75)k.lap--;k.pi=i;k.pr=k.lap*NP+i;
  for(const p of pads)if(Math.abs(p.position.x-k.x)<3&&Math.abs(p.position.z-k.z)<4)k.boost=Math.max(k.boost,1.2)}
+function aiItem(k,dt){if(k.item<0)return;k.itT-=dt;if(k.itT>1.2)return;const t=k.item,f0=Math.sin(k.psi),f1=Math.cos(k.psi);let ah=0,bh=0,nr=0;
+ for(const o of K){if(o===k)continue;const dx=o.x-k.x,dz=o.z-k.z,fw=dx*f0+dz*f1,sd=Math.abs(dx*f1-dz*f0);if(fw>4&&fw<38&&sd<4)ah=1;if(fw<-4&&fw>-20&&sd<5)bh=1;if(Math.hypot(dx,dz)<14)nr=1}
+ const late=k.itT<-3;let u=false;
+ if(t==1||t==5)u=ah||late;else if(t==2)u=bh||late;else if(t==3)u=late||projs.some(o=>o.own!==k&&Math.hypot((o.x||0)-k.x,(o.z||0)-k.z)<18);else if(t==6)u=nr||late;else u=k.itT<=0;
+ if(u)useItem(k)}
 function aiDrive(k,dt){const j=(k.idx+10)%NP,tx=C[j].x+Nr[j].x*k.ln,tz=C[j].z+Nr[j].z*k.ln,a=ang(Math.atan2(tx-k.x,tz-k.z)-k.psi);
- k.k=clamp(.9+(K[0].pr-k.pr)*.0008,.86,1.05);drive(k,dt,clamp((a+(k.splat>0?Math.sin(tAcc*8+k.x)*.5:0))*2.4,-1,1),Math.abs(a)>.5&&k.spd>20);
- if(k.item>=0&&(k.itT-=dt)<0)useItem(k);if((k.tcd||0)<=0&&state=='race'){for(const o of K){if(o===k)continue;if(Math.hypot(o.x-k.x,o.z-k.z)<5&&Math.random()<dt*.8){tail(k);break}}}}
+ k.k=clamp(.9+(K[0].pr-k.pr)*.0008,.86,1.05)*[.94,1,1.04][DF()];drive(k,dt,clamp((a+(k.splat>0?Math.sin(tAcc*8+k.x)*.5:0))*2.4,-1,1),Math.abs(a)>.5&&k.spd>20);
+ aiItem(k,dt);if((k.tcd||0)<=0&&state=='race'){for(const o of K){if(o===k)continue;if(Math.hypot(o.x-k.x,o.z-k.z)<5&&Math.random()<dt*.8){tail(k);break}}}}
 function giveItem(k){if(k.item>=0)return;const r=rank().indexOf(K.indexOf(k)),w=r>2?[3,2,2,1,2,2,3]:[1,3,3,2,0,3,1];let t=Math.random()*w.reduce((a,b)=>a+b),i=0;while(t>w[i]&&i<6){t-=w[i];i++}k.item=i;if(k.hum>=0)SND.item();k.itT=2+Math.random()*3;if(k.hum>=0){k.rollT=.8;let n=0;const id=nH==1?'#it':'#m'+k.hum+'it',iv=setInterval(()=>{n++;const e=$(id);if(e)e.textContent=ITEMS[Math.floor(Math.random()*7)];if(n>=8){clearInterval(iv);if(e)e.textContent=ITEMS[i];ptoast(k,INAME[i],700)}},100)}}
 function useItem(k){if(k.item<0||k.rollT>0)return;const t=k.item;k.item=-1;k.hold=0;k.cel=1.3;SND.use(t,k.hum>=0,DI(k));if(k.hum>=0){const e=$(nH==1?'#it':'#m'+k.hum+'it');if(e)e.textContent=''}
  if(t==0)k.boost=Math.max(k.boost,k.amb>=10?3.4:2.2);else if(t==3){k.shield=k.amb>=10?10:7}
@@ -742,8 +731,8 @@ function raceCam(c,p,dt){const gy=p.gy||0,ar=engine.getRenderWidth()*(c.vw||1)/(
 function setViews(n){if(n<=1){cams[0].viewport=new B.Viewport(0,0,1,1);cams[0].vw=cams[0].vh=1;scene.activeCameras=[];scene.activeCamera=cams[0];return}
  const V=n==2?[[0,0,.5,1],[.5,0,.5,1]]:[[0,.5,.5,.5],[.5,.5,.5,.5],[0,0,.5,.5],[.5,0,.5,.5]];for(let i=0;i<n;i++){const v=V[i];cams[i].viewport=new B.Viewport(v[0],v[1],v[2],v[3]);cams[i].vw=v[2];cams[i].vh=v[3]}scene.activeCameras=cams.slice(0,n)}
 function panels(){for(const q in E)if(q.startsWith('#m'))delete E[q];const V=nH==2?[[0,0,.5,1],[.5,0,.5,1]]:[[0,.5,.5,.5],[.5,.5,.5,.5],[0,0,.5,.5],[.5,0,.5,.5]],svg=$('#splat').innerHTML;
- $('#mh').innerHTML=Array.from({length:nH},(_,i)=>{const v=V[i];return `<div class=mp style="left:${v[0]*100}%;top:${(1-v[1]-v[3])*100}%;width:${v[2]*100}%;height:${v[3]*100}%"><div class=mtag>J${i+1}</div><div class=mpos id=m${i}pos>1º</div><div class=mlap id=m${i}lap>1/3</div><div class=mamb id=m${i}amb>🟠 0</div><div class=mit id=m${i}it></div><div class=mnit><i id=m${i}nit></i></div><div class=mw id=m${i}w>☄️ ¡METEORO!</div><div class=mt id=m${i}t></div><div class=msplat id=m${i}s>${svg}</div></div>`}).join('')}
-function mhud(){const r=rank();for(let i=0;i<nH;i++){const k=K[i],tier=k.charge>3?3:k.charge>1.8?2:k.charge>.9?1:0;tx('#m'+i+'pos',ORD[r.indexOf(i)]);tx('#m'+i+'lap',clamp(k.lap+1,1,3)+'/3');tx('#m'+i+'amb','🟠 '+k.amb);st('#m'+i+'w','display',projs.some(o=>o.t==4&&o.tgt===k)?'block':'none');st('#m'+i+'nit','width',Math.round(clamp(k.dr?k.charge/3:0,0,1)*100)+'%');st('#m'+i+'nit','background',['#fff3b0','#3aa0ff','#ff8a1f','#c24dff'][tier])}}
+ $('#mh').innerHTML=Array.from({length:nH},(_,i)=>{const v=V[i];return `<div class=mp style="left:${v[0]*100}%;top:${(1-v[1]-v[3])*100}%;width:${v[2]*100}%;height:${v[3]*100}%"><div class=mtag>J${i+1}</div><div class=mpos id=m${i}pos>1º</div><div class=mlap id=m${i}lap>1/3</div><div class=mamb id=m${i}amb>0</div><div class=mit id=m${i}it></div><div class=mnit><i id=m${i}nit></i></div><div class=mw id=m${i}w>☄️ ¡METEORO!</div><div class=mt id=m${i}t></div><div class=msplat id=m${i}s>${svg}</div></div>`}).join('')}
+function mhud(){const r=rank();for(let i=0;i<nH;i++){const k=K[i],tier=k.charge>3?3:k.charge>1.8?2:k.charge>.9?1:0;tx('#m'+i+'pos',ORD[r.indexOf(i)]);tx('#m'+i+'lap',clamp(k.lap+1,1,3)+'/3');tx('#m'+i+'amb',k.amb);st('#m'+i+'w','display',projs.some(o=>o.t==4&&o.tgt===k)?'block':'none');st('#m'+i+'nit','width',Math.round(clamp(k.dr?k.charge/3:0,0,1)*100)+'%');st('#m'+i+'nit','background',['#fff3b0','#3aa0ff','#ff8a1f','#c24dff'][tier])}}
 function pollPads(){if(!navigator.getGamepads)return;const g=navigator.getGamepads();for(let i=0;i<4;i++){const p=g[i],q=PI[i];if(!p||!q)continue;const x=p.axes[0]||0,b=n=>p.buttons[n]&&p.buttons[n].pressed;q.ax=Math.abs(x)>.15?x:0;q.gd=b(0)||b(7)||b(5);q.gi=b(2)||b(1)||b(6);q.gt=b(3)||b(4)}}
 function respawn(k){const i=k.idx,tx=Tg[i].x,tz=Tg[i].z;k.x=C[i].x;k.z=C[i].z;k.psi=Math.atan2(tx,tz);k.vx=tx*8;k.vz=tz*8;k.spd=8;k.spin=0;k.boost=0;k.charge=0;k.dr=0;k.hy=k.hv=0;k.ramp=null;k.shield=Math.max(k.shield,2.5);k.stk=0;if(k.hum>=0)ptoast(k,'¡Reaparece!',800)}
 function rank(){if(rkF===frameN)return rkV;rkF=frameN;rkV=K.map((k,i)=>i).sort((a,b)=>K[b].pr-K[a].pr);return rkV}
@@ -769,7 +758,7 @@ function step(dt){
  else if(state=='over'){const f=Math.pow(.04,dt);K.forEach(k=>{k.vx*=f;k.vz*=f;k.x+=k.vx*dt;k.z+=k.vz*dt;k.spd=Math.hypot(k.vx,k.vz);k.boost=0;k.dr=0;k.charge=0})}
  else if(state=='title'){for(let u=0;u<SUB;u++)K.forEach(k=>{aiDrive(k,h);k.boost=Math.max(k.boost,k===p?.4:0)});p.k=1.05}
  if(race||state=='over'){if(race)rt+=dt;
-  for(let a=0;a<K.length;a++)for(let b=a+1;b<K.length;b++){const A=K[a],Q=K[b],dx=Q.x-A.x,dz=Q.z-A.z,d=Math.hypot(dx,dz);if(d<2.6&&d>.001){const q=(2.6-d)/2,nx=dx/d,nz2=dz/d;A.x-=nx*q;A.z-=nz2*q;Q.x+=nx*q;Q.z+=nz2*q;const r=(A.spd+Q.spd)/2;A.vx*=.97;A.vz*=.97;Q.vx*=.97;Q.vz*=.97}}
+  for(let a=0;a<K.length;a++)for(let b=a+1;b<K.length;b++){const A=K[a],Q=K[b],dx=Q.x-A.x,dz=Q.z-A.z,d=Math.hypot(dx,dz);if(d<2.6&&d>.001){const q=(2.6-d)/2,nx=dx/d,nz2=dz/d,ma=KW(A),mb=KW(Q),ti=ma+mb,ka=2*mb/ti,kb=2*ma/ti;A.x-=nx*q*ka;A.z-=nz2*q*ka;Q.x+=nx*q*kb;Q.z+=nz2*q*kb;const fa=clamp(1-.03*mb/ma,.92,.99),fb=clamp(1-.03*ma/mb,.92,.99);A.vx=A.vx*fa-nx*1.5*mb/ti;A.vz=A.vz*fa-nz2*1.5*mb/ti;Q.vx=Q.vx*fb+nx*1.5*ma/ti;Q.vz=Q.vz*fb+nz2*1.5*ma/ti}}
   for(const a of ambers)if(a.on)for(const k of K)if(Math.abs(k.x-a.x)<1.7&&Math.abs(k.z-a.z)<1.7){a.on=0;a.m.setEnabled(false);k.amb=Math.min(10,k.amb+1);if(k.hum>=0)SND.amber(k.amb);if(k.hum>=0&&k.amb==10)ptoast(k,'¡Ámbar al máximo!',900);break}
   for(const k of K){let dg=0;const fx=Math.sin(k.psi),fz=Math.cos(k.psi);for(const L2 of K){if(L2===k)continue;const dx=L2.x-k.x,dz=L2.z-k.z,al=dx*fx+dz*fz,la=Math.abs(dx*fz-dz*fx);if(al>3&&al<20&&la<2.4&&L2.spd>k.spd*.6){dg=1;break}}
    k.draft=dg?k.draft+dt:Math.max(0,k.draft-dt*2);const was=k.dg;k.dg=k.draft>.8&&k.spd>15;if(k.hum>=0&&k.dg&&!was)ptoast(k,'¡Estela!',600);
@@ -781,7 +770,7 @@ function step(dt){
    for(const k of K)if(!gone&&Math.hypot(k.x-o.x,k.z-o.z)<1.8&&!(k.inv>0)&&(k!==o.own||o.life<20&&o.t==2||(o.t==1||o.t==5)&&o.life<3.2)){(o.t==5?hitEgg(k):hit(k));gone=true}
    if(gone){o.m.dispose();projs.splice(i,1)}}
   if(race){for(let i=0;i<nH;i++){const k=K[i];if(!k.fin&&k.lap>=3){k.fin=1;if(nH>1)ptoast(k,'¡META! '+ORD[rank().indexOf(i)],2200)}}if(K.slice(0,nH).every(k=>k.fin))endRace()}
-  const r=rank(),myr=r.indexOf(0);if(nH==1&&lastRk>=0&&myr!=lastRk&&rt>4)toast(myr<lastRk?'¡Subes a '+ORD[myr]+'!':'Bajas a '+ORD[myr],800);lastRk=myr;if(nH==1){if(p.lap==2&&lastLap!=2)toast('¡ÚLTIMA VUELTA!',1500);else if(p.lap==1&&lastLap!=1)toast('VUELTA 2',1100)}if(nH==1&&lastLap>=0&&p.lap>lastLap)SND.lap(p.lap==2);lastLap=p.lap;tx('#amb','🟠 '+p.amb+'/10');st('#tl','opacity',p.tcd>0?'.4':'1');st('#warn','display',projs.some(o=>o.t==4&&o.tgt===p)?'block':'none');tx('#lp',clamp(p.lap+1,1,3)+'/3 · '+fmt(rt));tx('#ps',ORD[r.indexOf(0)]);if(nH>1)mhud();
+  const r=rank(),myr=r.indexOf(0);if(nH==1&&lastRk>=0&&myr!=lastRk&&rt>4)toast(myr<lastRk?'¡Subes a '+ORD[myr]+'!':'Bajas a '+ORD[myr],800);lastRk=myr;if(nH==1){if(p.lap==2&&lastLap!=2)toast('¡ÚLTIMA VUELTA!',1500);else if(p.lap==1&&lastLap!=1)toast('VUELTA 2',1100)}if(nH==1&&lastLap>=0&&p.lap>lastLap)SND.lap(p.lap==2);lastLap=p.lap;tx('#amb',p.amb+'/10');st('#tl','opacity',p.tcd>0?'.4':'1');st('#warn','display',projs.some(o=>o.t==4&&o.tgt===p)?'block':'none');tx('#lp',clamp(p.lap+1,1,3)+'/3 · '+fmt(rt));tx('#ps',ORD[r.indexOf(0)]);if(nH>1)mhud();
   const tr=p.dr?p.charge/3:0,tier=p.charge>3?3:p.charge>1.8?2:p.charge>.9?1:0;st('#nit i','width',Math.round(clamp(tr,0,1)*100)+'%');st('#nit i','background',['#fff3b0','#3aa0ff','#ff8a1f','#c24dff'][tier]);
   K.forEach((k,j)=>{const on=race&&j==r[0];if(k._cm!==on){k._cm=on;k.cm.setEnabled(on)}})}
  const lead=rank()[0];
@@ -824,7 +813,7 @@ const stat=(l,v)=>`<div class=st><span>${l}</span><i><b style="width:${v*20}%"><
 function screen(){const p=$('#menu');$('#over').style.display='none';$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='none';setViews(1);if(!pipe)mkPipe();if(nH==1&&S.set.q>1&&dres>=.8)dl.shadowEnabled=true;
  if(state=='title'){$('#title').style.display='flex';p.style.display='none';return}$('#title').style.display='none';
  if(state=='set'){const o3=(k,ls)=>ls.map((l,i)=>`<button class="b ${S.set[k]==i?'on':''}" data-a=set data-k=${k} data-i=${i}>${l}</button>`).join('');
-  p.innerHTML=`<div class="screen-head"><div><p class="eyebrow">Personaliza la aventura</p><h1>Ajustes</h1></div></div><div class=row><span style="flex:1">Calidad gráfica</span>${o3('q',['Baja','Media','Alta'])}</div><div class=row><span style="flex:1">Polvo y efectos</span>${o3('fx',['No','Sí'])}</div><div class=row><span style="flex:1">Ayuda de dirección</span>${o3('assist',['No','Sí'])}</div><div class=row><span style="flex:1">Girar inclinando el teléfono</span>${o3('tilt',['No','Sí'])}</div><div class=row><span style="flex:1">Invertir inclinación</span>${o3('tinv',['No','Sí'])}</div><div class=small>${S.set.tilt?(tiltOK?'✔ Sensor detectado. Se calibra al final de la cuenta atrás: sostén el teléfono como quieras jugar.':'Aún sin datos del sensor: mueve el teléfono. Si no responde, abre el juego en el navegador.'):''}</div><div class=small>Sonido: próximamente.</div><div class="row screen-footer"><button class=b data-a=reset>Borrar progreso</button><button class="b pri" data-a=back2>Listo</button></div>`;p.style.display='block';return}
+  p.innerHTML=`<div class="screen-head"><div><p class="eyebrow">Personaliza la aventura</p><h1>Ajustes</h1></div></div><div class=row><span style="flex:1">Calidad gráfica</span>${o3('q',['Baja','Media','Alta'])}</div><div class=row><span style="flex:1">Polvo y efectos</span>${o3('fx',['No','Sí'])}</div><div class=row><span style="flex:1">Dificultad de los rivales</span>${[0,1,2].map(i=>`<button class="b ${DF()==i?'on':''}" data-a=set data-k=diff data-i=${i}>${['Fácil','Normal','Difícil'][i]}</button>`).join('')}</div><div class=row><span style="flex:1">Ayuda de dirección</span>${o3('assist',['No','Sí'])}</div><div class=row><span style="flex:1">Girar inclinando el teléfono</span>${o3('tilt',['No','Sí'])}</div><div class=row><span style="flex:1">Invertir inclinación</span>${o3('tinv',['No','Sí'])}</div><div class=small>${S.set.tilt?(tiltOK?'✔ Sensor detectado. Se calibra al final de la cuenta atrás: sostén el teléfono como quieras jugar.':'Aún sin datos del sensor: mueve el teléfono. Si no responde, abre el juego en el navegador.'):''}</div><div class=small>Sonido: próximamente.</div><div class="row screen-footer"><button class=b data-a=reset>Borrar progreso</button><button class="b pri" data-a=back2>Listo</button></div>`;p.style.display='block';return}
  if(state=='pick'){const d=D[S.dino],own=S.own[S.dino];
   p.innerHTML=`<div class="screen-head"><div><p class="eyebrow">Elige a tu piloto</p><h1>¡Tu dino, tu estilo!</h1><p class="screen-subtitle">Cada dinosaurio tiene habilidades diferentes.</p></div><span class=chip>🟠 ${S.coins}</span></div>
   <div class=flow-steps><span class=active>1 · Piloto</span><i></i><span>2 · Pista</span></div>
@@ -891,5 +880,7 @@ engine.runRenderLoop(()=>{const dm=engine.getDeltaTime();step(paused?0:Math.min(
  if(ft.length>60){const av=ft.reduce((x,y)=>x+y)/ft.length;ft=[];if(av>27&&(dres>.55||dl.shadowEnabled)){if(dl.shadowEnabled&&dres<.8)dl.shadowEnabled=false;else dres=Math.max(.55,dres*.88);applyScale()}else if(av<17&&dres<1){dres=Math.min(1,dres*1.06);applyScale()}}});
 }
 
-</script><script>(function(){var i=new Image();i.onload=function(){document.documentElement.classList.add('stone')};i.src='assets/ui/boton-piedra.png'})()</script>
+</script><script>(function(){function t(f,c,cb){var i=new Image();i.onload=function(){document.documentElement.classList.add(c);if(cb)cb()};i.src='assets/ui/'+f}
+t('boton-piedra.png','stone');t('ambar.png','amberimg');t('marco-fosil.png','fossil');
+t('amonite.png','amon-ok',function(){var l=document.getElementById('load');if(l&&l.style.display!='none'){var m=document.createElement('img');m.src='assets/ui/amonite.png';m.className='amon';l.insertBefore(m,l.firstChild)}})})()</script>
 <script>(function(){var b=document.getElementById('snd');function u(){b.textContent=SND.muted()?'🔇':'🔊'}u();b.addEventListener('click',function(){SND.unlock();SND.mute();u()});addEventListener('keydown',function(e){if(e.key=='m'||e.key=='M'){SND.mute();u()}});setInterval(function(){var h=document.getElementById('hud'),r=h&&h.style.display=='block';b.style.display=r?'none':'block'},500)})()</script></body></html>

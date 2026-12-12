@@ -1,0 +1,16 @@
+"""Moneda de ámbar con un insecto fósil dentro. Salida: assets/ui/ambar.png"""
+import sys, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib import *
+sc = reset()
+amb = mat('ambar', (1, .6, .08), .12, 0, (1, .45, .02), .8, trans=.5)
+rim = mat('borde', (.55, .38, .22), .7, bump=.5, noise=8)
+bone = mat('hueso', (.98, .93, .8), .5)
+dark = mat('insecto', (.22, .1, .04), .5)
+d = cyl((0, 0, 0), 1, .34, amb, (math.radians(90), 0, 0), 48)
+bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=.14, location=(0, 0, 0), rotation=(math.radians(90), 0, 0), major_segments=48, minor_segments=16)
+t = bpy.context.object; t.data.materials.append(rim); smooth(t)
+sphere((.05, -.02, -.05), (.2, .06, .09), dark)
+for sx in (-1, 1): sphere((.05 + sx*.05, -.02, .08), (.05, .02, .16), bone, rot=(0, 0, math.radians(sx*25)))
+for sx, sz in ((-.6, .55), (.62, .5), (-.5, -.6), (.58, -.58)): sphere((sx, -.18, sz), (.1, .1, .1), bone)
+cam_front(sc, 2.7); lights(sc)
+render(sc, os.path.join(outdir('assets', 'ui'), 'ambar.png'), 256, 256, 48)
