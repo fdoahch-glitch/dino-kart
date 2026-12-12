@@ -9,7 +9,7 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 - **Web local:** servidor Express opcional para ejecutar el juego en navegador.
 - El juego está diseñado para jugarse en horizontal; Android bloquea la orientación en paisaje y la interfaz avisa si un dispositivo móvil está en vertical.
 
-El motor principal está en [index.html](index.html). El prototipo anterior se conserva en [index-old.html](index-old.html).
+El motor principal está en [index.html](index.html).
 
 ## Mundos y dinosaurios
 

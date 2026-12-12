@@ -1,7 +1,7 @@
 {
-  "name": "boom-karts-server",
+  "name": "dino-kart-server",
   "version": "1.0.0",
-  "description": "Servidor multijugador para Boom Karts Clone",
+  "description": "Servidor local y multijugador de Dino Kart Chile",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

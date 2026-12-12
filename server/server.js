@@ -1,4 +1,4 @@
-// Server - Servidor multijugador Node.js con Socket.IO
+// Servidor local de Dino Kart Chile (juego en navegador + multijugador Socket.IO)
 const express = require("express");
 const http = require("http");
 const socketIO = require("socket.io");
@@ -8,9 +8,11 @@ const helmet = require("helmet");
 
 const app = express();
 const server = http.createServer(app);
+// Por defecto solo mismo origen; para otro origen: ALLOWED_ORIGIN=https://mi-sitio
+const allowedOrigin = process.env.ALLOWED_ORIGIN || false;
 const io = socketIO(server, {
   cors: {
-    origin: "*",
+    origin: allowedOrigin,
     methods: ["GET", "POST"],
   },
 });
@@ -20,13 +22,16 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'"],
       styleSrc: ["'self'", "'unsafe-inline'"],
-      imgSrc: ["'self'", "data:"],
+      imgSrc: ["'self'", "data:", "blob:"],
+      mediaSrc: ["'self'", "data:", "blob:"],
+      workerSrc: ["'self'", "blob:"],
+      connectSrc: ["'self'", "data:", "blob:", "ws:", "wss:", "https://api.github.com"],
     },
   },
 }));
-app.use(cors());
+app.use(cors({ origin: allowedOrigin }));
 app.use(express.json());
 
 // Almacenamiento en memoria de salas y jugadores
@@ -47,8 +52,10 @@ app.get("/", (req, res) => {
   res.sendFile("index.html", { root: clientRoot });
 });
 
-// Archivos públicos: librerías Babylon, src y assets
-app.use(express.static(clientRoot));
+// Solo se publican las carpetas del juego (no package.json, server/, android/, etc.)
+for (const dir of ["babylon_libs", "assets"]) {
+  app.use("/" + dir, express.static(path.join(clientRoot, dir)));
+}
 
 // Manejo de conexiones Socket.IO
 io.on("connection", (socket) => {
