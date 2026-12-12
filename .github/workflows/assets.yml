@@ -1,21 +1,20 @@
 name: Assets 3D
-# Ejecuta un script de Blender sin ventana, optimiza el GLB y lo deja en una rama para revisar.
+# Blender sin ventana en GitHub. Se dispara solo al subir scripts a art/blender/ (o a mano).
+# Ejecuta cada script, optimiza los GLB y guarda los resultados en el repositorio.
 on:
+  push:
+    branches: [main]
+    paths: ['art/blender/**']
   workflow_dispatch:
-    inputs:
-      script:
-        description: "Script en art/blender/ (por ejemplo kart_base.py)"
-        required: true
-      branch:
-        description: "Rama donde dejar los modelos"
-        required: true
-        default: assets-auto
 permissions:
   contents: write
+concurrency:
+  group: assets-3d
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,11 +25,14 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y blender
           npm install -g @gltf-transform/cli
-      - name: Ejecutar script de Blender
+      - name: Ejecutar scripts de Blender
         run: |
-          test -f "art/blender/${{ inputs.script }}"
           mkdir -p assets/models/raw assets/models/preview assets/ui
-          blender -b -P "art/blender/${{ inputs.script }}"
+          for f in art/blender/*.py; do
+            case "$(basename "$f")" in _*) continue;; esac
+            echo "== $f"
+            blender -b --python-exit-code 1 -P "$f"
+          done
       - name: Optimizar GLB
         run: |
           shopt -s nullglob
@@ -44,11 +46,13 @@ jobs:
             assets/models/*.glb
             assets/models/preview/*.png
             assets/ui/*.png
-      - name: Guardar en la rama
+          if-no-files-found: warn
+      - name: Guardar resultados en el repositorio
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git checkout -B "${{ inputs.branch }}"
           git add assets/models assets/ui
-          git commit -m "Modelos 3D generados: ${{ inputs.script }}" || echo "Sin cambios"
-          git push -f origin "${{ inputs.branch }}"
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Assets 3D generados con Blender [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main

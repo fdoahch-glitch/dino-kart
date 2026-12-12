@@ -13,6 +13,7 @@ Juego de karts con dinosaurios para niños, en Babylon.js (un solo `index.html`,
 ## Cómo trabajar
 - Cambios en rama aparte y Pull Request; nunca empujar directo a `main`.
 - Blender corre SOLO en GitHub (workflow "Assets 3D"), nunca localmente. Scripts en `art/blender/*.py` (`blender -b -P`); exportar GLB a `assets/models/raw/` y una imagen de vista previa a `assets/models/preview/` (Cycles en CPU, 32 muestras, 640 px; no usar Eevee). El workflow optimiza los GLB a `assets/models/` y sube las previsualizaciones como artefacto para revisarlas desde el celular.
+- Al subir un script a `art/blender/` el workflow corre solo y guarda los resultados en `main`. Las imágenes de interfaz se activan en el juego con la clase CSS `stone` (se aplica sola si el PNG existe).
 - Interfaz: renders PNG (botones de piedra, marcos de fósil, iconos) a `assets/ui/`.
 - Mantener bajo el peso: modelos de pocos polígonos, texturas pequeñas (webp). Debe correr fluido en un celular Vivo.
 - Probar con Playwright (carrera completa sin errores en consola) antes de pedir revisión. No inventar resultados: decir qué no se pudo comprobar.

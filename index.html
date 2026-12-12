@@ -191,6 +191,8 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
  #pad{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
  .pb{width:78px;height:78px}.pb#dr{width:96px;height:96px}
 }
+.stone .pri{border:0!important;border-radius:0!important;background:url(assets/ui/boton-piedra.png) center/100% 100% no-repeat!important;box-shadow:none!important;text-shadow:0 2px 0 rgba(70,30,5,.6);filter:drop-shadow(0 6px 4px rgba(0,0,0,.28))}
+.stone #playbtn{border:0!important;border-radius:0!important;background:url(assets/ui/boton-piedra-verde.png) center/100% 100% no-repeat!important;box-shadow:none!important;padding-top:18px!important;padding-bottom:22px!important;text-shadow:0 3px 0 rgba(10,60,20,.6);filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}
 </style></head><body>
 <div id="load">Cargando el mundo prehistórico…</div>
 <div id="rotate"><div><span>↻</span><b>Gira tu teléfono</b>Dino Kart Chile se juega en horizontal.</div></div>
@@ -786,4 +788,5 @@ engine.runRenderLoop(()=>{const dm=engine.getDeltaTime();step(paused?0:Math.min(
  if(ft.length>60){const av=ft.reduce((x,y)=>x+y)/ft.length;ft=[];if(av>27&&(dres>.55||dl.shadowEnabled)){if(dl.shadowEnabled&&dres<.8)dl.shadowEnabled=false;else dres=Math.max(.55,dres*.88);applyScale()}else if(av<17&&dres<1){dres=Math.min(1,dres*1.06);applyScale()}}});
 }
 
-</script></body></html>
+</script><script>(function(){var i=new Image();i.onload=function(){document.documentElement.classList.add('stone')};i.src='assets/ui/boton-piedra.png'})()</script>
+</body></html>
