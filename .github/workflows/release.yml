@@ -60,6 +60,11 @@ jobs:
   build-android:
     needs: prepare
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -71,21 +76,32 @@ jobs:
           distribution: temurin
           java-version: "21"
       - run: npm ci
+      - name: Require Android signing secrets
+        shell: bash
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Configure the $name repository secret before publishing Android updates."
+              exit 1
+            fi
+          done
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/dino-kart-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/dino-kart-release.jks" >> "$GITHUB_ENV"
       - run: npm run android:sync
-      - name: Build APK
+      - name: Build signed APK
         shell: bash
         run: |
           chmod +x android/gradlew
-          ./android/gradlew -p android assembleDebug \
+          ./android/gradlew -p android assembleRelease \
             -PreleaseVersionCode="${{ needs.prepare.outputs.version_code }}" \
             -PreleaseVersionName="${{ needs.prepare.outputs.version }}"
       - name: Name APK for release
         shell: bash
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/Dino-Kart-Chile.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/apk/release/Dino-Kart-Chile.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: android/app/build/outputs/apk/debug/Dino-Kart-Chile.apk
+          path: android/app/build/outputs/apk/release/Dino-Kart-Chile.apk
           if-no-files-found: error
 
   publish-release:
