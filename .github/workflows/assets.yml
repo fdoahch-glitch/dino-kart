@@ -23,7 +23,7 @@ jobs:
       - name: Instalar Blender y gltf-transform
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
           npm install -g @gltf-transform/cli
       - name: Ejecutar scripts de Blender
         run: |
