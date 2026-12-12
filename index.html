@@ -251,7 +251,7 @@ function music(name,loop,onend){
  if(!name)return;
  var f=function(n){var a=new Audio('assets/audio/'+n+'.mp3');a.loop=loop!==false;a.volume=0;return a};
  var a=f(name),tried=0;
- a.onerror=function(){if(tried++)return;var alt=/^carrera/.test(name)?'carrera':name=='seleccion'?'menu':name=='derrota'?'final':null;if(!alt||au!==a)return;var b=f(alt);b.onerror=function(){};au=b;if(onend)b.onended=onend;b.play().catch(function(){});setVol()};
+ a.onerror=function(){if(tried++)return;var alt=/^carrera/.test(name)?'carrera_atacama':name=='seleccion'?'menu':name=='derrota'?'final':null;if(!alt||au!==a)return;var b=f(alt);b.onerror=function(){};au=b;if(onend)b.onended=onend;b.play().catch(function(){});setVol()};
  if(onend)a.onended=onend;
  au=a;a.play().catch(function(){});
  var iv2=setInterval(function(){if(au!==a){clearInterval(iv2);return}if(a.volume>=vol*duck-.02){clearInterval(iv2)}else{a.volume=Math.min(1,a.volume+.06)}setVol();},80);
