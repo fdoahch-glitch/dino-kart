@@ -26,7 +26,9 @@ cd server
 npm start
 ```
 
-Abre `http://localhost:8080`. Babylon.js y los recursos del juego se cargan desde archivos locales.
+Abre `http://localhost:8080`. Babylon.js y los recursos del juego se cargan desde archivos locales. El servidor solo publica `index.html`, `babylon_libs` y `assets`.
+
+El servidor incluye salas Socket.IO para multijugador, pero el juego todavía no las usa: hoy se juega en solitario contra dinosaurios controlados por la IA.
 
 ## Compilar Android
 
