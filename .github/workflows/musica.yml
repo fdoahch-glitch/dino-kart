@@ -40,13 +40,13 @@ jobs:
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           cd /tmp/ace
-          uv run python "$GITHUB_WORKSPACE/art/music/generar_musica.py"
+          uv run python "$GITHUB_WORKSPACE/art/music/generar_musica.py" carrera_atacama carrera_aysen carrera_volcan carrera_toqui carrera_hornitos carrera_magallanes seleccion derrota
       - name: Convertir a mp3
         run: |
           mkdir -p assets/audio
           for f in assets/audio/raw/*.wav; do
             n=$(basename "$f" .wav)
-            ffmpeg -y -i "$f" -ac 2 -b:a 128k "assets/audio/$n.mp3"
+            ffmpeg -y -i "$f" -ac 2 -af "highpass=f=35,lowpass=f=14500,acompressor=threshold=-20dB:ratio=2:attack=20:release=250,asoftclip=type=tanh:threshold=0.9,loudnorm=I=-16:TP=-1.5:LRA=9" -b:a 160k "assets/audio/$n.mp3"
           done
           ls -la assets/audio
       - uses: actions/upload-artifact@v4

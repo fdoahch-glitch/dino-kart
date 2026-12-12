@@ -13,20 +13,34 @@ os.makedirs(OUT, exist_ok=True)
 
 BASE = ("instrumental, no vocals, family friendly kids video game music, "
         "prehistoric jungle meets modern racing, ancient and present together, ")
+ANDES = "ancient and modern together, "
+def carrera(sabor, bpm, semilla):
+    return dict(caption=BASE + "fast energetic kart race theme, " + sabor + ", driving tribal drums, punchy bass, "
+                "catchy hook, exciting, loopable", bpm=bpm, duration=60, seed=semilla)
 PISTAS = {
     "menu": dict(
         caption=BASE + "playful warm adventure theme, wooden marimba, bamboo flute, soft tribal hand drums, "
         "log drum, rainforest birds and insects, gentle groove, catchy memorable melody, loopable",
         bpm=100, duration=45),
-    "carrera": dict(
-        caption=BASE + "high energy fast kart race, driving djembe and taiko drums, bone flutes, "
-        "punchy synth bass, energetic tribal percussion with modern electronic beat, speed, excitement, "
-        "catchy hook, loopable",
-        bpm=150, duration=60),
     "final": dict(
         caption=BASE + "short triumphant victory fanfare, celebratory tribal drums, brass horns, "
         "bone flute melody, joyful finish line celebration, ends with a big final hit",
         bpm=120, duration=12),
+    # una canción por mundo
+    "carrera_atacama": carrera("dry desert wind, Andean quena and pan flute, charango plucks, red dunes and salt flats", 148, 11),
+    "carrera_aysen": carrera("misty southern forest, mysterious flute, deep frame drums, ferns and mountain fog, birds", 140, 12),
+    "carrera_volcan": carrera("erupting volcano, heavy rumbling drums, deep bass, brass stabs, lava and ash, intense", 156, 13),
+    "carrera_toqui": carrera("lush cretaceous valley, bouncy marimba, ocarina, cheerful ferns and cycads, bright", 144, 14),
+    "carrera_hornitos": carrera("breezy coastal wetlands, water drops, marimba, reed flute, laid back groove, flamingos", 136, 15),
+    "carrera_magallanes": carrera("cold open steppe, epic taiko drums, wind, heroic horns, snowy peaks, vast", 152, 16),
+    # interfaz
+    "seleccion": dict(
+        caption=BASE + "calm playful choosing screen music, soft marimba, light shaker, gentle flute, "
+        "curious and friendly, relaxed groove, loopable",
+        bpm=90, duration=40),
+    "derrota": dict(
+        caption=BASE + "short gentle try again jingle, soft marimba and flute, hopeful and kind, not sad",
+        bpm=90, duration=10),
 }
 SOLO = [a for a in sys.argv[1:] if a in PISTAS] or list(PISTAS)
 
@@ -40,7 +54,7 @@ for nombre in SOLO:
     try:
         params = GenerationParams(caption=p["caption"], lyrics="[Instrumental]", instrumental=True,
                                   duration=p["duration"], bpm=p["bpm"], inference_steps=8,
-                                  shift=3.0, seed=2026, thinking=False)
+                                  shift=3.0, seed=p.get('seed',2026), thinking=False)
         cfg = GenerationConfig(batch_size=1, use_random_seed=False, audio_format="wav")
         r = generate_music(dit, llm, params, cfg, save_dir=os.path.join(OUT, nombre))
         if not r.success:
