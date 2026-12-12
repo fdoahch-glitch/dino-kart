@@ -29,7 +29,7 @@ jobs:
       - name: Ejecutar script de Blender
         run: |
           test -f "art/blender/${{ inputs.script }}"
-          mkdir -p assets/models/raw
+          mkdir -p assets/models/raw assets/models/preview assets/ui
           blender -b -P "art/blender/${{ inputs.script }}"
       - name: Optimizar GLB
         run: |
@@ -39,13 +39,16 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: modelos
-          path: assets/models/*.glb
+          name: modelos-y-previews
+          path: |
+            assets/models/*.glb
+            assets/models/preview/*.png
+            assets/ui/*.png
       - name: Guardar en la rama
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git checkout -B "${{ inputs.branch }}"
-          git add assets/models
+          git add assets/models assets/ui
           git commit -m "Modelos 3D generados: ${{ inputs.script }}" || echo "Sin cambios"
           git push -f origin "${{ inputs.branch }}"
