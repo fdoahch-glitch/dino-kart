@@ -1,0 +1,51 @@
+name: Assets 3D
+# Ejecuta un script de Blender sin ventana, optimiza el GLB y lo deja en una rama para revisar.
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Script en art/blender/ (por ejemplo kart_base.py)"
+        required: true
+      branch:
+        description: "Rama donde dejar los modelos"
+        required: true
+        default: assets-auto
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Instalar Blender y gltf-transform
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y blender
+          npm install -g @gltf-transform/cli
+      - name: Ejecutar script de Blender
+        run: |
+          test -f "art/blender/${{ inputs.script }}"
+          mkdir -p assets/models/raw
+          blender -b -P "art/blender/${{ inputs.script }}"
+      - name: Optimizar GLB
+        run: |
+          shopt -s nullglob
+          for f in assets/models/raw/*.glb; do
+            gltf-transform optimize "$f" "assets/models/$(basename "$f")" --compress meshopt --texture-compress webp
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modelos
+          path: assets/models/*.glb
+      - name: Guardar en la rama
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -B "${{ inputs.branch }}"
+          git add assets/models
+          git commit -m "Modelos 3D generados: ${{ inputs.script }}" || echo "Sin cambios"
+          git push -f origin "${{ inputs.branch }}"
