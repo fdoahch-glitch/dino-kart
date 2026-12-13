@@ -138,8 +138,8 @@ MAT = {
     'huevo': tmat('huevo', TX.egg(256), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': tmat('madera', TX.planks(256), .55),
     'piedra': tmat('piedra', TX.blocks(512), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
     'roca_g': tmat('roca_g', TX.strata(256, 40, [(.78, .66, .52), (.66, .54, .42), (.86, .76, .6), (.7, .58, .46)]), .55),
-    'tunel_in': tmat('tunel_in', TX.strata(512, 14, [(.36, .24, .34), (.30, .2, .3), (.44, .3, .4)], 5), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
-    'monte_a': tmat('monte_a', TX.soft(256, 11, (.64, .46, .78), (.80, .64, .92), 7), .5), 'monte_b': tmat('monte_b', TX.soft(256, 12, (.38, .64, .34), (.56, .8, .44), 5), .5),
+    'tunel_in': tmat('tunel_in', TX.strata(512, 14, [(.62, .46, .36), (.54, .40, .32), (.70, .54, .42)], 5), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
+    'monte_a': tmat('monte_a', TX.soft(256, 11, (.62, .48, .34), (.82, .66, .46), 7), .5), 'monte_b': tmat('monte_b', TX.soft(256, 12, (.34, .74, .18), (.60, .92, .32), 5), .5),
     'volcan': tmat('volcan', TX.soft(256, 15, (.36, .22, .20), (.55, .34, .26), 9), .6), 'lava': tmat('lava', TX.lava(256), .3),
     'humo': pm('humo', (.96, .94, .96), .8), 'nieve': pm('nieve', (.98, .97, 1), .35), 'suelo': pm('suelo', (.34, .6, .3), .7),
     'flor1': pm('flor1', (1, .35, .6), .4), 'flor2': pm('flor2', (1, .86, .2), .4), 'flor3': pm('flor3', (.96, .96, 1), .4), 'flor4': pm('flor4', (.7, .45, 1), .4),
@@ -327,8 +327,14 @@ def cicada(x, y, h, big=1.0):
     leaf2.add(*SPH_S, 0, LRS((x, y, h + hh + .5), (0, 0, 0), (.8*big, .8*big, .5*big)))
 def roundtree(x, y, h):
     hh = rs.uniform(4, 7); trunk.add(*g_frustum(.8, .6, hh, 7), 0, LRS((x, y, h - .2)))
-    rr = rs.uniform(3.2, 4.8); leaf2.add(*SPH, 0, LRS((x, y, h + hh + rr*.6), (0, 0, 0), (rr, rr, rr*.85)))
-    if rs.rand() < .5: leaf.add(*SPH, 0, LRS((x + rr*.5, y + rr*.2, h + hh + rr*1.0), (0, 0, 0), (rr*.7, rr*.7, rr*.6)))
+    rr = rs.uniform(3.4, 5.0); leaf2.add(*SPH, 0, LRS((x, y, h + hh + rr*.6), (0, 0, 0), (rr, rr, rr*.85)))
+    for q in range(rs.randint(3, 5)):
+        a = rs.uniform(0, 6.28); r2 = rr*rs.uniform(.55, .8)
+        (leaf if q % 2 else leaf2).add(*SPH, 0, LRS((x + math.cos(a)*rr*.75, y + math.sin(a)*rr*.75, h + hh + rr*rs.uniform(.5, 1.1)), (0, 0, 0), (r2, r2, r2*.8)))
+def conifer(x, y, h):
+    hh = rs.uniform(2, 3); sc = rs.uniform(.9, 1.5); trunk.add(*g_frustum(.7, .55, hh + 1, 7), 0, LRS((x, y, h - .2)))
+    for q in range(4):
+        r0 = (4.6 - q*1.0)*sc; (leaf if q % 2 == 0 else leaf2).add(*g_frustum(r0, max(.25, r0 - 2.0*sc), 3.0*sc, 10, True, True), 0, LRS((x, y, h + hh + q*2.2*sc)))
 placed = 0; tries = 0
 while placed < 270 and tries < 12000:                   # arboles: la mitad cerca de la pista
     tries += 1
@@ -337,7 +343,9 @@ while placed < 270 and tries < 12000:                   # arboles: la mitad cerc
     else: x = rs.uniform(-XM, XM); y = rs.uniform(-YM, YM)
     if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 14.5) or in_lag(x, y) or not flat_ok(x, y, .93): continue
     h = th(x, y)
-    if rs.rand() < .58: cicada(x, y, h, rs.uniform(.9, 1.4))
+    r_ = rs.rand()
+    if r_ < .30: cicada(x, y, h, rs.uniform(.9, 1.4))
+    elif r_ < .50: conifer(x, y, h)
     else: roundtree(x, y, h)
     placed += 1
 for k in range(420):          # helechos
@@ -437,14 +445,20 @@ for l in LAG:
     wat.add(*g_frustum(l[2]*.9, l[2]*.9, .2, 28), 0, LRS((l[0], l[1], l[3] + 1.2)))
 # --- montanas redondeadas y suelo lejano
 mt = Acc(); mw = Acc(); sn = Acc(); RX, RY = 452, 320; vk = 4
+def peak(x, y, s_, hz, z0):
+    mw.add(*g_frustum(s_, s_*.10, hz*.62, 16), 0, LRS((x, y, z0)))
+    mt.add(*g_frustum(s_*.62, .8, hz*.62, 14), 0, LRS((x + s_*.04, y, z0 + hz*.42)))
+    if rs.rand() < .5:
+        x2 = x + rs.choice([-1, 1])*s_*.85; mw.add(*g_frustum(s_*.7, s_*.07, hz*.5, 14), 0, LRS((x2, y + s_*.2, z0)))
+        mt.add(*g_frustum(s_*.4, .8, hz*.46, 12), 0, LRS((x2, y + s_*.2, z0 + hz*.3)))
 for k in range(16):
-    a = 2*math.pi*k/16 + .12; s_ = rs.uniform(95, 150); hz = rs.uniform(120, 210); x, y = math.cos(a)*RX, math.sin(a)*RY
+    a = 2*math.pi*k/16 + .12; s_ = rs.uniform(110, 170); hz = rs.uniform(190, 300); x, y = math.cos(a)*RX, math.sin(a)*RY
     if k == vk: volcano(x, y, 150, 34, 230, zfloor - 6); continue
-    (mt if k % 3 else mw).add(*g_sphere(18, 10), 0, LRS((x, y, zfloor - 20), (0, 0, 0), (s_, s_, hz)))
-    if k % 4 == 0: sn.add(*g_sphere(14, 7), 0, LRS((x, y, zfloor - 20 + hz*.66), (0, 0, 0), (s_*.34, s_*.34, hz*.36)))
+    peak(x, y, s_, hz, zfloor - 20)
+    if k % 4 == 0: sn.add(*g_frustum(s_*.07, .3, hz*.10, 10), 0, LRS((x + s_*.04, y, zfloor - 20 + hz*.92)))
 for k in range(10):    # segunda fila de cerros lejanos
-    a = 2*math.pi*k/10 + .5; s_ = rs.uniform(150, 220); hz = rs.uniform(100, 190); x, y = math.cos(a)*RX*1.7, math.sin(a)*RY*1.85
-    mt.add(*g_sphere(16, 8), 0, LRS((x, y, zfloor - 30), (0, 0, 0), (s_, s_, hz)))
+    a = 2*math.pi*k/10 + .5; s_ = rs.uniform(170, 250); hz = rs.uniform(170, 280); x, y = math.cos(a)*RX*1.7, math.sin(a)*RY*1.85
+    peak(x, y, s_, hz, zfloor - 30)
 fl_ = Acc(); fl_.add([(-2500, -2500, zfloor - 3), (2500, -2500, zfloor - 3), (2500, 2500, zfloor - 3), (-2500, 2500, zfloor - 3)], [(0, 1, 2, 3)], 0)
 
 U = tri_uv

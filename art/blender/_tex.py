@@ -36,7 +36,7 @@ def ellipse(img, cx, cy, rx, ry, col, a=1.0):
 def grass(W=512, seed=1):
     rs = np.random.RandomState(seed)
     t = fbm(W, rs, 3, 4)
-    img = mix((.27, .64, .16), (.50, .82, .24), np.clip((t - .25)*2.2, 0, 1)).astype(np.float32)
+    img = mix((.36, .78, .15), (.62, .94, .27), np.clip((t - .25)*2.2, 0, 1)).astype(np.float32)
     img *= (.93 + .14*pn(W, 24, 24, rs))[..., None]
     n = 5000; xs = rs.randint(W, size=n); ys = rs.randint(W, size=n); ln = rs.randint(4, 10, size=n); dl = np.where(rs.rand(n) < .5, .10, -.09)
     for k in range(10):
@@ -51,10 +51,10 @@ def dirt_road(W=512, seed=2):
     rs = np.random.RandomState(seed)
     u = (np.arange(W)/W)[None, :].repeat(W, 0); v = (np.arange(W)/W)[:, None].repeat(W, 1)
     t = fbm(W, rs, 3, 4)
-    img = mix((.76, .55, .32), (.90, .70, .43), np.clip((t - .3)*2, 0, 1)).astype(np.float32)
+    img = mix((.90, .68, .42), (.99, .82, .56), np.clip((t - .3)*2, 0, 1)).astype(np.float32)
     img *= (.94 + .12*pn(W, 32, 32, rs))[..., None]
     rut = np.exp(-((u - .30)/.045)**2) + np.exp(-((u - .70)/.045)**2)
-    img *= (1 - .26*rut*(.7 + .6*pn(W, 4, 20, rs)))[..., None]
+    img *= (1 - .16*rut*(.7 + .6*pn(W, 4, 20, rs)))[..., None]
     img *= (1 + .06*np.exp(-((u - .5)/.09)**2))[..., None]
     edge = np.clip(np.maximum(.1 - u, u - .9)/.1, 0, 1); img = img*(1 - .18*edge[..., None]) + np.array([.42, .30, .17])*.18*edge[..., None]
     for _ in range(1100):                       # piedritas
@@ -62,7 +62,7 @@ def dirt_road(W=512, seed=2):
         col = np.array([.55, .43, .30]) if sh < .55 else np.array([.97, .88, .70])
         ellipse(img, cx, cy, r + rs.randint(0, 2), r, col, .55)
     for k, (cx, cy, fl) in enumerate(((.42, .20, 1), (.58, .38, -1), (.44, .62, 1), (.57, .82, -1))):   # huellas de dino
-        X, Y = int(cx*W), int(cy*W); dk = np.array([.48, .33, .19])
+        X, Y = int(cx*W), int(cy*W); dk = np.array([.72, .52, .31])
         ellipse(img, X, Y + 12, 16, 15, dk, .78)
         for ang in (-.75, 0, .75):
             ex = X + int(np.sin(ang)*26); ey = Y - 20 - int(np.cos(ang)*12)
@@ -72,7 +72,7 @@ def dirt_road(W=512, seed=2):
 def verge_dirt(W=512, seed=3):
     rs = np.random.RandomState(seed)
     t = fbm(W, rs, 4, 4)
-    img = mix((.58, .40, .22), (.76, .56, .32), np.clip((t - .3)*2.2, 0, 1)).astype(np.float32)
+    img = mix((.80, .60, .36), (.95, .78, .50), np.clip((t - .3)*2.2, 0, 1)).astype(np.float32)
     img *= (.92 + .16*pn(W, 40, 40, rs))[..., None]
     for _ in range(700):
         cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 4)
@@ -83,7 +83,7 @@ def verge_dirt(W=512, seed=3):
 def strata(W=512, seed=4, pal=None, bands=6, crack=True):
     """roca en capas: v = altura (capas horizontales)"""
     rs = np.random.RandomState(seed)
-    pal = pal or [(.88, .42, .22), (.76, .31, .20), (.94, .58, .30), (.82, .37, .25), (.97, .68, .40), (.70, .28, .20)]
+    pal = pal or [(.96, .62, .34), (.90, .50, .30), (.99, .76, .46), (.93, .56, .34), (1.0, .82, .52), (.86, .46, .30)]
     pal = np.asarray(pal, float)
     v = (np.arange(W)/W)[:, None].repeat(W, 1); u = (np.arange(W)/W)[None, :].repeat(W, 0)
     warp = fbm(W, rs, 3, 3)*.55 + .25*pn(W, 12, 2, rs)
