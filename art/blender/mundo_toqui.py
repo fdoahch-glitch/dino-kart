@@ -95,7 +95,7 @@ def g_box():
     v = [(x, y, z) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)]
     f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
     return v, f
-SPH = g_sphere(10, 6); SPH_S = g_sphere(7, 4); SPH_T = g_sphere(6, 3); BOX = g_box()
+SPH = g_sphere(18, 11); SPH_S = g_sphere(7, 4); SPH_T = g_sphere(6, 3); BOX = g_box()
 def LRS(loc, rot=(0, 0, 0), sc=(1, 1, 1)): return np.array(Matrix.LocRotScale(Vector(loc), Euler(rot, 'XYZ'), Vector(sc)))
 def between(acc, p, q, r0, r1, mi, seg=6):
     p = Vector(p); q = Vector(q); d = q - p; h = d.length
@@ -132,9 +132,9 @@ def tri_uv(sizes):
     return f
 MAT = {
     'tierra': tmat('tierra', TX.dirt_road(512), .55), 'solera_a': pm('solera_a', (.95, .93, .88)), 'solera_b': pm('solera_b', (.9, .25, .2)),
-    'faldon': tmat('faldon', TX.blocks(256, 21)*np.array([.72, .66, .6]), .6), 'tierra_borde': tmat('tierra_borde', TX.verge_dirt(512), .6),
+    'faldon': tmat('faldon', np.clip(TX.blocks(256, 21)*np.array([1.15, 1.02, .88]), 0, 1), .6), 'tierra_borde': tmat('tierra_borde', TX.verge_dirt(512), .6),
     'pasto': tmat('pasto', TX.grass(512), .42), 'roca': tmat('roca', TX.strata(512), .5), 'arena': tmat('arena', TX.verge_dirt(256, 31)*np.array([1.1, 1.08, 1.0]), .6),
-    'tronco': tmat('tronco', TX.bark(256), .5), 'hoja': tmat('hoja', TX.leaf(256, 7), .38), 'hoja2': tmat('hoja2', TX.leaf(256, 13, (.40, .74, .18), (.80, .95, .35)), .38),
+    'tronco': tmat('tronco', TX.bark(256), .5), 'hoja': tmat('hoja', TX.soft(256, 7, (.14, .62, .17), (.36, .82, .24), 0), .38), 'hoja2': tmat('hoja2', TX.soft(256, 13, (.38, .78, .18), (.68, .95, .32), 0), .38),
     'huevo': tmat('huevo', TX.egg(256), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': tmat('madera', TX.planks(256), .55),
     'piedra': tmat('piedra', TX.blocks(512), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
     'roca_g': tmat('roca_g', TX.strata(256, 40, [(.78, .66, .52), (.66, .54, .42), (.86, .76, .6), (.7, .58, .46)]), .55),
@@ -232,7 +232,7 @@ for j in range(ny - 1):
         zc = (H[j, i] + H[j, i + 1] + H[j + 1, i] + H[j + 1, i + 1])/4; dc = (Dd[j, i] + Dd[j + 1, i + 1])/2; nzc = (nz_[j, i] + nz_[j + 1, i + 1])/2
         cxq = GX[j, i]; cyq = GY[j, i]
         if any(math.hypot(cxq - l[0], cyq - l[1]) < l[2]*1.18 for l in LAG): mi = 3                  # arena de la laguna
-        elif nzc < .66 and dc > 14 and fade[j, i] < .5: mi = 2                                       # roca en capas
+        elif False: mi = 2                                       # roca en capas
         elif dc < 12.8: mi = 0                                                                       # tierra del borde
         else: mi = 1                                                                                 # pasto
         tf.append((a, b, c, d)); tm.append(mi)
@@ -307,7 +307,6 @@ for i in range(0, N - 1, 2):
         p = np.r_[S[i, :2] + Nrm[i]*10.9*sd, S[i, 2]]; q = np.r_[S[j, :2] + Nrm[j]*10.9*sd, S[j, 2]]
         fn.add(*BOX, 0, LRS((p[0], p[1], p[2] + .75), (0, 0, 0), (.34, .34, 1.5)))
         for h in (.55, 1.15): between(fn, p + [0, 0, h], q + [0, 0, h], .09, .09, 0, 4)
-fn_obj = fn.build('cercas', [MAT['madera']], uvf=tri_uv([2.2]))
 
 # --- vegetacion, rocas, huevos gigantes, fosiles, flores, carteles
 trunk = Acc(); leaf = Acc(); leaf2 = Acc(); rock = Acc(); rockg = Acc(); egg = Acc(); spot = Acc(); bones = Acc(); hole = Acc(); wat = Acc(); lavA = Acc(); humo = Acc()
@@ -469,6 +468,38 @@ for nm, acc, mt_, sz in (('troncos', trunk, 'tronco', 2.0), ('hojas', leaf, 'hoj
     if acc.V: props.append(acc.build(nm, [MAT[mt_]], uvf=U([sz])))
 mon = [mt.build('montanas', [MAT['monte_a']], uvf=U([160])), mw.build('montanas2', [MAT['monte_b']], uvf=U([160])), sn.build('nieve', [MAT['nieve']])]
 fl_obj = fl_.build('suelo', [MAT['suelo']])
+
+
+# ------------------------------------------------------------------ luz y sombras COCINADAS en colores de vertice (el juego no calcula nada)
+SUN = np.array([-.35, -.45, 1.0]); SUN /= np.linalg.norm(SUN)
+AMBC = np.array([.68, .76, .95]); SUNC = np.array([.58, .52, .36])
+def bil(A, x, y):
+    fx = np.clip((x - x0)/gs, 0, nx - 1.001); fy = np.clip((y - y0)/gs, 0, ny - 1.001); i = fx.astype(int); j = fy.astype(int); u = fx - i; v = fy - j
+    return A[j, i]*(1 - u)*(1 - v) + A[j, i + 1]*u*(1 - v) + A[j + 1, i]*(1 - u)*v + A[j + 1, i + 1]*u*v
+hd = SUN[:2]/np.hypot(*SUN[:2]); rise = SUN[2]/np.hypot(*SUN[:2]); SHG = np.ones_like(H)
+for t in range(1, 40):
+    d = t*4.5; SHG = np.minimum(SHG, np.where(bil(H, GX + hd[0]*d, GY + hd[1]*d) > H + rise*d + .6, 0., 1.))
+for _ in range(3): SHG = blur(SHG)
+Hb = H.copy()
+for _ in range(10): Hb = blur(Hb)
+AOG = np.clip(1 + (H - Hb)*.07, .70, 1.06)
+NOBAKE = ('agua', 'lava', 'humo', 'suelo', 'nieve', 'manchas')
+def bake(o):
+    me = o.data; nv = len(me.vertices); P = np.zeros(nv*3); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3)
+    if o.name in ('tunel', 'faldon'): C = np.ones((nv, 3))*.97
+    else:
+        nr = np.zeros(nv*3); me.vertex_normals.foreach_get('vector', nr); nr = nr.reshape(-1, 3)
+        sh = .5 + .5*bil(SHG, P[:, 0], P[:, 1]); ao = bil(AOG, P[:, 0], P[:, 1])
+        if o.name in ('pista', 'faldon', 'puente'): ao = np.ones(nv); sh = .85 + .15*sh
+        if o.name not in ('terreno', 'pista', 'faldon', 'montanas', 'montanas2', 'volcan'):
+            ao = ao*(.72 + .28*np.clip((P[:, 2] - bil(H, P[:, 0], P[:, 1]))/4.0, 0, 1))
+        if o.name in ('montanas', 'montanas2', 'volcan'): sh = np.ones(nv); ao = np.ones(nv)
+        lam = np.clip(nr @ SUN, 0, 1); hem = .84 + .16*(nr[:, 2]*.5 + .5)
+        C = AMBC[None]*(hem*ao)[:, None] + SUNC[None]*(lam*sh)[:, None]
+    rgba = np.ones((nv, 4), np.float32); rgba[:, :3] = np.clip(C*(1.22 if o.name == 'pista' else 1.0), 0, 1.25)
+    at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', rgba.ravel()); me.color_attributes.active_color = at
+for o in list(bpy.data.objects):
+    if o.type == 'MESH' and o.name.split('.')[0] not in NOBAKE: bake(o)
 
 # ------------------------------------------------------------------ exportar (antes de agregar luces y camaras)
 os.makedirs(outdir('assets', 'tracks'), exist_ok=True)

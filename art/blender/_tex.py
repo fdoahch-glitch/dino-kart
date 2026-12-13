@@ -51,18 +51,18 @@ def dirt_road(W=512, seed=2):
     rs = np.random.RandomState(seed)
     u = (np.arange(W)/W)[None, :].repeat(W, 0); v = (np.arange(W)/W)[:, None].repeat(W, 1)
     t = fbm(W, rs, 3, 4)
-    img = mix((.86, .72, .52), (.96, .86, .66), np.clip((t - .3)*2, 0, 1)).astype(np.float32)
+    img = mix((.95, .83, .62), (1.0, .93, .76), np.clip((t - .3)*2, 0, 1)).astype(np.float32)
     img *= (.94 + .12*pn(W, 32, 32, rs))[..., None]
     rut = np.exp(-((u - .30)/.045)**2) + np.exp(-((u - .70)/.045)**2)
-    img *= (1 - .16*rut*(.7 + .6*pn(W, 4, 20, rs)))[..., None]
+    img *= (1 - .12*rut*(.7 + .6*pn(W, 4, 20, rs)))[..., None]
     img *= (1 + .06*np.exp(-((u - .5)/.09)**2))[..., None]
     edge = np.clip(np.maximum(.1 - u, u - .9)/.1, 0, 1); img = img*(1 - .18*edge[..., None]) + np.array([.42, .30, .17])*.18*edge[..., None]
     for _ in range(1100):                       # piedritas
         cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 4); sh = rs.rand()
-        col = np.array([.55, .43, .30]) if sh < .55 else np.array([.97, .88, .70])
+        col = np.array([.82, .68, .48]) if sh < .55 else np.array([.97, .88, .70])
         ellipse(img, cx, cy, r + rs.randint(0, 2), r, col, .55)
     for k, (cx, cy, fl) in enumerate(((.42, .20, 1), (.58, .38, -1), (.44, .62, 1), (.57, .82, -1))):   # huellas de dino
-        X, Y = int(cx*W), int(cy*W); dk = np.array([.70, .56, .38])
+        X, Y = int(cx*W), int(cy*W); dk = np.array([.84, .70, .50])
         ellipse(img, X, Y + 12, 16, 15, dk, .78)
         for ang in (-.75, 0, .75):
             ex = X + int(np.sin(ang)*26); ey = Y - 20 - int(np.cos(ang)*12)
