@@ -108,6 +108,7 @@ def fbm(x, y, o=3):
     return s/tot
 
 # ------------------------------------------------------------------ materiales (plastico brillante)
+sc = reset()
 def pm(name, col, rough=.38, **k): return mat(name, col, rough, **k)
 MAT = {
     'tierra': None, 'solera_a': pm('solera_a', (.95, .93, .88)), 'solera_b': pm('solera_b', (.9, .25, .2)),
@@ -160,7 +161,6 @@ def terrain(X, Y):
     return out_h.reshape(shp), out_d.reshape(shp), out_z.reshape(shp)
 
 # ------------------------------------------------------------------ construccion
-sc = reset()
 dirt = textured('tierra', make_dirt_texture()); MAT['tierra'] = dirt
 # --- calzada
 OFF = np.array([-9.6, -8.5, -7.3, -7.2, -3.6, 0, 3.6, 7.2, 7.3, 8.5, 9.6]); DZ = np.array([0, .24, .24, .02, .02, .02, .02, .02, .24, .24, 0])
