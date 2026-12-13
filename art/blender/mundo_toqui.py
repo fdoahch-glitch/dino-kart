@@ -95,7 +95,7 @@ def g_box():
     v = [(x, y, z) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)]
     f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
     return v, f
-SPH = g_sphere(10, 6); SPH_S = g_sphere(7, 4); BOX = g_box()
+SPH = g_sphere(10, 6); SPH_S = g_sphere(7, 4); SPH_T = g_sphere(6, 3); BOX = g_box()
 def LRS(loc, rot=(0, 0, 0), sc=(1, 1, 1)): return np.array(Matrix.LocRotScale(Vector(loc), Euler(rot, 'XYZ'), Vector(sc)))
 def between(acc, p, q, r0, r1, mi, seg=6):
     p = Vector(p); q = Vector(q); d = q - p; h = d.length
@@ -186,7 +186,7 @@ for i in range(N + 1):
 nv = len(OFF)
 for i in range(N):
     for k in range(nv - 1):
-        a = i*nv + k; b = a + 1; c = a + nv + 1; d = a + nv; faces.append((a, d, c, b))
+        a = i*nv + k; b = a + 1; c = a + nv + 1; d = a + nv; faces.append((a, b, c, d))
         if 3 <= k <= 6: fm.append(0)
         elif k in (1, 8): fm.append(1 + (i % 2))
         else: fm.append(1 + (i % 2))
@@ -235,7 +235,7 @@ for j in range(ny - 1):
         elif nzc < .66 and dc > 14 and fade[j, i] < .5: mi = 2                                       # roca en capas
         elif dc < 12.8: mi = 0                                                                       # tierra del borde
         else: mi = 1                                                                                 # pasto
-        tf.append((a, d, c, b)); tm.append(mi)
+        tf.append((a, b, c, d)); tm.append(mi)
 ter = Acc(); ter.V = [tv]; ter.F = tf; ter.M = tm; ter.n = len(tv)
 ter_obj = ter.build('terreno', [MAT['tierra_borde'], MAT['pasto'], MAT['roca'], MAT['arena']], uvf=tri_uv([9, 11, 12, 9]))
 def th(x, y):
@@ -272,8 +272,8 @@ nrg = len(rings_o)
 Vo = np.array(rings_o).reshape(-1, 3); Vi = np.array(rings_i).reshape(-1, 3); bo = tn.n; tn.add(Vo, [], 0); bi = tn.n; tn.add(Vi, [], 1)
 for r in range(nrg - 1):
     for k in range(K):
-        a = bo + r*(K + 1) + k; tn.F.append((a, a + 1, a + K + 2, a + K + 1)); tn.M.append(0)
-        a = bi + r*(K + 1) + k; tn.F.append((a, a + K + 1, a + K + 2, a + 1)); tn.M.append(1)
+        a = bo + r*(K + 1) + k; tn.F.append((a, a + K + 1, a + K + 2, a + 1)); tn.M.append(0)
+        a = bi + r*(K + 1) + k; tn.F.append((a, a + 1, a + K + 2, a + K + 1)); tn.M.append(1)
 for r in (0, nrg - 1):          # portales
     for k in range(K):
         ao = bo + r*(K + 1) + k; ai = bi + r*(K + 1) + k
@@ -323,14 +323,14 @@ XM, YM = 340, 228
 def cicada(x, y, h, big=1.0):
     hh = rs.uniform(3, 5.5)*big; trunk.add(*g_frustum(.65*big, .45*big, hh, 7), 0, LRS((x, y, h - .2)))
     for k in range(8):
-        a = 2*math.pi*k/8 + rs.rand()*.4; leaf.add(*SPH_S, 0, LRS((x + math.cos(a)*1.9*big, y + math.sin(a)*1.9*big, h + hh + .4), (0, -.5, a), (2.3*big, .32*big, .12)))
+        a = 2*math.pi*k/8 + rs.rand()*.4; leaf.add(*SPH_T, 0, LRS((x + math.cos(a)*1.9*big, y + math.sin(a)*1.9*big, h + hh + .4), (0, -.5, a), (2.3*big, .32*big, .12)))
     leaf2.add(*SPH_S, 0, LRS((x, y, h + hh + .5), (0, 0, 0), (.8*big, .8*big, .5*big)))
 def roundtree(x, y, h):
     hh = rs.uniform(4, 7); trunk.add(*g_frustum(.8, .6, hh, 7), 0, LRS((x, y, h - .2)))
     rr = rs.uniform(3.2, 4.8); leaf2.add(*SPH, 0, LRS((x, y, h + hh + rr*.6), (0, 0, 0), (rr, rr, rr*.85)))
     if rs.rand() < .5: leaf.add(*SPH, 0, LRS((x + rr*.5, y + rr*.2, h + hh + rr*1.0), (0, 0, 0), (rr*.7, rr*.7, rr*.6)))
 placed = 0; tries = 0
-while placed < 320 and tries < 12000:                   # arboles: la mitad cerca de la pista
+while placed < 270 and tries < 12000:                   # arboles: la mitad cerca de la pista
     tries += 1
     if placed % 2 == 0:
         i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(15, 58); x, y = p
@@ -347,7 +347,7 @@ for k in range(420):          # helechos
     if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 12.2) or in_lag(x, y) or not flat_ok(x, y, .9): continue
     h = th(x, y)
     for b in range(7):
-        a = 2*math.pi*b/7 + rs.rand()*.3; leaf2.add(*SPH_S, 0, LRS((x + math.cos(a)*1.2, y + math.sin(a)*1.2, h + .75), (0, -.7, a), (1.8, .3, .1)))
+        a = 2*math.pi*b/7 + rs.rand()*.3; leaf2.add(*SPH_T, 0, LRS((x + math.cos(a)*1.2, y + math.sin(a)*1.2, h + .75), (0, -.7, a), (1.8, .3, .1)))
 for k in range(130):          # rocas
     x = rs.uniform(-XM, XM); y = rs.uniform(-YM, YM)
     if rs.rand() < .5:
@@ -359,7 +359,7 @@ for k in range(900):          # flores de colores
     if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 11.4) or in_lag(x, y) or not flat_ok(x, y, .95): continue
     h = th(x, y); q = int(rs.randint(4))
     for _ in range(int(rs.randint(2, 5))):
-        fl[q].add(*SPH_S, 0, LRS((x + rs.uniform(-1.4, 1.4), y + rs.uniform(-1.4, 1.4), h + .35), (0, 0, 0), (.45, .45, .3)))
+        fl[q].add(*SPH_T, 0, LRS((x + rs.uniform(-1.4, 1.4), y + rs.uniform(-1.4, 1.4), h + .35), (0, 0, 0), (.45, .45, .3)))
 placed = 0; tries = 0
 while placed < 10 and tries < 5000:                     # huevos gigantes sobre los cerros
     tries += 1; i = int(rs.randint(N)); sd = 1 if placed % 2 else -1; p = S[i, :2] + Nrm[i]*sd*rs.uniform(34, 56)
