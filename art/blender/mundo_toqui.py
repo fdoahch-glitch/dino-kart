@@ -125,8 +125,8 @@ def make_dirt_texture():
     base = np.array([.78, .57, .35])
     img = np.ones((W, W, 3))*base
     g = np.zeros((W, W))
-    for k in range(1, 9): g += rs.rand()*.04*np.sin(2*np.pi*(k*v*(1 + k % 3) + rs.rand())) * np.sin(2*np.pi*(k*u + rs.rand()))
-    for k in range(40): g += .02*np.sin(2*np.pi*(rs.randint(3, 40)*v + rs.randint(1, 9)*u + rs.rand()))
+    for k in range(1, 7): g += rs.rand()*.035*np.sin(2*np.pi*(k*v + rs.rand())) * np.sin(2*np.pi*(k*u + rs.rand()))
+    for k in range(14): g += .012*np.sin(2*np.pi*(rs.randint(2, 7)*v + rs.randint(-6, 7)*u + rs.rand()))
     img += g[..., None]
     for c in (.326, .674): img *= (1 - .22*np.exp(-((u - c)/.035)**2))[..., None]
     img *= (1 + .07*np.exp(-((u - .5)/.08)**2))[..., None]
@@ -143,7 +143,7 @@ def textured(name, im, rough=.55):
 
 # ------------------------------------------------------------------ terreno (campo de alturas)
 def terrain(X, Y):
-    shp = X.shape; Xf = X.ravel(); Yf = Y.ravel(); out_h = np.empty(len(Xf)); out_d = np.empty(len(Xf)); out_z = np.empty(len(Xf))
+    shp = X.shape; Xf = X.ravel(); Yf = Y.ravel(); out_h = np.empty(len(Xf)); out_b = np.empty(len(Xf)); out_d = np.empty(len(Xf)); out_z = np.empty(len(Xf))
     low = np.where(low_pts)[0]
     for a in range(0, len(Xf), 4000):
         x = Xf[a:a + 4000]; y = Yf[a:a + 4000]
@@ -152,13 +152,14 @@ def terrain(X, Y):
         r = np.hypot(x - CX[0], y - CX[1]); m = 1 - sstep(26, 66, r)
         d = dA; zr = zA*(1 - m) + zB*m
         shoulder = zr - .4 - .03*np.clip(d - HALF, 0, 9)
-        ch = (22 + 6*(fbm(x/160 + 3, y/160 + 3, 2) - .5)*2)*(1 - m)
-        rise = sstep(17.5, 25.5, d)
-        top = 3.2*(fbm(x/45, y/45, 3) - .5)*rise
+        op = sstep(.32, .62, fbm(x/230 + 3, y/230 + 3, 2))          # tramos abiertos vs encajonados
+        ch = (5 + 21*op + 5*(fbm(x/120, y/120, 2) - .5))*(1 - m)
+        rise = sstep(19, 31, d)
+        top = 3.0*(fbm(x/45, y/45, 3) - .5)*rise
         far = 14*(fbm(x/150 + 9, y/150 + 9, 3) - .35)*sstep(45, 150, d)*(1 - m)
         h = shoulder + rise*ch + top + far
-        out_h[a:a + 4000] = h; out_d[a:a + 4000] = d; out_z[a:a + 4000] = zr
-    return out_h.reshape(shp), out_d.reshape(shp), out_z.reshape(shp)
+        out_h[a:a + 4000] = h; out_b[a:a + 4000] = shoulder; out_d[a:a + 4000] = d; out_z[a:a + 4000] = zr
+    return out_h.reshape(shp), out_d.reshape(shp), out_z.reshape(shp), out_b.reshape(shp)
 
 # ------------------------------------------------------------------ construccion
 dirt = textured('tierra', make_dirt_texture()); MAT['tierra'] = dirt
@@ -194,7 +195,12 @@ sk_obj = sk.build('faldon', [MAT['faldon']])
 # --- terreno
 gs = 3.5; x0, x1, y0, y1 = -400, 400, -350, 350
 xs = np.arange(x0, x1 + gs, gs); ys = np.arange(y0, y1 + gs, gs); GX, GY = np.meshgrid(xs, ys, indexing='xy')
-H, Dd, ZR = terrain(GX, GY)
+H, Dd, ZR, HB = terrain(GX, GY)
+def blur(a):
+    p = np.pad(a, 1, mode='edge'); return (p[:-2, :-2] + 2*p[:-2, 1:-1] + p[:-2, 2:] + 2*p[1:-1, :-2] + 4*a + 2*p[1:-1, 2:] + p[2:, :-2] + 2*p[2:, 1:-1] + p[2:, 2:])/16
+D_ = H - HB
+for _ in range(3): D_ = blur(D_)
+H = HB + np.maximum(D_, 0)
 edge = np.minimum.reduce([GX - x0, x1 - GX, GY - y0, y1 - GY]); fade = 1 - sstep(0, 90, edge); zfloor = S[:, 2].min() - 16
 H = H*(1 - fade) + zfloor*fade
 ny, nx = H.shape; tv = np.c_[GX.ravel(), GY.ravel(), H.ravel()]
@@ -344,7 +350,7 @@ with open(os.path.join(outdir('assets', 'tracks'), ID + '.json'), 'w') as f: jso
 # ------------------------------------------------------------------ vistas previas
 sc = bpy.context.scene
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (1, .78, .86, 1); bg.inputs['Strength'].default_value = 1.1
-L = bpy.data.lights.new('sol', 'SUN'); L.energy = 4.5; L.angle = .15; lo = bpy.data.objects.new('sol', L); lo.rotation_euler = (math.radians(48), math.radians(8), math.radians(-35)); sc.collection.objects.link(lo)
+L = bpy.data.lights.new('sol', 'SUN'); L.energy = 3.0; L.angle = .15; lo = bpy.data.objects.new('sol', L); lo.rotation_euler = (math.radians(48), math.radians(8), math.radians(-35)); sc.collection.objects.link(lo)
 def cam(name, loc, tgt, lens=28):
     c = bpy.data.cameras.new(name); c.lens = lens; c.clip_end = 6000; o = bpy.data.objects.new(name, c); sc.collection.objects.link(o); o.location = loc
     t = bpy.data.objects.new(name + 't', None); t.location = tgt; sc.collection.objects.link(t)
