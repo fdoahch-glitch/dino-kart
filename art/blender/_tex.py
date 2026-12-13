@@ -176,7 +176,7 @@ def grass2(W=512, seed=1):
     rs = np.random.RandomState(seed)
     t = fbm(W, rs, 2, 2); m = np.clip((t - .5)*5 + .5, 0, 1)
     img = mix((.30, .72, .12), (.58, .92, .26), m).astype(np.float32)
-    gu = (np.arange(W)//(W//2))[None, :]; gv = (np.arange(W)//(W//2))[:, None]; img *= (1 + .10*(((gu + gv) % 2)*2 - 1))[..., None]
+    gu = (np.arange(W)//(W//2))[None, :]; gv = (np.arange(W)//(W//2))[:, None]; img *= (1 + .06*(((gu + gv) % 2)*2 - 1))[..., None]
     for _ in range(560):
         cx, cy = rs.randint(W), rs.randint(W)
         for a in (-.55, 0, .55):

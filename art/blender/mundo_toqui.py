@@ -134,7 +134,7 @@ MAT = {
     'tierra': tmat('tierra', TX.dirt_road(512), .55), 'solera_a': pm('solera_a', (.95, .93, .88)), 'solera_b': pm('solera_b', (.9, .25, .2)),
     'faldon': tmat('faldon', TX.verge_dirt(256, 22), .6), 'tierra_borde': tmat('tierra_borde', TX.verge_dirt(512), .6),
     'pasto': tmat('pasto', TX.grass2(512), .42), 'roca': tmat('roca', TX.soft(256, 5, (.60, .60, .58), (.84, .82, .78), 0), .5), 'arena': tmat('arena', TX.verge_dirt(256, 31)*np.array([1.1, 1.08, 1.0]), .6),
-    'tronco': tmat('tronco', TX.bark(256), .5), 'hoja': tmat('hoja', TX.soft(256, 7, (.14, .62, .17), (.36, .82, .24), 0), .38), 'hoja2': tmat('hoja2', TX.soft(256, 13, (.38, .78, .18), (.68, .95, .32), 0), .38),
+    'tronco': tmat('tronco', TX.bark(256), .5), 'tronco_c': tmat('tronco_c', TX.bark(256, 16), .5), 'hoja': tmat('hoja', TX.soft(256, 7, (.14, .62, .17), (.36, .82, .24), 0), .38), 'hoja2': tmat('hoja2', TX.soft(256, 13, (.38, .78, .18), (.68, .95, .32), 0), .38),
     'huevo': tmat('huevo', TX.egg(256), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': tmat('madera', TX.planks(256), .55),
     'piedra': tmat('piedra', TX.blocks(512), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
     'roca_g': tmat('roca_g', TX.soft(256, 6, (.66, .64, .60), (.88, .85, .80), 0), .55),
@@ -231,7 +231,7 @@ for j in range(ny - 1):
         a = j*nx + i; b = a + 1; c = a + nx + 1; d = a + nx
         zc = (H[j, i] + H[j, i + 1] + H[j + 1, i] + H[j + 1, i + 1])/4; dc = (Dd[j, i] + Dd[j + 1, i + 1])/2; nzc = (nz_[j, i] + nz_[j + 1, i + 1])/2
         cxq = GX[j, i]; cyq = GY[j, i]
-        if any(math.hypot(cxq - l[0], cyq - l[1]) < l[2]*1.18 for l in LAG): mi = 3                  # arena de la laguna
+        if any(math.hypot(cxq - l[0], cyq - l[1]) < l[2]*1.18 and zc < l[3] + 3.0 for l in LAG): mi = 3                  # arena de la laguna
         elif False: mi = 2                                       # roca en capas
         elif dc < 11.2 and nzc > .985: mi = 0                                                                       # tierra del borde
         else: mi = 1                                                                                 # pasto
@@ -308,7 +308,7 @@ for i in range(0, N - 1, 2):
         fn.add(*g_frustum(.65, .58, 2.3, 12), 0, LRS((p[0], p[1], p[2] - .3)))
         fn.add(*SPH, 0, LRS((p[0], p[1], p[2] + 2.0), (0, 0, 0), (.65, .65, .45)))
         for hh_ in (.8, 1.55): between(fn, p + [0, 0, hh_], q + [0, 0, hh_], .36, .36, 0, 8)
-fn_obj = fn.build('cercas', [MAT['tronco']], uvf=tri_uv([2.2]))
+fn_obj = fn.build('cercas', [MAT['tronco_c']], uvf=tri_uv([2.2]))
 
 # --- vegetacion, rocas, huevos gigantes, fosiles, flores, carteles
 trunk = Acc(); leaf = Acc(); leaf2 = Acc(); rock = Acc(); rockg = Acc(); egg = Acc(); spot = Acc(); bones = Acc(); hole = Acc(); wat = Acc(); lavA = Acc(); humo = Acc()
@@ -442,7 +442,7 @@ vol = Acc()
 for l in LAG:
     wat.add(*g_frustum(l[2]*.9, l[2]*.9, .2, 28), 0, LRS((l[0], l[1], l[3] + 1.2)))
 # --- montanas redondeadas y suelo lejano
-mt = Acc(); mw = Acc(); sn = Acc(); RX, RY = 480, 345; vk = 4
+mt = Acc(); mw = Acc(); sn = Acc(); RX, RY = 700, 560; vk = 4
 def peak(x, y, s_, hz, z0):
     mw.add(*g_frustum(s_, s_*.05, hz*.8, 16), 0, LRS((x, y, z0)))
     mt.add(*g_frustum(s_*.3, .8, hz*.55, 14), 0, LRS((x, y, z0 + hz*.45)))
@@ -450,12 +450,12 @@ def peak(x, y, s_, hz, z0):
         x2 = x + rs.choice([-1, 1])*s_*.85; mw.add(*g_frustum(s_*.7, s_*.07, hz*.5, 14), 0, LRS((x2, y + s_*.2, z0)))
         mt.add(*g_frustum(s_*.4, .8, hz*.46, 12), 0, LRS((x2, y + s_*.2, z0 + hz*.3)))
 for k in range(16):
-    a = 2*math.pi*k/16 + .12; s_ = rs.uniform(75, 110); hz = rs.uniform(150, 230); x, y = math.cos(a)*RX, math.sin(a)*RY
+    a = 2*math.pi*k/16 + .12; s_ = rs.uniform(120, 170); hz = rs.uniform(230, 340); x, y = math.cos(a)*RX, math.sin(a)*RY
     if k == vk: volcano(x, y, 150, 34, 230, zfloor - 6); continue
     peak(x, y, s_, hz, zfloor - 20)
     if k % 4 == 0: sn.add(*g_frustum(s_*.07, .3, hz*.10, 10), 0, LRS((x + s_*.04, y, zfloor - 20 + hz*.92)))
 for k in range(10):    # segunda fila de cerros lejanos
-    a = 2*math.pi*k/10 + .5; s_ = rs.uniform(110, 160); hz = rs.uniform(140, 220); x, y = math.cos(a)*RX*1.7, math.sin(a)*RY*1.85
+    a = 2*math.pi*k/10 + .5; s_ = rs.uniform(160, 230); hz = rs.uniform(220, 320); x, y = math.cos(a)*RX*1.5, math.sin(a)*RY*1.5
     peak(x, y, s_, hz, zfloor - 30)
 fl_ = Acc(); fl_.add([(-2500, -2500, zfloor - 3), (2500, -2500, zfloor - 3), (2500, 2500, zfloor - 3), (-2500, 2500, zfloor - 3)], [(0, 1, 2, 3)], 0)
 
