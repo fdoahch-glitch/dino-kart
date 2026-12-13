@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Interfaz JavaScript del actualizador: R8 no debe renombrar ni quitar sus métodos
+-keepclassmembers class cl.dinokart.game.MainActivity$UpdateBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepattributes JavascriptInterface

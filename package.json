@@ -12,7 +12,10 @@
     "android:apk": "npm run android:sync && node scripts/gradlew.cjs assembleDebug",
     "android:open": "cap open android",
     "desktop:dir": "electron-builder --dir",
-    "desktop:windows": "electron-builder --win nsis --x64 --publish never"
+    "desktop:windows": "electron-builder --win nsis --x64 --publish never",
+    "lint": "node scripts/lint.cjs",
+    "test": "node --test tests/server.test.cjs",
+    "smoke": "node tests/smoke.cjs"
   },
   "dependencies": {
     "@capacitor/core": "^9.1.1"
@@ -21,7 +24,8 @@
     "@capacitor/android": "^9.1.1",
     "@capacitor/cli": "^9.1.1",
     "electron": "^45.6.2",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.0",
+    "playwright": "^1.66.0"
   },
   "overrides": {
     "tar": "^8.1.5"

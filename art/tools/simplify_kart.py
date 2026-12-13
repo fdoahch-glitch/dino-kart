@@ -1,5 +1,5 @@
 """Simplifica offline la malla del kart (GK_KART en index.html) conservando UV y normales.
-Uso: python3 art/tools/simplify_kart.py index.html [triangulos_cuerpo] [triangulos_rueda]
+Uso: python3 art/tools/simplify_kart.py assets/data/modelos.js [triangulos_cuerpo] [triangulos_rueda]
 Requiere: pip install pyfqmr trimesh scipy numpy rtree"""
 import sys, re, json, base64
 import numpy as np, trimesh, pyfqmr

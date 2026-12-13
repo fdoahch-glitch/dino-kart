@@ -114,6 +114,22 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: release-assets
+      - name: Checksums (SHA256SUMS.txt) y firma ed25519
+        env:
+          UPDATE_SIGN_KEY: ${{ secrets.UPDATE_SIGN_KEY }}
+        shell: bash
+        run: |
+          mkdir -p release-assets/checksums
+          (cd release-assets && sha256sum windows-installer/* android-apk/* | sed 's#  [^ ]*/#  #') > release-assets/checksums/SHA256SUMS.txt
+          cat release-assets/checksums/SHA256SUMS.txt
+          if [[ -z "$UPDATE_SIGN_KEY" ]]; then
+            echo "::warning::Falta el secreto UPDATE_SIGN_KEY: el actualizador de Windows rechazará esta versión (no hay firma)."
+          else
+            node -e "
+              const c=require('crypto'),f=require('fs');
+              const key=c.createPrivateKey(process.env.UPDATE_SIGN_KEY);
+              f.writeFileSync('release-assets/checksums/SHA256SUMS.txt.sig', c.sign(null, f.readFileSync('release-assets/checksums/SHA256SUMS.txt'), key));"
+          fi
       - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

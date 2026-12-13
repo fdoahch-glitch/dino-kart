@@ -1,0 +1,28 @@
+// Prueba de humo: arranca el servidor, abre el juego, corre una carrera y exige 0 errores en consola/CSP.
+process.env.PORT = process.env.PORT || "8123";
+const { chromium } = require("playwright");
+const { server } = require("../server/server.js");
+(async () => {
+  await new Promise((r) => (server.listening ? r() : server.once("listening", r)));
+  const port = server.address().port;
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const page = await browser.newPage({ viewport: { width: 900, height: 500 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) errors.push("CSP: " + m.text()); });
+  page.on("response", (r) => { if (r.status() >= 400) errors.push("HTTP " + r.status() + " " + r.url()); });
+  await page.goto("http://localhost:" + port + "/");
+  await page.waitForSelector("canvas", { timeout: 90000 });
+  await page.waitForTimeout(5000);
+  await page.getByText("JUGAR").first().click({ force: true }); await page.waitForTimeout(800);
+  await page.getByText("Elegir pista").first().click({ force: true }); await page.waitForTimeout(800);
+  await page.getByText("A correr").first().click({ force: true });
+  await page.waitForTimeout(14000);
+  await page.keyboard.down("ArrowUp");
+  await page.waitForTimeout(15000);
+  await browser.close(); server.close();
+  const real = errors.filter((e) => !/WebGPU/i.test(e));
+  if (real.length) { console.error("FALLÓ la prueba de humo:\n" + real.join("\n")); process.exit(1); }
+  console.log("Prueba de humo OK: carrera sin errores.");
+  process.exit(0);
+})().catch((e) => { console.error(e); process.exit(1); });

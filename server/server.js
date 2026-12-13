@@ -32,11 +32,11 @@ app.use(helmet({
   },
 }));
 app.use(cors({ origin: allowedOrigin }));
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
 
-// Almacenamiento en memoria de salas y jugadores
-const rooms = {}; // Almacena salas de carrera
-const players = {}; // Datos de jugadores conectados
+// Almacenamiento en memoria (Map: el roomId viene del cliente y no puede pisar propiedades del objeto)
+const rooms = new Map(); // Salas de carrera
+const players = new Map(); // Jugadores conectados
 
 // Puerto
 const PORT = process.env.PORT || 8080;
@@ -57,197 +57,168 @@ for (const dir of ["babylon_libs", "assets"]) {
   app.use("/" + dir, express.static(path.join(clientRoot, dir)));
 }
 
-// Manejo de conexiones Socket.IO
+// ---------- Validación y límites ----------
+const MAX_ROOMS = 200;
+const MAX_PLAYERS_PER_ROOM = 8;
+const MIN_LAP_MS = 8000; // una vuelta no puede completarse más rápido que esto
+const ROOM_RE = /^[A-Za-z0-9_-]{1,40}$/;
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const num = (v, min = -1e6, max = 1e6) =>
+  typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? v : null;
+const str = (v, max, fallback) =>
+  typeof v === "string" && v.trim() ? v.trim().slice(0, max) : fallback;
+const vec = (v) => {
+  if (!isObj(v)) return null;
+  const x = num(v.x), y = num(v.y), z = num(v.z);
+  return x === null || y === null || z === null ? null : { x, y, z };
+};
+
+// Cada handler recibe un data ya validado como objeto; cualquier error se atrapa aquí
+// para que un mensaje malformado nunca derribe el proceso.
+function safe(socket, bucket, name, fn) {
+  socket.on(name, (data, ack) => {
+    try {
+      const now = Date.now();
+      bucket.t = Math.min(120, bucket.t + ((now - bucket.at) / 1000) * 60);
+      bucket.at = now;
+      if (bucket.t < 1) {
+        if (++bucket.drop > 600) socket.disconnect(true);
+        return;
+      }
+      bucket.t -= 1;
+      if (!isObj(data)) return;
+      fn(data, ack);
+    } catch (err) {
+      console.error(`Error en "${name}":`, err && err.message);
+    }
+  });
+}
+
 io.on("connection", (socket) => {
   console.log(`🔌 Cliente conectado: ${socket.id}`);
+  const bucket = { t: 120, at: Date.now(), drop: 0 }; // 60 mensajes/s sostenidos
+  const myRoom = () => {
+    for (const room of rooms.values()) if (room.players.has(socket.id)) return room;
+    return null;
+  };
+  const roomOf = (data) => {
+    const id = typeof data.roomId === "string" && ROOM_RE.test(data.roomId) ? data.roomId : null;
+    const room = id ? rooms.get(id) : null;
+    return room && room.players.has(socket.id) ? room : null; // solo salas a las que perteneces
+  };
 
-  // Unirse a una sala de carrera
-  socket.on("join-race", (data) => {
-    const { playerName, carColor } = data;
-    let { roomId } = data;
-
-    if (!roomId) {
-      roomId = `race-${Date.now()}`;
+  safe(socket, bucket, "join-race", (data) => {
+    const playerName = str(data.playerName, 24, "Jugador");
+    const carColor = str(data.carColor, 16, "#ffffff");
+    let roomId = typeof data.roomId === "string" && data.roomId ? data.roomId : null;
+    if (roomId !== null && !ROOM_RE.test(roomId)) {
+      socket.emit("joined-race", { success: false, error: "roomId inválido" });
+      return;
     }
-
-    if (!rooms[roomId]) {
-      rooms[roomId] = {
-        id: roomId,
-        players: [],
-        started: false,
-        lapCount: 3,
-        currentLap: 0,
-      };
+    if (!roomId) roomId = `race-${Date.now()}-${socket.id.slice(0, 4)}`.replace(/[^A-Za-z0-9_-]/g, "");
+    if (myRoom()) {
+      socket.emit("joined-race", { success: false, error: "ya estás en una sala" });
+      return;
     }
-
+    let room = rooms.get(roomId);
+    if (!room) {
+      if (rooms.size >= MAX_ROOMS) {
+        socket.emit("joined-race", { success: false, error: "servidor lleno" });
+        return;
+      }
+      room = { id: roomId, players: new Map(), started: false, finished: false, lapCount: 3 };
+      rooms.set(roomId, room);
+    }
+    if (room.players.size >= MAX_PLAYERS_PER_ROOM || room.started) {
+      socket.emit("joined-race", { success: false, error: "sala llena o ya iniciada" });
+      return;
+    }
     socket.join(roomId);
-
-    // Registrar jugador
     const playerData = {
-      id: socket.id,
-      name: playerName,
-      color: carColor,
-      position: { x: 0, y: 0, z: 0, rotation: 0 },
-      lap: 1,
-      score: 0,
-      ready: false,
+      id: socket.id, name: playerName, color: carColor,
+      position: { x: 0, y: 0, z: 0 }, rotation: 0, speed: 0,
+      lap: 1, lapAt: Date.now(), score: 0, ready: false,
     };
-
-    players[socket.id] = playerData;
-
-    // Añadir a sala
-    if (!rooms[roomId].players.some((p) => p.id === socket.id)) {
-      rooms[roomId].players.push(playerData);
-    }
-
-    // Enviar confirmación al cliente
+    room.players.set(socket.id, playerData);
+    players.set(socket.id, playerData);
     socket.emit("joined-race", {
-      success: true,
-      playerId: socket.id,
-      roomId,
-      playerData,
-      opponents: rooms[roomId].players.filter((p) => p.id !== socket.id),
+      success: true, playerId: socket.id, roomId, playerData,
+      opponents: [...room.players.values()].filter((p) => p.id !== socket.id),
     });
-
-    // Notificar a otros jugadores de la nueva conexión
-    socket.to(roomId).emit("opponent-joined", {
-      playerId: socket.id,
-      playerData,
-    });
-
+    socket.to(roomId).emit("opponent-joined", { playerId: socket.id, playerData });
     console.log(`🏁 Jugador ${playerName} se unió a la sala ${roomId}`);
   });
 
-  // Actualizar posición del jugador
-  socket.on("player-position", (data) => {
-    const { roomId, position, rotation, speed, lap } = data;
+  safe(socket, bucket, "player-position", (data) => {
+    const room = roomOf(data);
+    if (!room) return;
+    const position = vec(data.position), rotation = num(data.rotation, -1e4, 1e4), speed = num(data.speed, -500, 500);
+    if (!position || rotation === null || speed === null) return;
+    const p = room.players.get(socket.id);
+    p.position = position; p.rotation = rotation; p.speed = speed;
+    socket.to(room.id).emit("opponent-position", { playerId: socket.id, position, rotation, speed, lap: p.lap });
+  });
 
-    if (rooms[roomId]) {
-      const player = rooms[roomId].players.find((p) => p.id === socket.id);
-      if (player) {
-        player.position = position;
-        player.rotation = rotation;
-        player.speed = speed;
-        player.lap = lap || player.lap;
+  safe(socket, bucket, "player-score", (data) => {
+    const room = roomOf(data);
+    const score = num(data.score, 0, 1e6);
+    if (!room || score === null) return;
+    room.players.get(socket.id).score = score;
+    socket.to(room.id).emit("score-update", { playerId: socket.id, score });
+  });
 
-        // Broadcast posición a otros jugadores
-        socket.to(roomId).emit("opponent-position", {
-          playerId: socket.id,
-          position,
-          rotation,
-          speed,
-          lap,
-        });
-      }
+  // El servidor ya no confía en el cliente: la vuelta debe ser la siguiente y no puede ser instantánea.
+  safe(socket, bucket, "lap-completed", (data) => {
+    const room = roomOf(data);
+    if (!room || !room.started || room.finished) return;
+    const p = room.players.get(socket.id);
+    const now = Date.now();
+    if (data.lap !== p.lap + 1 || now - p.lapAt < MIN_LAP_MS) return;
+    p.lap = data.lap; p.lapAt = now;
+    const ranking = [...room.players.values()]
+      .sort((a, b) => b.lap - a.lap || b.score - a.score)
+      .map((q, i) => ({ position: i + 1, name: q.name, lap: q.lap, score: q.score }));
+    if (p.lap > room.lapCount) {
+      room.finished = true; room.started = false;
+      io.to(room.id).emit("race-finished", { winner: socket.id, ranking });
+    } else {
+      io.to(room.id).emit("ranking-update", { ranking });
     }
   });
 
-  // Actualizar puntuación
-  socket.on("player-score", (data) => {
-    const { roomId, score } = data;
-
-    if (rooms[roomId]) {
-      const player = rooms[roomId].players.find((p) => p.id === socket.id);
-      if (player) {
-        player.score = score;
-        socket.to(roomId).emit("score-update", {
-          playerId: socket.id,
-          score,
-        });
-      }
+  // La carrera empieza solo cuando TODOS los jugadores de la sala marcaron listo.
+  safe(socket, bucket, "ready-start", (data) => {
+    const room = roomOf(data);
+    if (!room || room.started || room.finished) return;
+    room.players.get(socket.id).ready = true;
+    if ([...room.players.values()].every((p) => p.ready)) {
+      room.started = true;
+      const t = Date.now();
+      for (const p of room.players.values()) p.lapAt = t;
+      io.to(room.id).emit("race-started", { message: "¡La carrera ha comenzado!" });
     }
   });
 
-  // Actualizar vuelta
-  socket.on("lap-completed", (data) => {
-    const { roomId, lap } = data;
-
-    if (rooms[roomId]) {
-      const player = rooms[roomId].players.find((p) => p.id === socket.id);
-      if (player) {
-        player.lap = lap;
-
-        // Verificar si terminó la carrera
-        if (lap >= rooms[roomId].lapCount) {
-          rooms[roomId].started = false;
-          socket.to(roomId).emit("race-finished", {
-            winner: socket.id,
-            ranking: rooms[roomId].players.map((p) => ({
-              position: p.lap,
-              score: p.score,
-              name: p.name,
-            })),
-          });
-        } else {
-          // Actualizar ranking parcial
-          const sortedPlayers = [...rooms[roomId].players].sort(
-            (a, b) => a.lap - b.lap || b.score - a.score,
-          );
-
-          socket.to(roomId).emit("ranking-update", {
-            ranking: sortedPlayers.map((p) => ({
-              position: sortedPlayers.indexOf(p) + 1,
-              name: p.name,
-              lap: p.lap,
-              score: p.score,
-            })),
-          });
-        }
-      }
-    }
-  });
-
-  // Listo para comenzar
-  socket.on("ready-start", (data) => {
-    const { roomId } = data;
-
-    if (rooms[roomId]) {
-      rooms[roomId].started = true;
-
-      // Verificar que todos los jugadores estén listos
-      const allReady = rooms[roomId].players.every((p) => p.ready);
-
-      if (allReady) {
-        io.to(roomId).emit("race-started", {
-          message: "¡La carrera ha comenzado!",
-        });
-      }
-    }
-  });
-
-  // Desconectar
   socket.on("disconnect", () => {
-    // Encontrar y remover jugador de todas las salas
-    for (const roomId in rooms) {
-      const room = rooms[roomId];
-      const playerIndex = room.players.findIndex((p) => p.id === socket.id);
-
-      if (playerIndex !== -1) {
-        const disconnectedPlayer = room.players[playerIndex];
-        room.players.splice(playerIndex, 1);
-
-        // Notificar a otros jugadores
-        socket.to(roomId).emit("opponent-left", {
-          playerId: socket.id,
-          name: disconnectedPlayer.name,
-        });
-
-        // Si la sala quedó vacía, eliminarla
-        if (room.players.length === 0) {
-          delete rooms[roomId];
-        }
-
-        console.log(
-          `👋 Jugador desconectado: ${disconnectedPlayer.name} de la sala ${roomId}`,
-        );
+    try {
+      const room = myRoom();
+      if (room) {
+        const gone = room.players.get(socket.id);
+        room.players.delete(socket.id);
+        socket.to(room.id).emit("opponent-left", { playerId: socket.id, name: gone.name });
+        if (room.players.size === 0) rooms.delete(room.id);
+        console.log(`👋 Jugador desconectado: ${gone.name} de la sala ${room.id}`);
       }
+      players.delete(socket.id);
+    } catch (err) {
+      console.error("Error en disconnect:", err && err.message);
     }
-
-    // Limpiar jugador de memoria
-    delete players[socket.id];
-    console.log("🔌 Cliente desconectado:", socket.id);
   });
 });
+
+// Un error imprevisto no debe tumbar el servidor
+process.on("uncaughtException", (err) => console.error("uncaughtException:", err));
+process.on("unhandledRejection", (err) => console.error("unhandledRejection:", err));
 
 // Iniciar servidor
 server.listen(PORT, () => {

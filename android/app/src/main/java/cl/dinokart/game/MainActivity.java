@@ -19,8 +19,6 @@ import java.net.URL;
 public class MainActivity extends BridgeActivity {
     private static final String RELEASE_PAGE =
             "https://github.com/fdoahch-glitch/dino-kart/releases/latest";
-    private static final String ASSET_PREFIX =
-            "https://github.com/fdoahch-glitch/dino-kart/releases/download/";
     private volatile boolean downloading = false;
 
     @Override
@@ -48,12 +46,46 @@ public class MainActivity extends BridgeActivity {
         startActivity(intent);
     }
 
+    private static String readSums(String base) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(base + "SHA256SUMS.txt").openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        c.setRequestProperty("User-Agent", "DinoKart");
+        if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
+        try (InputStream in = c.getInputStream()) {
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[4096];
+            int n;
+            while ((n = in.read(b)) > 0) {
+                bo.write(b, 0, n);
+                if (bo.size() > 65536) throw new Exception("lista de hashes demasiado grande");
+            }
+            return bo.toString("UTF-8");
+        } finally {
+            c.disconnect();
+        }
+    }
+
     private void download(String address) {
+        File apk = null;
         try {
             File dir = new File(getCacheDir(), "update");
             if (!dir.exists() && !dir.mkdirs()) throw new Exception("sin carpeta");
-            File apk = new File(dir, "Dino-Kart-Chile.apk");
+            apk = new File(dir, "Dino-Kart-Chile.apk");
             if (apk.exists()) apk.delete();
+            // Integridad: el hash esperado sale de SHA256SUMS.txt del mismo release.
+            // (La autenticidad la exige Android: el APK debe venir firmado con la misma clave que la app instalada.)
+            String base = address.substring(0, address.lastIndexOf('/') + 1);
+            String name = address.substring(address.lastIndexOf('/') + 1);
+            String expected = null;
+            for (String line : readSums(base).split("\\r?\\n")) {
+                line = line.trim();
+                if (line.endsWith("  " + name) && line.length() > 66) {
+                    expected = line.substring(0, 64).toLowerCase(java.util.Locale.ROOT);
+                }
+            }
+            if (expected == null || !expected.matches("[0-9a-f]{64}")) throw new Exception("hash no publicado");
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
             HttpURLConnection conn = (HttpURLConnection) new URL(address).openConnection();
             conn.setInstanceFollowRedirects(true);
             conn.setConnectTimeout(15000);
@@ -63,27 +95,32 @@ public class MainActivity extends BridgeActivity {
             long total = conn.getContentLengthLong();
             long got = 0;
             int last = -1;
-            InputStream in = conn.getInputStream();
-            FileOutputStream out = new FileOutputStream(apk);
-            byte[] buf = new byte[65536];
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                out.write(buf, 0, n);
-                got += n;
-                if (total > 0) {
-                    int pct = (int) (got * 100 / total);
-                    if (pct != last) {
-                        last = pct;
-                        notifyJs("progress", pct);
+            try (InputStream in = conn.getInputStream(); FileOutputStream out = new FileOutputStream(apk)) {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    md.update(buf, 0, n);
+                    got += n;
+                    if (total > 0) {
+                        int pct = (int) (got * 100 / total);
+                        if (pct != last) {
+                            last = pct;
+                            notifyJs("progress", pct);
+                        }
                     }
                 }
+            } finally {
+                conn.disconnect();
             }
-            out.close();
-            in.close();
             if (total > 0 && got != total) throw new Exception("descarga incompleta");
+            StringBuilder hex = new StringBuilder();
+            for (byte x : md.digest()) hex.append(String.format("%02x", x));
+            if (!hex.toString().equals(expected)) throw new Exception("el hash no coincide");
             notifyJs("installing", 100);
             installApk(apk);
         } catch (Exception error) {
+            if (apk != null && apk.exists()) apk.delete();
             notifyJs("error", 0);
         } finally {
             downloading = false;
@@ -113,7 +150,7 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public void downloadAndInstall(final String address) {
-            if (address == null || !address.startsWith(ASSET_PREFIX) || downloading) return;
+            if (address == null || !address.matches("^https://github\\.com/fdoahch-glitch/dino-kart/releases/download/v[0-9.]+/[A-Za-z0-9._-]+\\.apk$") || downloading) return;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                     && !getPackageManager().canRequestPackageInstalls()) {
                 try {

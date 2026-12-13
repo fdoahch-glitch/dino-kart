@@ -1,0 +1,27 @@
+name: Pruebas
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm ci
+        working-directory: server
+      - name: Sintaxis (JS del proyecto y scripts de index.html) y CSP
+        run: npm run lint
+      - name: Servidor multijugador
+        run: npm test
+      - name: Navegador (Playwright)
+        run: npx playwright install --with-deps chromium
+      - name: Prueba de humo (carrera completa sin errores)
+        run: npm run smoke
