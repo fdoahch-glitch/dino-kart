@@ -573,7 +573,7 @@ S.own=[1,1,1,1,1];
 S.bp=Array.from({length:L.length},(_,i)=>S.bp&&Number.isFinite(S.bp[i])?S.bp[i]:9);
 S.bt=Array.from({length:L.length},(_,i)=>S.bt&&Number.isFinite(S.bt[i])?S.bt[i]:0);
 const save=()=>{try{localStorage.setItem('dinokart2',JSON.stringify(S))}catch(e){}};
-let world,Lv,K=[],C,Nr,Tg,NP,cum,CH,pads=[],boxes=[],projs=[],flyers=[],fxm=[],shk=0,dres=1,srcEgg,frameN=0,rkF=-1,rkV=[],HT=[],SEG=1,ramps=[],specs=[],fxs=[],ambers=[],metMat,markMat,rev=0,lastRk=-1,lastLap=-1,srcBone,srcTrap,state='title',cd=0,tAcc=0,camH=0,mm,inp={l:0,r:0,d:0},nitros=0,cup={on:0,r:0,pts:[0,0,0,0,0]},bd=null,nH=1,cams=[],paused=0,tt=0,rt=0,pipe=null,dustTex;
+let cdHold=0,world,Lv,K=[],C,Nr,Tg,NP,cum,CH,pads=[],boxes=[],projs=[],flyers=[],fxm=[],shk=0,dres=1,srcEgg,frameN=0,rkF=-1,rkV=[],HT=[],SEG=1,ramps=[],specs=[],fxs=[],ambers=[],metMat,markMat,rev=0,lastRk=-1,lastLap=-1,srcBone,srcTrap,state='title',cd=0,tAcc=0,camH=0,mm,inp={l:0,r:0,d:0},nitros=0,cup={on:0,r:0,pts:[0,0,0,0,0]},bd=null,nH=1,cams=[],paused=0,tt=0,rt=0,pipe=null,dustTex;
 const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 const PI=[0,1,2,3].map(()=>({l:0,r:0,d:0,it:0,ax:0,gd:0,gi:0,_it:0}));inp=PI[0];const isPC=matchMedia('(hover:hover) and (pointer:fine)').matches;nH=isPC?(S.nh||1):1;
 const ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),ORD=['1º','2º','3º','4º','5º'],PTS=[12,9,7,5,3],PAY=[150,100,70,50,30],ITEMS=['🌋','🦴','🟠','🛡️','☄️','🥚','🦖'],INAME=['Turbo volcánico','Hueso','Trampa de ámbar','Escudo','Meteoro','Huevo podrido','Rugido'];
@@ -585,7 +585,7 @@ async function loadWorldAssets(l){const id=l.glb;if(TRK[id]&&WAC[id])return;
  const ac=await B.SceneLoader.LoadAssetContainerAsync('assets/models/','mundo_'+id+'.glb',scene,e=>{if(e.lengthComputable)ldProg(.15+.6*e.loaded/e.total)});
  ldProg(.8,'Preparando materiales…');
  const cv=m=>{if(!m)return m;if(m.subMaterials){const mm=new B.MultiMaterial(m.name,scene);mm.subMaterials=m.subMaterials.map(cv);return mm}
-  const q=new B.StandardMaterial(m.name,scene);q.diffuseColor=(m.albedoColor?m.albedoColor.clone():new B.Color3(1,1,1)).scale(.36);if(m.albedoTexture)q.diffuseTexture=m.albedoTexture;if(m.emissiveColor&&m.emissiveColor.r+m.emissiveColor.g+m.emissiveColor.b>.01)q.emissiveColor=m.emissiveColor.clone();q.specularColor=new B.Color3(.22,.22,.22);q.specularPower=48;q.backFaceCulling=true;q.sideOrientation=m.sideOrientation;if(m.alpha<1||m.transparencyMode===2){q.alpha=Math.min(m.alpha,.78);q.transparencyMode=2;q.backFaceCulling=false;q.specularColor=new B.Color3(.7,.7,.7);q.specularPower=96}if(q.diffuseTexture)q.diffuseTexture.anisotropicFilteringLevel=4;q.backFaceCulling=false;m.dispose();return q};
+  const q=new B.StandardMaterial(m.name,scene);q.diffuseColor=(m.albedoColor?m.albedoColor.clone():new B.Color3(1,1,1)).scale(.8);if(m.albedoTexture)q.diffuseTexture=m.albedoTexture;if(m.emissiveColor&&m.emissiveColor.r+m.emissiveColor.g+m.emissiveColor.b>.01)q.emissiveColor=m.emissiveColor.clone();else if(m.albedoTexture&&!/^(agua|lava)/.test(m.name)){q.emissiveTexture=m.albedoTexture;q.emissiveColor=new B.Color3(.3,.3,.3)}q.specularColor=new B.Color3(.22,.22,.22);q.specularPower=48;q.backFaceCulling=true;q.sideOrientation=m.sideOrientation;if(m.alpha<1||m.transparencyMode===2){q.alpha=Math.min(m.alpha,.78);q.transparencyMode=2;q.backFaceCulling=false;q.specularColor=new B.Color3(.7,.7,.7);q.specularPower=96}if(q.diffuseTexture)q.diffuseTexture.anisotropicFilteringLevel=4;q.backFaceCulling=false;m.dispose();return q};
  ac.meshes.forEach(m=>{if(m.material)m.material=cv(m.material);if(/^(pista|terreno|faldon|puente)/.test(m.name))m.receiveShadows=true;m.isPickable=false;m.doNotSyncBoundingInfo=true});
  WAC[id]=ac;ldProg(.9,'Compilando efectos…')}
 function near(x,z,h){let b=1e12,bi=0;const t=i=>{const d=(C[i].x-x)**2+(C[i].z-z)**2;if(d<b){b=d;bi=i}};
@@ -890,7 +890,7 @@ drawMap.n=0;
 /* ---------- bucle ---------- */
 function step(dt){
  frameN++;tAcc+=dt;SND.tick(state,paused,state=='cd'?rev*22:K[0].spd,K[0].boost>0,K[0].dr,K[0].spin>0,S.lvl);if(S.set.tilt&&tiltOK){if(tiltBase===null)tiltBase=tiltRaw;const d=tiltRaw-tiltBase;tiltSt=Math.abs(d)<4?0:clamp((Math.abs(d)-4)/18,0,1)*Math.sign(d)}else tiltSt=0;const p=K[0],race=state=='race';
- if(state=='cd'){cd-=dt;if(cd<1.2&&!step.cal){step.cal=1;tiltBase=tiltRaw}const n=Math.ceil(cd);if(n!=step.n){step.n=n;SND.cd(n,DI(K[0]));toast(n>0?String(n):'¡YA!',n>0?900:700)}
+ if(state=='cd'){if(cdHold){cd=3.99;step.n=4}else cd-=dt;if(cd<1.2&&!step.cal){step.cal=1;tiltBase=tiltRaw}const n=Math.ceil(cd);if(n!=step.n){step.n=n;SND.cd(n,DI(K[0]));toast(n>0?String(n):'¡YA!',n>0?900:700)}
   if(inp.d&&!step.pd)rev=Math.min(1.2,rev+.3);step.pd=inp.d;rev=Math.max(0,rev-dt*.22);const nb=$('#nit i');nb.style.width=clamp(rev,0,1)*100+'%';nb.style.background=rev>.95?'#e33':rev>.5?'#5f5':'#fff3b0';K.forEach((k,i)=>k.f.forEach(f=>f.setEnabled(i==0&&rev>.3)));
   if(cd<=0){state='race';if(rev>.95){p.spin=.7;ptoast(p,'¡Motor ahogado!',900)}else if(rev>.5){p.boost=1.4;ptoast(p,'¡ARRANQUE TURBO!',900)}rev=0;K.forEach((k,i)=>{if(i&&Math.random()<.45)k.boost=1})}}
  const menuS=state=='title'||state=='main'||state=='pick'||state=='diff'||state=='track'||state=='set',live=race||state=='over'||state=='title';
@@ -989,7 +989,8 @@ document.body.appendChild(updateButton);updateButton.style.display='none';
  p.style.display='block'}
 function go(){const l=L[S.lvl];if(!l.glb){go2();return}
  $('#ld2').style.display='flex';$('#menu').style.display=$('#over').style.display='none';ldProg(0,'Cargando '+l.n+'…');
- loadWorldAssets(l).then(()=>{go2();return new Promise(r=>{let n=0;const t=setInterval(()=>{let ok=1;try{ok=scene.isReady()}catch(e){}if(ok||++n>50){clearInterval(t);r()}},150)})}).then(()=>{ldProg(1,'¡Listo!');setTimeout(()=>$('#ld2').style.display='none',250)}).catch(e=>{console.warn('mundo',e);$('#ld2').style.display='none';l.glb=null;go2()})}
+ loadWorldAssets(l).then(()=>{go2();cdHold=1;step.n=4;return new Promise(r=>{let n=0;const t=setInterval(()=>{let ok=1;try{ok=scene.isReady()}catch(e){}if(ok||++n>50){clearInterval(t);r()}},150)})})
+ .then(()=>{ldProg(1,'¡Listo!');setTimeout(()=>{$('#ld2').style.display='none';cdHold=0;step.n=4},350)}).catch(e=>{console.warn('mundo',e);cdHold=0;$('#ld2').style.display='none';l.glb=null;go2()})}
 function go2(){rev=0;lastRk=-1;lastLap=-1;rt=0;paused=0;build();nitros=0;step.n=0;if(cup.on&&cup.r==0)cup.pts=[0,0,0,0,0];state='cd';cd=3.99;if(nH==1)tutor();$('#menu').style.display=$('#over').style.display=$('#title').style.display='none';if(nH>1){if(pipe){pipe.dispose();pipe=null}dl.shadowEnabled=false;setViews(nH);panels();$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='block'}else{$('#hud').style.display='block';$('#pad').style.display='flex';$('#mh').style.display='none';setViews(1)}document.body.classList.toggle('tilt',!!(S.set.tilt&&tiltOK&&nH==1));tiltBase=null;step.cal=0}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,i=+t.dataset.i;
  if(a=='play'){state='main';grid();screen()}else if(a=='m1'){nH=1;S.nh=1;mkKarts();state='pick';screen()}else if(a=='m2'){if(isPC){nH=2;S.nh=2;cup.on=0;tt=0;mkKarts();state='pick';screen()}}else if(a=='df'){state='diff';screen()}
