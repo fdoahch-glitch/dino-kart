@@ -2,6 +2,48 @@
 
 Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo motor se empaqueta para Android y PC Windows; las librerías del juego se sirven localmente, sin CDN durante la partida.
 
+## Estado del proyecto y tareas pendientes
+
+> Lista viva: quien termine una tarea la marca con `[x]` y anota la versión. Así se puede continuar desde cualquier herramienta (Claude, ChatGPT, etc.). Última actualización: v1.0.25 (13-dic-2026).
+> **Imagen objetivo (manda sobre todo lo demás):** [docs/referencia/objetivo-toqui.jpg](docs/referencia/objetivo-toqui.jpg). Guía completa para asistentes: [docs/PROMPT_CHATGPT.md](docs/PROMPT_CHATGPT.md) y [CLAUDE.md](CLAUDE.md).
+
+### Hecho
+- [x] Valle del Toqui modelado por Blender (pista en 8, puente, túnel, costillas, calavera, volcán, lagunas) y cargado como GLB (v1.0.19–v1.0.25)
+- [x] Física alineada con el modelo (el GLB se cargaba espejado en X) (v1.0.20)
+- [x] Cuenta regresiva 3‑2‑1 después de la pantalla de carga (v1.0.21)
+- [x] Cielo azul con nubes y sol; niebla lejana (v1.0.22, v1.0.25)
+- [x] Luz y sombras cocinadas en colores de vértice (Blender) (v1.0.23)
+- [x] Pasto con textura (parches, matitas, flores) y cerros redondeados (v1.0.24)
+- [x] Rocas solo sobre suelo plano, claras (v1.0.25)
+
+### Pendiente: Valle del Toqui (único mundo en trabajo; NO tocar los otros hasta que el usuario lo autorice)
+- [ ] **Cerca de troncos** hecha en Blender que se vea en el juego. Hoy está desactivada (`tronco_c` en `index.html`, bloque `if(Lv.glb&&WAC[Lv.glb])`): la malla `cercas` del GLB no se dibuja con el terreno activo y no se ha encontrado la causa
+- [ ] Muro de piedra redondeada al pie de las lomas (como en la imagen objetivo)
+- [ ] Túnel dentro de un cerro con pasto encima (como en la imagen objetivo)
+- [ ] Pista de tierra más clara y arenosa; huellas suaves
+- [ ] Cuadros del pasto más sutiles (ahora se ven muy marcados)
+- [ ] Árboles: coníferas escalonadas y copas redondas más cuidadas
+- [ ] Huevos gigantes manchados sobre el pasto (más grandes y bonitos)
+- [ ] Flores, matas y letreros de curva (chevron) cerca de la pista
+- [ ] Calavera gigante: ojos a los lados y dientes visibles
+- [ ] Revisar interior del túnel (iluminación) y puente
+- [ ] Mostrar la comparación captura vs. imagen objetivo antes de cada release
+
+### Pendiente: personajes e interfaz (también deben hacerse en Blender)
+- [ ] Un kart por dino estilo imagen objetivo (ruedas anchas, escapes, dino sentado), modelado en Blender
+- [ ] Cajas de ítem de cristal arcoíris, monedas doradas, flechas de turbo y partículas (modelos/PNG de Blender)
+- [ ] HUD con marcos de hojas y piedra como la imagen objetivo (PNG de Blender)
+
+### Pendiente: rendimiento y calidad
+- [ ] Medir FPS y memoria en el celular Vivo (hoy solo hay pruebas en navegador de servidor)
+- [ ] Reducir tiempo de carga del GLB sin bajar la calidad visual
+- [ ] Repetir el proceso con los otros 5 mundos (solo cuando el usuario lo pida)
+
+### Pendiente: seguridad y mantenimiento
+- [ ] El usuario debe borrar su copia local de la clave privada de firma del actualizador (`UPDATE_SIGN_KEY` ya vive solo en Secrets)
+- [ ] El instalador de Windows no está firmado
+- [ ] Borrar ramas viejas (`mundos2`…`mundos7`) cuando ya estén fusionadas
+
 ## Plataformas
 
 - **Android:** aplicación Capacitor; puede instalarse como APK.
