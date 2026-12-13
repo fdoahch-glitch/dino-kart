@@ -132,7 +132,7 @@ def tri_uv(sizes):
     return f
 MAT = {
     'tierra': tmat('tierra', TX.dirt_road(512), .55), 'solera_a': pm('solera_a', (.95, .93, .88)), 'solera_b': pm('solera_b', (.9, .25, .2)),
-    'faldon': tmat('faldon', TX.blocks(256, 21)*np.array([.72, .66, .6]), .6), 'tierra_borde': tmat('tierra_borde', TX.verge_dirt(512), .6),
+    'faldon': tmat('faldon', np.clip(TX.blocks(256, 21)*np.array([1.15, 1.02, .88]), 0, 1), .6), 'tierra_borde': tmat('tierra_borde', TX.verge_dirt(512), .6),
     'pasto': tmat('pasto', TX.grass(512), .42), 'roca': tmat('roca', TX.strata(512), .5), 'arena': tmat('arena', TX.verge_dirt(256, 31)*np.array([1.1, 1.08, 1.0]), .6),
     'tronco': tmat('tronco', TX.bark(256), .5), 'hoja': tmat('hoja', TX.soft(256, 7, (.14, .62, .17), (.36, .82, .24), 0), .38), 'hoja2': tmat('hoja2', TX.soft(256, 13, (.38, .78, .18), (.68, .95, .32), 0), .38),
     'huevo': tmat('huevo', TX.egg(256), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': tmat('madera', TX.planks(256), .55),
@@ -486,15 +486,15 @@ AOG = np.clip(1 + (H - Hb)*.07, .70, 1.06)
 NOBAKE = ('agua', 'lava', 'humo', 'suelo', 'nieve', 'manchas')
 def bake(o):
     me = o.data; nv = len(me.vertices); P = np.zeros(nv*3); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3)
-    if o.name in ('tunel',): C = np.ones((nv, 3))*.97
+    if o.name in ('tunel', 'faldon'): C = np.ones((nv, 3))*.97
     else:
         nr = np.zeros(nv*3); me.vertex_normals.foreach_get('vector', nr); nr = nr.reshape(-1, 3)
         sh = .5 + .5*bil(SHG, P[:, 0], P[:, 1]); ao = bil(AOG, P[:, 0], P[:, 1])
-        if o.name in ('pista', 'faldon'): ao = np.ones(nv); sh = .85 + .15*sh
+        if o.name in ('pista', 'faldon', 'puente'): ao = np.ones(nv); sh = .85 + .15*sh
         if o.name not in ('terreno', 'pista', 'faldon', 'montanas', 'montanas2', 'volcan'):
             ao = ao*(.72 + .28*np.clip((P[:, 2] - bil(H, P[:, 0], P[:, 1]))/4.0, 0, 1))
         if o.name in ('montanas', 'montanas2', 'volcan'): sh = np.ones(nv); ao = np.ones(nv)
-        lam = np.clip(nr @ SUN, 0, 1); hem = .72 + .28*(nr[:, 2]*.5 + .5)
+        lam = np.clip(nr @ SUN, 0, 1); hem = .84 + .16*(nr[:, 2]*.5 + .5)
         C = AMBC[None]*(hem*ao)[:, None] + SUNC[None]*(lam*sh)[:, None]
     rgba = np.ones((nv, 4), np.float32); rgba[:, :3] = np.clip(C*(1.22 if o.name == 'pista' else 1.0), 0, 1.25)
     at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', rgba.ravel()); me.color_attributes.active_color = at
