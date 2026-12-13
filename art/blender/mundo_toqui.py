@@ -133,11 +133,11 @@ def tri_uv(sizes):
 MAT = {
     'tierra': tmat('tierra', TX.dirt_road(512), .55), 'solera_a': pm('solera_a', (.95, .93, .88)), 'solera_b': pm('solera_b', (.9, .25, .2)),
     'faldon': tmat('faldon', TX.verge_dirt(256, 22), .6), 'tierra_borde': tmat('tierra_borde', TX.verge_dirt(512), .6),
-    'pasto': tmat('pasto', TX.grass2(512), .42), 'roca': tmat('roca', TX.strata(512), .5), 'arena': tmat('arena', TX.verge_dirt(256, 31)*np.array([1.1, 1.08, 1.0]), .6),
+    'pasto': tmat('pasto', TX.grass2(512), .42), 'roca': tmat('roca', TX.soft(256, 5, (.60, .60, .58), (.84, .82, .78), 0), .5), 'arena': tmat('arena', TX.verge_dirt(256, 31)*np.array([1.1, 1.08, 1.0]), .6),
     'tronco': tmat('tronco', TX.bark(256), .5), 'hoja': tmat('hoja', TX.soft(256, 7, (.14, .62, .17), (.36, .82, .24), 0), .38), 'hoja2': tmat('hoja2', TX.soft(256, 13, (.38, .78, .18), (.68, .95, .32), 0), .38),
     'huevo': tmat('huevo', TX.egg(256), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': tmat('madera', TX.planks(256), .55),
     'piedra': tmat('piedra', TX.blocks(512), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
-    'roca_g': tmat('roca_g', TX.strata(256, 40, [(.78, .66, .52), (.66, .54, .42), (.86, .76, .6), (.7, .58, .46)]), .55),
+    'roca_g': tmat('roca_g', TX.soft(256, 6, (.66, .64, .60), (.88, .85, .80), 0), .55),
     'tunel_in': tmat('tunel_in', TX.strata(512, 14, [(.62, .46, .36), (.54, .40, .32), (.70, .54, .42)], 5), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
     'monte_a': tmat('monte_a', TX.soft(256, 11, (.62, .48, .34), (.82, .66, .46), 7), .5), 'monte_b': tmat('monte_b', TX.soft(256, 12, (.34, .74, .18), (.60, .92, .32), 5), .5),
     'volcan': tmat('volcan', TX.soft(256, 15, (.36, .22, .20), (.55, .34, .26), 9), .6), 'lava': tmat('lava', TX.lava(256), .3),
@@ -233,7 +233,7 @@ for j in range(ny - 1):
         cxq = GX[j, i]; cyq = GY[j, i]
         if any(math.hypot(cxq - l[0], cyq - l[1]) < l[2]*1.18 for l in LAG): mi = 3                  # arena de la laguna
         elif False: mi = 2                                       # roca en capas
-        elif dc < 12.8: mi = 0                                                                       # tierra del borde
+        elif dc < 11.2 and nzc > .985: mi = 0                                                                       # tierra del borde
         else: mi = 1                                                                                 # pasto
         tf.append((a, b, c, d)); tm.append(mi)
 ter = Acc(); ter.V = [tv]; ter.F = tf; ter.M = tm; ter.n = len(tv)
@@ -303,10 +303,11 @@ for i in range(0, N - 1, 2):
     j = (i + 2) % N
     if i in skip or j in skip: continue
     for sd in (-1, 1):
-        p = np.r_[S[i, :2] + Nrm[i]*10.9*sd, S[i, 2]]; q = np.r_[S[j, :2] + Nrm[j]*10.9*sd, S[j, 2]]
-        fn.add(*g_frustum(.46, .40, 1.5, 10), 0, LRS((p[0], p[1], p[2] - .1)))
-        fn.add(*SPH_S, 0, LRS((p[0], p[1], p[2] + 1.4), (0, 0, 0), (.46, .46, .34)))
-        between(fn, p + [0, 0, .85], q + [0, 0, .85], .26, .26, 0, 8)
+        p = np.r_[S[i, :2] + Nrm[i]*10.6*sd, 0]; q = np.r_[S[j, :2] + Nrm[j]*10.6*sd, 0]
+        p[2] = max(S[i, 2] - .1, th(p[0], p[1]) - .1); q[2] = max(S[j, 2] - .1, th(q[0], q[1]) - .1)
+        fn.add(*g_frustum(.65, .58, 2.3, 12), 0, LRS((p[0], p[1], p[2] - .3)))
+        fn.add(*SPH, 0, LRS((p[0], p[1], p[2] + 2.0), (0, 0, 0), (.65, .65, .45)))
+        for hh_ in (.8, 1.55): between(fn, p + [0, 0, hh_], q + [0, 0, hh_], .36, .36, 0, 8)
 fn_obj = fn.build('cercas', [MAT['tronco']], uvf=tri_uv([2.2]))
 
 # --- vegetacion, rocas, huevos gigantes, fosiles, flores, carteles
@@ -372,7 +373,7 @@ placed = 0; tries = 0
 while placed < 10 and tries < 5000:                     # huevos gigantes sobre los cerros
     tries += 1; i = int(rs.randint(N)); sd = 1 if placed % 2 else -1; p = S[i, :2] + Nrm[i]*sd*rs.uniform(34, 56)
     if not keep_away(p[0], p[1], 30) or in_lag(p[0], p[1]) or th(p[0], p[1]) - S[i, 2] < 10 or not flat_ok(p[0], p[1], .975): continue
-    sz = rs.uniform(5, 8); h = th(p[0], p[1]); egg.add(*g_sphere(20, 12), 0, LRS((p[0], p[1], h + sz*.4), (0, 0, 0), (sz*.8, sz*.8, sz*1.05)))
+    sz = rs.uniform(6, 10); h = th(p[0], p[1]); egg.add(*g_sphere(20, 12), 0, LRS((p[0], p[1], h + sz*.4), (0, 0, 0), (sz*.8, sz*.8, sz*1.05)))
     placed += 1
 # femures gigantes tirados junto a la pista
 placed = 0; tries = 0
@@ -441,7 +442,7 @@ vol = Acc()
 for l in LAG:
     wat.add(*g_frustum(l[2]*.9, l[2]*.9, .2, 28), 0, LRS((l[0], l[1], l[3] + 1.2)))
 # --- montanas redondeadas y suelo lejano
-mt = Acc(); mw = Acc(); sn = Acc(); RX, RY = 452, 320; vk = 4
+mt = Acc(); mw = Acc(); sn = Acc(); RX, RY = 480, 345; vk = 4
 def peak(x, y, s_, hz, z0):
     mw.add(*g_frustum(s_, s_*.05, hz*.8, 16), 0, LRS((x, y, z0)))
     mt.add(*g_frustum(s_*.3, .8, hz*.55, 14), 0, LRS((x, y, z0 + hz*.45)))
@@ -449,12 +450,12 @@ def peak(x, y, s_, hz, z0):
         x2 = x + rs.choice([-1, 1])*s_*.85; mw.add(*g_frustum(s_*.7, s_*.07, hz*.5, 14), 0, LRS((x2, y + s_*.2, z0)))
         mt.add(*g_frustum(s_*.4, .8, hz*.46, 12), 0, LRS((x2, y + s_*.2, z0 + hz*.3)))
 for k in range(16):
-    a = 2*math.pi*k/16 + .12; s_ = rs.uniform(110, 170); hz = rs.uniform(190, 300); x, y = math.cos(a)*RX, math.sin(a)*RY
+    a = 2*math.pi*k/16 + .12; s_ = rs.uniform(75, 110); hz = rs.uniform(150, 230); x, y = math.cos(a)*RX, math.sin(a)*RY
     if k == vk: volcano(x, y, 150, 34, 230, zfloor - 6); continue
     peak(x, y, s_, hz, zfloor - 20)
     if k % 4 == 0: sn.add(*g_frustum(s_*.07, .3, hz*.10, 10), 0, LRS((x + s_*.04, y, zfloor - 20 + hz*.92)))
 for k in range(10):    # segunda fila de cerros lejanos
-    a = 2*math.pi*k/10 + .5; s_ = rs.uniform(170, 250); hz = rs.uniform(170, 280); x, y = math.cos(a)*RX*1.7, math.sin(a)*RY*1.85
+    a = 2*math.pi*k/10 + .5; s_ = rs.uniform(110, 160); hz = rs.uniform(140, 220); x, y = math.cos(a)*RX*1.7, math.sin(a)*RY*1.85
     peak(x, y, s_, hz, zfloor - 30)
 fl_ = Acc(); fl_.add([(-2500, -2500, zfloor - 3), (2500, -2500, zfloor - 3), (2500, 2500, zfloor - 3), (-2500, 2500, zfloor - 3)], [(0, 1, 2, 3)], 0)
 
