@@ -216,7 +216,9 @@ for j in range(ny - 1):
         tf.append((a, d, c, b)); tm.append(mi)
 ter = Acc(); ter.V = [tv]; ter.F = tf; ter.M = tm; ter.n = len(tv)
 ter_obj = ter.build('terreno', [MAT['tierra_borde'], MAT['pasto'], MAT['roca_a'], MAT['roca_b'], MAT['roca_c']])
-def th(x, y): return float(terrain(np.array([[x]]), np.array([[y]]))[0][0, 0])
+def th(x, y):
+    fx = (x - x0)/gs; fy = (y - y0)/gs; i = int(np.clip(math.floor(fx), 0, nx - 2)); j = int(np.clip(math.floor(fy), 0, ny - 2)); u = min(max(fx - i, 0), 1); v = min(max(fy - j, 0), 1)
+    return float(H[j, i]*(1 - u)*(1 - v) + H[j, i + 1]*u*(1 - v) + H[j + 1, i]*(1 - u)*v + H[j + 1, i + 1]*u*v)
 
 # --- puente: pilares y parapetos donde la calzada va alta sobre el terreno
 br = Acc(); bridge_idx = []
