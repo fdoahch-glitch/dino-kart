@@ -51,7 +51,7 @@ def dirt_road(W=512, seed=2):
     rs = np.random.RandomState(seed)
     u = (np.arange(W)/W)[None, :].repeat(W, 0); v = (np.arange(W)/W)[:, None].repeat(W, 1)
     t = fbm(W, rs, 3, 4)
-    img = mix((.90, .68, .42), (.99, .82, .56), np.clip((t - .3)*2, 0, 1)).astype(np.float32)
+    img = mix((.86, .72, .52), (.96, .86, .66), np.clip((t - .3)*2, 0, 1)).astype(np.float32)
     img *= (.94 + .12*pn(W, 32, 32, rs))[..., None]
     rut = np.exp(-((u - .30)/.045)**2) + np.exp(-((u - .70)/.045)**2)
     img *= (1 - .16*rut*(.7 + .6*pn(W, 4, 20, rs)))[..., None]
@@ -62,7 +62,7 @@ def dirt_road(W=512, seed=2):
         col = np.array([.55, .43, .30]) if sh < .55 else np.array([.97, .88, .70])
         ellipse(img, cx, cy, r + rs.randint(0, 2), r, col, .55)
     for k, (cx, cy, fl) in enumerate(((.42, .20, 1), (.58, .38, -1), (.44, .62, 1), (.57, .82, -1))):   # huellas de dino
-        X, Y = int(cx*W), int(cy*W); dk = np.array([.72, .52, .31])
+        X, Y = int(cx*W), int(cy*W); dk = np.array([.70, .56, .38])
         ellipse(img, X, Y + 12, 16, 15, dk, .78)
         for ang in (-.75, 0, .75):
             ex = X + int(np.sin(ang)*26); ey = Y - 20 - int(np.cos(ang)*12)
@@ -72,7 +72,7 @@ def dirt_road(W=512, seed=2):
 def verge_dirt(W=512, seed=3):
     rs = np.random.RandomState(seed)
     t = fbm(W, rs, 4, 4)
-    img = mix((.80, .60, .36), (.95, .78, .50), np.clip((t - .3)*2.2, 0, 1)).astype(np.float32)
+    img = mix((.80, .66, .46), (.93, .82, .60), np.clip((t - .3)*2.2, 0, 1)).astype(np.float32)
     img *= (.92 + .16*pn(W, 40, 40, rs))[..., None]
     for _ in range(700):
         cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 4)
@@ -83,7 +83,7 @@ def verge_dirt(W=512, seed=3):
 def strata(W=512, seed=4, pal=None, bands=6, crack=True):
     """roca en capas: v = altura (capas horizontales)"""
     rs = np.random.RandomState(seed)
-    pal = pal or [(.96, .62, .34), (.90, .50, .30), (.99, .76, .46), (.93, .56, .34), (1.0, .82, .52), (.86, .46, .30)]
+    pal = pal or [(.88, .56, .34), (.80, .46, .30), (.93, .66, .42), (.84, .50, .33), (.95, .74, .48), (.76, .42, .30)]
     pal = np.asarray(pal, float)
     v = (np.arange(W)/W)[:, None].repeat(W, 1); u = (np.arange(W)/W)[None, :].repeat(W, 0)
     warp = fbm(W, rs, 3, 3)*.55 + .25*pn(W, 12, 2, rs)

@@ -446,8 +446,8 @@ for l in LAG:
 # --- montanas redondeadas y suelo lejano
 mt = Acc(); mw = Acc(); sn = Acc(); RX, RY = 452, 320; vk = 4
 def peak(x, y, s_, hz, z0):
-    mw.add(*g_frustum(s_, s_*.10, hz*.62, 16), 0, LRS((x, y, z0)))
-    mt.add(*g_frustum(s_*.62, .8, hz*.62, 14), 0, LRS((x + s_*.04, y, z0 + hz*.42)))
+    mw.add(*g_frustum(s_, s_*.05, hz*.8, 16), 0, LRS((x, y, z0)))
+    mt.add(*g_frustum(s_*.3, .8, hz*.55, 14), 0, LRS((x, y, z0 + hz*.45)))
     if rs.rand() < .5:
         x2 = x + rs.choice([-1, 1])*s_*.85; mw.add(*g_frustum(s_*.7, s_*.07, hz*.5, 14), 0, LRS((x2, y + s_*.2, z0)))
         mt.add(*g_frustum(s_*.4, .8, hz*.46, 12), 0, LRS((x2, y + s_*.2, z0 + hz*.3)))
