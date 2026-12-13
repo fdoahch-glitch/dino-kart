@@ -170,3 +170,20 @@ if __name__ == '__main__':     # contacto: python3 _tex.py out.png
     S = 256; sheet = Image.new('RGB', (S*5, S*3))
     for i, t in enumerate(T): sheet.paste(Image.fromarray((t*255).astype(np.uint8)).resize((S, S)), ((i % 5)*S, (i//5)*S))
     sheet.save(sys.argv[1] if len(sys.argv) > 1 else '/tmp/tex_sheet.png')
+
+def grass2(W=512, seed=1):
+    """pasto de dibujo animado: parches claros/oscuros, matitas y florecitas"""
+    rs = np.random.RandomState(seed)
+    t = fbm(W, rs, 2, 2); m = np.clip((t - .5)*5 + .5, 0, 1)
+    img = mix((.30, .72, .12), (.58, .92, .26), m).astype(np.float32)
+    for _ in range(560):
+        cx, cy = rs.randint(W), rs.randint(W)
+        for a in (-.55, 0, .55):
+            for k in range(8):
+                x = int(cx + np.sin(a)*k*1.5) % W; y = int(cy - k*1.7) % W
+                img[y, x] = (.12, .46, .08) if k < 6 else (.78, .97, .38)
+                img[y, (x + 1) % W] = img[y, x]
+    for _ in range(45):
+        cx, cy = rs.randint(W), rs.randint(W); col = [(1, .95, .4), (1, 1, 1), (1, .6, .75)][rs.randint(3)]
+        disk(img, cx, cy, 3, col); disk(img, cx, cy, 1, (1, .75, .1))
+    return np.clip(img, 0, 1)

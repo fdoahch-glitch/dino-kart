@@ -132,8 +132,8 @@ def tri_uv(sizes):
     return f
 MAT = {
     'tierra': tmat('tierra', TX.dirt_road(512), .55), 'solera_a': pm('solera_a', (.95, .93, .88)), 'solera_b': pm('solera_b', (.9, .25, .2)),
-    'faldon': tmat('faldon', np.clip(TX.blocks(256, 21)*np.array([1.15, 1.02, .88]), 0, 1), .6), 'tierra_borde': tmat('tierra_borde', TX.verge_dirt(512), .6),
-    'pasto': tmat('pasto', TX.grass(512), .42), 'roca': tmat('roca', TX.strata(512), .5), 'arena': tmat('arena', TX.verge_dirt(256, 31)*np.array([1.1, 1.08, 1.0]), .6),
+    'faldon': tmat('faldon', TX.verge_dirt(256, 22), .6), 'tierra_borde': tmat('tierra_borde', TX.verge_dirt(512), .6),
+    'pasto': tmat('pasto', TX.grass2(512), .42), 'roca': tmat('roca', TX.strata(512), .5), 'arena': tmat('arena', TX.verge_dirt(256, 31)*np.array([1.1, 1.08, 1.0]), .6),
     'tronco': tmat('tronco', TX.bark(256), .5), 'hoja': tmat('hoja', TX.soft(256, 7, (.14, .62, .17), (.36, .82, .24), 0), .38), 'hoja2': tmat('hoja2', TX.soft(256, 13, (.38, .78, .18), (.68, .95, .32), 0), .38),
     'huevo': tmat('huevo', TX.egg(256), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': tmat('madera', TX.planks(256), .55),
     'piedra': tmat('piedra', TX.blocks(512), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
@@ -237,7 +237,7 @@ for j in range(ny - 1):
         else: mi = 1                                                                                 # pasto
         tf.append((a, b, c, d)); tm.append(mi)
 ter = Acc(); ter.V = [tv]; ter.F = tf; ter.M = tm; ter.n = len(tv)
-ter_obj = ter.build('terreno', [MAT['tierra_borde'], MAT['pasto'], MAT['roca'], MAT['arena']], uvf=tri_uv([9, 11, 12, 9]))
+ter_obj = ter.build('terreno', [MAT['tierra_borde'], MAT['pasto'], MAT['roca'], MAT['arena']], uvf=tri_uv([9, 6, 12, 9]))
 def th(x, y):
     fx = (x - x0)/gs; fy = (y - y0)/gs; i = int(np.clip(math.floor(fx), 0, nx - 2)); j = int(np.clip(math.floor(fy), 0, ny - 2)); u = min(max(fx - i, 0), 1); v = min(max(fy - j, 0), 1)
     return float(H[j, i]*(1 - u)*(1 - v) + H[j, i + 1]*u*(1 - v) + H[j + 1, i]*(1 - u)*v + H[j + 1, i + 1]*u*v)
@@ -300,13 +300,14 @@ rib_obj = rb.build('costillas', [MAT['hueso']], uvf=tri_uv([3.5]))
 # --- cercas de madera junto a la pista (por tramos)
 fn = Acc(); skip = set(bridge_idx) | set(range(TUN - 4, TUN + 41)) | set(range(RIB - 3, RIB + 27)) | set(range(N - 14, N)) | set(range(0, 14))
 for i in range(0, N - 1, 2):
-    if (i//20) % 2: continue
     j = (i + 2) % N
     if i in skip or j in skip: continue
     for sd in (-1, 1):
         p = np.r_[S[i, :2] + Nrm[i]*10.9*sd, S[i, 2]]; q = np.r_[S[j, :2] + Nrm[j]*10.9*sd, S[j, 2]]
-        fn.add(*BOX, 0, LRS((p[0], p[1], p[2] + .75), (0, 0, 0), (.34, .34, 1.5)))
-        for h in (.55, 1.15): between(fn, p + [0, 0, h], q + [0, 0, h], .09, .09, 0, 4)
+        fn.add(*g_frustum(.46, .40, 1.5, 10), 0, LRS((p[0], p[1], p[2] - .1)))
+        fn.add(*SPH_S, 0, LRS((p[0], p[1], p[2] + 1.4), (0, 0, 0), (.46, .46, .34)))
+        between(fn, p + [0, 0, .85], q + [0, 0, .85], .26, .26, 0, 8)
+fn_obj = fn.build('cercas', [MAT['tronco']], uvf=tri_uv([2.2]))
 
 # --- vegetacion, rocas, huevos gigantes, fosiles, flores, carteles
 trunk = Acc(); leaf = Acc(); leaf2 = Acc(); rock = Acc(); rockg = Acc(); egg = Acc(); spot = Acc(); bones = Acc(); hole = Acc(); wat = Acc(); lavA = Acc(); humo = Acc()
@@ -370,11 +371,8 @@ for k in range(900):          # flores de colores
 placed = 0; tries = 0
 while placed < 10 and tries < 5000:                     # huevos gigantes sobre los cerros
     tries += 1; i = int(rs.randint(N)); sd = 1 if placed % 2 else -1; p = S[i, :2] + Nrm[i]*sd*rs.uniform(34, 56)
-    if not keep_away(p[0], p[1], 30) or in_lag(p[0], p[1]) or th(p[0], p[1]) - S[i, 2] < 10 or not flat_ok(p[0], p[1], .9): continue
-    sz = rs.uniform(7, 11); h = th(p[0], p[1]); egg.add(*g_sphere(14, 9), 0, LRS((p[0], p[1], h + sz*.55), (0, 0, 0), (sz*.8, sz*.8, sz*1.05)))
-    for k in range(7):
-        a = rs.rand()*6.28; b = rs.uniform(.2, 1.1); dx, dy, dz = math.cos(a)*math.cos(b), math.sin(a)*math.cos(b), math.sin(b)
-        spot.add(*SPH_S, 0, LRS((p[0] + dx*sz*.78, p[1] + dy*sz*.78, h + sz*.55 + dz*sz*1.0), (0, 0, 0), (sz*.2, sz*.2, sz*.12)))
+    if not keep_away(p[0], p[1], 30) or in_lag(p[0], p[1]) or th(p[0], p[1]) - S[i, 2] < 10 or not flat_ok(p[0], p[1], .975): continue
+    sz = rs.uniform(5, 8); h = th(p[0], p[1]); egg.add(*g_sphere(20, 12), 0, LRS((p[0], p[1], h + sz*.4), (0, 0, 0), (sz*.8, sz*.8, sz*1.05)))
     placed += 1
 # femures gigantes tirados junto a la pista
 placed = 0; tries = 0
