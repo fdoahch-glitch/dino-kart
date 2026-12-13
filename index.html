@@ -258,12 +258,22 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 #menu .lvl.on{background:linear-gradient(#ffe36b,#ffb400);color:#3a2200;outline:3px solid #fff}
 #menu .lvtip{font-size:clamp(10px,3vh,13px);color:#ffe9a8;line-height:1.25;min-height:2.6em}
 #fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none}
+
+/* ===== HUD estilo kart: monedas y vueltas abajo-izquierda, posición grande, minimapa con caras ===== */
+#hud #amb,#hud #lap{top:auto;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);height:36px;display:flex;align-items:center;gap:6px;padding:0 12px 0 8px;border-radius:10px;border:2px solid rgba(255,255,255,.28);background:rgba(20,24,30,.62);box-shadow:0 3px 8px rgba(0,0,0,.4);font:italic 800 24px "Baloo 2",sans-serif;color:#fff;text-shadow:0 2px 0 #000;transform:none}
+#hud #amb{left:calc(env(safe-area-inset-left,0px) + 12px)}
+#hud #amb:before{content:"";width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffb400 60%,#c77700);box-shadow:inset 0 0 0 2px #ffe27a}
+#hud #lap{left:calc(env(safe-area-inset-left,0px) + 124px)}
+#hud #pos{right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;font:italic 800 clamp(48px,17vh,84px)/1 "Baloo 2",sans-serif;color:#ffd23f;-webkit-text-stroke:4px #fff;paint-order:stroke fill;text-shadow:0 5px 0 rgba(0,0,0,.45)}
+#hud #it{top:calc(env(safe-area-inset-top,0px) + 100px)}
+#finb{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) rotate(-4deg) scale(.6);opacity:0;pointer-events:none;z-index:80;font:italic 800 clamp(54px,22vh,120px)/1 "Baloo 2",sans-serif;color:#ffc531;-webkit-text-stroke:6px #fff;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.35);background:repeating-linear-gradient(45deg,#ffc531 0 14px,#ffe27a 14px 28px);-webkit-background-clip:text;background-clip:text;transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+#finb.on{opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scale(1)}
 </style></head><body>
 <div id="load">Cargando el mundo prehistórico…</div>
 <div id="rotate"><div><span>↻</span><b>Gira tu teléfono</b>Dino Kart Chile se juega en horizontal.</div></div>
 <canvas id="c"></canvas>
 <div id="splat"><svg viewBox="0 0 100 200" preserveAspectRatio="none"><g fill="#fff7d6" stroke="#e6d894" stroke-width=".6"><ellipse cx="30" cy="55" rx="26" ry="20"/><ellipse cx="72" cy="85" rx="24" ry="22"/><ellipse cx="45" cy="115" rx="30" ry="22"/><ellipse cx="80" cy="42" rx="16" ry="14"/><rect x="22" y="60" width="7" height="60" rx="3.5"/><rect x="66" y="90" width="6" height="74" rx="3"/><rect x="48" y="118" width="8" height="50" rx="4"/></g><g fill="#ffc21a"><circle cx="32" cy="55" r="11"/><circle cx="72" cy="85" r="10"/><circle cx="47" cy="115" r="12"/></g><g fill="#fff" opacity=".6"><circle cx="28" cy="50" r="3"/><circle cx="68" cy="80" r="3"/><circle cx="43" cy="110" r="3.5"/></g></svg></div>
-<div id="hud"><canvas id="mm" width="168" height="236"></canvas><div id="lap">🏁 <span id="lp">1/3</span></div><div id="pos"><span id="ps">4º</span></div><div id="nit"><i></i></div><button id="it"></button><button id="pz">⏸</button><button id="rs">↻</button><div id="amb">0/10</div><div id="warn">☄️ ¡METEORO! Usa el escudo 🛡️</div></div>
+<div id="finb">¡META!</div><div id="hud"><canvas id="mm" width="168" height="236"></canvas><div id="lap">🏁 <span id="lp">1/3</span></div><div id="pos"><span id="ps">4º</span></div><div id="nit"><i></i></div><button id="it"></button><button id="pz">⏸</button><button id="rs">↻</button><div id="amb">0/10</div><div id="warn">☄️ ¡METEORO! Usa el escudo 🛡️</div></div>
 <div id="fx"></div><div id="vg"></div><div id="mh"></div><div id="toast"></div>
 <div id="pad"><div><button class="pb" id="bl">◀</button><button class="pb" id="br">▶</button></div><button class="pb" id="dr">DERRAPE</button><button class="pb" id="tl">COLA</button></div>
 <canvas id="fw"></canvas><div id="title"><button id="gear" data-a="gear" aria-label="Abrir ajustes">⚙️</button><div class="tbrand"><div class="logo">DINO KART<small>CHILE</small></div></div><div class="tact"><button id="playbtn">¡JUGAR!</button></div><div class="title-tip"><span class="desktop-tip">🎮 Flechas o A/D para girar · Espacio para derrapar</span><span class="touch-tip">👆 Gira con ◀ ▶ · mantén DERRAPE para cargar turbo</span></div></div>
@@ -828,7 +838,8 @@ function drawMap(init){const c=$('#mm'),g=c.getContext('2d');if(init){let a=1e9,
  mmb=document.createElement('canvas');mmb.width=168;mmb.height=236;const h=mmb.getContext('2d');h.lineCap=h.lineJoin='round';
  for(const [w,c2] of [[16,'rgba(0,0,0,.35)'],[10,'rgba(255,255,255,.9)']]){h.strokeStyle=c2;h.lineWidth=w;h.beginPath();C.forEach((p,i)=>i?h.lineTo(14+(p.x-mm.a)*mm.s,14+(p.z-mm.d)*mm.s):h.moveTo(14+(p.x-mm.a)*mm.s,14+(p.z-mm.d)*mm.s));h.closePath();h.stroke()}return}
  if(++drawMap.n%2)return;g.clearRect(0,0,168,236);g.drawImage(mmb,0,0);const X=x=>14+(x-mm.a)*mm.s,Y=z=>14+(z-mm.d)*mm.s;
- K.forEach((k,i)=>{g.fillStyle='rgb('+k.P.car.map(v=>v*255|0)+')';g.beginPath();g.arc(X(k.x),Y(k.z),i?6:9,0,7);g.fill();g.strokeStyle=i?'#fff':'#ffc531';g.lineWidth=i?2:3;g.stroke()})}
+ [...K.keys()].reverse().forEach(i=>{const k=K[i],r=i?9:12,x=X(k.x),y=Y(k.z),im=MI[DI(k)];g.fillStyle='rgb('+k.P.car.map(v=>v*255|0)+')';g.beginPath();g.arc(x,y,r,0,7);g.fill();if(im&&im.complete&&im.naturalWidth){g.save();g.beginPath();g.arc(x,y,r-2,0,7);g.clip();g.drawImage(im,x-r+2,y-r+2,2*r-4,2*r-4);g.restore()}g.strokeStyle=i?'#fff':'#ffc531';g.lineWidth=i?2:3.5;g.beginPath();g.arc(x,y,r,0,7);g.stroke()})}
+const MI=D.map(d=>{const m=new Image();m.src=d.img;return m});
 drawMap.n=0;
 /* ---------- bucle ---------- */
 function step(dt){
@@ -854,7 +865,7 @@ function step(dt){
     if(o.life<=0){const sh=o.tgt.shield>0||o.tgt.inv>0;hit(o.tgt);if(!sh)o.tgt.spin=1.6;o.m.dispose();o.mk.dispose();projs.splice(i,1)}continue}o.x+=o.vx*dt;o.z+=o.vz*dt;o.m.position.set(o.x,o.y+.6+((o.t==1||o.t==5)?.3*Math.sin(tAcc*20):0),o.z);if(o.t==1||o.t==5)o.m.rotation.y+=dt*14;let gone=o.life<=0;
    for(const k of K)if(!gone&&hp(k.x-o.x,k.z-o.z)<1.8&&!(k.inv>0)&&(k!==o.own||o.life<20&&o.t==2||(o.t==1||o.t==5)&&o.life<3.2)){(o.t==5?hitEgg(k):hit(k));gone=true}
    if(gone){o.m.dispose();projs.splice(i,1)}}
-  if(race){for(let i=0;i<nH;i++){const k=K[i];if(!k.fin&&k.lap>=3){k.fin=1;if(nH>1)ptoast(k,'¡META! '+ORD[rank().indexOf(i)],2200)}}if(K.slice(0,nH).every(k=>k.fin))endRace()}
+  if(race){for(let i=0;i<nH;i++){const k=K[i];if(!k.fin&&k.lap>=3){k.fin=1;if(nH==1&&i==0){const f=$('#finb');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),2600)}if(nH>1)ptoast(k,'¡META! '+ORD[rank().indexOf(i)],2200)}}if(K.slice(0,nH).every(k=>k.fin))endRace()}
   const r=rank(),myr=r.indexOf(0);if(nH==1&&lastRk>=0&&myr!=lastRk&&rt>4)toast(myr<lastRk?'¡Subes a '+ORD[myr]+'!':'Bajas a '+ORD[myr],800);lastRk=myr;if(nH==1){if(p.lap==2&&lastLap!=2)toast('¡ÚLTIMA VUELTA!',1500);else if(p.lap==1&&lastLap!=1)toast('VUELTA 2',1100)}if(nH==1&&lastLap>=0&&p.lap>lastLap)SND.lap(p.lap==2);lastLap=p.lap;tx('#amb',p.amb+'/10');st('#tl','opacity',p.tcd>0?'.4':'1');st('#warn','display',projs.some(o=>o.t==4&&o.tgt===p)?'block':'none');tx('#lp',clamp(p.lap+1,1,3)+'/3 · '+fmt(rt));tx('#ps',ORD[r.indexOf(0)]);if(nH>1)mhud();
   const tr=p.dr?p.charge/3:0,tier=p.charge>3?3:p.charge>1.8?2:p.charge>.9?1:0;st('#nit i','width',Math.round(clamp(tr,0,1)*100)+'%');st('#nit i','background',['#fff3b0','#3aa0ff','#ff8a1f','#c24dff'][tier]);
   K.forEach((k,j)=>{const on=race&&j==r[0];if(k._cm!==on){k._cm=on;k.cm.setEnabled(on)}})}
