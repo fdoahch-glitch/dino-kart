@@ -15,6 +15,8 @@ const { server } = require("../server/server.js");
   await page.waitForSelector("canvas", { timeout: 90000 });
   await page.waitForTimeout(5000);
   await page.getByText("JUGAR").first().click({ force: true }); await page.waitForTimeout(800);
+  await page.getByText("Un jugador").first().click({ force: true }); await page.waitForTimeout(800);
+  await page.getByText("Siguiente").first().click({ force: true }); await page.waitForTimeout(800);
   await page.getByText("Elegir pista").first().click({ force: true }); await page.waitForTimeout(800);
   await page.getByText("A correr").first().click({ force: true });
   await page.waitForTimeout(14000);

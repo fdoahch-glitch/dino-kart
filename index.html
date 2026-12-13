@@ -245,6 +245,19 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 #title .title-tip{position:absolute;left:max(24px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);text-align:left;max-width:60vw}
 #gear{top:calc(env(safe-area-inset-top,0px) + 10px);right:max(14px,env(safe-area-inset-right,0px))}
 @media(orientation:portrait){#menu.panel{width:100%;clip-path:none;padding-right:16px}}
+
+/* ===== Menú principal y dificultad (estilo kart, diseño propio) ===== */
+#menu .mlist{display:flex;flex-direction:column;gap:clamp(6px,2.2vh,12px);margin-top:4px}
+#menu .mbtn{display:flex;align-items:center;gap:10px;text-align:left;border:3px solid rgba(255,255,255,.9);border-radius:10px;padding:clamp(5px,1.8vh,10px) 18px;font:800 clamp(14px,4.4vh,22px) "Baloo 2",sans-serif;color:#18324f;background:linear-gradient(#fff,#d7e8fb);transform:skewX(-10deg);box-shadow:0 4px 0 rgba(0,0,0,.28);width:92%}
+#menu .mbtn>*{transform:skewX(10deg)}
+#menu .mbtn i{font-style:normal;font-size:1.2em}
+#menu .mbtn.on,#menu .mbtn:hover{background:linear-gradient(#ffe36b,#ffb400);border-color:#fff;color:#3a2200;width:100%}
+#menu .mbtn[disabled]{opacity:.45}
+#menu .lvl{display:flex;align-items:center;gap:12px;border:3px solid rgba(255,255,255,.9);border-radius:12px;padding:clamp(4px,1.6vh,9px) 14px;color:#18324f;background:linear-gradient(#fff,#d7e8fb);font:800 clamp(14px,4.4vh,22px) "Baloo 2",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.28);text-align:left}
+#menu .lvl em{font-style:normal;letter-spacing:2px}
+#menu .lvl.on{background:linear-gradient(#ffe36b,#ffb400);color:#3a2200;outline:3px solid #fff}
+#menu .lvtip{font-size:clamp(10px,3vh,13px);color:#ffe9a8;line-height:1.25;min-height:2.6em}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none}
 </style></head><body>
 <div id="load">Cargando el mundo prehistórico…</div>
 <div id="rotate"><div><span>↻</span><b>Gira tu teléfono</b>Dino Kart Chile se juega en horizontal.</div></div>
@@ -253,7 +266,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 <div id="hud"><canvas id="mm" width="168" height="236"></canvas><div id="lap">🏁 <span id="lp">1/3</span></div><div id="pos"><span id="ps">4º</span></div><div id="nit"><i></i></div><button id="it"></button><button id="pz">⏸</button><button id="rs">↻</button><div id="amb">0/10</div><div id="warn">☄️ ¡METEORO! Usa el escudo 🛡️</div></div>
 <div id="fx"></div><div id="vg"></div><div id="mh"></div><div id="toast"></div>
 <div id="pad"><div><button class="pb" id="bl">◀</button><button class="pb" id="br">▶</button></div><button class="pb" id="dr">DERRAPE</button><button class="pb" id="tl">COLA</button></div>
-<div id="title"><button id="gear" data-a="gear" aria-label="Abrir ajustes">⚙️</button><div class="tbrand"><div class="logo">DINO KART<small>CHILE</small></div></div><div class="tact"><button id="playbtn">¡JUGAR!</button></div><div class="title-tip"><span class="desktop-tip">🎮 Flechas o A/D para girar · Espacio para derrapar</span><span class="touch-tip">👆 Gira con ◀ ▶ · mantén DERRAPE para cargar turbo</span></div></div>
+<canvas id="fw"></canvas><div id="title"><button id="gear" data-a="gear" aria-label="Abrir ajustes">⚙️</button><div class="tbrand"><div class="logo">DINO KART<small>CHILE</small></div></div><div class="tact"><button id="playbtn">¡JUGAR!</button></div><div class="title-tip"><span class="desktop-tip">🎮 Flechas o A/D para girar · Espacio para derrapar</span><span class="touch-tip">👆 Gira con ◀ ▶ · mantén DERRAPE para cargar turbo</span></div></div>
 <button id="snd" aria-label="Sonido" style="position:fixed;z-index:60;right:74px;top:calc(env(safe-area-inset-top,0px) + 12px);width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(20,59,101,.72);box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:22px;color:#fff;display:none">🔊</button><div id="menu" class="panel"></div><button id="updatebtn" type="button" aria-live="polite" style="display:none">🔄 Buscar actualización</button><div id="over" class="panel"></div>
 <script>
 /* Sonido: música = archivos mp3 en assets/audio; efectos y rugidos = síntesis en código (Web Audio). */
@@ -689,7 +702,7 @@ async function swapDino(o,n,d,P){try{const f='dino_'+(P.n=='Arackar licanantay'?
  const hd=g('hd'),tl=g('tl'),L=g('sh_L'),R=g('sh_R');if(!hd||!tl||!L||!R)throw new Error('nodos');
  P.hd=hd;P.tl=tl;P.arms=[{s:-1,sh:L},{s:1,sh:R}];o.dn=w;d.dispose()}catch(e){console.warn('dino GLB',e)}}
 function animGK(k,dt){const G=k.gk,t=tAcc;k.cel=Math.max(0,k.cel-dt);let mode=0;
- if(k.cel>0)mode=2;else if((state=='title'||state=='pick'||state=='track')&&k===K[0])mode=1;else if(state=='over')mode=rank().indexOf(K.indexOf(k))<3?2:1;
+ if(k.cel>0)mode=2;else if((state=='title'||state=='main'||state=='pick'||state=='diff'||state=='track')&&k===K[0])mode=1;else if(state=='over')mode=rank().indexOf(K.indexOf(k))<3?2:1;
  let lb=0;if(state=='race'||state=='cd'){const fx=Math.sin(k.psi),fz=Math.cos(k.psi);for(const q of K){if(q===k)continue;const dx=q.x-k.x,dz=q.z-k.z,al=dx*fx+dz*fz,la=dx*fz-dz*fx;if(al<-2&&al>-15&&Math.abs(la)<5){lb=la>=0?1:-1;break}}}
  const tyaw=lb?lb*1.3:k.s*.35+(mode==2?Math.sin(t*7)*.25:0);G.hy+=(tyaw-G.hy)*Math.min(1,dt*(lb?5:8));
  let a1=0,a2=0;if(mode==1)a2=2.3+Math.sin(t*9)*.35;if(mode==2)a1=a2=2.7+Math.sin(t*13)*.3;
@@ -808,7 +821,7 @@ function step(dt){
  if(state=='cd'){cd-=dt;if(cd<1.2&&!step.cal){step.cal=1;tiltBase=tiltRaw}const n=Math.ceil(cd);if(n!=step.n){step.n=n;SND.cd(n,DI(K[0]));toast(n>0?String(n):'¡YA!',n>0?900:700)}
   if(inp.d&&!step.pd)rev=Math.min(1.2,rev+.3);step.pd=inp.d;rev=Math.max(0,rev-dt*.22);const nb=$('#nit i');nb.style.width=clamp(rev,0,1)*100+'%';nb.style.background=rev>.95?'#e33':rev>.5?'#5f5':'#fff3b0';K.forEach((k,i)=>k.f.forEach(f=>f.setEnabled(i==0&&rev>.3)));
   if(cd<=0){state='race';if(rev>.95){p.spin=.7;ptoast(p,'¡Motor ahogado!',900)}else if(rev>.5){p.boost=1.4;ptoast(p,'¡ARRANQUE TURBO!',900)}rev=0;K.forEach((k,i)=>{if(i&&Math.random()<.45)k.boost=1})}}
- const menuS=state=='title'||state=='pick'||state=='track'||state=='set',live=race||state=='over'||state=='title';
+ const menuS=state=='title'||state=='main'||state=='pick'||state=='diff'||state=='track'||state=='set',live=race||state=='over'||state=='title';
  const SUB=Math.max(1,Math.ceil(dt/.011)),h=dt/SUB;
  if(race){pollPads();const sts=[];for(let i=0;i<nH;i++){const q=PI[i];let v=(q.r?1:0)-(q.l?1:0)+(q.ax||0);if(i==0){v+=tiltSt;if(S.set.assist&&!q.l&&!q.r)v+=clamp(-K[0].lat*.03,-.25,.25)}sts.push(clamp(v,-1,1));const itn=q.it||q.gi;if(itn&&!q._it&&!K[i].fin)itemPress(K[i]);if(!itn&&q._it)itemRelease(K[i]);q._it=itn;if(q.gt&&!q._tn&&!K[i].fin)tail(K[i]);q._tn=q.gt}
   for(let u=0;u<SUB;u++)for(let j=0;j<K.length;j++){const k=K[j];if(j<nH&&!k.fin)drive(k,h,sts[j],PI[j].d||PI[j].gd);else aiDrive(k,h)}}
@@ -841,14 +854,24 @@ function step(dt){
  for(const b of boxes){b.o.position.y=b.y0+.2*Math.sin(tAcc*2+b.x);b.r.position.y=b.o.position.y;b.r.rotation.y+=dt*2;b.r.rotation.x=.5}
  /* cámara */
  const fx=Math.sin(p.psi),fz=Math.cos(p.psi),gy=p.gy||0,ar=engine.getRenderWidth()/engine.getRenderHeight();cam.fovMode=ar<1?B.Camera.FOVMODE_HORIZONTAL_FIXED:B.Camera.FOVMODE_VERTICAL_FIXED;
- if(menuS){const i=(NP-6)%NP,P=C[i],T=Tg[i],t=state=='title',d=t?9:8.2,sd=(t?1.6:2.6)+Math.sin(tAcc*.3)*.5,off=t?3.6:4.4,rx=T.z,rz=-T.x;
-  cam.position.set(P.x-T.x*d+rx*sd,HT[i]+(t?2.7:2.1),P.z-T.z*d+rz*sd);cam.setTarget(TV.set(P.x+T.x*(t?5:2)-rx*off,HT[i]+(t?2.6:2.1),P.z+T.z*(t?5:2)-rz*off));cam.fov+=((ar<1?1.5:t?1.05:1.08)-cam.fov)*Math.min(1,dt*3)}
+ if(menuS){const i=(NP-6)%NP,P=C[i],T=Tg[i],t=state=='title',d=t?5.4:8.2,sd=(t?1.1:2.6)+Math.sin(tAcc*.3)*.4,off=t?2.3:4.4,rx=T.z,rz=-T.x;
+  cam.position.set(P.x-T.x*d+rx*sd,HT[i]+(t?1.5:2.1),P.z-T.z*d+rz*sd);cam.setTarget(TV.set(P.x+T.x*(t?5:2)-rx*off,HT[i]+(t?1.3:2.1),P.z+T.z*(t?3:2)-rz*off));cam.fov+=((ar<1?1.5:t?1.2:1.08)-cam.fov)*Math.min(1,dt*3)}
  else if(state=='over'){camH+=dt*.4;cam.position.set(p.x+Math.sin(camH)*6.2,gy+2.4,p.z+Math.cos(camH)*6.2);cam.setTarget(TV.set(p.x,gy+1.5,p.z));cam.fov=ar<1?1.25:1}
  else{for(let hi=0;hi<nH;hi++)raceCam(cams[hi],K[hi],dt);if(nH==1)drawMap()}
  dl.position.set(p.x-DIR.x*40,gy-DIR.y*40,p.z-DIR.z*40);st('#fx','opacity',String(Math.round((race||state=='cd'?clamp((p.spd-34)/16+(p.boost>0?.3:0)+(p.dg?.15:0),0,.55):0)*20)/20));st('#vg','opacity',String(Math.round((race?clamp((p.spd-20)/20,0,.8):0)*20)/20))}
-function showK(dt){const k=K[0],i=(NP-6)%NP;k.x=C[i].x;k.z=C[i].z;k.gy=HT[i];k.vx=k.vz=k.spd=0;k.hy=0;k.dr=0;k.boost=0;k.spin=0;k.idx=k.pi=i;k.psi=Math.atan2(Tg[i].x,Tg[i].z)+tAcc*.6+.5;if(Math.floor(tAcc/6)!=Math.floor((tAcc-dt)/6))k.cel=1.3;K.forEach((q,j)=>{q._hide=j>0;q.dsp=j?0:16})}
+function pedestal(k){let m=window._ped;if(!m||m.isDisposed()){m=window._ped=B.MeshBuilder.CreateCylinder('ped',{diameter:4.4,height:.4,tessellation:48},scene);const mt=new B.StandardMaterial('pedm',scene);mt.diffuseColor=new B.Color3(.16,.2,.34);mt.specularColor=new B.Color3(.7,.75,.9);mt.specularPower=40;m.material=mt;m.isPickable=false;const r=B.MeshBuilder.CreateTorus('pedr',{diameter:4.4,thickness:.16,tessellation:48},scene);r.parent=m;r.position.y=.2;const rm=new B.StandardMaterial('pedrm',scene);rm.diffuseColor=new B.Color3(1,.78,.1);rm.emissiveColor=new B.Color3(.5,.35,0);r.material=rm;r.isPickable=false}
+ const on=state=='pick'||state=='diff'||state=='main';m.setEnabled(on);if(on){m.position.set(k.x,k.gy-.08,k.z)}}
+(function(){const cv=$('#fw'),cx=cv.getContext('2d');let P=[],t0=0,last=0;
+ function fr(now){requestAnimationFrame(fr);const on=(state=='title'||state=='main');if(!on){if(cv.style.display!='none'){cv.style.display='none'}return}
+  if(cv.style.display!='block'){cv.style.display='block'}const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+  if(cv.width!=innerWidth/2|0){cv.width=innerWidth/2|0;cv.height=innerHeight/2|0}
+  t0-=dt;if(t0<=0){t0=.7+Math.random()*.9;const x=cv.width*(.1+Math.random()*.8),y=cv.height*(.08+Math.random()*.35),h=Math.random()*360;for(let n=0;n<46;n++){const a=n/46*6.283,v=30+Math.random()*34;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.4,h:h+Math.random()*40})}}
+  cx.clearRect(0,0,cv.width,cv.height);cx.globalCompositeOperation='source-over';
+  P=P.filter(q=>q.l>0);for(const q of P){q.l-=dt;q.vy+=40*dt;q.vx*=.985;q.x+=q.vx*dt;q.y+=q.vy*dt;cx.strokeStyle='hsla('+q.h+',100%,58%,'+Math.min(1,q.l)+')';cx.lineWidth=3;cx.beginPath();cx.moveTo(q.x,q.y);cx.lineTo(q.x-q.vx*.04,q.y-q.vy*.04);cx.stroke()}}
+ requestAnimationFrame(fr)})();
+function showK(dt){const k=K[0],i=(NP-6)%NP;pedestal(k);k.x=C[i].x;k.z=C[i].z;k.gy=HT[i];k.vx=k.vz=k.spd=0;k.hy=0;k.dr=0;k.boost=0;k.spin=0;k.idx=k.pi=i;k.psi=Math.atan2(Tg[i].x,Tg[i].z)+tAcc*.6+.5;if(Math.floor(tAcc/6)!=Math.floor((tAcc-dt)/6))k.cel=1.3;K.forEach((q,j)=>{q._hide=j>0;q.dsp=j?0:16})}
 function anim(k,dt){if(k.gk){animGK(k,dt);return}const P=k.P;if(!P.arms)return;const t=tAcc;k.cel=Math.max(0,k.cel-dt);let mode=0;
- if(k.cel>0)mode=2;else if((state=='title'||state=='pick'||state=='track')&&k===K[0])mode=1;else if(state=='over')mode=rank().indexOf(K.indexOf(k))<3?2:1;
+ if(k.cel>0)mode=2;else if((state=='title'||state=='main'||state=='pick'||state=='diff'||state=='track')&&k===K[0])mode=1;else if(state=='over')mode=rank().indexOf(K.indexOf(k))<3?2:1;
  P.arms.forEach(a=>{let ry=a.s*.42+k.s*.12,rz=0;if(mode==1&&a.s<0){rz=2.3+Math.sin(t*9)*.35;ry=0}if(mode==2){rz=2.5+Math.sin(t*13+a.s)*.4;ry=a.s*.15}
   const f=Math.min(1,dt*14);a.sh.rotation.y+=(ry-a.sh.rotation.y)*f;a.sh.rotation.z+=(rz-a.sh.rotation.z)*f});
  const ju=mode==2?Math.abs(Math.sin(t*9))*.25:0;k.dn.position.y+=(.2+ju*.8-k.dn.position.y)*Math.min(1,dt*18);
@@ -872,35 +895,39 @@ const stat=(l,v)=>`<div class=st><span>${l}</span><i><b style="width:${v*20}%"><
 function screen(){const p=$('#menu');$('#over').style.display='none';$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='none';setViews(1);if(!pipe)mkPipe();if(nH==1&&S.set.q>1&&dres>=.8)dl.shadowEnabled=true;
 document.body.appendChild(updateButton);updateButton.style.display='none';
  if(state=='title'){$('#title').style.display='flex';p.style.display='none';return}$('#title').style.display='none';
+ if(state=='main'){const ml=(a,ic,t,on,dis)=>`<button class="mbtn ${on?'on':''}" data-a=${a} ${dis?'disabled':''}><i>${ic}</i><span>${t}</span></button>`;
+  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Dino Kart Chile</p><h1>¿Cómo quieres jugar?</h1></div><span class=chip>🟠 ${S.coins}</span></div><div class=mlist>${ml('m1','🦖','Un jugador',1)}${ml('m2','👥','Multijugador local'+(isPC?'':' (PC)'),0,!isPC)}${ml('gear','⚙️','Ajustes',0)}</div><div class=mf><button class=b data-a=back>← Inicio</button></div></div>`;p.style.display='block';return}
+ if(state=='diff'){const LV=[['Fácil','🥚','Rivales tranquilos. Ideal para aprender a derrapar.'],['Normal','🥚🥚','Carrera pareja. Los rivales usan ítems y turbo.'],['Difícil','🥚🥚🥚','Rivales rápidos y con puntería. ¡Frena en las curvas!']];
+  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Paso 2 de 3 · Nivel</p><h1>Elige la dificultad</h1></div></div><div class=mlist>${LV.map((l,i)=>`<button class="lvl ${DF()==i?'on':''}" data-a=set data-k=diff data-i=${i} aria-pressed="${DF()==i}"><em>${l[1]}</em><span>${l[0]}</span></button>`).join('')}</div><div class=lvtip>${LV[DF()][2]}</div><div class=mf><button class=b data-a=pk>← Dino</button><button class="b pri" data-a=tk>Elegir pista →</button></div></div>`;p.style.display='block';return}
  const rib=`<div class=ribbon><span class=hot>🦖 ${D[S.dino].n}</span><span>🌍 Mundo ${S.lvl+1}/${L.length} · ${L[S.lvl].n}</span></div>`;
  if(state=='set'){const o3=(k,ls)=>ls.map((l,i)=>`<button class="b ${S.set[k]==i?'on':''}" data-a=set data-k=${k} data-i=${i}>${l}</button>`).join('');
   p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Personaliza la aventura</p><h1>Ajustes</h1></div></div><div class=sgrid><div class=row><span style="flex:1">Calidad gráfica</span>${o3('q',['Baja','Media','Alta'])}</div><div class=row><span style="flex:1">Polvo y efectos</span>${o3('fx',['No','Sí'])}</div><div class=row><span style="flex:1">Rivales</span>${[0,1,2].map(i=>`<button class="b ${DF()==i?'on':''}" data-a=set data-k=diff data-i=${i}>${['Fácil','Normal','Difícil'][i]}</button>`).join('')}</div><div class=row><span style="flex:1">Ayuda de dirección</span>${o3('assist',['No','Sí'])}</div><div class=row><span style="flex:1">Girar inclinando</span>${o3('tilt',['No','Sí'])}</div><div class=row><span style="flex:1">Invertir inclinación</span>${o3('tinv',['No','Sí'])}</div></div><div class=small>${S.set.tilt?(tiltOK?'✔ Sensor detectado. Se calibra al final de la cuenta atrás.':'Aún sin datos del sensor: mueve el teléfono.'):''}</div><div class=row id=upd-slot><span style="flex:1">Actualizaciones · v${(window.DinoKartNative&&DinoKartNative.getVersion&&DinoKartNative.getVersion())||'1'}</span></div><div class=mf><button class=b data-a=reset>Borrar progreso</button><button class="b pri" data-a=back2>Listo</button></div></div>`;
   $('#upd-slot').appendChild(updateButton);updateButton.style.display='';p.style.display='block';return}
  if(state=='pick'){const d=D[S.dino],own=S.own[S.dino];
-  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Paso 1 de 2 · Tu piloto</p><h1>¿Quién corre hoy?</h1></div><span class=chip>🟠 ${S.coins}</span></div>${rib}
+  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Paso 1 de 3 · Tu piloto</p><h1>¿Quién corre hoy?</h1></div><span class=chip>🟠 ${S.coins}</span></div>${rib}
   <div class=dl2>${D.map((x,i)=>`<button class="dc ${i==S.dino?'on':''}" data-a=ds data-i=${i} aria-pressed="${i==S.dino}" aria-label="Elegir ${x.n}"><span class=av style="background:rgb(${x.c.map(v=>v*255|0)});box-shadow:0 0 0 3px rgb(${x.car.map(v=>v*255|0)})"><img src="${x.img}" alt=""></span><small>${x.n.split(' ')[0]}</small>${S.own[i]?'':'<em>🔒 '+x.cost+'</em>'}</button>`).join('')}</div>
   <section class=pd><h2>${d.n}</h2><p>${d.f}</p><div class=sg>${stat('Velocidad',d.stats.v)}${stat('Aceleración',d.stats.a)}${stat('Manejo',d.stats.h)}${stat('Turbo',d.stats.t)}</div></section>
-  <div class=mf><button class=b data-a=back>← Menú</button>${own?'<button class="b pri" data-a=tk>Elegir pista →</button>':`<button class="b pri" data-a=buy ${S.coins<d.cost?'disabled':''}>Desbloquear · 🟠 ${d.cost}</button>`}</div></div>`}
+  <div class=mf><button class=b data-a=back>← Menú</button>${own?'<button class="b pri" data-a=df>Siguiente →</button>':`<button class="b pri" data-a=buy ${S.coins<d.cost?'disabled':''}>Desbloquear · 🟠 ${d.cost}</button>`}</div></div>`}
  else if(state=='track'){const trackIcons=['🌵','🌲','🌋','🌿','🌊','❄️'],l0=L[S.lvl];
-  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Paso 2 de 2 · ${L.length} mundos</p><h1>¿A qué mundo viajamos?</h1></div><span class=chip>🟠 ${S.coins}</span></div>${rib}
+  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Paso 3 de 3 · ${L.length} mundos</p><h1>¿A qué mundo viajamos?</h1></div><span class=chip>🟠 ${S.coins}</span></div>${rib}
   <div class=wg>${L.map((l,i)=>`<button class="wt ${i==S.lvl?'on':''}" data-a=lv data-i=${i} aria-pressed="${i==S.lvl}" style="background:${['linear-gradient(135deg,#fff1b7,#ffd18c)','linear-gradient(135deg,#d9f6d4,#a6dfaa)','linear-gradient(135deg,#ffe0af,#ffc0a3)','linear-gradient(135deg,#eff3bf,#d1e69b)','linear-gradient(135deg,#d8f6f7,#a9e3da)','linear-gradient(135deg,#e4f0ff,#b9d8f5)'][i]}"><i>${trackIcons[i]}</i><span>${l.n}</span></button>`).join('')}</div>
   <div class=wi><b>${l0.st}</b> ${l0.d} · 📍 ${l0.region} · Mejor: ${S.bp[S.lvl]>5?'—':ORD[S.bp[S.lvl]-1]}${S.bt[S.lvl]?' · '+fmt(S.bt[S.lvl]):''}</div>
   <div class=mode-row><button class="b ${cup.on?'on':''}" data-a=cup aria-pressed="${!!cup.on}">🏆 Copa</button><button class="b ${!cup.on&&!tt?'on':''}" data-a=quick aria-pressed="${!cup.on&&!tt}">⚡ Rápida</button><button class="b ${tt?'on':''}" data-a=tt aria-pressed="${!!tt}">⏱ Tiempo</button></div>
   ${isPC?`<div class=pc-options><div class=row><b style="flex:1">👥 Jugadores locales</b>${[1,2,3,4].map(n=>`<button class="b ${nH==n?'on':''}" data-a=np data-i=${n} aria-pressed="${nH==n}">${n}</button>`).join('')}</div>${nH>1?'<div class=small>J1: A/D · S derrapa · W ítem — J2: ←/→ · ↓ derrapa · ↑ ítem.</div>':''}</div>`:''}
-  <div class=mf><button class=b data-a=pk>← Dino</button><button class="b pri" data-a=go>¡A correr! 🏁</button></div></div>`}
+  <div class=mf><button class=b data-a=df>← Nivel</button><button class="b pri" data-a=go>¡A correr! 🏁</button></div></div>`}
  p.style.display='block'}
 function go(){rev=0;lastRk=-1;lastLap=-1;rt=0;paused=0;build();nitros=0;step.n=0;if(cup.on&&cup.r==0)cup.pts=[0,0,0,0,0];state='cd';cd=3.99;if(nH==1)tutor();$('#menu').style.display=$('#over').style.display=$('#title').style.display='none';if(nH>1){if(pipe){pipe.dispose();pipe=null}dl.shadowEnabled=false;setViews(nH);panels();$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='block'}else{$('#hud').style.display='block';$('#pad').style.display='flex';$('#mh').style.display='none';setViews(1)}document.body.classList.toggle('tilt',!!(S.set.tilt&&tiltOK&&nH==1));tiltBase=null;step.cal=0}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,i=+t.dataset.i;
- if(a=='play'){state='pick';grid();screen()}
+ if(a=='play'){state='main';grid();screen()}else if(a=='m1'){nH=1;S.nh=1;mkKarts();state='pick';screen()}else if(a=='m2'){if(isPC){nH=2;S.nh=2;cup.on=0;tt=0;mkKarts();state='pick';screen()}}else if(a=='df'){state='diff';screen()}
  else if(a=='ds'){S.dino=i;save();mkKarts();if(K[0])K[0].cel=1.4;screen()}
  else if(a=='buy'){if(S.coins>=D[S.dino].cost){S.coins-=D[S.dino].cost;S.own[S.dino]=1;save();screen()}}
  else if(a=='tk'){state='track';screen()}else if(a=='pk'){state='pick';screen()}
- else if(a=='back'){state='title';grid();screen()}
+ else if(a=='back'){state=state=='main'?'title':'main';grid();screen()}
  else if(a=='lv'){S.lvl=i;save();const d=S.dino;build();screen()}
  else if(a=='cup'||a=='quick'||a=='tt'){cup.on=a=='cup'?1:0;tt=a=='tt'?1:0;if(a!='quick')nH=1;cup.r=0;mkKarts();screen()}
  else if(a=='np'){nH=+t.dataset.i;if(nH>1){cup.on=0;tt=0}S.nh=nH;save();mkKarts();screen()}
  else if(a=='cal'){tiltBase=null;paused=0;$('#over').style.display='none'}
- else if(a=='gear'){state='set';grid();screen()}else if(a=='back2'){state='title';screen()}
+ else if(a=='gear'){window._sf=state=='main'?'main':'title';state='set';grid();screen()}else if(a=='back2'){state=window._sf||'title';screen()}
  else if(a=='set'){if(t.dataset.k=='tilt'&&+t.dataset.i==1)askTilt();S.set[t.dataset.k]=+t.dataset.i;save();applyQuality();if(t.dataset.k=='fx')mkKarts();screen()}
  else if(a=='reset'){try{localStorage.removeItem('dinokart2')}catch(e){}location.reload()}
  else if(a=='resume'){paused=0;$('#over').style.display='none'}else if(a=='quit'){paused=0;cup.r=0;state='title';build();screen()}
@@ -911,7 +938,7 @@ const bind=(id,k)=>{const b=$(id),on=v=>e=>{e.preventDefault();inp[k]=v};b.addEv
 $('#it').addEventListener('pointerdown',e=>{e.preventDefault();if(state=='race')itemPress(K[0])});['pointerup','pointercancel','pointerleave'].forEach(n=>$('#it').addEventListener(n,()=>itemRelease(K[0])));$('#tl').addEventListener('pointerdown',e=>{e.preventDefault();if(state=='race')tail(K[0])});
 $('#rs').addEventListener('pointerdown',e=>{e.preventDefault();if(state=='race')respawn(K[0])});
 $('#pz').addEventListener('pointerdown',e=>{e.preventDefault();if(state!='race'&&state!='cd')return;paused=1;$('#over').innerHTML='<h1>Pausa</h1><div class=row><button class=b data-a=cal style="flex:1">Recalibrar</button><button class=b data-a=quit style="flex:1">Salir</button><button class="b pri" data-a=resume style="flex:2">Continuar</button></div>';$('#over').style.display='block'});
-$('#playbtn').addEventListener('click',()=>{state='pick';grid();screen()});
+$('#playbtn').addEventListener('click',()=>{state='main';grid();screen()});
 const updateButton=$('#updatebtn'),releasePage='https://github.com/fdoahch-glitch/dino-kart/releases/latest';
 let updateAvailable=false,updateUrl='',updateTag='';
 window.__dkUpd=(st,p)=>{if(st=='progress')updateButton.textContent='Descargando '+p+'%';else if(st=='installing'){updateButton.textContent='Instalando…';toast('Instalando la nueva versión. El juego se reiniciará.',4000)}else if(st=='perm'){updateButton.disabled=false;updateButton.textContent='Actualizar a '+updateTag;toast('Activa «Permitir desde esta fuente» y toca Actualizar otra vez.',5500)}else{updateButton.disabled=false;updateButton.textContent='Actualizar a '+updateTag;toast('No se pudo descargar. Inténtalo otra vez.',3000)}};
