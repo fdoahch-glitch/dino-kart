@@ -198,6 +198,53 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .stone .pri,.stone #playbtn{box-sizing:border-box!important;border-style:solid!important;border-color:transparent!important;border-width:0 30px!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 6px 4px rgba(0,0,0,.28))}
 .stone .pri{border-image:url(assets/ui/boton-piedra.png) 0 120 fill/0 30px stretch!important;text-shadow:0 2px 0 rgba(70,30,5,.6)}
 .stone #playbtn{border-image:url(assets/ui/boton-piedra-verde.png) 0 120 fill/0 30px stretch!important;padding:12px clamp(8px,3vw,34px) 16px!important;text-shadow:0 3px 0 rgba(10,60,20,.6)}
+
+/* ===== Menús estilo kart: franja diagonal a la izquierda, escena 3D con el kart a la derecha ===== */
+#menu.panel,.fossil #menu.panel{left:0;top:0;bottom:0;right:auto;transform:none;width:min(55vw,620px);max-height:none;height:100%;margin:0;padding:calc(env(safe-area-inset-top,0px) + 6px) 14% calc(env(safe-area-inset-bottom,0px) + 6px) max(16px,env(safe-area-inset-left,0px));border:0!important;border-image:none!important;border-radius:0!important;filter:none!important;background:linear-gradient(115deg,rgba(9,30,72,.97),rgba(17,56,116,.94) 72%,rgba(26,78,146,.9));clip-path:polygon(0 0,100% 0,87% 100%,0 100%);overflow:hidden;color:#fff;box-shadow:none}
+#menu .mwrap{height:100%;display:flex;flex-direction:column;gap:clamp(4px,1.4vh,8px);min-height:0}
+#menu .mh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#menu .mh .eyebrow{color:#ffd23f;font-size:clamp(9px,2.6vh,11px);letter-spacing:1.4px}
+#menu .mh h1{margin:0;color:#fff;font-size:clamp(17px,5.6vh,26px);line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#menu .chip{padding:1px 10px;font-size:13px;color:#3a2a00}
+#menu .ribbon{display:flex;gap:6px;flex-wrap:wrap}
+#menu .ribbon span{padding:2px 10px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(255,255,255,.13);color:#fff;font-size:clamp(9.5px,2.8vh,12px);font-weight:800;white-space:nowrap}
+#menu .ribbon .hot{background:#ffd23f;border-color:#ffd23f;color:#3a2a00}
+#menu .dl2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#menu .dl2 .dc{padding:4px 2px 3px;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#menu .dl2 .av{width:clamp(30px,10.5vh,46px);height:clamp(30px,10.5vh,46px);margin:0 auto 2px}
+#menu .dl2 .dc small{min-height:0;font-size:clamp(7px,2.1vh,9.5px);line-height:1;word-break:normal;letter-spacing:-.2px}
+#menu .dl2 .dc em{font-size:9px}
+#menu .pd h2{margin:0;font-size:clamp(16px,5.2vh,24px);color:#fff;line-height:1.05}
+#menu .pd p{margin:2px 0 4px;font-size:clamp(9.5px,2.8vh,12px);color:#cfe3ff;line-height:1.2}
+#menu .sg{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}
+#menu .sg .st{font-size:clamp(9.5px,2.8vh,12px);color:#fff;gap:6px}
+#menu .sg .st span{width:76px;flex:none}
+#menu .sg .st i{height:7px;background:rgba(255,255,255,.22)}
+#menu .wg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#menu .wt{display:flex;align-items:center;gap:6px;min-height:clamp(32px,11vh,46px);padding:4px 7px;border:2px solid rgba(255,255,255,.92);border-radius:14px;color:#18324f;font-weight:800;font-size:clamp(9.5px,2.8vh,12px);line-height:1.05;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#menu .wt i{font-style:normal;font-size:clamp(15px,4.6vh,22px)}
+#menu .wt.on{outline:3px solid #ffcb45;outline-offset:0}
+#menu .wi{font-size:clamp(9.5px,2.8vh,12px);color:#dcecff;line-height:1.25}
+#menu .wi b{color:#ffd23f}
+#menu .mode-row{margin:0;gap:6px}
+#menu .mode-row .b{font-size:clamp(10px,3vh,13px);padding:4px 4px;border-radius:12px}
+#menu .pc-options .row{margin:0}
+#menu .mf{margin-top:auto;display:flex;gap:8px}
+#menu .mf .b{font-size:clamp(12px,3.6vh,16px);padding:5px 12px;border-radius:14px}
+#menu .mf .pri{flex:2;width:auto;min-height:clamp(32px,10vh,42px);font-size:clamp(14px,4.6vh,20px)}
+#menu .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+#menu .row{margin:0;font-size:clamp(10px,3vh,13px)}
+#menu .row .b{padding:3px 9px;font-size:clamp(10px,3vh,13px);border-radius:10px}
+#menu .small{color:#cfe3ff;font-size:clamp(9.5px,2.8vh,12px)}
+#menu #updatebtn{border:0;border-radius:10px;padding:3px 10px;font-size:clamp(10px,3vh,13px);color:#18324f;background:linear-gradient(#fff,#eaf4ff);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#title{flex-direction:row;align-items:stretch;justify-content:flex-start;padding:0;gap:0}
+#title:before,#title:after{display:none}
+#title .tbrand{position:absolute;left:max(22px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 8px);display:grid;justify-items:start;gap:4px}
+#title .logo{font-size:clamp(38px,15vh,84px);transform:rotate(-3deg);transform-origin:left center}
+#title .tact{position:absolute;left:max(30px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+#title .title-tip{position:absolute;left:max(24px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);text-align:left;max-width:60vw}
+#gear{top:calc(env(safe-area-inset-top,0px) + 10px);right:max(14px,env(safe-area-inset-right,0px))}
+@media(orientation:portrait){#menu.panel{width:100%;clip-path:none;padding-right:16px}}
 </style></head><body>
 <div id="load">Cargando el mundo prehistórico…</div>
 <div id="rotate"><div><span>↻</span><b>Gira tu teléfono</b>Dino Kart Chile se juega en horizontal.</div></div>
@@ -206,8 +253,8 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 <div id="hud"><canvas id="mm" width="168" height="236"></canvas><div id="lap">🏁 <span id="lp">1/3</span></div><div id="pos"><span id="ps">4º</span></div><div id="nit"><i></i></div><button id="it"></button><button id="pz">⏸</button><button id="rs">↻</button><div id="amb">0/10</div><div id="warn">☄️ ¡METEORO! Usa el escudo 🛡️</div></div>
 <div id="fx"></div><div id="vg"></div><div id="mh"></div><div id="toast"></div>
 <div id="pad"><div><button class="pb" id="bl">◀</button><button class="pb" id="br">▶</button></div><button class="pb" id="dr">DERRAPE</button><button class="pb" id="tl">COLA</button></div>
-<div id="title"><button id="gear" data-a="gear" aria-label="Abrir ajustes">⚙️</button><div class="title-brand"><span class="title-kicker">🏁 AVENTURA PREHISTÓRICA · CHILE</span><div class="logo">DINO KART<small>CHILE</small></div><p class="title-copy">¡Elige tu dinosaurio, derrapa y corre por mundos inspirados en Chile!</p><div class="title-tags"><span>🦖 Pilotos únicos</span><span>🌋 Pistas sorprendentes</span><span>⚡ Turbos y power-ups</span></div></div><div class="title-actions"><button id="playbtn">¡JUGAR!</button><button id="updatebtn" type="button" aria-live="polite">🔄 Buscar actualización</button></div><div class="title-tip"><span class="desktop-tip">🎮 Flechas o A/D para girar · Espacio para derrapar</span><span class="touch-tip">👆 Gira con ◀ ▶ · mantén DERRAPE para cargar turbo</span></div></div>
-<button id="snd" aria-label="Sonido" style="position:fixed;z-index:60;left:14px;top:calc(env(safe-area-inset-top,0px) + 14px);width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(20,59,101,.72);box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:22px;color:#fff;display:none">🔊</button><div id="menu" class="panel"></div><div id="over" class="panel"></div>
+<div id="title"><button id="gear" data-a="gear" aria-label="Abrir ajustes">⚙️</button><div class="tbrand"><div class="logo">DINO KART<small>CHILE</small></div></div><div class="tact"><button id="playbtn">¡JUGAR!</button></div><div class="title-tip"><span class="desktop-tip">🎮 Flechas o A/D para girar · Espacio para derrapar</span><span class="touch-tip">👆 Gira con ◀ ▶ · mantén DERRAPE para cargar turbo</span></div></div>
+<button id="snd" aria-label="Sonido" style="position:fixed;z-index:60;right:74px;top:calc(env(safe-area-inset-top,0px) + 12px);width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(20,59,101,.72);box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:22px;color:#fff;display:none">🔊</button><div id="menu" class="panel"></div><button id="updatebtn" type="button" aria-live="polite" style="display:none">🔄 Buscar actualización</button><div id="over" class="panel"></div>
 <script>
 /* Sonido: música = archivos mp3 en assets/audio; efectos y rugidos = síntesis en código (Web Audio). */
 window.SND=(function(){
@@ -566,7 +613,9 @@ function decor(){
  if(Lv.dec==4){const pond=MB.CreateSphere('pond',{diameter:1,segments:16}),water=mat([.22,.58,.62],.3,.15,20);water.alpha=.78;pond.material=water;pond.isVisible=false;pond.parent=world;
   for(let i=14;i<NP-14;i+=27)for(const s of [-1,1]){const m=pond.createInstance('pond');m.parent=world;m.position.set(C[i].x+Nr[i].x*s*29,HT[i]-.35,C[i].z+Nr[i].z*s*29);m.rotation.y=Math.atan2(Tg[i].x,Tg[i].z);m.scaling.set(10,.04,16)}}
  const cl=mkCloud();cl.material=vc;cl.isVisible=false;cl.parent=world;for(let k=0;k<14;k++){const m=cl.createInstance('c'),a=k*.45;m.parent=world;m.position.set(Math.cos(a)*600,90+(k%3)*25,Math.sin(a)*600);m.scaling.setAll(1.5+(k%3)*.5)}
- for(let k=0;k<12;k++){const m=Lv.dec==4?mkHill(Lv,k*1.9+Lv.seed):mkMtn(Lv,k*1.9+Lv.seed),a=k*.5236;m.material=vc;m.parent=world;m.position.set(Math.cos(a)*(620+(k%3)*60),-8,Math.sin(a)*(620+(k%3)*60));m.scaling.setAll(1.6+(k%4)*.35)}
+ const clearTrack=m=>{m.computeWorldMatrix(true);const e=m.getBoundingInfo().boundingBox.extendSizeWorld,r=Math.max(e.x,e.z)*1.05+28;let gx=0,gz=0;for(let i=0;i<NP;i++){gx+=C[i].x;gz+=C[i].z}gx/=NP;gz/=NP;
+  for(let it=0;it<80;it++){let md=1e9;const px=m.position.x,pz=m.position.z;for(let i=0;i<NP;i+=2){const d=Math.hypot(C[i].x-px,C[i].z-pz);if(d<md)md=d}if(md>=r)break;let dx=px-gx,dz=pz-gz;const l=Math.hypot(dx,dz)||1;m.position.x+=dx/l*12;m.position.z+=dz/l*12;m.computeWorldMatrix(true)}};
+  for(let k=0;k<12;k++){const m=Lv.dec==4?mkHill(Lv,k*1.9+Lv.seed):mkMtn(Lv,k*1.9+Lv.seed),a=k*.5236;m.material=vc;m.parent=world;m.position.set(Math.cos(a)*(620+(k%3)*60),-8,Math.sin(a)*(620+(k%3)*60));m.scaling.setAll(1.6+(k%4)*.35);clearTrack(m)}
  const baby=c=>{const P=[],b=MB.CreateSphere('b',{segments:16,diameterX:.9,diameterY:1,diameterZ:.8});b.position.y=.5;col(b,(x,y,z,nx,ny)=>mix(c,[.98,.92,.7],ss(.2,-.6,ny)));P.push(b);
   const h=MB.CreateSphere('h',{segments:16,diameter:.7});h.position.set(0,1.25,.1);col(h,()=>c);P.push(h);
   for(const sd of [-1,1]){const e=MB.CreateSphere('e',{diameter:.2,segments:8});e.position.set(sd*.2,1.35,.38);col(e,()=>[1,1,1]);P.push(e);const pu=MB.CreateSphere('p',{diameter:.1,segments:8});pu.position.set(sd*.2,1.35,.46);col(pu,()=>[.05,.05,.08]);P.push(pu);
@@ -586,8 +635,8 @@ function decor(){
  for(let i=2;i<NP;i+=(i<NP/12||i>NP*11/12)?3:7)for(const sd of [-1,1]){if(Math.random()<.35)continue;const o=sd*(11.7+Math.random()*.5),m=bs[Math.floor(Math.random()*4)].createInstance('sp');m.parent=world;const x=C[i].x+Nr[i].x*o,z=C[i].z+Nr[i].z*o;m.position.set(x,HT[i]-.1,z);m.rotation.y=Math.atan2(-sd*Nr[i].x,-sd*Nr[i].z);m.scaling.setAll(1+Math.random()*.4);specs.push({y0:HT[i]-.1,m,ph:Math.random()*6,j:.4+Math.random()*.6})}
  for(let q=0;q<5;q++){const a=q*1.2566+Lv.seed,rd=265+((q*37)%40);let m;
   if(Lv.dec==0){m=mkRock(Lv.rock,Lv.top);m.scaling.set(30,22+q*6,18)}else if(Lv.dec==1){m=mkSpire([.82,.8,.76],[.3,.28,.3]);m.scaling.setAll(4+q%3)}else if(Lv.dec==4){m=mkHill(Lv,q*3+1);m.scaling.setAll(2.2+q*.25)}else{m=mkMtn(Lv,q*3+1);m.scaling.setAll(1.4+q*.2)}
-  m.material=vc;m.parent=world;m.position.set(Math.cos(a)*rd,Lv.dec==0?0:-4,Math.sin(a)*rd);
-  if(Lv.dec==2&&q<2){const sc3=1.4+q*.2,cx=Math.cos(a)*rd,cz=Math.sin(a)*rd,ty=-4+50*sc3*.97,gl=MB.CreateSphere('lv',{diameter:14*sc3,segments:16});gl.scaling.y=.45;gl.position.set(cx,ty,cz);const lm=mat([1,.45,.1],0,1);lm.disableLighting=true;lm.fogEnabled=false;gl.material=lm;gl.parent=world;
+  m.material=vc;m.parent=world;m.position.set(Math.cos(a)*rd,Lv.dec==0?0:-4,Math.sin(a)*rd);clearTrack(m);
+  if(Lv.dec==2&&q<2){const sc3=1.4+q*.2,cx=m.position.x,cz=m.position.z,ty=-4+50*sc3*.97,gl=MB.CreateSphere('lv',{diameter:14*sc3,segments:16});gl.scaling.y=.45;gl.position.set(cx,ty,cz);const lm=mat([1,.45,.1],0,1);lm.disableLighting=true;lm.fogEnabled=false;gl.material=lm;gl.parent=world;
    if(S.set.fx)try{const ps=new B.ParticleSystem('sm',80,scene);ps.particleTexture=softTex();ps.emitter=new V3(cx,ty,cz);ps.minEmitBox=new V3(-3,0,-3);ps.maxEmitBox=new V3(3,0,3);ps.color1=new B.Color4(.25,.22,.22,.6);ps.color2=new B.Color4(.4,.3,.28,.4);ps.colorDead=new B.Color4(.2,.2,.2,0);ps.minSize=25;ps.maxSize=55;ps.minLifeTime=4;ps.maxLifeTime=8;ps.emitRate=10;ps.gravity=new V3(0,1.5,0);ps.direction1=new V3(-.5,5,-.5);ps.direction2=new V3(.5,8,.5);ps.minEmitPower=1;ps.maxEmitPower=3;ps.start();fxs.push(ps)}catch(e){}}}
  const ptero=()=>{const n=new B.TransformNode('pt',scene);n.parent=world;const pa=(m,f)=>{col(m,f);m.material=vc;m.parent=n;return m};
   pa(MB.CreateSphere('pb',{diameterX:.9,diameterY:.7,diameterZ:2.2,segments:14}),(x,y,z,nx,ny)=>mix([.62,.4,.3],[.9,.8,.65],ss(.3,-.5,ny)));
@@ -759,12 +808,12 @@ function step(dt){
  if(state=='cd'){cd-=dt;if(cd<1.2&&!step.cal){step.cal=1;tiltBase=tiltRaw}const n=Math.ceil(cd);if(n!=step.n){step.n=n;SND.cd(n,DI(K[0]));toast(n>0?String(n):'¡YA!',n>0?900:700)}
   if(inp.d&&!step.pd)rev=Math.min(1.2,rev+.3);step.pd=inp.d;rev=Math.max(0,rev-dt*.22);const nb=$('#nit i');nb.style.width=clamp(rev,0,1)*100+'%';nb.style.background=rev>.95?'#e33':rev>.5?'#5f5':'#fff3b0';K.forEach((k,i)=>k.f.forEach(f=>f.setEnabled(i==0&&rev>.3)));
   if(cd<=0){state='race';if(rev>.95){p.spin=.7;ptoast(p,'¡Motor ahogado!',900)}else if(rev>.5){p.boost=1.4;ptoast(p,'¡ARRANQUE TURBO!',900)}rev=0;K.forEach((k,i)=>{if(i&&Math.random()<.45)k.boost=1})}}
- const live=race||state=='over'||state=='title';
+ const menuS=state=='title'||state=='pick'||state=='track'||state=='set',live=race||state=='over'||state=='title';
  const SUB=Math.max(1,Math.ceil(dt/.011)),h=dt/SUB;
  if(race){pollPads();const sts=[];for(let i=0;i<nH;i++){const q=PI[i];let v=(q.r?1:0)-(q.l?1:0)+(q.ax||0);if(i==0){v+=tiltSt;if(S.set.assist&&!q.l&&!q.r)v+=clamp(-K[0].lat*.03,-.25,.25)}sts.push(clamp(v,-1,1));const itn=q.it||q.gi;if(itn&&!q._it&&!K[i].fin)itemPress(K[i]);if(!itn&&q._it)itemRelease(K[i]);q._it=itn;if(q.gt&&!q._tn&&!K[i].fin)tail(K[i]);q._tn=q.gt}
   for(let u=0;u<SUB;u++)for(let j=0;j<K.length;j++){const k=K[j];if(j<nH&&!k.fin)drive(k,h,sts[j],PI[j].d||PI[j].gd);else aiDrive(k,h)}}
  else if(state=='over'){const f=Math.pow(.04,dt);K.forEach(k=>{k.vx*=f;k.vz*=f;k.x+=k.vx*dt;k.z+=k.vz*dt;k.spd=hp(k.vx,k.vz);k.boost=0;k.dr=0;k.charge=0})}
- else if(state=='title'){for(let u=0;u<SUB;u++)K.forEach(k=>{aiDrive(k,h);k.boost=Math.max(k.boost,k===p?.4:0)});p.k=1.05}
+ else if(menuS){showK(dt)}else if(K[0]._hide){K.forEach(q=>{q._hide=false;q.dsp=0})}
  if(race||state=='over'){if(race)rt+=dt;
   for(let a=0;a<K.length;a++)for(let b=a+1;b<K.length;b++){const A=K[a],Q=K[b],dx=Q.x-A.x,dz=Q.z-A.z,d=hp(dx,dz);if(d<2.6&&d>.001){const q=(2.6-d)/2,nx=dx/d,nz2=dz/d,ma=KW(A),mb=KW(Q),ti=ma+mb,ka=2*mb/ti,kb=2*ma/ti;A.x-=nx*q*ka;A.z-=nz2*q*ka;Q.x+=nx*q*kb;Q.z+=nz2*q*kb;const fa=clamp(1-.03*mb/ma,.92,.99),fb=clamp(1-.03*ma/mb,.92,.99);A.vx=A.vx*fa-nx*1.5*mb/ti;A.vz=A.vz*fa-nz2*1.5*mb/ti;Q.vx=Q.vx*fb+nx*1.5*ma/ti;Q.vz=Q.vz*fb+nz2*1.5*ma/ti}}
   for(const a of ambers)if(a.on)for(const k of K)if(Math.abs(k.x-a.x)<1.7&&Math.abs(k.z-a.z)<1.7){a.on=0;a.m.setEnabled(false);k.amb=Math.min(10,k.amb+1);if(k.hum>=0)SND.amber(k.amb);if(k.hum>=0&&k.amb==10)ptoast(k,'¡Ámbar al máximo!',900);break}
@@ -784,18 +833,20 @@ function step(dt){
  const lead=rank()[0];
  ambers.forEach(a=>{if(a.on)a.m.rotation.y+=dt*3});shk=Math.max(0,shk-dt);for(let i=fxm.length-1;i>=0;i--){const f=fxm[i];f.t+=dt;f.m.scaling.set(1+f.t*13,1,1+f.t*13);f.mt.alpha=Math.max(0,.8-f.t*1.4);if(f.t>.6){f.m.dispose();f.mt.dispose();fxm.splice(i,1)}}for(const f of flyers){const a=f.a0+tAcc*f.sp,sg=Math.sign(f.sp),fl=Math.sin(tAcc*3+f.a0)*.3;f.n.position.set(Math.cos(a)*f.r,f.h+Math.sin(tAcc*1.3+f.a0)*3,Math.sin(a)*f.r);f.n.rotation.y=sg>0?-a:Math.PI-a;f.n.rotation.z=-.25*sg;f.n.wings[0].rotation.z=fl;f.n.wings[1].rotation.z=-fl}for(const q of specs)q.m.position.y=q.y0+Math.abs(Math.sin(tAcc*(5+q.j*3)+q.ph))*.6*q.j;
  for(let j=0;j<K.length;j++){const k=K[j],sk=k.s,sp=clamp(k.spd/25,0,1);if(k.rollT>0)k.rollT-=dt;if(k.splat>0)k.splat-=dt;if(k.shk>0)k.shk-=dt;{const on=k.shield>0;if(k._sh!==on){k._sh=on;k.shb.setEnabled(on)}if(on)k.shb.scaling.setAll(1+.04*Math.sin(tAcc*8))}
-  k.dof+=((k.dr?k.dd*(.38+.14*sk*k.dd):0)-k.dof)*Math.min(1,dt*7);k.inv=Math.max(0,(k.inv||0)-dt);k.tcd=Math.max(0,(k.tcd||0)-dt);holdUpd(k,dt);{const ev=k.inv<=0||Math.floor(tAcc*16)%2==0;if(k._ev!==ev){k._ev=ev;k.n.setEnabled(ev)}}if(k.spin>0)k.sy+=dt*13;else k.sy*=Math.max(0,1-dt*10);
+  k.dof+=((k.dr?k.dd*(.38+.14*sk*k.dd):0)-k.dof)*Math.min(1,dt*7);k.inv=Math.max(0,(k.inv||0)-dt);k.tcd=Math.max(0,(k.tcd||0)-dt);holdUpd(k,dt);{const ev=!k._hide&&(k.inv<=0||Math.floor(tAcc*16)%2==0);if(k._ev!==ev){k._ev=ev;k.n.setEnabled(ev)}const bv=!k._hide;if(k._bv!==bv){k._bv=bv;k.bs.setEnabled(bv)}}if(k.spin>0)k.sy+=dt*13;else k.sy*=Math.max(0,1-dt*10);
   k.n.position.set(k.x,.55+k.gy+k.hy+.02*Math.sin(tAcc*13+j)*sp,k.z);k.bs.position.set(k.x,k.gy+.07,k.z);k.bs.rotation.y=k.psi;k.bs.scaling.setAll(Math.max(.5,1-k.hy*.18));k.n.rotation.y=k.psi+k.dof+k.sy;k.n.rotation.z=-sk*sp*.1-k.dof*.1;k.n.rotation.x=(k.boost>0?-.05:0)+(k.hv>0?-.1:k.hy>0?.08:0)-Math.atan(k.sl||0);
-  k.w.forEach(w=>w.rotation.x+=k.spd*dt/.5);k.fp.forEach(q=>q.rotation.y=sk*.5);{const fb=k.boost>0;if(k._fb!==fb){k._fb=fb;k.f.forEach(f=>f.setEnabled(fb))}}
+  k.w.forEach(w=>w.rotation.x+=Math.max(k.spd,k.dsp||0)*dt/.5);k.fp.forEach(q=>q.rotation.y=sk*.5);{const fb=k.boost>0;if(k._fb!==fb){k._fb=fb;k.f.forEach(f=>f.setEnabled(fb))}}
   const tier=k.charge>3?3:k.charge>1.8?2:k.charge>.9?1:0,cc=[[1,.9,.5],[.3,.65,1],[1,.55,.1],[.85,.35,1]][tier];if(k.dr||k._sp){k._sp=!!k.dr;k.sp.forEach(m=>{m.setEnabled(!!k.dr);m.scaling.setAll(.6+Math.random()*.7)})}k.spm.emissiveColor.set(cc[0],cc[1],cc[2]);
   const jo=(state=='title'&&j==0)||k.cel>0?.85:k.boost>0?.55:k.dr?.4:.18;k.jo+=(jo-k.jo)*Math.min(1,dt*8);if(k.P.jaw)k.P.jaw.rotation.z=-k.jo;{const dx=k.x-p.x,dz=k.z-p.z,far=j>0&&state=='race'&&dx*dx+dz*dz>3600;if(far){k._lod=(k._lod||0)+dt;k._lf=(k._lf|0)+1;if(k._lf%3==0){anim(k,k._lod);k._lod=0}}else{k._lod=0;anim(k,dt)}dustUpd(k)}}
  for(const b of boxes){b.o.position.y=b.y0+.2*Math.sin(tAcc*2+b.x);b.r.position.y=b.o.position.y;b.r.rotation.y+=dt*2;b.r.rotation.x=.5}
  /* cámara */
  const fx=Math.sin(p.psi),fz=Math.cos(p.psi),gy=p.gy||0,ar=engine.getRenderWidth()/engine.getRenderHeight();cam.fovMode=ar<1?B.Camera.FOVMODE_HORIZONTAL_FIXED:B.Camera.FOVMODE_VERTICAL_FIXED;
- if(state=='title'){const sh=Math.sin(tAcc*37)*.03;cam.position.set(p.x+fx*7.5+fz*3.4,gy+2.1+sh,p.z+fz*7.5-fx*3.4);cam.setTarget(TV.set(p.x+fx*.5,gy+1.5,p.z+fz*.5));cam.fov+=((ar<1?1.55:1.3)-cam.fov)*Math.min(1,dt*3)}
- else if(state=='pick'||state=='track'||state=='over'||state=='set'){camH+=dt*.4;cam.position.set(p.x+Math.sin(camH)*6.2,gy+2.4,p.z+Math.cos(camH)*6.2);cam.setTarget(TV.set(p.x,gy+1.5,p.z));cam.fov=ar<1?1.25:1}
+ if(menuS){const i=(NP-6)%NP,P=C[i],T=Tg[i],t=state=='title',d=t?9:8.2,sd=(t?1.6:2.6)+Math.sin(tAcc*.3)*.5,off=t?3.6:4.4,rx=T.z,rz=-T.x;
+  cam.position.set(P.x-T.x*d+rx*sd,HT[i]+(t?2.7:2.1),P.z-T.z*d+rz*sd);cam.setTarget(TV.set(P.x+T.x*(t?5:2)-rx*off,HT[i]+(t?2.6:2.1),P.z+T.z*(t?5:2)-rz*off));cam.fov+=((ar<1?1.5:t?1.05:1.08)-cam.fov)*Math.min(1,dt*3)}
+ else if(state=='over'){camH+=dt*.4;cam.position.set(p.x+Math.sin(camH)*6.2,gy+2.4,p.z+Math.cos(camH)*6.2);cam.setTarget(TV.set(p.x,gy+1.5,p.z));cam.fov=ar<1?1.25:1}
  else{for(let hi=0;hi<nH;hi++)raceCam(cams[hi],K[hi],dt);if(nH==1)drawMap()}
  dl.position.set(p.x-DIR.x*40,gy-DIR.y*40,p.z-DIR.z*40);st('#fx','opacity',String(Math.round((race||state=='cd'?clamp((p.spd-34)/16+(p.boost>0?.3:0)+(p.dg?.15:0),0,.55):0)*20)/20));st('#vg','opacity',String(Math.round((race?clamp((p.spd-20)/20,0,.8):0)*20)/20))}
+function showK(dt){const k=K[0],i=(NP-6)%NP;k.x=C[i].x;k.z=C[i].z;k.gy=HT[i];k.vx=k.vz=k.spd=0;k.hy=0;k.dr=0;k.boost=0;k.spin=0;k.idx=k.pi=i;k.psi=Math.atan2(Tg[i].x,Tg[i].z)+tAcc*.6+.5;if(Math.floor(tAcc/6)!=Math.floor((tAcc-dt)/6))k.cel=1.3;K.forEach((q,j)=>{q._hide=j>0;q.dsp=j?0:16})}
 function anim(k,dt){if(k.gk){animGK(k,dt);return}const P=k.P;if(!P.arms)return;const t=tAcc;k.cel=Math.max(0,k.cel-dt);let mode=0;
  if(k.cel>0)mode=2;else if((state=='title'||state=='pick'||state=='track')&&k===K[0])mode=1;else if(state=='over')mode=rank().indexOf(K.indexOf(k))<3?2:1;
  P.arms.forEach(a=>{let ry=a.s*.42+k.s*.12,rz=0;if(mode==1&&a.s<0){rz=2.3+Math.sin(t*9)*.35;ry=0}if(mode==2){rz=2.5+Math.sin(t*13+a.s)*.4;ry=a.s*.15}
@@ -819,27 +870,29 @@ function endRace(){const r0=rank(),pl=r0.indexOf(0),pay=PAY[pl]+nitros*10;S.coin
  <div class="row result-actions"><button class="b" data-a="menu" style="flex:1">Menú</button><button class="b pri" data-a="${cup.on&&!fin?'next':'go'}" style="flex:2;font-size:20px">${cup.on?(fin?'Nueva copa':'Siguiente pista'):'Otra vez'}</button></div>`;$('#over').style.display='block'}
 const stat=(l,v)=>`<div class=st><span>${l}</span><i><b style="width:${v*20}%"></b></i></div>`;
 function screen(){const p=$('#menu');$('#over').style.display='none';$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='none';setViews(1);if(!pipe)mkPipe();if(nH==1&&S.set.q>1&&dres>=.8)dl.shadowEnabled=true;
+document.body.appendChild(updateButton);updateButton.style.display='none';
  if(state=='title'){$('#title').style.display='flex';p.style.display='none';return}$('#title').style.display='none';
+ const rib=`<div class=ribbon><span class=hot>🦖 ${D[S.dino].n}</span><span>🌍 Mundo ${S.lvl+1}/${L.length} · ${L[S.lvl].n}</span></div>`;
  if(state=='set'){const o3=(k,ls)=>ls.map((l,i)=>`<button class="b ${S.set[k]==i?'on':''}" data-a=set data-k=${k} data-i=${i}>${l}</button>`).join('');
-  p.innerHTML=`<div class="screen-head"><div><p class="eyebrow">Personaliza la aventura</p><h1>Ajustes</h1></div></div><div class=row><span style="flex:1">Calidad gráfica</span>${o3('q',['Baja','Media','Alta'])}</div><div class=row><span style="flex:1">Polvo y efectos</span>${o3('fx',['No','Sí'])}</div><div class=row><span style="flex:1">Dificultad de los rivales</span>${[0,1,2].map(i=>`<button class="b ${DF()==i?'on':''}" data-a=set data-k=diff data-i=${i}>${['Fácil','Normal','Difícil'][i]}</button>`).join('')}</div><div class=row><span style="flex:1">Ayuda de dirección</span>${o3('assist',['No','Sí'])}</div><div class=row><span style="flex:1">Girar inclinando el teléfono</span>${o3('tilt',['No','Sí'])}</div><div class=row><span style="flex:1">Invertir inclinación</span>${o3('tinv',['No','Sí'])}</div><div class=small>${S.set.tilt?(tiltOK?'✔ Sensor detectado. Se calibra al final de la cuenta atrás: sostén el teléfono como quieras jugar.':'Aún sin datos del sensor: mueve el teléfono. Si no responde, abre el juego en el navegador.'):''}</div><div class=small>Sonido: próximamente.</div><div class="row screen-footer"><button class=b data-a=reset>Borrar progreso</button><button class="b pri" data-a=back2>Listo</button></div>`;p.style.display='block';return}
+  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Personaliza la aventura</p><h1>Ajustes</h1></div></div><div class=sgrid><div class=row><span style="flex:1">Calidad gráfica</span>${o3('q',['Baja','Media','Alta'])}</div><div class=row><span style="flex:1">Polvo y efectos</span>${o3('fx',['No','Sí'])}</div><div class=row><span style="flex:1">Rivales</span>${[0,1,2].map(i=>`<button class="b ${DF()==i?'on':''}" data-a=set data-k=diff data-i=${i}>${['Fácil','Normal','Difícil'][i]}</button>`).join('')}</div><div class=row><span style="flex:1">Ayuda de dirección</span>${o3('assist',['No','Sí'])}</div><div class=row><span style="flex:1">Girar inclinando</span>${o3('tilt',['No','Sí'])}</div><div class=row><span style="flex:1">Invertir inclinación</span>${o3('tinv',['No','Sí'])}</div></div><div class=small>${S.set.tilt?(tiltOK?'✔ Sensor detectado. Se calibra al final de la cuenta atrás.':'Aún sin datos del sensor: mueve el teléfono.'):''}</div><div class=row id=upd-slot><span style="flex:1">Actualizaciones · v${(window.DinoKartNative&&DinoKartNative.getVersion&&DinoKartNative.getVersion())||'1'}</span></div><div class=mf><button class=b data-a=reset>Borrar progreso</button><button class="b pri" data-a=back2>Listo</button></div></div>`;
+  $('#upd-slot').appendChild(updateButton);updateButton.style.display='';p.style.display='block';return}
  if(state=='pick'){const d=D[S.dino],own=S.own[S.dino];
-  p.innerHTML=`<div class="screen-head"><div><p class="eyebrow">Elige a tu piloto</p><h1>¡Tu dino, tu estilo!</h1><p class="screen-subtitle">Cada dinosaurio tiene habilidades diferentes.</p></div><span class=chip>🟠 ${S.coins}</span></div>
-  <div class=flow-steps><span class=active>1 · Piloto</span><i></i><span>2 · Pista</span></div>
-  <div class=pick-layout><div class=dl>${D.map((x,i)=>`<button class="dc ${i==S.dino?'on':''}" data-a=ds data-i=${i} aria-pressed="${i==S.dino}" aria-label="Elegir ${x.n}"><span class=av style="background:rgb(${x.c.map(v=>v*255|0)});box-shadow:0 0 0 4px rgb(${x.car.map(v=>v*255|0)})"><img src="${x.img}" alt=""></span><small>${x.n}</small>${S.own[i]?'':'<em>🔒 '+x.cost+'</em>'}</button>`).join('')}</div>
-  <section class=dino-detail><div class=dino-hero><img class=dino-portrait src="${d.img}" alt="Ilustración de ${d.n}"><div class=dino-identity><div class=dino-label><span>${own?'PILOTO DISPONIBLE':'DESBLOQUEA ESTE PILOTO'}</span><span>🦖 DINO CHILENO</span></div><h2>${d.n}</h2><div class="card"><p>${d.f}</p></div></div></div><div class=stat-stack>${stat('Velocidad',d.stats.v)}${stat('Aceleración',d.stats.a)}${stat('Manejo',d.stats.h)}${stat('Turbo',d.stats.t)}</div><div class=powerup-note><b>⚡ En carrera:</b> derrapa para cargar turbos azul, naranja y morado. Recoge power-ups para sorprender a tus rivales.</div></section></div>
-  <div class=screen-footer><div class=row><button class=b data-a=back>← Menú</button>${own?'<button class="b pri" data-a=tk style="flex:2">Elegir pista →</button>':`<button class="b pri" data-a=buy style="flex:2" ${S.coins<d.cost?'disabled':''}>Desbloquear · 🟠 ${d.cost}</button>`}</div></div>`}
- else if(state=='track'){const trackIcons=['🌵','🌲','🌋','🌿','🌊','❄️'];
-  p.innerHTML=`<div class="screen-head"><div><p class="eyebrow">Elige tu desafío</p><h1>¿A qué mundo viajamos?</h1></div><span class=chip>🟠 ${S.coins}</span></div>
-  <div class=flow-steps><span>✓ Piloto: ${D[S.dino].n}</span><i></i><span class=active>2 · Pista</span></div><p class=track-intro>Corre por paisajes inspirados en Chile. Cada mundo trae un reto distinto.</p>
-  <div class=track-grid>${L.map((l,i)=>`<button class="tc ${i==S.lvl?'on':''}" data-a=lv data-i=${i} aria-pressed="${i==S.lvl}" style="background:${['linear-gradient(135deg,#fff1b7,#ffd18c)','linear-gradient(135deg,#d9f6d4,#a6dfaa)','linear-gradient(135deg,#ffe0af,#ffc0a3)','linear-gradient(135deg,#eff3bf,#d1e69b)','linear-gradient(135deg,#d8f6f7,#a9e3da)','linear-gradient(135deg,#e4f0ff,#b9d8f5)'][i]}"><span class=track-title><span class=track-icon>${trackIcons[i]}</span><b>${l.n}</b></span><span class=track-desc title="${l.d}">${l.d}</span><span class=track-meta title="${l.region}">📍 ${l.region}</span><span class=track-meta title="${l.bio}">🦴 ${l.bio}</span><span class=track-best>Reto ${l.st} · Mejor: ${S.bp[i]>5?'—':ORD[S.bp[i]-1]}${S.bt[i]?' · '+fmt(S.bt[i]):''}</span></button>`).join('')}</div>
-  <div class=screen-footer><div class=mode-row><button class="b ${cup.on?'on':''}" data-a=cup aria-pressed="${!!cup.on}">🏆 Copa</button><button class="b ${!cup.on&&!tt?'on':''}" data-a=quick aria-pressed="${!cup.on&&!tt}">⚡ Rápida</button><button class="b ${tt?'on':''}" data-a=tt aria-pressed="${!!tt}">⏱ Tiempo</button></div>
-  ${isPC?`<div class=pc-options><div class=row><b style="flex:1">👥 Jugadores locales</b>${[1,2,3,4].map(n=>`<button class="b ${nH==n?'on':''}" data-a=np data-i=${n} aria-pressed="${nH==n}">${n}</button>`).join('')}</div>${nH>1?'<div class=small>J1: A/D · S derrapa · W ítem — J2: ←/→ · ↓ derrapa · ↑ ítem. También funcionan mandos.</div>':''}</div>`:''}
-  <div class=row><button class=b data-a=pk>← Dino</button><button class="b pri" data-a=go style="flex:2">¡A correr! 🏁</button></div></div>`}
+  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Paso 1 de 2 · Tu piloto</p><h1>¿Quién corre hoy?</h1></div><span class=chip>🟠 ${S.coins}</span></div>${rib}
+  <div class=dl2>${D.map((x,i)=>`<button class="dc ${i==S.dino?'on':''}" data-a=ds data-i=${i} aria-pressed="${i==S.dino}" aria-label="Elegir ${x.n}"><span class=av style="background:rgb(${x.c.map(v=>v*255|0)});box-shadow:0 0 0 3px rgb(${x.car.map(v=>v*255|0)})"><img src="${x.img}" alt=""></span><small>${x.n.split(' ')[0]}</small>${S.own[i]?'':'<em>🔒 '+x.cost+'</em>'}</button>`).join('')}</div>
+  <section class=pd><h2>${d.n}</h2><p>${d.f}</p><div class=sg>${stat('Velocidad',d.stats.v)}${stat('Aceleración',d.stats.a)}${stat('Manejo',d.stats.h)}${stat('Turbo',d.stats.t)}</div></section>
+  <div class=mf><button class=b data-a=back>← Menú</button>${own?'<button class="b pri" data-a=tk>Elegir pista →</button>':`<button class="b pri" data-a=buy ${S.coins<d.cost?'disabled':''}>Desbloquear · 🟠 ${d.cost}</button>`}</div></div>`}
+ else if(state=='track'){const trackIcons=['🌵','🌲','🌋','🌿','🌊','❄️'],l0=L[S.lvl];
+  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Paso 2 de 2 · ${L.length} mundos</p><h1>¿A qué mundo viajamos?</h1></div><span class=chip>🟠 ${S.coins}</span></div>${rib}
+  <div class=wg>${L.map((l,i)=>`<button class="wt ${i==S.lvl?'on':''}" data-a=lv data-i=${i} aria-pressed="${i==S.lvl}" style="background:${['linear-gradient(135deg,#fff1b7,#ffd18c)','linear-gradient(135deg,#d9f6d4,#a6dfaa)','linear-gradient(135deg,#ffe0af,#ffc0a3)','linear-gradient(135deg,#eff3bf,#d1e69b)','linear-gradient(135deg,#d8f6f7,#a9e3da)','linear-gradient(135deg,#e4f0ff,#b9d8f5)'][i]}"><i>${trackIcons[i]}</i><span>${l.n}</span></button>`).join('')}</div>
+  <div class=wi><b>${l0.st}</b> ${l0.d} · 📍 ${l0.region} · Mejor: ${S.bp[S.lvl]>5?'—':ORD[S.bp[S.lvl]-1]}${S.bt[S.lvl]?' · '+fmt(S.bt[S.lvl]):''}</div>
+  <div class=mode-row><button class="b ${cup.on?'on':''}" data-a=cup aria-pressed="${!!cup.on}">🏆 Copa</button><button class="b ${!cup.on&&!tt?'on':''}" data-a=quick aria-pressed="${!cup.on&&!tt}">⚡ Rápida</button><button class="b ${tt?'on':''}" data-a=tt aria-pressed="${!!tt}">⏱ Tiempo</button></div>
+  ${isPC?`<div class=pc-options><div class=row><b style="flex:1">👥 Jugadores locales</b>${[1,2,3,4].map(n=>`<button class="b ${nH==n?'on':''}" data-a=np data-i=${n} aria-pressed="${nH==n}">${n}</button>`).join('')}</div>${nH>1?'<div class=small>J1: A/D · S derrapa · W ítem — J2: ←/→ · ↓ derrapa · ↑ ítem.</div>':''}</div>`:''}
+  <div class=mf><button class=b data-a=pk>← Dino</button><button class="b pri" data-a=go>¡A correr! 🏁</button></div></div>`}
  p.style.display='block'}
 function go(){rev=0;lastRk=-1;lastLap=-1;rt=0;paused=0;build();nitros=0;step.n=0;if(cup.on&&cup.r==0)cup.pts=[0,0,0,0,0];state='cd';cd=3.99;if(nH==1)tutor();$('#menu').style.display=$('#over').style.display=$('#title').style.display='none';if(nH>1){if(pipe){pipe.dispose();pipe=null}dl.shadowEnabled=false;setViews(nH);panels();$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='block'}else{$('#hud').style.display='block';$('#pad').style.display='flex';$('#mh').style.display='none';setViews(1)}document.body.classList.toggle('tilt',!!(S.set.tilt&&tiltOK&&nH==1));tiltBase=null;step.cal=0}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,i=+t.dataset.i;
  if(a=='play'){state='pick';grid();screen()}
- else if(a=='ds'){S.dino=i;save();mkKarts();screen()}
+ else if(a=='ds'){S.dino=i;save();mkKarts();if(K[0])K[0].cel=1.4;screen()}
  else if(a=='buy'){if(S.coins>=D[S.dino].cost){S.coins-=D[S.dino].cost;S.own[S.dino]=1;save();screen()}}
  else if(a=='tk'){state='track';screen()}else if(a=='pk'){state='pick';screen()}
  else if(a=='back'){state='title';grid();screen()}
