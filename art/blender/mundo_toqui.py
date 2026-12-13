@@ -472,7 +472,7 @@ fl_obj = fl_.build('suelo', [MAT['suelo']])
 
 # ------------------------------------------------------------------ luz y sombras COCINADAS en colores de vertice (el juego no calcula nada)
 SUN = np.array([-.35, -.45, 1.0]); SUN /= np.linalg.norm(SUN)
-AMBC = np.array([.62, .70, .90]); SUNC = np.array([.58, .52, .36])
+AMBC = np.array([.68, .76, .95]); SUNC = np.array([.58, .52, .36])
 def bil(A, x, y):
     fx = np.clip((x - x0)/gs, 0, nx - 1.001); fy = np.clip((y - y0)/gs, 0, ny - 1.001); i = fx.astype(int); j = fy.astype(int); u = fx - i; v = fy - j
     return A[j, i]*(1 - u)*(1 - v) + A[j, i + 1]*u*(1 - v) + A[j + 1, i]*(1 - u)*v + A[j + 1, i + 1]*u*v
@@ -489,13 +489,14 @@ def bake(o):
     if o.name in ('tunel',): C = np.ones((nv, 3))*.97
     else:
         nr = np.zeros(nv*3); me.vertex_normals.foreach_get('vector', nr); nr = nr.reshape(-1, 3)
-        sh = bil(SHG, P[:, 0], P[:, 1]); ao = bil(AOG, P[:, 0], P[:, 1])
+        sh = .5 + .5*bil(SHG, P[:, 0], P[:, 1]); ao = bil(AOG, P[:, 0], P[:, 1])
+        if o.name in ('pista', 'faldon'): ao = np.ones(nv); sh = .85 + .15*sh
         if o.name not in ('terreno', 'pista', 'faldon', 'montanas', 'montanas2', 'volcan'):
             ao = ao*(.72 + .28*np.clip((P[:, 2] - bil(H, P[:, 0], P[:, 1]))/4.0, 0, 1))
         if o.name in ('montanas', 'montanas2', 'volcan'): sh = np.ones(nv); ao = np.ones(nv)
         lam = np.clip(nr @ SUN, 0, 1); hem = .72 + .28*(nr[:, 2]*.5 + .5)
         C = AMBC[None]*(hem*ao)[:, None] + SUNC[None]*(lam*sh)[:, None]
-    rgba = np.ones((nv, 4), np.float32); rgba[:, :3] = np.clip(C, 0, 1.15)
+    rgba = np.ones((nv, 4), np.float32); rgba[:, :3] = np.clip(C*(1.22 if o.name == 'pista' else 1.0), 0, 1.25)
     at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', rgba.ravel()); me.color_attributes.active_color = at
 for o in list(bpy.data.objects):
     if o.type == 'MESH' and o.name.split('.')[0] not in NOBAKE: bake(o)
