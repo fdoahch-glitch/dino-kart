@@ -1,0 +1,362 @@
+"""Mundo 3D completo: Valle del Toqui. Pista en 8 con puente, tunel, costillas gigantes, acantilados con pasto,
+arboles, helechos, huevos gigantes, cercas y montanas. Salida: GLB + JSON de la linea central + vistas previas.
+Todo se modela aqui (Blender en GitHub); el juego solo carga el GLB y recorre la pista con el JSON."""
+import sys, os, math, json, random; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib import *
+import numpy as np
+from mathutils import Matrix, Vector, Euler
+
+ID = 'toqui'
+HALF = 9.6          # semiancho de la calzada (con solera)
+DS = 2.5            # separacion entre muestras de la linea central
+rs = np.random.RandomState(7); random.seed(7)
+
+# ------------------------------------------------------------------ linea central (trazado en 8 con puente)
+def centerline(n=6000):
+    t = np.linspace(0, 2*np.pi, n, endpoint=False); A, B = 250, 220
+    x = A*np.sin(t) + 12*np.sin(3*t + .6)
+    y = B*np.sin(t)*np.cos(t) + 14*np.sin(2*t + 1.1)*np.sin(t)**2
+    z = 13 + 10*np.sin(t/2) + 3*np.sin(2*t + .5) + 2*np.sin(4*t + 1.2)
+    return np.c_[x, y, z]
+def resample(P, ds):
+    Q = np.vstack([P, P[:1]]); d = np.r_[0, np.cumsum(np.hypot(*np.diff(Q[:, :2], axis=0).T))]
+    L = d[-1]; m = int(round(L/ds)); s = np.linspace(0, L, m, endpoint=False)
+    return np.c_[[np.interp(s, d, Q[:, k]) for k in range(3)]].T
+S = resample(centerline(), DS); N = len(S)
+def tang(S):
+    T = np.roll(S[:, :2], -1, 0) - np.roll(S[:, :2], 1, 0); return T/np.linalg.norm(T, axis=1)[:, None]
+T = tang(S)
+# cruce: par de muestras lejanas en indice y casi iguales en planta
+Dm = np.hypot(S[:, None, 0] - S[None, :, 0], S[:, None, 1] - S[None, :, 1]); ix = np.abs(np.arange(N)[:, None] - np.arange(N)[None, :]); ix = np.minimum(ix, N - ix); Dm[ix < 80] = 1e9
+ci, cj = np.unravel_index(Dm.argmin(), Dm.shape); CX = (S[ci, :2] + S[cj, :2])/2; ZLOW = min(S[ci, 2], S[cj, 2]); ZHIGH = max(S[ci, 2], S[cj, 2])
+dist_cross = np.hypot(S[:, 0] - CX[0], S[:, 1] - CX[1])
+low_pts = (dist_cross > 1e8)  # se rellena abajo
+# muestras "de abajo" cerca del cruce
+zmid = (ZLOW + ZHIGH)/2; low_pts = (dist_cross < 140) & (S[:, 2] < zmid)
+# arrancar en un tramo recto lejos del cruce
+curv = np.linalg.norm(np.gradient(T, axis=0), axis=1)/DS
+win = np.convolve(curv, np.ones(41)/41, mode='same'); score = win + (dist_cross < 120)*1.0
+s0 = int(np.argmin(score)); S = np.roll(S, -s0, 0); T = np.roll(T, -s0, 0); dist_cross = np.roll(dist_cross, -s0); low_pts = np.roll(low_pts, -s0); curv = np.roll(curv, -s0)
+# la meta debe ir en direccion del recorrido; el juego recorre por indice creciente
+def pick_window(frac, length, need_far=150):
+    best = None
+    for i0 in range(int(N*(frac - .15)), int(N*(frac + .15))):
+        idx = (np.arange(i0, i0 + length)) % N
+        if dist_cross[idx].min() < need_far: continue
+        c = curv[idx].max()
+        if best is None or c < best[0]: best = (c, i0)
+    return best[1] if best else int(N*frac)
+TUN = pick_window(.55, 36); RIB = pick_window(.24, 24, 120)
+print('muestras', N, 'largo m', N*DS, 'cruce', CX, 'z', ZLOW, ZHIGH, 'tunel', TUN, 'costillas', RIB)
+
+# ------------------------------------------------------------------ utilidades de malla
+class Acc:
+    def __init__(s): s.V = []; s.F = []; s.M = []; s.n = 0
+    def add(s, v, f, mat_i, M=None):
+        v = np.asarray(v, float)
+        if M is not None: v = (np.c_[v, np.ones(len(v))] @ np.asarray(M).T)[:, :3]
+        s.V.append(v); s.F += [tuple(i + s.n for i in q) for q in f]; s.M += [mat_i]*len(f); s.n += len(v)
+    def build(s, name, mats, uv=None):
+        me = bpy.data.meshes.new(name); V = np.vstack(s.V)
+        me.from_pydata(V.tolist(), [], s.F); me.update()
+        for m in mats: me.materials.append(m)
+        me.polygons.foreach_set('material_index', s.M); me.polygons.foreach_set('use_smooth', [True]*len(s.F))
+        if uv is not None:
+            u = me.uv_layers.new(name='uv'); lp = np.array([l.vertex_index for l in me.loops]); u.data.foreach_set('uv', uv[lp].ravel())
+        o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
+def g_sphere(seg=8, rings=5):
+    v = [(0, 0, 1)]; f = []
+    for r in range(1, rings):
+        ph = math.pi*r/rings
+        for k in range(seg): th = 2*math.pi*k/seg; v.append((math.sin(ph)*math.cos(th), math.sin(ph)*math.sin(th), math.cos(ph)))
+    v.append((0, 0, -1))
+    for k in range(seg): f.append((0, 1 + k, 1 + (k + 1) % seg))
+    for r in range(rings - 2):
+        for k in range(seg):
+            a = 1 + r*seg + k; b = 1 + r*seg + (k + 1) % seg; f.append((a, a + seg, b + seg, b))
+    last = len(v) - 1
+    for k in range(seg): f.append((last, last - seg + (k + 1) % seg, last - seg + k))
+    return v, f
+def g_frustum(r0, r1, h, seg=8, cap0=True, cap1=True):
+    v = []; f = []
+    for k in range(seg): th = 2*math.pi*k/seg; v.append((r0*math.cos(th), r0*math.sin(th), 0))
+    for k in range(seg): th = 2*math.pi*k/seg; v.append((r1*math.cos(th), r1*math.sin(th), h))
+    for k in range(seg): f.append((k, (k + 1) % seg, seg + (k + 1) % seg, seg + k))
+    if cap0: f.append(tuple(reversed(range(seg))))
+    if cap1: f.append(tuple(range(seg, 2*seg)))
+    return v, f
+def g_box():
+    v = [(x, y, z) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)]
+    f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    return v, f
+SPH = g_sphere(10, 6); SPH_S = g_sphere(7, 4); BOX = g_box()
+def LRS(loc, rot=(0, 0, 0), sc=(1, 1, 1)): return np.array(Matrix.LocRotScale(Vector(loc), Euler(rot, 'XYZ'), Vector(sc)))
+def between(acc, p, q, r0, r1, mi, seg=6):
+    p = Vector(p); q = Vector(q); d = q - p; h = d.length
+    if h < 1e-4: return
+    R = Vector((0, 0, 1)).rotation_difference(d.normalized()).to_matrix().to_4x4(); M = Matrix.Translation(p) @ R
+    v, f = g_frustum(r0, r1, h, seg); acc.add(v, f, mi, np.array(M))
+def sstep(a, b, x): t = np.clip((x - a)/(b - a), 0, 1); return t*t*(3 - 2*t)
+_tb = rs.rand(256, 256)
+def vnoise(x, y):
+    xi = np.floor(x).astype(int); yi = np.floor(y).astype(int); fx = x - xi; fy = y - yi; fx = fx*fx*(3 - 2*fx); fy = fy*fy*(3 - 2*fy)
+    a = _tb[xi & 255, yi & 255]; b = _tb[(xi + 1) & 255, yi & 255]; c = _tb[xi & 255, (yi + 1) & 255]; d = _tb[(xi + 1) & 255, (yi + 1) & 255]
+    return a*(1 - fx)*(1 - fy) + b*fx*(1 - fy) + c*(1 - fx)*fy + d*fx*fy
+def fbm(x, y, o=3):
+    s = 0; a = 1; tot = 0
+    for k in range(o): s += a*vnoise(x*2**k, y*2**k); tot += a; a *= .5
+    return s/tot
+
+# ------------------------------------------------------------------ materiales (plastico brillante)
+def pm(name, col, rough=.38, **k): return mat(name, col, rough, **k)
+MAT = {
+    'tierra': None, 'solera_a': pm('solera_a', (.95, .93, .88)), 'solera_b': pm('solera_b', (.9, .25, .2)),
+    'faldon': pm('faldon', (.45, .3, .24), .6), 'tierra_borde': pm('tierra_borde', (.62, .44, .26), .55),
+    'pasto': pm('pasto', (.42, .78, .26), .42), 'roca_a': pm('roca_a', (.78, .42, .27), .5), 'roca_b': pm('roca_b', (.66, .33, .24), .5), 'roca_c': pm('roca_c', (.86, .55, .34), .5),
+    'tronco': pm('tronco', (.5, .32, .18), .5), 'hoja': pm('hoja', (.2, .68, .26), .38), 'hoja2': pm('hoja2', (.5, .82, .28), .38),
+    'huevo': pm('huevo', (.97, .94, .82), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': pm('madera', (.64, .42, .22), .55),
+    'piedra': pm('piedra', (.84, .8, .72), .45), 'hueso': pm('hueso', (.98, .94, .82), .3),
+    'tunel_in': pm('tunel_in', (.34, .22, .3), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
+    'monte_a': pm('monte_a', (.66, .5, .78), .5), 'monte_b': pm('monte_b', (.42, .66, .4), .5), 'nieve': pm('nieve', (.98, .97, 1), .35), 'suelo': pm('suelo', (.34, .6, .3), .7),
+}
+def make_dirt_texture():
+    W = 512; u = np.linspace(0, 1, W)[None, :].repeat(W, 0); v = np.linspace(0, 1, W)[:, None].repeat(W, 1)
+    base = np.array([.78, .57, .35])
+    img = np.ones((W, W, 3))*base
+    g = np.zeros((W, W))
+    for k in range(1, 9): g += rs.rand()*.04*np.sin(2*np.pi*(k*v*(1 + k % 3) + rs.rand())) * np.sin(2*np.pi*(k*u + rs.rand()))
+    for k in range(40): g += .02*np.sin(2*np.pi*(rs.randint(3, 40)*v + rs.randint(1, 9)*u + rs.rand()))
+    img += g[..., None]
+    for c in (.326, .674): img *= (1 - .22*np.exp(-((u - c)/.035)**2))[..., None]
+    img *= (1 + .07*np.exp(-((u - .5)/.08)**2))[..., None]
+    for k in range(900):
+        x, y = rs.randint(W), rs.randint(W); r = rs.randint(1, 3); sh = 1 - rs.rand()*.28
+        for dx in range(-r, r + 1):
+            for dy in range(-r, r + 1):
+                if dx*dx + dy*dy <= r*r: img[(y + dy) % W, (x + dx) % W] *= sh
+    px = np.ones((W, W, 4), np.float32); px[..., :3] = np.clip(img, 0, 1)
+    im = bpy.data.images.new('tierra_pista', W, W, alpha=False); im.pixels.foreach_set(px[::-1].ravel()); im.pack(); return im
+def textured(name, im, rough=.55):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; nt.links.new(t.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = rough; return m
+
+# ------------------------------------------------------------------ terreno (campo de alturas)
+def terrain(X, Y):
+    shp = X.shape; Xf = X.ravel(); Yf = Y.ravel(); out_h = np.empty(len(Xf)); out_d = np.empty(len(Xf)); out_z = np.empty(len(Xf))
+    low = np.where(low_pts)[0]
+    for a in range(0, len(Xf), 4000):
+        x = Xf[a:a + 4000]; y = Yf[a:a + 4000]
+        d2 = (x[:, None] - S[None, :, 0])**2 + (y[:, None] - S[None, :, 1])**2; j = d2.argmin(1); dA = np.sqrt(d2[np.arange(len(x)), j]); zA = S[j, 2]
+        d2l = d2[:, low]; jl = d2l.argmin(1); dB = np.sqrt(d2l[np.arange(len(x)), jl]); zB = S[low[jl], 2]
+        r = np.hypot(x - CX[0], y - CX[1]); m = 1 - sstep(26, 66, r)
+        d = dA; zr = zA*(1 - m) + zB*m
+        shoulder = zr - .4 - .03*np.clip(d - HALF, 0, 9)
+        ch = (22 + 6*(fbm(x/160 + 3, y/160 + 3, 2) - .5)*2)*(1 - m)
+        rise = sstep(17.5, 25.5, d)
+        top = 3.2*(fbm(x/45, y/45, 3) - .5)*rise
+        far = 14*(fbm(x/150 + 9, y/150 + 9, 3) - .35)*sstep(45, 150, d)*(1 - m)
+        h = shoulder + rise*ch + top + far
+        out_h[a:a + 4000] = h; out_d[a:a + 4000] = d; out_z[a:a + 4000] = zr
+    return out_h.reshape(shp), out_d.reshape(shp), out_z.reshape(shp)
+
+# ------------------------------------------------------------------ construccion
+sc = reset()
+dirt = textured('tierra', make_dirt_texture()); MAT['tierra'] = dirt
+# --- calzada
+OFF = np.array([-9.6, -8.5, -7.3, -7.2, -3.6, 0, 3.6, 7.2, 7.3, 8.5, 9.6]); DZ = np.array([0, .24, .24, .02, .02, .02, .02, .02, .24, .24, 0])
+Nrm = np.c_[T[:, 1], -T[:, 0]]
+RV = np.zeros((N, len(OFF), 3)); RV[..., 0] = S[:, None, 0] + Nrm[:, None, 0]*OFF[None]; RV[..., 1] = S[:, None, 1] + Nrm[:, None, 1]*OFF[None]; RV[..., 2] = S[:, 2][:, None] + DZ[None]
+cum = np.arange(N + 1)*DS
+road = Acc(); verts = []; faces = []; fm = []; uvs = []
+for i in range(N + 1):
+    ii = i % N
+    for k in range(len(OFF)):
+        verts.append(RV[ii, k]); uvs.append(((OFF[k] + 7.2)/14.4, cum[i]/9.0))
+nv = len(OFF)
+for i in range(N):
+    for k in range(nv - 1):
+        a = i*nv + k; b = a + 1; c = a + nv + 1; d = a + nv; faces.append((a, d, c, b))
+        if 3 <= k <= 6: fm.append(0)
+        elif k in (1, 8): fm.append(1 + (i % 2))
+        else: fm.append(1 + (i % 2))
+road.V = [np.array(verts)]; road.F = faces; road.M = fm; road.n = len(verts)
+UVR = np.array(uvs)
+road_obj = road.build('pista', [dirt, MAT['solera_a'], MAT['solera_b']], UVR)
+# --- faldon bajo la calzada (da grosor al puente)
+sk = Acc()
+for side in (0, nv - 1):
+    top = np.c_[RV[:, side, 0], RV[:, side, 1], RV[:, side, 2]]; bot = top.copy(); bot[:, 2] -= 1.5
+    base = sk.n; sk.add(np.vstack([top, bot]), [], 0)
+    for i in range(N):
+        j = (i + 1) % N; sk.F.append((base + i, base + N + i, base + N + j, base + j) if side == 0 else (base + i, base + j, base + N + j, base + N + i)); sk.M.append(0)
+sk_obj = sk.build('faldon', [MAT['faldon']])
+
+# --- terreno
+gs = 3.5; x0, x1, y0, y1 = -400, 400, -350, 350
+xs = np.arange(x0, x1 + gs, gs); ys = np.arange(y0, y1 + gs, gs); GX, GY = np.meshgrid(xs, ys, indexing='xy')
+H, Dd, ZR = terrain(GX, GY)
+edge = np.minimum.reduce([GX - x0, x1 - GX, GY - y0, y1 - GY]); fade = 1 - sstep(0, 90, edge); zfloor = S[:, 2].min() - 16
+H = H*(1 - fade) + zfloor*fade
+ny, nx = H.shape; tv = np.c_[GX.ravel(), GY.ravel(), H.ravel()]
+tf = []; tm = []
+gxn, gyn = np.gradient(H, gs, axis=1), np.gradient(H, gs, axis=0); nz_ = 1/np.sqrt(1 + gxn**2 + gyn**2)
+for j in range(ny - 1):
+    for i in range(nx - 1):
+        a = j*nx + i; b = a + 1; c = a + nx + 1; d = a + nx
+        zc = (H[j, i] + H[j, i + 1] + H[j + 1, i] + H[j + 1, i + 1])/4; dc = (Dd[j, i] + Dd[j + 1, i + 1])/2; nzc = (nz_[j, i] + nz_[j + 1, i + 1])/2
+        if nzc < .66 and dc > 14 and fade[j, i] < .5: mi = 2 + int(math.floor(zc/2.4)) % 3      # roca en capas
+        elif dc < 12.8: mi = 0                                                                     # tierra del borde
+        else: mi = 1                                                                               # pasto
+        tf.append((a, d, c, b)); tm.append(mi)
+ter = Acc(); ter.V = [tv]; ter.F = tf; ter.M = tm; ter.n = len(tv)
+ter_obj = ter.build('terreno', [MAT['tierra_borde'], MAT['pasto'], MAT['roca_a'], MAT['roca_b'], MAT['roca_c']])
+def th(x, y): return float(terrain(np.array([[x]]), np.array([[y]]))[0][0, 0])
+
+# --- puente: pilares y parapetos donde la calzada va alta sobre el terreno
+br = Acc(); bridge_idx = []
+for i in range(N):
+    g = S[i, 2] - th(S[i, 0], S[i, 1]) if dist_cross[i] < 130 else 0
+    if g > 2.2: bridge_idx.append(i)
+if bridge_idx:
+    for i in bridge_idx:
+        for sd in (-1, 1):
+            p = S[i, :2] + Nrm[i]*9.0*sd; br.add(*g_box(), 0, LRS((p[0], p[1], S[i, 2] + .7), (0, 0, math.atan2(T[i, 1], T[i, 0])), (DS + .1, .45, 1.1)))
+    for i in bridge_idx[::5]:
+        for sd in (-1, 1):
+            p = S[i, :2] + Nrm[i]*6.0*sd; hh = S[i, 2] - 1.5 - (th(p[0], p[1]) - 1.5); v, f = g_frustum(1.5, 2.0, max(hh, .5), 12); br.add(v, f, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.5)))
+    br_obj = br.build('puente', [MAT['piedra']])
+print('puente', bridge_idx[:1], bridge_idx[-1:], len(bridge_idx))
+
+# --- tunel de roca con cupula de pasto
+tn = Acc(); K = 14; i0, i1 = TUN, TUN + 36
+def prof(a, wx, wz): return wx*math.cos(a), wz*math.sin(a)
+rings_o = []; rings_i = []
+for i in range(i0, i1 + 1):
+    ii = i % N; row_o = []; row_i = []
+    for k in range(K + 1):
+        a = math.pi*k/K
+        for (wx, wz, arr) in ((25, 18.5, row_o), (10.8, 8.6, row_i)):
+            px, pz = prof(a, wx, wz); p = S[ii, :2] + Nrm[ii]*px; arr.append((p[0], p[1], S[ii, 2] - .3 + pz))
+    rings_o.append(row_o); rings_i.append(row_i)
+nrg = len(rings_o)
+Vo = np.array(rings_o).reshape(-1, 3); Vi = np.array(rings_i).reshape(-1, 3); bo = tn.n; tn.add(Vo, [], 0); bi = tn.n; tn.add(Vi, [], 1)
+for r in range(nrg - 1):
+    for k in range(K):
+        a = bo + r*(K + 1) + k; tn.F.append((a, a + 1, a + K + 2, a + K + 1)); tn.M.append(0)
+        a = bi + r*(K + 1) + k; tn.F.append((a, a + K + 1, a + K + 2, a + 1)); tn.M.append(1)
+for r in (0, nrg - 1):          # portales
+    for k in range(K):
+        ao = bo + r*(K + 1) + k; ai = bi + r*(K + 1) + k
+        q = (ao, ai, ai + 1, ao + 1) if r == 0 else (ao, ao + 1, ai + 1, ai); tn.F.append(q); tn.M.append(0)
+lamps = Acc()
+for i in range(i0 + 2, i1, 4):
+    ii = i % N
+    for sd in (-1, 1):
+        p = S[ii, :2] + Nrm[ii]*8.6*sd; tn.add(*SPH_S, 2, LRS((p[0], p[1], S[ii, 2] + 4.2), (0, 0, 0), (.45, .45, .45)))
+tun_obj = tn.build('tunel', [MAT['pasto'], MAT['tunel_in'], MAT['lampara']])
+
+# --- costillas gigantes sobre la pista
+rb = Acc(); r0 = RIB
+for i in range(r0, r0 + 24, 3):
+    ii = i % N; prev = None
+    for k in range(17):
+        a = math.pi*k/16; px = 12.5*math.cos(a); pz = 12.5*math.sin(a)*.95; p = np.r_[S[ii, :2] + Nrm[ii]*px, S[ii, 2] + pz]
+        if prev is not None: between(rb, prev, p, .62 - .2*abs(math.cos(a)), .62 - .2*abs(math.cos(a)), 0, 7)
+        prev = p
+    for sd in (-1, 1): rb.add(*SPH, 0, LRS((*(S[ii, :2] + Nrm[ii]*12.5*sd), S[ii, 2] + .2), (0, 0, 0), (1.1, 1.1, 1.3)))
+    rb.add(*SPH, 0, LRS((S[ii, 0], S[ii, 1], S[ii, 2] + 11.9), (0, 0, 0), (1.5, 1.5, 1.2)))
+rib_obj = rb.build('costillas', [MAT['hueso']])
+
+# --- cercas de madera junto a la pista (por tramos)
+fn = Acc(); skip = set(bridge_idx) | set(range(TUN - 4, TUN + 41)) | set(range(RIB - 3, RIB + 27)) | set(range(N - 14, N)) | set(range(0, 14))
+for i in range(0, N - 1, 2):
+    if (i//20) % 2: continue
+    j = (i + 2) % N
+    if i in skip or j in skip: continue
+    for sd in (-1, 1):
+        p = np.r_[S[i, :2] + Nrm[i]*10.9*sd, S[i, 2]]; q = np.r_[S[j, :2] + Nrm[j]*10.9*sd, S[j, 2]]
+        fn.add(*BOX, 0, LRS((p[0], p[1], p[2] + .75), (0, 0, 0), (.34, .34, 1.5)))
+        for h in (.55, 1.15): between(fn, p + [0, 0, h], q + [0, 0, h], .09, .09, 0, 4)
+fn_obj = fn.build('cercas', [MAT['madera']])
+
+# --- vegetacion, rocas, huevos gigantes
+trunk = Acc(); leaf = Acc(); leaf2 = Acc(); rock = Acc(); egg = Acc(); spot = Acc()
+def keep_away(x, y, dmin):
+    d = np.hypot(S[:, 0] - x, S[:, 1] - y).min()
+    tun = np.hypot(S[(TUN + 18) % N, 0] - x, S[(TUN + 18) % N, 1] - y)
+    return d >= dmin and tun > 60 and np.hypot(x - CX[0], y - CX[1]) > 70
+placed = 0; tries = 0
+while placed < 260 and tries < 6000:
+    tries += 1; x = rs.uniform(-330, 330); y = rs.uniform(-290, 290); h = th(x, y)
+    if not keep_away(x, y, 26): continue
+    if abs(x) > 380 or abs(y) > 330: continue
+    r = rs.rand()
+    if r < .6:        # cicada
+        hh = rs.uniform(3, 5.5); trunk.add(*g_frustum(.65, .45, hh, 7), 0, LRS((x, y, h - .2)))
+        for k in range(8):
+            a = 2*math.pi*k/8 + rs.rand()*.4; leaf.add(*SPH_S, 0, LRS((x + math.cos(a)*1.9, y + math.sin(a)*1.9, h + hh + .4), (0, -.5, a), (2.3, .32, .12)))
+        leaf2.add(*SPH_S, 0, LRS((x, y, h + hh + .5), (0, 0, 0), (.8, .8, .5)))
+    else:            # arbol redondo
+        hh = rs.uniform(4, 7); trunk.add(*g_frustum(.8, .6, hh, 7), 0, LRS((x, y, h - .2)))
+        rr = rs.uniform(3.2, 4.8); leaf2.add(*SPH, 0, LRS((x, y, h + hh + rr*.6), (0, 0, 0), (rr, rr, rr*.85)))
+    placed += 1
+for k in range(180):          # helechos junto a la pista y en las mesetas
+    x = rs.uniform(-330, 330); y = rs.uniform(-290, 290)
+    if not keep_away(x, y, 12.5): continue
+    h = th(x, y)
+    for b in range(6):
+        a = 2*math.pi*b/6 + rs.rand()*.3; leaf2.add(*SPH_S, 0, LRS((x + math.cos(a)*1.1, y + math.sin(a)*1.1, h + .7), (0, -.7, a), (1.6, .28, .1)))
+for k in range(90):
+    x = rs.uniform(-330, 330); y = rs.uniform(-290, 290)
+    if not keep_away(x, y, 13): continue
+    rr = rs.uniform(.8, 2.6); rock.add(*SPH, 0, LRS((x, y, th(x, y) + rr*.3), (0, 0, rs.rand()*3), (rr*1.2, rr, rr*.7)))
+placed = 0; tries = 0
+while placed < 9 and tries < 4000:                     # huevos gigantes sobre los cerros
+    tries += 1; i = int(rs.randint(N)); sd = 1 if placed % 2 else -1; p = S[i, :2] + Nrm[i]*sd*rs.uniform(34, 52)
+    if not keep_away(p[0], p[1], 30) or th(p[0], p[1]) - S[i, 2] < 14: continue
+    s = rs.uniform(7, 11); h = th(p[0], p[1]); egg.add(*g_sphere(14, 9), 0, LRS((p[0], p[1], h + s*.55), (0, 0, 0), (s*.8, s*.8, s*1.05)))
+    for k in range(7):
+        a = rs.rand()*6.28; b = rs.uniform(.2, 1.1); dx, dy, dz = math.cos(a)*math.cos(b), math.sin(a)*math.cos(b), math.sin(b)
+        spot.add(*SPH_S, 0, LRS((p[0] + dx*s*.78, p[1] + dy*s*.78, h + s*.55 + dz*s*1.0), (0, 0, 0), (s*.2, s*.2, s*.12)))
+    placed += 1
+props = []
+for nm, acc, mt in (('troncos', trunk, 'tronco'), ('hojas', leaf, 'hoja'), ('hojas2', leaf2, 'hoja2'), ('rocas', rock, 'roca_b'), ('huevos', egg, 'huevo'), ('manchas', spot, 'mancha')):
+    if acc.V: props.append(acc.build(nm, [MAT[mt]]))
+
+# --- montanas redondeadas y suelo lejano
+mt = Acc(); mw = Acc(); sn = Acc(); R0 = 700
+for k in range(16):
+    a = 2*math.pi*k/16 + rs.rand()*.2; r = R0 + rs.uniform(-60, 90); s = rs.uniform(150, 230); hz = rs.uniform(150, 260)
+    x, y = math.cos(a)*r*1.05, math.sin(a)*r*.9; (mt if k % 3 else mw).add(*g_sphere(18, 10), 0, LRS((x, y, zfloor - 20), (0, 0, 0), (s, s, hz)))
+    if k % 4 == 0: sn.add(*g_sphere(14, 7), 0, LRS((x, y, zfloor - 20 + hz*.66), (0, 0, 0), (s*.34, s*.34, hz*.36)))
+mon = [mt.build('montanas', [MAT['monte_a']]), mw.build('montanas2', [MAT['monte_b']]), sn.build('nieve', [MAT['nieve']])]
+fl = Acc(); fl.add([(-2500, -2500, zfloor - 3), (2500, -2500, zfloor - 3), (2500, 2500, zfloor - 3), (-2500, 2500, zfloor - 3)], [(0, 1, 2, 3)], 0)
+fl_obj = fl.build('suelo', [MAT['suelo']])
+
+# ------------------------------------------------------------------ exportar (antes de agregar luces y camaras)
+os.makedirs(outdir('assets', 'tracks'), exist_ok=True)
+export_glb('mundo_' + ID)
+def bab(p): return [round(float(p[0]), 2), round(float(p[2]), 2), round(float(p[1]), 2)]   # Blender (x,y,z) -> Babylon (x,z,y)
+data = {'id': ID, 'halfWidth': HALF, 'spacing': DS, 'pts': [bab(p) for p in S], 'tunnel': [TUN, TUN + 36], 'ribs': [RIB, RIB + 24],
+        'bridge': [int(bridge_idx[0]), int(bridge_idx[-1])] if bridge_idx else None, 'cross': [round(float(CX[0]), 1), round(float(CX[1]), 1)]}
+with open(os.path.join(outdir('assets', 'tracks'), ID + '.json'), 'w') as f: json.dump(data, f, separators=(',', ':'))
+
+# ------------------------------------------------------------------ vistas previas
+sc = bpy.context.scene
+w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (1, .78, .86, 1); bg.inputs['Strength'].default_value = 1.1
+L = bpy.data.lights.new('sol', 'SUN'); L.energy = 4.5; L.angle = .15; lo = bpy.data.objects.new('sol', L); lo.rotation_euler = (math.radians(48), math.radians(8), math.radians(-35)); sc.collection.objects.link(lo)
+def cam(name, loc, tgt, lens=28):
+    c = bpy.data.cameras.new(name); c.lens = lens; c.clip_end = 6000; o = bpy.data.objects.new(name, c); sc.collection.objects.link(o); o.location = loc
+    t = bpy.data.objects.new(name + 't', None); t.location = tgt; sc.collection.objects.link(t)
+    k = o.constraints.new('TRACK_TO'); k.target = t; k.track_axis = 'TRACK_NEGATIVE_Z'; k.up_axis = 'UP_Y'; return o
+PREV = outdir('assets', 'models', 'preview')
+def shot(name, c, w=800, h=450):
+    sc.camera = c; render(sc, os.path.join(PREV, name + '.png'), w, h, 32, False)
+def ahead(i, back, up, fwd):
+    p = S[(i - back) % N]; q = S[(i + fwd) % N]; return (p[0], p[1], p[2] + up), (q[0], q[1], q[2] + 2)
+loc, tg = ahead(0, 10, 4.2, 40); shot('mundo_toqui_salida', cam('c1', loc, tg))
+if bridge_idx:
+    j = int(np.argmin(np.hypot(S[:, 0] - CX[0], S[:, 1] - CX[1]) + (S[:, 2] > zmid)*1e9)); loc, tg = ahead(j, 40, 4.2, 20); shot('mundo_toqui_puente', cam('c2', loc, tg, 26))
+loc, tg = ahead(TUN, 24, 4.0, 30); shot('mundo_toqui_tunel', cam('c3', loc, tg))
+loc, tg = ahead(RIB, 24, 4.0, 30); shot('mundo_toqui_costillas', cam('c4', loc, tg))
+shot('mundo_toqui_aerea', cam('c5', (0, -900, 800), (0, 20, 15), 30), 960, 540)

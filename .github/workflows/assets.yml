@@ -27,7 +27,7 @@ jobs:
           npm install -g @gltf-transform/cli
       - name: Ejecutar scripts de Blender
         run: |
-          mkdir -p assets/models/raw assets/models/preview assets/ui
+          mkdir -p assets/models/raw assets/models/preview assets/ui assets/tracks
           for f in art/blender/*.py; do
             case "$(basename "$f")" in _*) continue;; esac
             echo "== $f"
@@ -46,12 +46,13 @@ jobs:
             assets/models/*.glb
             assets/models/preview/*.png
             assets/ui/*.png
+            assets/tracks/*.json
           if-no-files-found: warn
       - name: Guardar resultados en el repositorio
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add assets/models assets/ui
+          git add assets/models assets/ui assets/tracks
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git commit -m "Assets 3D generados con Blender [skip ci]"
           git pull --rebase origin ${GITHUB_REF_NAME}
