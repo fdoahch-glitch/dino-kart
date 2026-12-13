@@ -37,7 +37,10 @@ jobs:
         run: |
           shopt -s nullglob
           for f in assets/models/raw/*.glb; do
-            gltf-transform optimize "$f" "assets/models/$(basename "$f")" --compress false --texture-compress webp
+            case "$(basename "$f")" in
+              mundo_*) gltf-transform optimize "$f" "assets/models/$(basename "$f")" --compress false --texture-compress webp --simplify false --palette false;;
+              *) gltf-transform optimize "$f" "assets/models/$(basename "$f")" --compress false --texture-compress webp;;
+            esac
           done
       - uses: actions/upload-artifact@v4
         with:

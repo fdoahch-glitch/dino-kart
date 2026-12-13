@@ -1,0 +1,172 @@
+"""Texturas procedurales (solo numpy) para los mundos. Todas son 'tileables'. Devuelven float32 HxWx3 en 0..1.
+No se ejecuta solo (empieza con _). Se importa desde art/blender/mundo_*.py."""
+import numpy as np
+
+def pn(W, nx, ny, rs):
+    """ruido de valor periodico (nx celdas en u, ny en v)"""
+    g = rs.rand(ny, nx)
+    xs = np.arange(W)*nx/W; ys = np.arange(W)*ny/W
+    xi = xs.astype(int); yi = ys.astype(int); fx = xs - xi; fy = ys - yi
+    fx = fx*fx*(3 - 2*fx); fy = fy*fy*(3 - 2*fy)
+    x0, x1, y0, y1 = xi % nx, (xi + 1) % nx, yi % ny, (yi + 1) % ny
+    a = g[:, x0]*(1 - fx)[None] + g[:, x1]*fx[None]
+    return a[y0]*(1 - fy)[:, None] + a[y1]*fy[:, None]
+
+def fbm(W, rs, base=4, octv=4, ax=1, ay=1):
+    s = 0; tot = 0; a = 1
+    for k in range(octv):
+        s = s + a*pn(W, base*ax*2**k, base*ay*2**k, rs); tot += a; a *= .5
+    return s/tot
+
+def mix(c0, c1, t): return np.asarray(c0)[None, None]*(1 - t)[..., None] + np.asarray(c1)[None, None]*t[..., None]
+
+def disk(img, cx, cy, r, col, a=1.0):
+    W = img.shape[0]
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            if dx*dx + dy*dy <= r*r:
+                p = img[(cy + dy) % W, (cx + dx) % W]; p[:] = p*(1 - a) + np.asarray(col)*a
+
+def ellipse(img, cx, cy, rx, ry, col, a=1.0):
+    W = img.shape[0]
+    ys, xs = np.mgrid[-ry:ry + 1, -rx:rx + 1]; m = (xs/max(rx, .5))**2 + (ys/max(ry, .5))**2 <= 1
+    yy = (cy + ys[m]) % W; xx = (cx + xs[m]) % W
+    img[yy, xx] = img[yy, xx]*(1 - a) + np.asarray(col)*a
+
+def grass(W=512, seed=1):
+    rs = np.random.RandomState(seed)
+    t = fbm(W, rs, 3, 4)
+    img = mix((.27, .64, .16), (.50, .82, .24), np.clip((t - .25)*2.2, 0, 1)).astype(np.float32)
+    img *= (.93 + .14*pn(W, 24, 24, rs))[..., None]
+    n = 5000; xs = rs.randint(W, size=n); ys = rs.randint(W, size=n); ln = rs.randint(4, 10, size=n); dl = np.where(rs.rand(n) < .5, .10, -.09)
+    for k in range(10):
+        m = ln > k; img[(ys[m] + k) % W, xs[m]] += (dl[m]*(1 - k/12.))[:, None]
+    for _ in range(60):
+        cx, cy = rs.randint(W), rs.randint(W); col = [(1, .86, .2), (1, .55, .72), (1, 1, 1), (.75, .6, 1)][rs.randint(4)]
+        disk(img, cx, cy, 2, col); disk(img, cx, cy, 1, (1, .8, .1) if col[0] == 1 and col[1] == 1 else (1, .95, .5))
+    return np.clip(img, 0, 1)
+
+def dirt_road(W=512, seed=2):
+    """u = a lo ancho de la calzada (0..1), v = a lo largo (tile de 9 m)"""
+    rs = np.random.RandomState(seed)
+    u = (np.arange(W)/W)[None, :].repeat(W, 0); v = (np.arange(W)/W)[:, None].repeat(W, 1)
+    t = fbm(W, rs, 3, 4)
+    img = mix((.76, .55, .32), (.90, .70, .43), np.clip((t - .3)*2, 0, 1)).astype(np.float32)
+    img *= (.94 + .12*pn(W, 32, 32, rs))[..., None]
+    rut = np.exp(-((u - .30)/.045)**2) + np.exp(-((u - .70)/.045)**2)
+    img *= (1 - .26*rut*(.7 + .6*pn(W, 4, 20, rs)))[..., None]
+    img *= (1 + .06*np.exp(-((u - .5)/.09)**2))[..., None]
+    edge = np.clip(np.maximum(.1 - u, u - .9)/.1, 0, 1); img = img*(1 - .18*edge[..., None]) + np.array([.42, .30, .17])*.18*edge[..., None]
+    for _ in range(1100):                       # piedritas
+        cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 4); sh = rs.rand()
+        col = np.array([.55, .43, .30]) if sh < .55 else np.array([.97, .88, .70])
+        ellipse(img, cx, cy, r + rs.randint(0, 2), r, col, .55)
+    for k, (cx, cy, fl) in enumerate(((.42, .20, 1), (.58, .38, -1), (.44, .62, 1), (.57, .82, -1))):   # huellas de dino
+        X, Y = int(cx*W), int(cy*W); dk = np.array([.48, .33, .19])
+        ellipse(img, X, Y + 12, 16, 15, dk, .78)
+        for ang in (-.75, 0, .75):
+            ex = X + int(np.sin(ang)*26); ey = Y - 20 - int(np.cos(ang)*12)
+            ellipse(img, ex, ey, 7, 12, dk, .78)
+    return np.clip(img, 0, 1)
+
+def verge_dirt(W=512, seed=3):
+    rs = np.random.RandomState(seed)
+    t = fbm(W, rs, 4, 4)
+    img = mix((.58, .40, .22), (.76, .56, .32), np.clip((t - .3)*2.2, 0, 1)).astype(np.float32)
+    img *= (.92 + .16*pn(W, 40, 40, rs))[..., None]
+    for _ in range(700):
+        cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 4)
+        ellipse(img, cx, cy, r + 1, r, (.40, .28, .17) if rs.rand() < .6 else (.9, .8, .6), .6)
+    for _ in range(120): disk(img, rs.randint(W), rs.randint(W), 2, (.3, .62, .2), .8)    # matitas
+    return np.clip(img, 0, 1)
+
+def strata(W=512, seed=4, pal=None, bands=6, crack=True):
+    """roca en capas: v = altura (capas horizontales)"""
+    rs = np.random.RandomState(seed)
+    pal = pal or [(.88, .42, .22), (.76, .31, .20), (.94, .58, .30), (.82, .37, .25), (.97, .68, .40), (.70, .28, .20)]
+    pal = np.asarray(pal, float)
+    v = (np.arange(W)/W)[:, None].repeat(W, 1); u = (np.arange(W)/W)[None, :].repeat(W, 0)
+    warp = fbm(W, rs, 3, 3)*.55 + .25*pn(W, 12, 2, rs)
+    tt = v*bands + warp*1.6; bid = np.floor(tt).astype(int) % bands; fr = tt - np.floor(tt)
+    perm = rs.permutation(len(pal)); col = pal[perm[bid % len(pal)]]
+    img = col*(.86 + .22*fr[..., None]); img *= (.92 + .16*pn(W, 48, 48, rs))[..., None]
+    line = np.exp(-(fr/.05)**2) + np.exp(-((1 - fr)/.05)**2)
+    img *= (1 - .30*np.clip(line, 0, 1))[..., None]
+    if crack:
+        c = pn(W, 16, 3, rs); cr = np.exp(-((c - .5)/.018)**2); cr *= (pn(W, 8, 6, rs) > .45)
+        img *= (1 - .55*cr)[..., None]
+    for _ in range(300): disk(img, rs.randint(W), rs.randint(W), rs.randint(1, 3), (0, 0, 0), .16)
+    return np.clip(img, 0, 1).astype(np.float32)
+
+def planks(W=512, seed=5):
+    rs = np.random.RandomState(seed)
+    img = np.zeros((W, W, 3), np.float32); n = 4; pw = W//n
+    for k in range(n):
+        base = np.array([.66, .42, .21])*(.86 + .3*rs.rand())
+        g = pn(W, 3, 24, rs)[:, :pw]; u = np.arange(pw)[None, :]/pw
+        sh = .86 + .26*pn(W, 24, 2, rs)[:, :pw] + .10*np.sin(2*np.pi*(u*5 + 2*g))
+        img[:, k*pw:(k + 1)*pw] = base[None, None]*sh[..., None]
+        img[:, k*pw:k*pw + 3] *= .45
+    for _ in range(6): ellipse(img, rs.randint(W), rs.randint(W), 9, 14, (.36, .21, .10), .8)
+    return np.clip(img, 0, 1)
+
+def bark(W=256, seed=6):
+    rs = np.random.RandomState(seed)
+    g = fbm(W, rs, 4, 3, 2, 1)*.6 + .4*pn(W, 28, 2, rs)
+    img = mix((.30, .18, .09), (.62, .42, .22), np.clip(g*1.4 - .1, 0, 1)).astype(np.float32)
+    for k in range(5):                           # cicatrices en rombo del tronco de cicada
+        y = int((k + .5)*W/5); img[y - 2:y + 2] *= .6
+    return np.clip(img, 0, 1)
+
+def leaf(W=256, seed=7, a=(.12, .58, .18), b=(.40, .82, .24)):
+    rs = np.random.RandomState(seed)
+    u = (np.arange(W)/W)[None, :].repeat(W, 0)
+    t = .55*fbm(W, rs, 3, 3) + .45*(.5 + .5*np.sin(2*np.pi*u*6 + 2*pn(W, 4, 4, rs)))
+    img = mix(a, b, np.clip(t, 0, 1)).astype(np.float32)
+    return np.clip(img*(.94 + .12*pn(W, 32, 32, rs))[..., None], 0, 1)
+
+def egg(W=256, seed=8):
+    rs = np.random.RandomState(seed)
+    img = mix((.97, .93, .80), (1, .98, .90), fbm(W, rs, 3, 3)).astype(np.float32)
+    for _ in range(150): disk(img, rs.randint(W), rs.randint(W), rs.randint(1, 3), (.66, .48, .30), .5)
+    return np.clip(img, 0, 1)
+
+def bone(W=256, seed=9):
+    rs = np.random.RandomState(seed)
+    img = mix((.93, .88, .74), (1, .97, .88), fbm(W, rs, 3, 3)).astype(np.float32)
+    img *= (.93 + .1*pn(W, 3, 40, rs))[..., None]
+    for _ in range(40): ellipse(img, rs.randint(W), rs.randint(W), 1, rs.randint(4, 14), (.55, .45, .32), .5)
+    return np.clip(img, 0, 1)
+
+def blocks(W=512, seed=10):
+    rs = np.random.RandomState(seed)
+    img = np.zeros((W, W, 3), np.float32); rows = 4; h = W//rows
+    for r in range(rows):
+        nb = 2; bw = W//nb; off = (r % 2)*bw//2
+        for k in range(nb):
+            col = np.array([.80, .74, .64])*(.88 + .22*rs.rand())
+            x0 = (k*bw + off) % W
+            for xx in range(bw): img[r*h:(r + 1)*h, (x0 + xx) % W] = col
+        for xx in range(-3, 3): img[r*h:(r + 1)*h, (off + xx) % W] *= .5
+        img[r*h:r*h + 4] *= .5
+    img *= (.9 + .2*fbm(W, rs, 8, 3))[..., None]
+    return np.clip(img, 0, 1)
+
+def soft(W=256, seed=11, a=(.7, .5, .8), b=(.8, .65, .9), bands=0):
+    rs = np.random.RandomState(seed)
+    t = fbm(W, rs, 3, 4); img = mix(a, b, np.clip(t*1.6 - .2, 0, 1)).astype(np.float32)
+    if bands:
+        v = (np.arange(W)/W)[:, None].repeat(W, 1); img *= (.93 + .07*np.sin(2*np.pi*(v*bands + t)))[..., None]
+    return np.clip(img, 0, 1)
+
+def lava(W=256, seed=12):
+    rs = np.random.RandomState(seed)
+    t = fbm(W, rs, 4, 4); return np.clip(mix((.95, .32, .06), (1, .85, .25), np.clip(t*1.8 - .3, 0, 1)), 0, 1).astype(np.float32)
+
+if __name__ == '__main__':     # contacto: python3 _tex.py out.png
+    import sys
+    from PIL import Image
+    T = [grass(), dirt_road(), verge_dirt(), strata(), planks(), bark(), leaf(), leaf(seed=13, a=(.45, .78, .2), b=(.8, .95, .35)), egg(), bone(), blocks(), strata(pal=[(.36, .24, .34), (.30, .2, .3), (.44, .3, .4)], seed=14), soft(), soft(a=(.4, .66, .36), b=(.55, .8, .45)), lava()]
+    S = 256; sheet = Image.new('RGB', (S*5, S*3))
+    for i, t in enumerate(T): sheet.paste(Image.fromarray((t*255).astype(np.uint8)).resize((S, S)), ((i % 5)*S, (i//5)*S))
+    sheet.save(sys.argv[1] if len(sys.argv) > 1 else '/tmp/tex_sheet.png')

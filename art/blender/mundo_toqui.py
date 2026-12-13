@@ -3,6 +3,7 @@ arboles, helechos, huevos gigantes, cercas y montanas. Salida: GLB + JSON de la 
 Todo se modela aqui (Blender en GitHub); el juego solo carga el GLB y recorre la pista con el JSON."""
 import sys, os, math, json, random; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib import *
+import _tex as TX
 import numpy as np
 from mathutils import Matrix, Vector, Euler
 
@@ -56,13 +57,18 @@ class Acc:
         v = np.asarray(v, float)
         if M is not None: v = (np.c_[v, np.ones(len(v))] @ np.asarray(M).T)[:, :3]
         s.V.append(v); s.F += [tuple(i + s.n for i in q) for q in f]; s.M += [mat_i]*len(f); s.n += len(v)
-    def build(s, name, mats, uv=None):
+    def build(s, name, mats, uv=None, uvf=None):
         me = bpy.data.meshes.new(name); V = np.vstack(s.V)
         me.from_pydata(V.tolist(), [], s.F); me.update()
         for m in mats: me.materials.append(m)
         me.polygons.foreach_set('material_index', s.M); me.polygons.foreach_set('use_smooth', [True]*len(s.F))
+        lp = np.array([l.vertex_index for l in me.loops])
         if uv is not None:
-            u = me.uv_layers.new(name='uv'); lp = np.array([l.vertex_index for l in me.loops]); u.data.foreach_set('uv', uv[lp].ravel())
+            u = me.uv_layers.new(name='uv'); u.data.foreach_set('uv', uv[lp].ravel())
+        elif uvf is not None:
+            npoly = len(me.polygons); tot = np.zeros(npoly, int); me.polygons.foreach_get('loop_total', tot)
+            fidx = np.repeat(np.arange(npoly), tot); nrm = np.zeros(npoly*3); me.polygons.foreach_get('normal', nrm); nrm = nrm.reshape(-1, 3)
+            u = me.uv_layers.new(name='uv'); u.data.foreach_set('uv', uvf(V[lp], nrm[fidx], np.array(s.M)[fidx]).ravel())
         o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
 def g_sphere(seg=8, rings=5):
     v = [(0, 0, 1)]; f = []
@@ -107,39 +113,43 @@ def fbm(x, y, o=3):
     for k in range(o): s += a*vnoise(x*2**k, y*2**k); tot += a; a *= .5
     return s/tot
 
-# ------------------------------------------------------------------ materiales (plastico brillante)
+# ------------------------------------------------------------------ materiales (plastico brillante + texturas reales)
 sc = reset()
 def pm(name, col, rough=.38, **k): return mat(name, col, rough, **k)
-MAT = {
-    'tierra': None, 'solera_a': pm('solera_a', (.95, .93, .88)), 'solera_b': pm('solera_b', (.9, .25, .2)),
-    'faldon': pm('faldon', (.45, .3, .24), .6), 'tierra_borde': pm('tierra_borde', (.62, .44, .26), .55),
-    'pasto': pm('pasto', (.42, .78, .26), .42), 'roca_a': pm('roca_a', (.78, .42, .27), .5), 'roca_b': pm('roca_b', (.66, .33, .24), .5), 'roca_c': pm('roca_c', (.86, .55, .34), .5),
-    'tronco': pm('tronco', (.5, .32, .18), .5), 'hoja': pm('hoja', (.2, .68, .26), .38), 'hoja2': pm('hoja2', (.5, .82, .28), .38),
-    'huevo': pm('huevo', (.97, .94, .82), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': pm('madera', (.64, .42, .22), .55),
-    'piedra': pm('piedra', (.84, .8, .72), .45), 'hueso': pm('hueso', (.98, .94, .82), .3),
-    'tunel_in': pm('tunel_in', (.34, .22, .3), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
-    'monte_a': pm('monte_a', (.66, .5, .78), .5), 'monte_b': pm('monte_b', (.42, .66, .4), .5), 'nieve': pm('nieve', (.98, .97, 1), .35), 'suelo': pm('suelo', (.34, .6, .3), .7),
-}
-def make_dirt_texture():
-    W = 512; u = np.linspace(0, 1, W)[None, :].repeat(W, 0); v = np.linspace(0, 1, W)[:, None].repeat(W, 1)
-    base = np.array([.78, .57, .35])
-    img = np.ones((W, W, 3))*base
-    g = np.zeros((W, W))
-    for k in range(1, 7): g += rs.rand()*.035*np.sin(2*np.pi*(k*v + rs.rand())) * np.sin(2*np.pi*(k*u + rs.rand()))
-    for k in range(14): g += .012*np.sin(2*np.pi*(rs.randint(2, 7)*v + rs.randint(-6, 7)*u + rs.rand()))
-    img += g[..., None]
-    for c in (.326, .674): img *= (1 - .22*np.exp(-((u - c)/.035)**2))[..., None]
-    img *= (1 + .07*np.exp(-((u - .5)/.08)**2))[..., None]
-    for k in range(900):
-        x, y = rs.randint(W), rs.randint(W); r = rs.randint(1, 3); sh = 1 - rs.rand()*.28
-        for dx in range(-r, r + 1):
-            for dy in range(-r, r + 1):
-                if dx*dx + dy*dy <= r*r: img[(y + dy) % W, (x + dx) % W] *= sh
-    px = np.ones((W, W, 4), np.float32); px[..., :3] = np.clip(img, 0, 1)
-    im = bpy.data.images.new('tierra_pista', W, W, alpha=False); im.pixels.foreach_set(px[::-1].ravel()); im.pack(); return im
-def textured(name, im, rough=.55):
+def tmat(name, arr, rough=.45):
+    h, w, _ = arr.shape; im = bpy.data.images.new(name, w, h, alpha=False); px = np.ones((h, w, 4), np.float32); px[..., :3] = arr
+    im.pixels.foreach_set(px[::-1].ravel()); im.pack()
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
-    t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; nt.links.new(t.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = rough; return m
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; nt.links.new(t.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = rough
+    return m
+def tri_uv(sizes):
+    """UV por esquina: caras horizontales -> (x,y); caras verticales -> (largo horizontal, altura). sizes = metros por repeticion, por material"""
+    sizes = np.asarray(sizes, float)
+    def f(P, n, m):
+        sz = sizes[np.clip(m, 0, len(sizes) - 1)]; top = np.abs(n[:, 2]) > .62
+        h = P[:, 0]*(-n[:, 1]) + P[:, 1]*n[:, 0]; hn = np.hypot(n[:, 0], n[:, 1]); h = np.where(hn > 1e-6, h/np.maximum(hn, 1e-6), P[:, 0])
+        return np.c_[np.where(top, P[:, 0], h)/sz, np.where(top, P[:, 1], P[:, 2])/sz]
+    return f
+MAT = {
+    'tierra': tmat('tierra', TX.dirt_road(512), .55), 'solera_a': pm('solera_a', (.95, .93, .88)), 'solera_b': pm('solera_b', (.9, .25, .2)),
+    'faldon': tmat('faldon', TX.blocks(256, 21)*np.array([.72, .66, .6]), .6), 'tierra_borde': tmat('tierra_borde', TX.verge_dirt(512), .6),
+    'pasto': tmat('pasto', TX.grass(512), .42), 'roca': tmat('roca', TX.strata(512), .5), 'arena': tmat('arena', TX.verge_dirt(256, 31)*np.array([1.1, 1.08, 1.0]), .6),
+    'tronco': tmat('tronco', TX.bark(256), .5), 'hoja': tmat('hoja', TX.leaf(256, 7), .38), 'hoja2': tmat('hoja2', TX.leaf(256, 13, (.40, .74, .18), (.80, .95, .35)), .38),
+    'huevo': tmat('huevo', TX.egg(256), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': tmat('madera', TX.planks(256), .55),
+    'piedra': tmat('piedra', TX.blocks(512), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
+    'roca_g': tmat('roca_g', TX.strata(256, 40, [(.78, .66, .52), (.66, .54, .42), (.86, .76, .6), (.7, .58, .46)]), .55),
+    'tunel_in': tmat('tunel_in', TX.strata(512, 14, [(.36, .24, .34), (.30, .2, .3), (.44, .3, .4)], 5), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
+    'monte_a': tmat('monte_a', TX.soft(256, 11, (.64, .46, .78), (.80, .64, .92), 7), .5), 'monte_b': tmat('monte_b', TX.soft(256, 12, (.38, .64, .34), (.56, .8, .44), 5), .5),
+    'volcan': tmat('volcan', TX.soft(256, 15, (.36, .22, .20), (.55, .34, .26), 9), .6), 'lava': tmat('lava', TX.lava(256), .3),
+    'humo': pm('humo', (.96, .94, .96), .8), 'nieve': pm('nieve', (.98, .97, 1), .35), 'suelo': pm('suelo', (.34, .6, .3), .7),
+    'flor1': pm('flor1', (1, .35, .6), .4), 'flor2': pm('flor2', (1, .86, .2), .4), 'flor3': pm('flor3', (.96, .96, 1), .4), 'flor4': pm('flor4', (.7, .45, 1), .4),
+    'cartel': pm('cartel', (1, .78, .12), .4), 'flecha': pm('flecha', (.18, .1, .28), .5),
+}
+w_ = MAT['hueco']
+aw = bpy.data.materials.new('agua'); aw.use_nodes = True; _b = aw.node_tree.nodes['Principled BSDF']; _b.inputs['Base Color'].default_value = (.12, .62, .98, 1); _b.inputs['Roughness'].default_value = .12; _b.inputs['Alpha'].default_value = .72
+try: aw.surface_render_method = 'BLENDED'
+except Exception: pass
+MAT['agua'] = aw
 
 # ------------------------------------------------------------------ terreno (campo de alturas)
 def terrain(X, Y):
@@ -156,13 +166,13 @@ def terrain(X, Y):
         ch = (5 + 21*op + 5*(fbm(x/120, y/120, 2) - .5))*(1 - m)
         rise = sstep(19, 31, d)
         top = 3.0*(fbm(x/45, y/45, 3) - .5)*rise
-        far = 14*(fbm(x/150 + 9, y/150 + 9, 3) - .35)*sstep(45, 150, d)*(1 - m)
+        far = 34*(fbm(x/120 + 9, y/120 + 9, 3) - .38)*sstep(40, 140, d)*(1 - m)
         h = shoulder + rise*ch + top + far
         out_h[a:a + 4000] = h; out_b[a:a + 4000] = shoulder; out_d[a:a + 4000] = d; out_z[a:a + 4000] = zr
     return out_h.reshape(shp), out_d.reshape(shp), out_z.reshape(shp), out_b.reshape(shp)
 
 # ------------------------------------------------------------------ construccion
-dirt = textured('tierra', make_dirt_texture()); MAT['tierra'] = dirt
+dirt = MAT['tierra']
 # --- calzada
 OFF = np.array([-9.6, -8.5, -7.3, -7.2, -3.6, 0, 3.6, 7.2, 7.3, 8.5, 9.6]); DZ = np.array([0, .24, .24, .02, .02, .02, .02, .02, .24, .24, 0])
 Nrm = np.c_[T[:, 1], -T[:, 0]]
@@ -190,10 +200,10 @@ for side in (0, nv - 1):
     base = sk.n; sk.add(np.vstack([top, bot]), [], 0)
     for i in range(N):
         j = (i + 1) % N; sk.F.append((base + i, base + N + i, base + N + j, base + j) if side == 0 else (base + i, base + j, base + N + j, base + N + i)); sk.M.append(0)
-sk_obj = sk.build('faldon', [MAT['faldon']])
+sk_obj = sk.build('faldon', [MAT['faldon']], uvf=tri_uv([9]))
 
 # --- terreno
-gs = 3.5; x0, x1, y0, y1 = -400, 400, -350, 350
+gs = 3.5; x0, x1, y0, y1 = -364, 364, -252, 252
 xs = np.arange(x0, x1 + gs, gs); ys = np.arange(y0, y1 + gs, gs); GX, GY = np.meshgrid(xs, ys, indexing='xy')
 H, Dd, ZR, HB = terrain(GX, GY)
 def blur(a):
@@ -201,7 +211,17 @@ def blur(a):
 D_ = H - HB
 for _ in range(3): D_ = blur(D_)
 H = HB + np.maximum(D_, 0)
-edge = np.minimum.reduce([GX - x0, x1 - GX, GY - y0, y1 - GY]); fade = 1 - sstep(0, 90, edge); zfloor = S[:, 2].min() - 16
+edge = np.minimum.reduce([GX - x0, x1 - GX, GY - y0, y1 - GY])
+LAG = []      # lagunas: centro, radio, nivel del agua
+_ok = (edge > 120) & (Dd > 62) & (np.hypot(GX - CX[0], GY - CX[1]) > 120)
+for q in range(2):
+    sc_ = np.where(_ok, Dd, -1); jj, ii = np.unravel_index(sc_.argmax(), sc_.shape); cx_, cy_ = GX[jj, ii], GY[jj, ii]; Rl = 46 + 8*q
+    rr = np.hypot(GX - cx_, GY - cy_); ring = (rr > Rl*1.15) & (rr < Rl*1.5); lvl = float(H[ring].mean()) if ring.any() else float(H[jj, ii])
+    LAG.append((cx_, cy_, Rl, lvl - 2.2)); bowl = 1 - sstep(.3*Rl, Rl*1.1, rr)
+    H = H*(1 - bowl) + (lvl - 2.2 - 4.0*(1 - sstep(0, .6*Rl, rr)) + 0*rr)*bowl
+    _ok &= (np.hypot(GX - cx_, GY - cy_) > 200)
+print('lagunas', [(round(float(a), 0), round(float(b), 0), r, round(float(c), 1)) for a, b, r, c in LAG])
+fade = 1 - sstep(0, 85, edge); zfloor = S[:, 2].min() - 16
 H = H*(1 - fade) + zfloor*fade
 ny, nx = H.shape; tv = np.c_[GX.ravel(), GY.ravel(), H.ravel()]
 tf = []; tm = []
@@ -210,12 +230,14 @@ for j in range(ny - 1):
     for i in range(nx - 1):
         a = j*nx + i; b = a + 1; c = a + nx + 1; d = a + nx
         zc = (H[j, i] + H[j, i + 1] + H[j + 1, i] + H[j + 1, i + 1])/4; dc = (Dd[j, i] + Dd[j + 1, i + 1])/2; nzc = (nz_[j, i] + nz_[j + 1, i + 1])/2
-        if nzc < .66 and dc > 14 and fade[j, i] < .5: mi = 2 + int(math.floor(zc/2.4)) % 3      # roca en capas
-        elif dc < 12.8: mi = 0                                                                     # tierra del borde
-        else: mi = 1                                                                               # pasto
+        cxq = GX[j, i]; cyq = GY[j, i]
+        if any(math.hypot(cxq - l[0], cyq - l[1]) < l[2]*1.18 for l in LAG): mi = 3                  # arena de la laguna
+        elif nzc < .66 and dc > 14 and fade[j, i] < .5: mi = 2                                       # roca en capas
+        elif dc < 12.8: mi = 0                                                                       # tierra del borde
+        else: mi = 1                                                                                 # pasto
         tf.append((a, d, c, b)); tm.append(mi)
 ter = Acc(); ter.V = [tv]; ter.F = tf; ter.M = tm; ter.n = len(tv)
-ter_obj = ter.build('terreno', [MAT['tierra_borde'], MAT['pasto'], MAT['roca_a'], MAT['roca_b'], MAT['roca_c']])
+ter_obj = ter.build('terreno', [MAT['tierra_borde'], MAT['pasto'], MAT['roca'], MAT['arena']], uvf=tri_uv([9, 11, 12, 9]))
 def th(x, y):
     fx = (x - x0)/gs; fy = (y - y0)/gs; i = int(np.clip(math.floor(fx), 0, nx - 2)); j = int(np.clip(math.floor(fy), 0, ny - 2)); u = min(max(fx - i, 0), 1); v = min(max(fy - j, 0), 1)
     return float(H[j, i]*(1 - u)*(1 - v) + H[j, i + 1]*u*(1 - v) + H[j + 1, i]*(1 - u)*v + H[j + 1, i + 1]*u*v)
@@ -232,7 +254,7 @@ if bridge_idx:
     for i in bridge_idx[::5]:
         for sd in (-1, 1):
             p = S[i, :2] + Nrm[i]*6.0*sd; hh = S[i, 2] - 1.5 - (th(p[0], p[1]) - 1.5); v, f = g_frustum(1.5, 2.0, max(hh, .5), 12); br.add(v, f, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.5)))
-    br_obj = br.build('puente', [MAT['piedra']])
+    br_obj = br.build('puente', [MAT['piedra']], uvf=tri_uv([8]))
 print('puente', bridge_idx[:1], bridge_idx[-1:], len(bridge_idx))
 
 # --- tunel de roca con cupula de pasto
@@ -261,7 +283,7 @@ for i in range(i0 + 2, i1, 4):
     ii = i % N
     for sd in (-1, 1):
         p = S[ii, :2] + Nrm[ii]*8.6*sd; tn.add(*SPH_S, 2, LRS((p[0], p[1], S[ii, 2] + 4.2), (0, 0, 0), (.45, .45, .45)))
-tun_obj = tn.build('tunel', [MAT['pasto'], MAT['tunel_in'], MAT['lampara']])
+tun_obj = tn.build('tunel', [MAT['pasto'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([11, 12, 4]))
 
 # --- costillas gigantes sobre la pista
 rb = Acc(); r0 = RIB
@@ -273,7 +295,7 @@ for i in range(r0, r0 + 24, 3):
         prev = p
     for sd in (-1, 1): rb.add(*SPH, 0, LRS((*(S[ii, :2] + Nrm[ii]*12.5*sd), S[ii, 2] + .2), (0, 0, 0), (1.1, 1.1, 1.3)))
     rb.add(*SPH, 0, LRS((S[ii, 0], S[ii, 1], S[ii, 2] + 11.9), (0, 0, 0), (1.5, 1.5, 1.2)))
-rib_obj = rb.build('costillas', [MAT['hueso']])
+rib_obj = rb.build('costillas', [MAT['hueso']], uvf=tri_uv([3.5]))
 
 # --- cercas de madera junto a la pista (por tramos)
 fn = Acc(); skip = set(bridge_idx) | set(range(TUN - 4, TUN + 41)) | set(range(RIB - 3, RIB + 27)) | set(range(N - 14, N)) | set(range(0, 14))
@@ -285,61 +307,154 @@ for i in range(0, N - 1, 2):
         p = np.r_[S[i, :2] + Nrm[i]*10.9*sd, S[i, 2]]; q = np.r_[S[j, :2] + Nrm[j]*10.9*sd, S[j, 2]]
         fn.add(*BOX, 0, LRS((p[0], p[1], p[2] + .75), (0, 0, 0), (.34, .34, 1.5)))
         for h in (.55, 1.15): between(fn, p + [0, 0, h], q + [0, 0, h], .09, .09, 0, 4)
-fn_obj = fn.build('cercas', [MAT['madera']])
+fn_obj = fn.build('cercas', [MAT['madera']], uvf=tri_uv([2.2]))
 
-# --- vegetacion, rocas, huevos gigantes
-trunk = Acc(); leaf = Acc(); leaf2 = Acc(); rock = Acc(); egg = Acc(); spot = Acc()
+# --- vegetacion, rocas, huevos gigantes, fosiles, flores, carteles
+trunk = Acc(); leaf = Acc(); leaf2 = Acc(); rock = Acc(); rockg = Acc(); egg = Acc(); spot = Acc(); bones = Acc(); hole = Acc(); wat = Acc(); lavA = Acc(); humo = Acc()
+fl = [Acc() for _ in range(4)]; cart = Acc(); flec = Acc()
 def keep_away(x, y, dmin):
     d = np.hypot(S[:, 0] - x, S[:, 1] - y).min()
     tun = np.hypot(S[(TUN + 18) % N, 0] - x, S[(TUN + 18) % N, 1] - y)
     return d >= dmin and tun > 60 and np.hypot(x - CX[0], y - CX[1]) > 70
+def flat_ok(x, y, lim=.92):
+    j = int(np.clip((y - y0)/gs, 0, ny - 2)); i = int(np.clip((x - x0)/gs, 0, nx - 2)); return nz_[j, i] > lim
+def in_lag(x, y, k=1.25): return any(math.hypot(x - l[0], y - l[1]) < l[2]*k for l in LAG)
+XM, YM = 340, 228
+def cicada(x, y, h, big=1.0):
+    hh = rs.uniform(3, 5.5)*big; trunk.add(*g_frustum(.65*big, .45*big, hh, 7), 0, LRS((x, y, h - .2)))
+    for k in range(8):
+        a = 2*math.pi*k/8 + rs.rand()*.4; leaf.add(*SPH_S, 0, LRS((x + math.cos(a)*1.9*big, y + math.sin(a)*1.9*big, h + hh + .4), (0, -.5, a), (2.3*big, .32*big, .12)))
+    leaf2.add(*SPH_S, 0, LRS((x, y, h + hh + .5), (0, 0, 0), (.8*big, .8*big, .5*big)))
+def roundtree(x, y, h):
+    hh = rs.uniform(4, 7); trunk.add(*g_frustum(.8, .6, hh, 7), 0, LRS((x, y, h - .2)))
+    rr = rs.uniform(3.2, 4.8); leaf2.add(*SPH, 0, LRS((x, y, h + hh + rr*.6), (0, 0, 0), (rr, rr, rr*.85)))
+    if rs.rand() < .5: leaf.add(*SPH, 0, LRS((x + rr*.5, y + rr*.2, h + hh + rr*1.0), (0, 0, 0), (rr*.7, rr*.7, rr*.6)))
 placed = 0; tries = 0
-while placed < 260 and tries < 6000:
-    tries += 1; x = rs.uniform(-330, 330); y = rs.uniform(-290, 290); h = th(x, y)
-    if not keep_away(x, y, 26): continue
-    if abs(x) > 380 or abs(y) > 330: continue
-    r = rs.rand()
-    if r < .6:        # cicada
-        hh = rs.uniform(3, 5.5); trunk.add(*g_frustum(.65, .45, hh, 7), 0, LRS((x, y, h - .2)))
-        for k in range(8):
-            a = 2*math.pi*k/8 + rs.rand()*.4; leaf.add(*SPH_S, 0, LRS((x + math.cos(a)*1.9, y + math.sin(a)*1.9, h + hh + .4), (0, -.5, a), (2.3, .32, .12)))
-        leaf2.add(*SPH_S, 0, LRS((x, y, h + hh + .5), (0, 0, 0), (.8, .8, .5)))
-    else:            # arbol redondo
-        hh = rs.uniform(4, 7); trunk.add(*g_frustum(.8, .6, hh, 7), 0, LRS((x, y, h - .2)))
-        rr = rs.uniform(3.2, 4.8); leaf2.add(*SPH, 0, LRS((x, y, h + hh + rr*.6), (0, 0, 0), (rr, rr, rr*.85)))
-    placed += 1
-for k in range(180):          # helechos junto a la pista y en las mesetas
-    x = rs.uniform(-330, 330); y = rs.uniform(-290, 290)
-    if not keep_away(x, y, 12.5): continue
+while placed < 320 and tries < 12000:                   # arboles: la mitad cerca de la pista
+    tries += 1
+    if placed % 2 == 0:
+        i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(15, 58); x, y = p
+    else: x = rs.uniform(-XM, XM); y = rs.uniform(-YM, YM)
+    if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 14.5) or in_lag(x, y) or not flat_ok(x, y, .93): continue
     h = th(x, y)
-    for b in range(6):
-        a = 2*math.pi*b/6 + rs.rand()*.3; leaf2.add(*SPH_S, 0, LRS((x + math.cos(a)*1.1, y + math.sin(a)*1.1, h + .7), (0, -.7, a), (1.6, .28, .1)))
-for k in range(90):
-    x = rs.uniform(-330, 330); y = rs.uniform(-290, 290)
-    if not keep_away(x, y, 13): continue
-    rr = rs.uniform(.8, 2.6); rock.add(*SPH, 0, LRS((x, y, th(x, y) + rr*.3), (0, 0, rs.rand()*3), (rr*1.2, rr, rr*.7)))
+    if rs.rand() < .58: cicada(x, y, h, rs.uniform(.9, 1.4))
+    else: roundtree(x, y, h)
+    placed += 1
+for k in range(420):          # helechos
+    x = rs.uniform(-XM, XM); y = rs.uniform(-YM, YM)
+    if rs.rand() < .6:
+        i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(12.5, 40); x, y = p
+    if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 12.2) or in_lag(x, y) or not flat_ok(x, y, .9): continue
+    h = th(x, y)
+    for b in range(7):
+        a = 2*math.pi*b/7 + rs.rand()*.3; leaf2.add(*SPH_S, 0, LRS((x + math.cos(a)*1.2, y + math.sin(a)*1.2, h + .75), (0, -.7, a), (1.8, .3, .1)))
+for k in range(130):          # rocas
+    x = rs.uniform(-XM, XM); y = rs.uniform(-YM, YM)
+    if rs.rand() < .5:
+        i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(12.6, 45); x, y = p
+    if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 12.4) or in_lag(x, y, 1.0): continue
+    rr = rs.uniform(.8, 3.0); (rock if rs.rand() < .6 else rockg).add(*SPH, 0, LRS((x, y, th(x, y) + rr*.3), (0, 0, rs.rand()*3), (rr*1.2, rr, rr*.7)))
+for k in range(900):          # flores de colores
+    i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(11.6, 34); x, y = p
+    if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 11.4) or in_lag(x, y) or not flat_ok(x, y, .95): continue
+    h = th(x, y); q = int(rs.randint(4))
+    for _ in range(int(rs.randint(2, 5))):
+        fl[q].add(*SPH_S, 0, LRS((x + rs.uniform(-1.4, 1.4), y + rs.uniform(-1.4, 1.4), h + .35), (0, 0, 0), (.45, .45, .3)))
 placed = 0; tries = 0
-while placed < 9 and tries < 4000:                     # huevos gigantes sobre los cerros
-    tries += 1; i = int(rs.randint(N)); sd = 1 if placed % 2 else -1; p = S[i, :2] + Nrm[i]*sd*rs.uniform(34, 52)
-    if not keep_away(p[0], p[1], 30) or th(p[0], p[1]) - S[i, 2] < 14: continue
-    s = rs.uniform(7, 11); h = th(p[0], p[1]); egg.add(*g_sphere(14, 9), 0, LRS((p[0], p[1], h + s*.55), (0, 0, 0), (s*.8, s*.8, s*1.05)))
+while placed < 10 and tries < 5000:                     # huevos gigantes sobre los cerros
+    tries += 1; i = int(rs.randint(N)); sd = 1 if placed % 2 else -1; p = S[i, :2] + Nrm[i]*sd*rs.uniform(34, 56)
+    if not keep_away(p[0], p[1], 30) or in_lag(p[0], p[1]) or th(p[0], p[1]) - S[i, 2] < 10 or not flat_ok(p[0], p[1], .9): continue
+    sz = rs.uniform(7, 11); h = th(p[0], p[1]); egg.add(*g_sphere(14, 9), 0, LRS((p[0], p[1], h + sz*.55), (0, 0, 0), (sz*.8, sz*.8, sz*1.05)))
     for k in range(7):
         a = rs.rand()*6.28; b = rs.uniform(.2, 1.1); dx, dy, dz = math.cos(a)*math.cos(b), math.sin(a)*math.cos(b), math.sin(b)
-        spot.add(*SPH_S, 0, LRS((p[0] + dx*s*.78, p[1] + dy*s*.78, h + s*.55 + dz*s*1.0), (0, 0, 0), (s*.2, s*.2, s*.12)))
+        spot.add(*SPH_S, 0, LRS((p[0] + dx*sz*.78, p[1] + dy*sz*.78, h + sz*.55 + dz*sz*1.0), (0, 0, 0), (sz*.2, sz*.2, sz*.12)))
     placed += 1
-props = []
-for nm, acc, mt in (('troncos', trunk, 'tronco'), ('hojas', leaf, 'hoja'), ('hojas2', leaf2, 'hoja2'), ('rocas', rock, 'roca_b'), ('huevos', egg, 'huevo'), ('manchas', spot, 'mancha')):
-    if acc.V: props.append(acc.build(nm, [MAT[mt]]))
-
+# femures gigantes tirados junto a la pista
+placed = 0; tries = 0
+while placed < 9 and tries < 4000:
+    tries += 1; i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(16, 30)
+    if not keep_away(p[0], p[1], 15) or in_lag(p[0], p[1]) or not flat_ok(p[0], p[1], .95) or abs(p[0]) > XM or abs(p[1]) > YM: continue
+    ang = rs.rand()*6.28; hd = np.array([math.cos(ang), math.sin(ang)])*7.5; h = th(p[0], p[1]) + 1.3; c3 = np.r_[p, h]
+    a3 = c3 - np.r_[hd, 0]; b3 = c3 + np.r_[hd, 0]
+    between(bones, a3, b3, 1.0, 1.0, 0, 8)
+    for e, sgn in ((a3, -1), (b3, 1)):
+        bones.add(*SPH, 0, LRS(e, (0, 0, 0), (1.9, 1.9, 1.9)))
+        side = np.r_[-hd[1], hd[0]]/np.linalg.norm(hd); bones.add(*SPH, 0, LRS(e + np.r_[side[:2], 0]*1.2, (0, 0, 0), (1.5, 1.5, 1.5))); bones.add(*SPH, 0, LRS(e - np.r_[side[:2], 0]*1.2, (0, 0, 0), (1.5, 1.5, 1.5)))
+    placed += 1
+# calavera gigante sobre un cerro cerca de la salida
+def skull(pos, yaw, k):
+    Mw = np.array(Matrix.LocRotScale(Vector(pos), Euler((0, 0, yaw), 'XYZ'), Vector((k, k, k)))); T = lambda p: (Mw @ np.r_[p, 1.0])[:3]
+    bones.add(*SPH, 0, Mw @ LRS((0, 0, 0), (0, 0, 0), (7, 5.6, 5.4)))
+    between(bones, T((5, 0, -1.2)), T((17.5, 0, -1.7)), 4.3*k, 2.9*k, 0, 10)
+    between(bones, T((4.5, 0, -4.6)), T((16, 0, -4.4)), 2.3*k, 1.7*k, 0, 8)
+    bones.add(*SPH, 0, Mw @ LRS((17.6, 0, -1.7), (0, 0, 0), (3.0, 3.0, 2.3)))
+    for q in range(10):
+        x = 8 + q*1.05
+        for sd in (-1, 1):
+            v, f = g_frustum(.62, .05, 2.0, 6); bones.add(v, f, 0, Mw @ LRS((x, sd*2.6, -3.0), (math.pi, 0, 0), (1, 1, 1)))
+    for q in range(8):
+        x = 7 + q*1.1
+        for sd in (-1, 1):
+            v, f = g_frustum(.5, .05, 1.6, 6); bones.add(v, f, 0, Mw @ LRS((x, sd*1.7, -3.4), (0, 0, 0), (1, 1, 1)))
+    for sd in (-1, 1):
+        hole.add(*SPH, 0, Mw @ LRS((3.6, sd*4.4, 2.2), (0, 0, 0), (1.9, .9, 1.9))); hole.add(*SPH, 0, Mw @ LRS((17.3, sd*1.2, -.2), (0, 0, 0), (.6, .5, .5)))
+best = None
+for i in range(8, 200, 2):
+    for sd in (-1, 1):
+        for off in (40, 50, 60):
+            p = S[i, :2] + Nrm[i]*sd*off
+            if abs(p[0]) > XM or abs(p[1]) > YM or in_lag(p[0], p[1]) or not flat_ok(p[0], p[1], .95): continue
+            if np.hypot(S[:, 0] - p[0], S[:, 1] - p[1]).min() < 32: continue
+            sc_ = th(p[0], p[1]) - S[i, 2]
+            if sc_ > 8 and (best is None or sc_ > best[0]): best = (sc_, i, sd, p)
+if best:
+    _, i, sd, p = best; yaw = math.atan2(-sd*Nrm[i][1], -sd*Nrm[i][0]); skull((p[0], p[1], th(p[0], p[1]) + 6.2), yaw + .25, 1.35)
+    print('calavera en muestra', best[1], 'altura relativa', round(best[0], 1))
+# carteles de curva
+sc2 = np.zeros(N)
+for i in range(N):
+    j = (i + 12) % N; sc2[i] = T[i, 0]*T[j, 1] - T[i, 1]*T[j, 0]
+sg_idx = []; nsg = 0
+for i in np.argsort(-np.abs(sc2)):
+    i = int(i)
+    if abs(sc2[i]) < .28 or nsg >= 14: break
+    if dist_cross[i] < 100 or any(min(abs(i - q), N - abs(i - q)) < 36 for q in sg_idx): continue
+    if i in range(TUN - 30, TUN + 45) or i in range(RIB - 15, RIB + 40) or i < 20 or i > N - 25: continue
+    sg_idx.append(int(i)); nsg += 1; dsg = 1 if sc2[i] > 0 else -1; yaw = math.atan2(T[i, 1], T[i, 0]); Lft = np.array([-T[i, 1], T[i, 0]])
+    base = S[i, :2] - Lft*dsg*13.2; z0 = S[i, 2]
+    Mw = LRS((base[0], base[1], z0), (0, 0, yaw), (1, 1, 1)); T3 = lambda p, Mw=Mw: (Mw @ np.r_[p, 1.0])[:3]
+    cart.add(*BOX, 0, Mw @ LRS((0, 0, 1.7), (0, 0, 0), (.3, .3, 3.4))); cart.add(*BOX, 0, Mw @ LRS((0, 0, 4.2), (0, 0, 0), (.25, 4.0, 2.5)))
+    for sg in (-1, 1):
+        between(flec, T3((-.22, -dsg*1.0, 4.2 + sg*1.0)), T3((-.22, dsg*.95, 4.2)), .2, .2, 0, 6)
+# --- volcan, lagunas, agua
+def volcano(cx, cy, base_r, top_r, hgt, z0):
+    v, f = g_frustum(base_r, top_r, hgt, 20, True, False); vol.add(v, f, 0, LRS((cx, cy, z0)))
+    for k in range(3): v, f = g_frustum(base_r*(1 - .1*k) + 28, base_r*(1 - .1*k) - 4, 40 - 6*k, 20, False, False); vol.add(v, f, 0, LRS((cx, cy, z0 - 4 + k*3)))
+    lavA.add(*g_frustum(top_r*.9, top_r*.82, 3, 20), 0, LRS((cx, cy, z0 + hgt - 3.5)))
+    for k in range(6): humo.add(*g_sphere(10, 6), 0, LRS((cx + 8*k, cy - 3*k, z0 + hgt + 20 + k*26), (0, 0, 0), (20 + 8*k, 20 + 8*k, 15 + 6*k)))
+vol = Acc()
+for l in LAG:
+    wat.add(*g_frustum(l[2]*.9, l[2]*.9, .2, 28), 0, LRS((l[0], l[1], l[3] + 1.2)))
 # --- montanas redondeadas y suelo lejano
-mt = Acc(); mw = Acc(); sn = Acc(); R0 = 700
+mt = Acc(); mw = Acc(); sn = Acc(); RX, RY = 452, 320; vk = 4
 for k in range(16):
-    a = 2*math.pi*k/16 + rs.rand()*.2; r = R0 + rs.uniform(-60, 90); s = rs.uniform(150, 230); hz = rs.uniform(150, 260)
-    x, y = math.cos(a)*r*1.05, math.sin(a)*r*.9; (mt if k % 3 else mw).add(*g_sphere(18, 10), 0, LRS((x, y, zfloor - 20), (0, 0, 0), (s, s, hz)))
-    if k % 4 == 0: sn.add(*g_sphere(14, 7), 0, LRS((x, y, zfloor - 20 + hz*.66), (0, 0, 0), (s*.34, s*.34, hz*.36)))
-mon = [mt.build('montanas', [MAT['monte_a']]), mw.build('montanas2', [MAT['monte_b']]), sn.build('nieve', [MAT['nieve']])]
-fl = Acc(); fl.add([(-2500, -2500, zfloor - 3), (2500, -2500, zfloor - 3), (2500, 2500, zfloor - 3), (-2500, 2500, zfloor - 3)], [(0, 1, 2, 3)], 0)
-fl_obj = fl.build('suelo', [MAT['suelo']])
+    a = 2*math.pi*k/16 + .12; s_ = rs.uniform(95, 150); hz = rs.uniform(120, 210); x, y = math.cos(a)*RX, math.sin(a)*RY
+    if k == vk: volcano(x, y, 150, 34, 230, zfloor - 6); continue
+    (mt if k % 3 else mw).add(*g_sphere(18, 10), 0, LRS((x, y, zfloor - 20), (0, 0, 0), (s_, s_, hz)))
+    if k % 4 == 0: sn.add(*g_sphere(14, 7), 0, LRS((x, y, zfloor - 20 + hz*.66), (0, 0, 0), (s_*.34, s_*.34, hz*.36)))
+for k in range(10):    # segunda fila de cerros lejanos
+    a = 2*math.pi*k/10 + .5; s_ = rs.uniform(150, 220); hz = rs.uniform(100, 190); x, y = math.cos(a)*RX*1.7, math.sin(a)*RY*1.85
+    mt.add(*g_sphere(16, 8), 0, LRS((x, y, zfloor - 30), (0, 0, 0), (s_, s_, hz)))
+fl_ = Acc(); fl_.add([(-2500, -2500, zfloor - 3), (2500, -2500, zfloor - 3), (2500, 2500, zfloor - 3), (-2500, 2500, zfloor - 3)], [(0, 1, 2, 3)], 0)
+
+U = tri_uv
+props = []
+for nm, acc, mt_, sz in (('troncos', trunk, 'tronco', 2.0), ('hojas', leaf, 'hoja', 4.0), ('hojas2', leaf2, 'hoja2', 4.0), ('rocas', rock, 'roca', 5.0), ('rocas_g', rockg, 'roca_g', 4.0), ('huevos', egg, 'huevo', 6.0),
+                         ('huesos', bones, 'hueso', 3.5), ('huecos', hole, 'hueco', 4), ('agua', wat, 'agua', 20), ('lava', lavA, 'lava', 20), ('humo', humo, 'humo', 20), ('volcan', vol, 'volcan', 90),
+                         ('cartel', cart, 'cartel', 4), ('flecha', flec, 'flecha', 4), ('flores1', fl[0], 'flor1', 4), ('flores2', fl[1], 'flor2', 4), ('flores3', fl[2], 'flor3', 4), ('flores4', fl[3], 'flor4', 4), ('manchas', spot, 'mancha', 4)):
+    if acc.V: props.append(acc.build(nm, [MAT[mt_]], uvf=U([sz])))
+mon = [mt.build('montanas', [MAT['monte_a']], uvf=U([160])), mw.build('montanas2', [MAT['monte_b']], uvf=U([160])), sn.build('nieve', [MAT['nieve']])]
+fl_obj = fl_.build('suelo', [MAT['suelo']])
 
 # ------------------------------------------------------------------ exportar (antes de agregar luces y camaras)
 os.makedirs(outdir('assets', 'tracks'), exist_ok=True)
@@ -351,8 +466,8 @@ with open(os.path.join(outdir('assets', 'tracks'), ID + '.json'), 'w') as f: jso
 
 # ------------------------------------------------------------------ vistas previas
 sc = bpy.context.scene
-w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (1, .78, .86, 1); bg.inputs['Strength'].default_value = 1.1
-L = bpy.data.lights.new('sol', 'SUN'); L.energy = 3.0; L.angle = .15; lo = bpy.data.objects.new('sol', L); lo.rotation_euler = (math.radians(48), math.radians(8), math.radians(-35)); sc.collection.objects.link(lo)
+w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (1, .78, .86, 1); bg.inputs['Strength'].default_value = .9
+L = bpy.data.lights.new('sol', 'SUN'); L.energy = 2.4; L.angle = .15; lo = bpy.data.objects.new('sol', L); lo.rotation_euler = (math.radians(48), math.radians(8), math.radians(-35)); sc.collection.objects.link(lo)
 def cam(name, loc, tgt, lens=28):
     c = bpy.data.cameras.new(name); c.lens = lens; c.clip_end = 6000; o = bpy.data.objects.new(name, c); sc.collection.objects.link(o); o.location = loc
     t = bpy.data.objects.new(name + 't', None); t.location = tgt; sc.collection.objects.link(t)
@@ -368,3 +483,10 @@ if bridge_idx:
 loc, tg = ahead(TUN, 24, 4.0, 30); shot('mundo_toqui_tunel', cam('c3', loc, tg))
 loc, tg = ahead(RIB, 24, 4.0, 30); shot('mundo_toqui_costillas', cam('c4', loc, tg))
 shot('mundo_toqui_aerea', cam('c5', (0, -900, 800), (0, 20, 15), 30), 960, 540)
+
+if best:
+    pp = best[3]; ys = math.atan2(-best[2]*Nrm[best[1]][1], -best[2]*Nrm[best[1]][0]) + .25
+    shot('mundo_toqui_calavera', cam('c6', (pp[0] + math.cos(ys)*62 - math.sin(ys)*20, pp[1] + math.sin(ys)*62 + math.cos(ys)*20, th(pp[0], pp[1]) + 22), (pp[0], pp[1], th(pp[0], pp[1]) + 8), 30))
+vx, vy = math.cos(2*math.pi*vk/16 + .12)*RX, math.sin(2*math.pi*vk/16 + .12)*RY
+shot('mundo_toqui_volcan', cam('c7', (vx*.25, vy*.25 - 80, zfloor + 60), (vx, vy, zfloor + 150), 24))
+if LAG: shot('mundo_toqui_laguna', cam('c8', (LAG[0][0] + 70, LAG[0][1] - 90, LAG[0][3] + 30), (LAG[0][0], LAG[0][1], LAG[0][3]), 30))
