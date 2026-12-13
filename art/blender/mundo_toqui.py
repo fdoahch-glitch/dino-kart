@@ -133,11 +133,11 @@ def tri_uv(sizes):
 MAT = {
     'tierra': tmat('tierra', TX.dirt_road(512), .55), 'solera_a': pm('solera_a', (.95, .93, .88)), 'solera_b': pm('solera_b', (.9, .25, .2)),
     'faldon': tmat('faldon', TX.verge_dirt(256, 22), .6), 'tierra_borde': tmat('tierra_borde', TX.verge_dirt(512), .6),
-    'pasto': tmat('pasto', TX.grass2(512), .42), 'roca': tmat('roca', TX.soft(256, 5, (.60, .60, .58), (.84, .82, .78), 0), .5), 'arena': tmat('arena', TX.verge_dirt(256, 31)*np.array([1.1, 1.08, 1.0]), .6),
+    'pasto': tmat('pasto', TX.grass2(512), .42), 'roca': tmat('roca', TX.soft(256, 5, (.74, .74, .72), (.94, .92, .88), 0), .5), 'arena': tmat('arena', TX.verge_dirt(256, 31)*np.array([1.1, 1.08, 1.0]), .6),
     'tronco': tmat('tronco', TX.bark(256), .5), 'tronco_c': tmat('tronco_c', np.clip(TX.bark(256, 16)*np.array([1.7, 1.55, 1.3]), 0, 1), .5), 'hoja': tmat('hoja', TX.soft(256, 7, (.14, .62, .17), (.36, .82, .24), 0), .38), 'hoja2': tmat('hoja2', TX.soft(256, 13, (.38, .78, .18), (.68, .95, .32), 0), .38),
     'huevo': tmat('huevo', TX.egg(256), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': tmat('madera', TX.planks(256), .55),
     'piedra': tmat('piedra', TX.blocks(512), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
-    'roca_g': tmat('roca_g', TX.soft(256, 6, (.66, .64, .60), (.88, .85, .80), 0), .55),
+    'roca_g': tmat('roca_g', TX.soft(256, 6, (.78, .76, .72), (.96, .93, .88), 0), .55),
     'tunel_in': tmat('tunel_in', TX.strata(512, 14, [(.62, .46, .36), (.54, .40, .32), (.70, .54, .42)], 5), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
     'monte_a': tmat('monte_a', TX.soft(256, 11, (.62, .48, .34), (.82, .66, .46), 7), .5), 'monte_b': tmat('monte_b', TX.grass2(512, 7), .5),
     'volcan': tmat('volcan', TX.soft(256, 15, (.36, .22, .20), (.55, .34, .26), 9), .6), 'lava': tmat('lava', TX.lava(256), .3),
@@ -361,8 +361,8 @@ for k in range(130):          # rocas
     x = rs.uniform(-XM, XM); y = rs.uniform(-YM, YM)
     if rs.rand() < .5:
         i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(12.6, 45); x, y = p
-    if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 12.4) or in_lag(x, y, 1.0): continue
-    rr = rs.uniform(.8, 3.0); (rock if rs.rand() < .6 else rockg).add(*SPH, 0, LRS((x, y, th(x, y) + rr*.3), (0, 0, rs.rand()*3), (rr*1.2, rr, rr*.7)))
+    if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 12.4) or in_lag(x, y, 1.0) or not flat_ok(x, y, .96): continue
+    rr = rs.uniform(.8, 3.0); (rock if rs.rand() < .6 else rockg).add(*SPH, 0, LRS((x, y, th(x, y) + rr*.12), (0, 0, rs.rand()*3), (rr*1.2, rr, rr*.7)))
 for k in range(900):          # flores de colores
     i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(11.6, 34); x, y = p
     if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 11.4) or in_lag(x, y) or not flat_ok(x, y, .95): continue
