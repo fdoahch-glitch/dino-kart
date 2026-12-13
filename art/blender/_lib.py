@@ -60,5 +60,6 @@ def render(sc, path, w, h, samples=32, transparent=True):
     bpy.ops.render.render(write_still=True)
 def export_glb(name):
     p = os.path.join(outdir('assets', 'models', 'raw'), name + '.glb')
-    bpy.ops.export_scene.gltf(filepath=p, export_format='GLB', export_apply=True)
+    try: bpy.ops.export_scene.gltf(filepath=p, export_format='GLB', export_apply=True, export_vertex_color='ACTIVE')
+    except TypeError: bpy.ops.export_scene.gltf(filepath=p, export_format='GLB', export_apply=True)
     return p
