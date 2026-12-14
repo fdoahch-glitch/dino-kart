@@ -70,7 +70,7 @@ const { server } = require("../server/server.js");
     if (!probe || maxLat > 7.5) errors.push("Kart se desvía del centro de la pista en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify(probe));
     await page.screenshot({ path: path.join(out, "toqui-" + i + ".png"), fullPage: false });
   }
-  for (const [name, index] of [["bridge", 527], ["tunnel", 379]]) {
+  for (const [name, index] of [["bridge", 527], ["under-bridge", 240], ["tunnel", 379]]) {
     const moved = await page.evaluate(i => window.__dkJumpToIndex ? window.__dkJumpToIndex(i) : false, index);
     if (!moved) errors.push("No se pudo posicionar la cámara de prueba en " + name);
     await page.waitForTimeout(1200);
