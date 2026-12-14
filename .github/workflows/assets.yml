@@ -50,5 +50,6 @@ jobs:
           git reset --mixed "origin/${GITHUB_REF_NAME}"
           git add assets/models/mundo_toqui.glb assets/models/raw/mundo_toqui.glb assets/models/preview/mundo_toqui*.png assets/tracks/toqui.json
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
-          git commit -m "Assets 3D generados con Blender [skip ci]"
+          # No usar [skip ci]: las pruebas deben validar también los assets recién generados.
+          git commit -m "Assets 3D generados con Blender"
           git push origin HEAD:"${GITHUB_REF_NAME}"
