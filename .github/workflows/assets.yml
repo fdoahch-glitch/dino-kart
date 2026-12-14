@@ -4,7 +4,7 @@ name: Assets 3D
 on:
   push:
     branches: [main, musica, 'toqui-paso-*']
-    paths: ['art/blender/**']
+    paths: ['art/blender/**', '.github/workflows/assets.yml']
   workflow_dispatch:
 permissions:
   contents: write
