@@ -4,6 +4,8 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 
 ## Estado del proyecto y tareas pendientes
 
+> **Si eres ChatGPT u otra IA: lee primero `docs/PROMPT_CHATGPT_PASOS.md` (instrucciones paso a paso), luego `CLAUDE.md`, `docs/PROMPT_CHATGPT.md` y la imagen `docs/referencia/objetivo-toqui.jpg`. Haz un solo paso por mensaje y espera "sigue".**
+
 > Lista viva: quien termine una tarea la marca con `[x]` y anota la versión. Así se puede continuar desde cualquier herramienta (Claude, ChatGPT, etc.). Última actualización: v1.0.25 (13-dic-2026).
 > **Imagen objetivo (manda sobre todo lo demás):** [docs/referencia/objetivo-toqui.jpg](docs/referencia/objetivo-toqui.jpg). Guía completa para asistentes: [docs/PROMPT_CHATGPT.md](docs/PROMPT_CHATGPT.md) y [CLAUDE.md](CLAUDE.md).
 
