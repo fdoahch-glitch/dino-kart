@@ -95,7 +95,7 @@ def g_box():
     v = [(x, y, z) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)]
     f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
     return v, f
-SPH = g_sphere(18, 11); SPH_S = g_sphere(7, 4); SPH_T = g_sphere(6, 3); BOX = g_box()
+SPH = g_sphere(18, 11); SPH_M = g_sphere(10, 6); SPH_L = g_sphere(12, 7); SPH_S = g_sphere(7, 4); SPH_T = g_sphere(6, 3); BOX = g_box()
 def LRS(loc, rot=(0, 0, 0), sc=(1, 1, 1)): return np.array(Matrix.LocRotScale(Vector(loc), Euler(rot, 'XYZ'), Vector(sc)))
 def between(acc, p, q, r0, r1, mi, seg=6):
     p = Vector(p); q = Vector(q); d = q - p; h = d.length
@@ -162,7 +162,7 @@ def terrain(X, Y):
         d2l = d2[:, low]; jl = d2l.argmin(1); dB = np.sqrt(d2l[np.arange(len(x)), jl]); zB = S[low[jl], 2]
         r = np.hypot(x - CX[0], y - CX[1]); m = 1 - sstep(26, 66, r)
         d = dA; zr = zA*(1 - m) + zB*m
-        shoulder = zr - .4 - .03*np.clip(d - HALF, 0, 9)
+        shoulder = zr - .4 - 1.0*(1 - sstep(HALF + .5, HALF + 4, d)) - .03*np.clip(d - HALF, 0, 9)
         op = sstep(.32, .62, fbm(x/230 + 3, y/230 + 3, 2))          # tramos abiertos vs encajonados
         ch = (5 + 21*op + 5*(fbm(x/120, y/120, 2) - .5))*(1 - m)
         rise = sstep(19, 31, d)
@@ -310,13 +310,13 @@ for i in range(0, N - 1, 2):
         # Postes de tronco con alturas ligeramente distintas y remate esférico.
         hp = 2.12 + .16*math.sin(i*.17 + sd*.65) + .09*math.sin(i*.053)
         hq = 2.12 + .16*math.sin(j*.17 + sd*.65) + .09*math.sin(j*.053)
-        fn.add(*g_frustum(.64, .59, hp, 14), 0, LRS((p[0], p[1], p[2] - .18)))
-        fn.add(*SPH, 0, LRS((p[0], p[1], p[2] + hp - .18), (0, 0, 0), (.62, .62, .58)))
+        fn.add(*g_frustum(.64, .59, hp, 8), 0, LRS((p[0], p[1], p[2] - .18)))
+        fn.add(*SPH_M, 0, LRS((p[0], p[1], p[2] + hp - .18), (0, 0, 0), (.62, .62, .58)))
         # Dos travesaños gruesos como troncos, siguiendo la pendiente entre postes.
         lo_p = .72 + .035*math.sin(i*.21 + sd); lo_q = .72 + .035*math.sin(j*.21 + sd)
         hi_p = 1.48 + .075*math.sin(i*.13 + sd*.7); hi_q = 1.48 + .075*math.sin(j*.13 + sd*.7)
-        between(fn, p + [0, 0, lo_p], q + [0, 0, lo_q], .40, .40, 0, 10)
-        between(fn, p + [0, 0, hi_p], q + [0, 0, hi_q], .40, .40, 0, 10)
+        between(fn, p + [0, 0, lo_p], q + [0, 0, lo_q], .40, .40, 0, 6)
+        between(fn, p + [0, 0, hi_p], q + [0, 0, hi_q], .40, .40, 0, 6)
 fn_obj = fn.build('cercas', [MAT['tronco_c']], uvf=tri_uv([2.2]))
 
 # --- muro bajo de piedras redondeadas al pie de las lomas
@@ -336,7 +336,7 @@ for i in range(0, N, 2):
         if found is None: continue
         p, ground = found
         sx = rs.uniform(2.45, 2.9); sy = rs.uniform(1.15, 1.5); sz = rs.uniform(1.05, 1.45)
-        muro.add(*SPH, 0, LRS((p[0], p[1], ground + sz*.52), (0, 0, yaw), (sx, sy, sz)))
+        muro.add(*SPH_M, 0, LRS((p[0], p[1], ground + sz*.52), (0, 0, yaw), (sx, sy, sz)))
 
 # --- vegetacion, rocas, huevos gigantes, fosiles, flores, carteles
 trunk = Acc(); leaf = Acc(); leaf2 = Acc(); rock = Acc(); rockg = Acc(); egg = Acc(); spot = Acc(); bones = Acc(); hole = Acc(); wat = Acc(); lavA = Acc(); humo = Acc()
@@ -356,10 +356,10 @@ def cicada(x, y, h, big=1.0):
     leaf2.add(*SPH_S, 0, LRS((x, y, h + hh + .5), (0, 0, 0), (.8*big, .8*big, .5*big)))
 def roundtree(x, y, h):
     hh = rs.uniform(4, 7); trunk.add(*g_frustum(.8, .6, hh, 7), 0, LRS((x, y, h - .2)))
-    rr = rs.uniform(3.4, 5.0); leaf2.add(*SPH, 0, LRS((x, y, h + hh + rr*.6), (0, 0, 0), (rr, rr, rr*.85)))
+    rr = rs.uniform(3.4, 5.0); leaf2.add(*SPH_L, 0, LRS((x, y, h + hh + rr*.6), (0, 0, 0), (rr, rr, rr*.85)))
     for q in range(rs.randint(3, 5)):
         a = rs.uniform(0, 6.28); r2 = rr*rs.uniform(.55, .8)
-        (leaf if q % 2 else leaf2).add(*SPH, 0, LRS((x + math.cos(a)*rr*.75, y + math.sin(a)*rr*.75, h + hh + rr*rs.uniform(.5, 1.1)), (0, 0, 0), (r2, r2, r2*.8)))
+        (leaf if q % 2 else leaf2).add(*SPH_L, 0, LRS((x + math.cos(a)*rr*.75, y + math.sin(a)*rr*.75, h + hh + rr*rs.uniform(.5, 1.1)), (0, 0, 0), (r2, r2, r2*.8)))
 def conifer(x, y, h):
     hh = rs.uniform(2, 3); sc = rs.uniform(.9, 1.5); trunk.add(*g_frustum(.7, .55, hh + 1, 7), 0, LRS((x, y, h - .2)))
     for q in range(4):
@@ -390,7 +390,7 @@ for k in range(130):          # rocas
     if rs.rand() < .5:
         i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(12.6, 45); x, y = p
     if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 12.4) or in_lag(x, y, 1.0) or not flat_ok(x, y, .96): continue
-    rr = rs.uniform(.8, 3.0); (rock if rs.rand() < .6 else rockg).add(*SPH, 0, LRS((x, y, th(x, y) + rr*.12), (0, 0, rs.rand()*3), (rr*1.2, rr, rr*.7)))
+    rr = rs.uniform(.8, 3.0); (rock if rs.rand() < .6 else rockg).add(*SPH_M, 0, LRS((x, y, th(x, y) + rr*.12), (0, 0, rs.rand()*3), (rr*1.2, rr, rr*.7)))
 for k in range(900):          # flores de colores
     i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(11.6, 34); x, y = p
     if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 11.4) or in_lag(x, y) or not flat_ok(x, y, .95): continue
