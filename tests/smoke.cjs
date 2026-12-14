@@ -24,6 +24,11 @@ const { server } = require("../server/server.js");
   const fs = require("node:fs"); const path = require("node:path");
   const out = path.join(process.cwd(), "artifacts", "toqui");
   fs.mkdirSync(out, { recursive: true });
+  const loadTrace = await page.evaluate(() => window.__dkLoadTrace || null);
+  fs.writeFileSync(path.join(out, "toqui-load-diagnostics.json"), JSON.stringify(loadTrace, null, 2));
+  if (!loadTrace || loadTrace.world !== "toqui" || loadTrace.completed !== true) errors.push("Carga Toqui incompleta o fallback: " + JSON.stringify(loadTrace));
+  if (!loadTrace?.phases?.trackJsonMs || !loadTrace?.phases?.glbImportMs || !loadTrace?.phases?.materialConversionMs) errors.push("Faltan tiempos de fases de carga: " + JSON.stringify(loadTrace));
+  if (loadTrace?.errors?.length) errors.push("Errores de carga Toqui: " + loadTrace.errors.join("; "));
   await page.keyboard.down("ArrowUp");
   for (let i = 1; i <= 3; i++) {
     await page.waitForTimeout(20000);
