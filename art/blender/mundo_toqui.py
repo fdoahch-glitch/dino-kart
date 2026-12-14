@@ -359,7 +359,7 @@ def in_lag(x, y, k=1.25): return any(math.hypot(x - l[0], y - l[1]) < l[2]*k for
 XM, YM = 340, 228
 def cicada(x, y, h, big=1.0):
     hh = rs.uniform(3, 5.5)*big; trunk.add(*g_frustum(.65*big, .45*big, hh, 7), 0, LRS((x, y, h - .2)))
-    COLLIDERS.append({'t':'c','x':round(float(x),2),'z':round(float(y),2),'r':round(.68*big,2)}))
+    COLLIDERS.append({'t':'c','x':round(float(x),2),'z':round(float(y),2),'r':round(.68*big,2)})
     for k in range(8):
         a = 2*math.pi*k/8 + rs.rand()*.4; leaf.add(*SPH_T, 0, LRS((x + math.cos(a)*1.9*big, y + math.sin(a)*1.9*big, h + hh + .4), (0, -.5, a), (2.3*big, .32*big, .12)))
     leaf2.add(*SPH_S, 0, LRS((x, y, h + hh + .5), (0, 0, 0), (.8*big, .8*big, .5*big)))
