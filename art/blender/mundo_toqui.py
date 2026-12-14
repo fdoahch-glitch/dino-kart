@@ -298,7 +298,8 @@ for i in range(r0, r0 + 24, 3):
     rb.add(*SPH, 0, LRS((S[ii, 0], S[ii, 1], S[ii, 2] + 11.9), (0, 0, 0), (1.5, 1.5, 1.2)))
 rib_obj = rb.build('costillas', [MAT['hueso']], uvf=tri_uv([3.5]))
 
-# --- cercas de madera junto a la pista (por tramos)
+# --- cercas de troncos junto a la pista (postes redondeados y travesaños)
+# La variación es determinista: no altera la distribución aleatoria del resto del paisaje.
 fn = Acc(); skip = set(bridge_idx) | set(range(TUN - 4, TUN + 41)) | set(range(RIB - 3, RIB + 27)) | set(range(N - 14, N)) | set(range(0, 14))
 for i in range(0, N - 1, 2):
     j = (i + 2) % N
@@ -306,9 +307,16 @@ for i in range(0, N - 1, 2):
     for sd in (-1, 1):
         p = np.r_[S[i, :2] + Nrm[i]*10.6*sd, 0]; q = np.r_[S[j, :2] + Nrm[j]*10.6*sd, 0]
         p[2] = max(S[i, 2] - .1, th(p[0], p[1]) - .1); q[2] = max(S[j, 2] - .1, th(q[0], q[1]) - .1)
-        fn.add(*g_frustum(.65, .58, 2.3, 12), 0, LRS((p[0], p[1], p[2] - .3)))
-        fn.add(*SPH, 0, LRS((p[0], p[1], p[2] + 2.0), (0, 0, 0), (.65, .65, .45)))
-        for hh_ in (.8, 1.55): between(fn, p + [0, 0, hh_], q + [0, 0, hh_], .36, .36, 0, 8)
+        # Postes de tronco con alturas ligeramente distintas y remate esférico.
+        hp = 2.12 + .16*math.sin(i*.17 + sd*.65) + .09*math.sin(i*.053)
+        hq = 2.12 + .16*math.sin(j*.17 + sd*.65) + .09*math.sin(j*.053)
+        fn.add(*g_frustum(.64, .59, hp, 14), 0, LRS((p[0], p[1], p[2] - .18)))
+        fn.add(*SPH, 0, LRS((p[0], p[1], p[2] + hp - .18), (0, 0, 0), (.62, .62, .58)))
+        # Dos travesaños gruesos como troncos, siguiendo la pendiente entre postes.
+        lo_p = .72 + .035*math.sin(i*.21 + sd); lo_q = .72 + .035*math.sin(j*.21 + sd)
+        hi_p = 1.48 + .075*math.sin(i*.13 + sd*.7); hi_q = 1.48 + .075*math.sin(j*.13 + sd*.7)
+        between(fn, p + [0, 0, lo_p], q + [0, 0, lo_q], .40, .40, 0, 10)
+        between(fn, p + [0, 0, hi_p], q + [0, 0, hi_q], .40, .40, 0, 10)
 fn_obj = fn.build('cercas', [MAT['tronco_c']], uvf=tri_uv([2.2]))
 
 # --- muro bajo de piedras redondeadas al pie de las lomas
