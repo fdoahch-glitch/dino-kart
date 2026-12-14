@@ -526,6 +526,26 @@ def bake(o):
 for o in list(bpy.data.objects):
     if o.type == 'MESH' and o.name.split('.')[0] not in NOBAKE: bake(o)
 
+# ------------------------------------------------------------------ trocear objetos grandes en celdas (el celular solo dibuja lo que ve)
+import bmesh
+def chunk(o, cell=90.0):
+    me = o.data; n = len(me.polygons)
+    if n < 2000: return
+    C = np.zeros(n*3); me.polygons.foreach_get('center', C); C = C.reshape(-1, 3)
+    key = (np.floor(C[:, 0]/cell)*1000 + np.floor(C[:, 1]/cell)).astype(np.int64); ks = np.unique(key)
+    if len(ks) < 2: return
+    def keep_only(ob, k):
+        bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if key[f.index] != k], context='FACES'); bm.to_mesh(ob.data); bm.free()
+        _c = ob.data.color_attributes.get('Col')
+        if _c is not None: ob.data.color_attributes.active_color = _c; ob.data.color_attributes.render_color_index = list(ob.data.color_attributes).index(_c)
+    base = o.name
+    for i, k in enumerate(ks[1:]):
+        nw = o.copy(); nw.data = o.data.copy(); nw.name = '%s.c%d' % (base, i + 1); o.users_collection[0].objects.link(nw); keep_only(nw, k)
+    keep_only(o, ks[0]); print('chunk', base, len(ks), 'celdas')
+for _o in list(bpy.data.objects):
+    if _o.type == 'MESH' and _o.name.split('.')[0] in ('hojas', 'hojas2', 'cercas', 'muro', 'troncos', 'costillas', 'rocas', 'rocas_g'): chunk(_o)
+
 # ------------------------------------------------------------------ exportar (antes de agregar luces y camaras)
 os.makedirs(outdir('assets', 'tracks'), exist_ok=True)
 export_glb('mundo_' + ID)

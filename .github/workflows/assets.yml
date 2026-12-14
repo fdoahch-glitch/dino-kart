@@ -31,7 +31,7 @@ jobs:
           blender -b --python-exit-code 1 -P art/blender/mundo_toqui.py
       - name: Optimizar GLB
         run: |
-          gltf-transform optimize assets/models/raw/mundo_toqui.glb assets/models/mundo_toqui.glb --compress false --texture-compress webp --simplify false --palette false
+          gltf-transform optimize assets/models/raw/mundo_toqui.glb assets/models/mundo_toqui.glb --compress false --texture-compress webp --simplify false --palette false --join false
       - uses: actions/upload-artifact@v4
         with:
           name: modelos-y-previews
