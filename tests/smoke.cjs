@@ -32,12 +32,15 @@ const { server } = require("../server/server.js");
   if (loadTrace?.errors?.length) errors.push("Errores de carga Toqui: " + loadTrace.errors.join("; "));
   // Seguir la tangente real de la pista: ArrowUp usa ítems, no acelera ni dirige.
   // El probe solo se expone con ?dkTest=1 y permite validar la trayectoria sin alterar la física.
-  let held = "";\n  const driveTrace = [];
+  let held = "";
+  const driveTrace = [];
+  let raceStart = Date.now();
   async function raceFor(ms) {
     const until = Date.now() + ms;
     while (Date.now() < until) {
       const probe = await page.evaluate(() => window.__dkRaceProbe || null);
-      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx });\n      const wanted = !probe || Math.abs(probe.headingError) < 0.045
+      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx });
+      const wanted = !probe || Math.abs(probe.headingError) < 0.045
         ? "" : probe.headingError > 0 ? "ArrowRight" : "ArrowLeft";
       if (wanted !== held) {
         if (held) await page.keyboard.up(held);
@@ -56,7 +59,9 @@ const { server } = require("../server/server.js");
   }
   await browser.close(); server.close();
   const real = errors.filter((e) => !/WebGPU/i.test(e));
-  if (real.length) { console.error("FALLÓ la prueba de humo:\n" + real.join("\n")); process.exit(1); }
+  if (real.length) { console.error("FALLÓ la prueba de humo:
+" + real.join("
+")); process.exit(1); }
   console.log("Prueba de humo OK: carrera sin errores.");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
