@@ -537,6 +537,8 @@ def chunk(o, cell=90.0):
     def keep_only(ob, k):
         bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table()
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if key[f.index] != k], context='FACES'); bm.to_mesh(ob.data); bm.free()
+        _c = ob.data.color_attributes.get('Col')
+        if _c is not None: ob.data.color_attributes.active_color = _c; ob.data.color_attributes.render_color_index = list(ob.data.color_attributes).index(_c)
     base = o.name
     for i, k in enumerate(ks[1:]):
         nw = o.copy(); nw.data = o.data.copy(); nw.name = '%s.c%d' % (base, i + 1); o.users_collection[0].objects.link(nw); keep_only(nw, k)
