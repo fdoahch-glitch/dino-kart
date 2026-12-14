@@ -1,0 +1,39 @@
+name: Vista previa - Valle del Toqui
+on:
+  push:
+    branches:
+      - fix/cercas-troncos-toqui
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: preview-valle-toqui
+  cancel-in-progress: true
+jobs:
+  build-preview:
+    name: Compilar juego para probar en Android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar rama de prueba
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Construir versión web
+        run: npm run build:web
+      - name: Guardar versión de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: dino-kart-valle-toqui-preview
+          path: www/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Resumen
+        run: |
+          echo "## Vista previa del Valle del Toqui" >> "$GITHUB_STEP_SUMMARY"
+          echo "La compilación web quedó guardada como artefacto: **dino-kart-valle-toqui-preview**." >> "$GITHUB_STEP_SUMMARY"
+          echo "Esta versión corresponde únicamente a la rama de prueba; no modifica main ni publica sobre el sitio oficial." >> "$GITHUB_STEP_SUMMARY"
