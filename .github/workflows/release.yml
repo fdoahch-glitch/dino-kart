@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
       version_code: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
@@ -24,21 +25,28 @@ jobs:
         name: Validate release tag
         shell: bash
         run: |
-          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
-            echo "::error::Run this workflow from a vMAJOR.MINOR.PATCH tag."
-            exit 1
-          fi
-          VERSION="${GITHUB_REF_NAME#v}"
           PACKAGE_VERSION="$(node -p "require('./package.json').version")"
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Release tags must use vMAJOR.MINOR.PATCH."
-            exit 1
-          fi
-          if [[ "$VERSION" != "$PACKAGE_VERSION" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $PACKAGE_VERSION."
-            exit 1
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            TAG="${{ needs.prepare.outputs.tag }}"
+            VERSION="${TAG#v}"
+            if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Release tags must use vMAJOR.MINOR.PATCH."
+              exit 1
+            fi
+            if [[ "$VERSION" != "$PACKAGE_VERSION" ]]; then
+              echo "::error::Tag $TAG does not match package.json version $PACKAGE_VERSION."
+              exit 1
+            fi
+          else
+            if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+              echo "::error::Manual releases must be started from main."
+              exit 1
+            fi
+            VERSION="$PACKAGE_VERSION"
+            TAG="v$VERSION"
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
   build-windows:
     needs: prepare
