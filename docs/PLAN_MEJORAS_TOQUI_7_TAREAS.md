@@ -4,8 +4,8 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 
 ### Orden de trabajo
 
-- [ ] **1/7 — Diagnóstico reproducible de carga y rendimiento.** Instrumentar la entrada al mundo, carga GLB/JSON/texturas, errores HTTP/GLB, tiempos por fase, objetos/meshes y carrera de prueba. Establecer una línea base con evidencias; no optimizar a ciegas.
-- [ ] **2/7 — Unificar coordenadas y movimiento del mundo.** Auditar raíz del mundo, pista, cámara, cerros, cielo y elementos decorativos; corregir desfases, escalas o sistemas de desplazamiento independientes.
+- [x] **1/7 — Diagnóstico reproducible de carga y rendimiento.** Instrumentar la entrada al mundo, carga GLB/JSON/texturas, errores HTTP/GLB, tiempos por fase, objetos/meshes y carrera de prueba. Establecer una línea base con evidencias; no optimizar a ciegas.
+- [ ] **2/7 — Unificar coordenadas y movimiento del mundo.** *(En curso: auditoría de raíz, pista, GLB, cámara y cielo.)* Auditar raíz del mundo, pista, cámara, cerros, cielo y elementos decorativos; corregir desfases, escalas o sistemas de desplazamiento independientes.
 - [ ] **3/7 — Estabilizar pista, materiales y demarcaciones.** Eliminar cambios bruscos de color/material, discontinuidades de segmentos y parpadeo de líneas blancas/rojas.
 - [ ] **4/7 — Persistencia y distribución de árboles, cercos y troncos.** Corregir desapariciones/pop-in y validar distancias de visibilidad, límites, orden de carga y ubicación lateral.
 - [ ] **5/7 — Físicas y colisiones del entorno.** Inventariar elementos sin colisión y agregar colisiones eficientes a árboles, rocas, cercos, troncos, pilares y superficies que deban bloquear/interactuar; validar que no invadan la pista.
@@ -28,7 +28,15 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 - No cerrar una tarea solo porque lint/tests estén verdes: revisar capturas de la carrera y artefactos.
 - No declarar FPS, memoria o peso de CPU medidos si la prueba no los midió realmente.
 
+### Evidencia de cierre de la tarea 1
+- GitHub Actions: ejecución `49362848922` — `success`.
+- Artefacto: `capturas-playwright-toqui` (capturas 1–3 y `toqui-load-diagnostics.json`).
+- JSON: carga total 75.439 ms; warmup 62.373 ms; JSON pista 1.562 ms; importación GLB 11.499 ms; conversión de materiales 5 ms.
+- GLB: 23.793.316 bytes; 214 mallas; 31 materiales; 18 texturas; 531.904 vértices.
+- Escena final: 714 mallas, 178 materiales y 54 texturas; 0 errores registrados; `completed=true`.
+- La carrera automatizada alcanzó las tres capturas. El warmup prolongado queda pendiente de optimización en la tarea 7.
+
 ### Estado
-- Tarea actual: **1/7 — Diagnóstico reproducible de carga y rendimiento**.
-- Rama de trabajo: `toqui-1-diagnostico-carga`.
-- `main` debe permanecer intacta hasta aprobación explícita de la integración.
+- Tarea actual: **2/7 — Unificar coordenadas y movimiento del mundo**.
+- Rama de trabajo: `toqui-2-coordenadas-movimiento` (parte del commit probado de la tarea 1).
+- PR #8 sigue abierto; no fusionar ni modificar `main` sin aprobación explícita.
