@@ -19,7 +19,7 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 - [x] Rocas solo sobre suelo plano, claras (v1.0.25)
 
 ### Pendiente: Valle del Toqui (único mundo en trabajo; NO tocar los otros hasta que el usuario lo autorice)
-- [x] **Cerca de troncos** de Blender visible en el juego, madera clara (v1.0.27). Falta afinar la forma (troncos más redondos y variados)
+- [x] **Cerca de troncos** visible en el juego; postes redondeados con alturas variadas y travesaños tipo tronco (paso 4, rama `toqui-paso-4-cercas`; pendiente de revisión y fusión).
 - [ ] Muro de piedra redondeada al pie de las lomas (como en la imagen objetivo)
 - [ ] Túnel dentro de un cerro con pasto encima (como en la imagen objetivo)
 - [ ] Pista de tierra más clara y arenosa (mejoró en v1.0.27; aún se ve café en tramos sombreados)
