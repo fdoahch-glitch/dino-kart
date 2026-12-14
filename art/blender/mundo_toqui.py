@@ -540,8 +540,13 @@ def chunk(o, cell=90.0):
     key = (np.floor(C[:, 0]/cell)*1000 + np.floor(C[:, 1]/cell)).astype(np.int64); ks = np.unique(key)
     if len(ks) < 2: return
     def keep_only(ob, k):
-        bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table()
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if key[f.index] != k], context='FACES'); bm.to_mesh(ob.data); bm.free()
+        bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table(); bm.faces.index_update()
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if key[f.index] != k], context='FACES')
+        # Eliminar vértices huérfanos: si se conservan, cada fragmento hereda los límites
+        # de la malla completa y el frustum culling muestra/oculta sectores de golpe.
+        loose = [v for v in bm.verts if not v.link_faces]
+        if loose: bmesh.ops.delete(bm, geom=loose, context='VERTS')
+        bm.to_mesh(ob.data); bm.free(); ob.data.update(); ob.data.calc_loop_triangles()
         _c = ob.data.color_attributes.get('Col')
         if _c is not None: ob.data.color_attributes.active_color = _c; ob.data.color_attributes.render_color_index = list(ob.data.color_attributes).index(_c)
     base = o.name
