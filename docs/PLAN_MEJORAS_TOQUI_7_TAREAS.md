@@ -6,7 +6,7 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 
 - [x] **1/7 — Diagnóstico reproducible de carga y rendimiento.** Instrumentar la entrada al mundo, carga GLB/JSON/texturas, errores HTTP/GLB, tiempos por fase, objetos/meshes y carrera de prueba. Establecer una línea base con evidencias; no optimizar a ciegas.
 - [x] **2/7 — Unificar coordenadas y movimiento del mundo.** Corregida la referencia de rotación de las raíces GLB para que coincida con la línea central JSON y la pista visible; verificado en capturas a lo largo del circuito. Auditar raíz del mundo, pista, cámara, cerros, cielo y elementos decorativos; corregir desfases, escalas o sistemas de desplazamiento independientes.
-- [ ] **3/7 — Estabilizar pista, materiales y demarcaciones.** Eliminar cambios bruscos de color/material, discontinuidades de segmentos y parpadeo de líneas blancas/rojas.
+- [ ] **3/7 — Estabilizar pista, materiales y demarcaciones.** *(En curso.)* Corregir asignación de materiales en la malla de pista: tierra en la calzada y soleras rojas/blancas solo en las bandas elevadas; validar continuidad visual en carrera.
 - [ ] **4/7 — Persistencia y distribución de árboles, cercos y troncos.** Corregir desapariciones/pop-in y validar distancias de visibilidad, límites, orden de carga y ubicación lateral.
 - [ ] **5/7 — Físicas y colisiones del entorno.** Inventariar elementos sin colisión y agregar colisiones eficientes a árboles, rocas, cercos, troncos, pilares y superficies que deban bloquear/interactuar; validar que no invadan la pista.
 - [ ] **6/7 — Puente, túnel y oclusión.** Corregir desaparición del tablero/estructura superior, orden de render, clipping, culling, sombras y visibilidad desde todos los ángulos de carrera.
@@ -36,7 +36,15 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 - Escena final: 714 mallas, 178 materiales y 54 texturas; 0 errores registrados; `completed=true`.
 - La carrera automatizada alcanzó las tres capturas. El warmup prolongado queda pendiente de optimización en la tarea 7.
 
+### Evidencia de cierre de tarea 2
+- Actions `49394890265`: success; se revisaron tres capturas del circuito.
+- Corrección: restaurar la identidad de rotación de las raíces GLB al parentarlas a `world`, alineando el modelo con la ruta JSON.
+- PR #9 abierto y sin fusionar; `main` intacta.
+
 ### Estado
-- Tarea actual: **2/7 — Unificar coordenadas y movimiento del mundo**.
-- Rama de trabajo: `toqui-2-coordenadas-movimiento` (parte del commit probado de la tarea 1).
-- PR #8 sigue abierto; no fusionar ni modificar `main` sin aprobación explícita.
+- Tarea actual: **3/7 — Estabilizar pista, materiales y demarcaciones**.
+- Rama de trabajo: `toqui-3-pista-materiales-demarcaciones`.
+- PR #10 abierto, basado en la rama validada de tarea 2.
+- Blender `Assets 3D` ejecución `49396089585`: success; GLB regenerado y commit automático `d25e08e9cdd901cbbddc2b6236097b67e8253c47`.
+- Prueba Playwright y revisión visual sobre el GLB regenerado: pendientes.
+- `main` sigue intacta; no fusionar sin aprobación explícita.
