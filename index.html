@@ -627,7 +627,7 @@ function worldCollision(k){
   }
 }
 function mkTrack(){
- const J=Lv.glb&&TRK[Lv.glb],ctl=[],sd=Lv.seed;setWorldColliders(J&&J.colliders);if(window.__dkTestMode&&J&&Array.isArray(J.colliders)){const c=J.colliders.find(q=>q.t==='s');if(c){const x=(c.ax+c.bx)/2,z=(c.az+c.bz)/2,test={x,z,vx:0,vz:0,hy:0,gy:c.y||0,psi:0,spin:0};worldCollision(test);window.__dkCollisionProbe={count:J.colliders.length,pushed:Math.hypot(test.x-x,test.z-z)>.1}}}if(!J)for(let i=0;i<10;i++){const a=i/10*6.2832,r=150+Lv.tw[0]*Math.sin(3*a+sd)+Lv.tw[1]*Math.cos(2*a+sd*2);ctl.push(new V3(Math.cos(a)*r,0,Math.sin(a)*r))}
+ const J=Lv.glb&&TRK[Lv.glb],ctl=[],sd=Lv.seed;setWorldColliders(J&&J.colliders);if(window.__dkTestMode&&J&&Array.isArray(J.colliders)){const s=J.colliders.find(q=>q.t==='s'),c=J.colliders.find(q=>q.t==='c');const probe=q=>{if(!q)return false;const x=q.t==='s'?(q.ax+q.bx)/2:q.x,z=q.t==='s'?(q.az+q.bz)/2:q.z,test={x,z,vx:0,vz:0,hy:0,gy:q.y||0,psi:0,spin:0};worldCollision(test);return Math.hypot(test.x-x,test.z-z)>.1};window.__dkCollisionProbe={count:J.colliders.length,segmentPushed:probe(s),circlePushed:probe(c)}}if(!J)for(let i=0;i<10;i++){const a=i/10*6.2832,r=150+Lv.tw[0]*Math.sin(3*a+sd)+Lv.tw[1]*Math.cos(2*a+sd*2);ctl.push(new V3(Math.cos(a)*r,0,Math.sin(a)*r))}
  let p=J?null:B.Curve3.CreateCatmullRomSpline(ctl,40,true).getPoints();if(p&&V3.Distance(p[0],p[p.length-1])<.05)p.pop();
  C=J?J.pts.map(q=>({x:q[0],z:q[2]})):p.map(v=>({x:v.x,z:v.z}));NP=C.length;Tg=[];Nr=[];cum=[0];
  for(let i=0;i<NP;i++){const a=C[(i+1)%NP],b=C[(i-1+NP)%NP],l=hp(a.x-b.x,a.z-b.z);const tx=(a.x-b.x)/l,tz=(a.z-b.z)/l;Tg.push({x:tx,z:tz});Nr.push({x:tz,z:-tx});if(i)cum.push(cum[i-1]+hp(C[i].x-C[i-1].x,C[i].z-C[i-1].z))}
