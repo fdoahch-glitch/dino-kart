@@ -27,7 +27,7 @@ jobs:
         run: |
           PACKAGE_VERSION="$(node -p "require('./package.json').version")"
           if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
-            TAG="${{ needs.prepare.outputs.tag }}"
+            TAG="$GITHUB_REF_NAME"
             VERSION="${TAG#v}"
             if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
               echo "::error::Release tags must use vMAJOR.MINOR.PATCH."
@@ -143,7 +143,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          TAG="$GITHUB_REF_NAME"
+          TAG="${{ needs.prepare.outputs.tag }}"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/*/* \
               --clobber \
