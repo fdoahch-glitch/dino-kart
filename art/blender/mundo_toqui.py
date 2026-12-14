@@ -211,7 +211,9 @@ def blur(a):
     p = np.pad(a, 1, mode='edge'); return (p[:-2, :-2] + 2*p[:-2, 1:-1] + p[:-2, 2:] + 2*p[1:-1, :-2] + 4*a + 2*p[1:-1, 2:] + p[2:, :-2] + 2*p[2:, 1:-1] + p[2:, 2:])/16
 D_ = H - HB
 for _ in range(3): D_ = blur(D_)
+D_ = D_*sstep(HALF + 3.5, HALF + 11.0, Dd)     # el suavizado no debe subir el terreno hasta la calzada
 H = HB + np.maximum(D_, 0)
+H = np.minimum(H, ZR - .5 + 12*sstep(HALF + 3.5, HALF + 11.0, Dd))   # tope junto a la calzada
 edge = np.minimum.reduce([GX - x0, x1 - GX, GY - y0, y1 - GY])
 LAG = []      # lagunas: centro, radio, nivel del agua
 _ok = (edge > 120) & (Dd > 62) & (np.hypot(GX - CX[0], GY - CX[1]) > 120)
