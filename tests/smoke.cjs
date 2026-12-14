@@ -18,10 +18,18 @@ const { server } = require("../server/server.js");
   await page.getByText("Un jugador").first().click({ force: true }); await page.waitForTimeout(800);
   await page.getByText("Siguiente").first().click({ force: true }); await page.waitForTimeout(800);
   await page.getByText("Elegir pista").first().click({ force: true }); await page.waitForTimeout(800);
+  await page.getByText("Valle del Toqui", { exact: true }).first().click({ force: true }); await page.waitForTimeout(800);
   await page.getByText("A correr").first().click({ force: true });
   await page.waitForTimeout(14000);
+  const fs = require("node:fs"); const path = require("node:path");
+  const out = path.join(process.cwd(), "artifacts", "toqui");
+  fs.mkdirSync(out, { recursive: true });
   await page.keyboard.down("ArrowUp");
-  await page.waitForTimeout(15000);
+  for (let i = 1; i <= 3; i++) {
+    await page.waitForTimeout(20000);
+    await page.screenshot({ path: path.join(out, "toqui-" + i + ".png"), fullPage: false });
+  }
+  await page.keyboard.up("ArrowUp");
   await browser.close(); server.close();
   const real = errors.filter((e) => !/WebGPU/i.test(e));
   if (real.length) { console.error("FALLÓ la prueba de humo:\n" + real.join("\n")); process.exit(1); }

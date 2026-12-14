@@ -1,7 +1,7 @@
 name: Pruebas
 on:
   push:
-    branches: [main]
+    branches: [main, 'toqui-paso-*']
   pull_request:
 permissions:
   contents: read
@@ -23,5 +23,13 @@ jobs:
         run: npm test
       - name: Navegador (Playwright)
         run: npx playwright install --with-deps chromium
-      - name: Prueba de humo (carrera completa sin errores)
+      - name: Prueba de humo (carrera Valle del Toqui y capturas)
         run: npm run smoke
+      - name: Subir capturas de la carrera Toqui
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-playwright-toqui
+          path: artifacts/toqui/*.png
+          if-no-files-found: error
+          retention-days: 14

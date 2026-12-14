@@ -3,8 +3,8 @@ name: Assets 3D
 # Ejecuta cada script, optimiza los GLB y guarda los resultados en el repositorio.
 on:
   push:
-    branches: [main, musica]
-    paths: ['art/blender/**']
+    branches: [main, musica, 'toqui-paso-*']
+    paths: ['art/blender/**', '.github/workflows/assets.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,35 +28,27 @@ jobs:
       - name: Ejecutar scripts de Blender
         run: |
           mkdir -p assets/models/raw assets/models/preview assets/ui assets/tracks
-          for f in art/blender/*.py; do
-            case "$(basename "$f")" in _*) continue;; esac
-            echo "== $f"
-            blender -b --python-exit-code 1 -P "$f"
-          done
+          blender -b --python-exit-code 1 -P art/blender/mundo_toqui.py
       - name: Optimizar GLB
         run: |
-          shopt -s nullglob
-          for f in assets/models/raw/*.glb; do
-            case "$(basename "$f")" in
-              mundo_*) gltf-transform optimize "$f" "assets/models/$(basename "$f")" --compress false --texture-compress webp --simplify false --palette false;;
-              *) gltf-transform optimize "$f" "assets/models/$(basename "$f")" --compress false --texture-compress webp;;
-            esac
-          done
+          gltf-transform optimize assets/models/raw/mundo_toqui.glb assets/models/mundo_toqui.glb --compress false --texture-compress webp --simplify false --palette false
       - uses: actions/upload-artifact@v4
         with:
           name: modelos-y-previews
           path: |
-            assets/models/*.glb
-            assets/models/preview/*.png
-            assets/ui/*.png
-            assets/tracks/*.json
+            assets/models/mundo_toqui.glb
+            assets/models/preview/mundo_toqui*.png
           if-no-files-found: warn
       - name: Guardar resultados en el repositorio
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add assets/models assets/ui assets/tracks
+          # Sincronizar HEAD antes de crear el commit: los archivos generados
+          # permanecen en el directorio de trabajo y se comparan contra la rama actual.
+          # Así evitamos rebasar un commit binario antiguo sobre assets ya actualizados.
+          git fetch origin "${GITHUB_REF_NAME}"
+          git reset --mixed "origin/${GITHUB_REF_NAME}"
+          git add assets/models/mundo_toqui.glb assets/models/raw/mundo_toqui.glb assets/models/preview/mundo_toqui*.png
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git commit -m "Assets 3D generados con Blender [skip ci]"
-          git pull --rebase origin ${GITHUB_REF_NAME}
-          git push origin HEAD:${GITHUB_REF_NAME}
+          git push origin HEAD:"${GITHUB_REF_NAME}"
