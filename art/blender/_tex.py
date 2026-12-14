@@ -175,8 +175,8 @@ def grass2(W=512, seed=1):
     """pasto de dibujo animado: verde vivo y parejo, franjas de corte muy suaves, matitas claras y florecitas"""
     rs = np.random.RandomState(seed)
     t = fbm(W, rs, 2, 2); m = np.clip((t - .5)*2.2 + .5, 0, 1)
-    img = mix((.34, .76, .14), (.44, .84, .20), m).astype(np.float32)
-    gu = (np.arange(W)//(W//2))[None, :]; gv = (np.arange(W)//(W//2))[:, None]; img *= (1 + .045*(((gu + gv) % 2)*2 - 1))[..., None]
+    img = mix((.37, .79, .16), (.41, .82, .18), m).astype(np.float32)
+    gu = (np.arange(W)//(W//2))[None, :]; gv = (np.arange(W)//(W//2))[:, None]; img *= (1 + .02*(((gu + gv) % 2)*2 - 1))[..., None]
     for _ in range(260):
         cx, cy = rs.randint(W), rs.randint(W)
         for a in (-.55, 0, .55):
