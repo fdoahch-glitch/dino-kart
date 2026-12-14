@@ -38,6 +38,11 @@ const { server } = require("../server/server.js");
   const loadTrace = await page.evaluate(() => window.__dkLoadTrace || null);
   fs.writeFileSync(path.join(out, "toqui-load-diagnostics.json"), JSON.stringify(loadTrace, null, 2));
   if (!loadTrace || loadTrace.world !== "toqui" || loadTrace.completed !== true) errors.push("Carga Toqui incompleta o fallback: " + JSON.stringify(loadTrace));
+  const structureBounds = await page.evaluate(() => window.__dkStructureBounds || []);
+  if (["puente", "tunel", "faldon"].some(name => {
+    const q = structureBounds.find(x => x.name === name);
+    return !q || q.missing || !Number.isFinite(q.minY) || !Number.isFinite(q.maxY) || q.maxY - q.minY < 0.2;
+  })) errors.push("Límites de visibilidad inválidos o faltantes en puente/túnel/faldón: " + JSON.stringify(structureBounds));
   const collisionProbe = await page.evaluate(() => window.__dkCollisionProbe || null);
   if (!collisionProbe || collisionProbe.count < 100 || !collisionProbe.pushed) {
     errors.push("No se cargaron o no respondieron los proxies de colisión del entorno: " + JSON.stringify(collisionProbe));
