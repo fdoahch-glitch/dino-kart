@@ -21,7 +21,7 @@ const { server } = require("../server/server.js");
   await page.getByText("Valle del Toqui", { exact: true }).first().click({ force: true }); await page.waitForTimeout(800);
   await page.getByText("A correr").first().click({ force: true });
   // La carga real incluye importación GLB y warmup de Babylon; no usar una espera fija corta.
-  await page.waitForFunction(() => { const t=window.__dkLoadTrace; return !!t && (t.completed===true || t.completed===false); }, { timeout: 120000 });
+  await page.waitForFunction(() => { const t=window.__dkLoadTrace; return !!t && (t.completed===true || t.completed===false); }, null, { timeout: 120000 });
   const fs = require("node:fs"); const path = require("node:path");
   const out = path.join(process.cwd(), "artifacts", "toqui");
   fs.mkdirSync(out, { recursive: true });
