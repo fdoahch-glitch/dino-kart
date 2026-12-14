@@ -57,11 +57,10 @@ const { server } = require("../server/server.js");
     if (!probe || Math.abs(probe.lat) > 6.8) errors.push("Kart demasiado cerca/fuera del borde en captura " + i + ": " + JSON.stringify(probe));
     await page.screenshot({ path: path.join(out, "toqui-" + i + ".png"), fullPage: false });
   }
+  fs.writeFileSync(path.join(out, "toqui-drive-trace.json"), JSON.stringify(driveTrace, null, 2));
   await browser.close(); server.close();
   const real = errors.filter((e) => !/WebGPU/i.test(e));
-  if (real.length) { console.error("FALLÓ la prueba de humo:
-" + real.join("
-")); process.exit(1); }
+  if (real.length) { console.error("FALLÓ la prueba de humo:\n" + real.join("\n")); process.exit(1); }
   console.log("Prueba de humo OK: carrera sin errores.");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
