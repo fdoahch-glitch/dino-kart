@@ -3,7 +3,7 @@ name: Assets 3D
 # Ejecuta cada script, optimiza los GLB y guarda los resultados en el repositorio.
 on:
   push:
-    branches: [main, musica]
+    branches: [main, musica, 'toqui-paso-*']
     paths: ['art/blender/**']
   workflow_dispatch:
 permissions:
