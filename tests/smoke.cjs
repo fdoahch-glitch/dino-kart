@@ -32,7 +32,6 @@ const { server } = require("../server/server.js");
   if (loadTrace?.errors?.length) errors.push("Errores de carga Toqui: " + loadTrace.errors.join("; "));
   // Seguir la tangente real de la pista: ArrowUp usa ítems, no acelera ni dirige.
   // El probe solo se expone con ?dkTest=1 y permite validar la trayectoria sin alterar la física.
-  let held = "";
   const driveTrace = [];
   let raceStart = Date.now();
   async function raceFor(ms) {
@@ -40,21 +39,16 @@ const { server } = require("../server/server.js");
     while (Date.now() < until) {
       const probe = await page.evaluate(() => window.__dkRaceProbe || null);
       if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx });
-      const wanted = !probe || Math.abs(probe.headingError) < 0.045
-        ? "" : probe.headingError > 0 ? "ArrowRight" : "ArrowLeft";
-      if (wanted !== held) {
-        if (held) await page.keyboard.up(held);
-        if (wanted) await page.keyboard.down(wanted);
-        held = wanted;
-      }
       await page.waitForTimeout(100);
     }
-    if (held) { await page.keyboard.up(held); held = ""; }
   }
   for (let i = 1; i <= 3; i++) {
+    const from = driveTrace.length;
     await raceFor(20000);
+    const segment = driveTrace.slice(from);
+    const maxLat = segment.reduce((m, q) => Math.max(m, Math.abs(q.lat)), 0);
     const probe = await page.evaluate(() => window.__dkRaceProbe || null);
-    if (!probe || Math.abs(probe.lat) > 6.8) errors.push("Kart demasiado cerca/fuera del borde en captura " + i + ": " + JSON.stringify(probe));
+    if (!probe || maxLat > 7.5) errors.push("Kart se desvía del centro de la pista en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify(probe));
     await page.screenshot({ path: path.join(out, "toqui-" + i + ".png"), fullPage: false });
   }
   fs.writeFileSync(path.join(out, "toqui-drive-trace.json"), JSON.stringify(driveTrace, null, 2));
