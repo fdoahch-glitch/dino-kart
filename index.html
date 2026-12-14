@@ -901,7 +901,7 @@ function step(dt){
  const SUB=Math.max(1,Math.ceil(dt/.011)),h=dt/SUB;
  if(race){pollPads();const sts=[];for(let i=0;i<nH;i++){const q=PI[i];let v=(q.r?1:0)-(q.l?1:0)+(q.ax||0);if(i==0){v+=tiltSt;if(S.set.assist&&!q.l&&!q.r)v+=clamp(-K[0].lat*.03,-.25,.25)}sts.push(clamp(v,-1,1));const itn=q.it||q.gi;if(itn&&!q._it&&!K[i].fin)itemPress(K[i]);if(!itn&&q._it)itemRelease(K[i]);q._it=itn;if(q.gt&&!q._tn&&!K[i].fin)tail(K[i]);q._tn=q.gt}
   for(let u=0;u<SUB;u++)for(let j=0;j<K.length;j++){const k=K[j];if(j<nH&&!k.fin)drive(k,h,sts[j],PI[j].d||PI[j].gd);else aiDrive(k,h)}}
-  if(window.__dkTestMode&&race){const q=K[0],i=q.idx;window.__dkRaceProbe={lat:q.lat,headingError:ang(Math.atan2(Tg[i].x,Tg[i].z)-q.psi),idx:i}}
+  if(window.__dkTestMode&&race){const q=K[0],i=q.idx;const target=C[(i+6)%NP];window.__dkRaceProbe={lat:q.lat,headingError:ang(Math.atan2(target.x-q.x,target.z-q.z)-q.psi),idx:i}}
  else if(state=='over'){const f=Math.pow(.04,dt);K.forEach(k=>{k.vx*=f;k.vz*=f;k.x+=k.vx*dt;k.z+=k.vz*dt;k.spd=hp(k.vx,k.vz);k.boost=0;k.dr=0;k.charge=0})}
  else if(menuS){showK(dt)}else if(K[0]._hide){K.forEach(q=>{q._hide=false;q.dsp=0})}
  if(race||state=='over'){if(race)rt+=dt;
