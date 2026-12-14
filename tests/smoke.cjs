@@ -39,8 +39,8 @@ const { server } = require("../server/server.js");
   fs.writeFileSync(path.join(out, "toqui-load-diagnostics.json"), JSON.stringify(loadTrace, null, 2));
   if (!loadTrace || loadTrace.world !== "toqui" || loadTrace.completed !== true) errors.push("Carga Toqui incompleta o fallback: " + JSON.stringify(loadTrace));
   const collisionProbe = await page.evaluate(() => window.__dkCollisionProbe || null);
-  if (!collisionProbe || collisionProbe.count < 100 || !collisionProbe.pushed) {
-    errors.push("No se cargaron o no respondieron los proxies de colisión del entorno: " + JSON.stringify(collisionProbe));
+  if (!collisionProbe || collisionProbe.count < 100 || !collisionProbe.segmentPushed || !collisionProbe.circlePushed) {
+    errors.push("No respondieron ambos tipos de proxy de colisión (circular y segmento): " + JSON.stringify(collisionProbe));
   }
   if (!loadTrace?.phases?.trackJsonMs || !loadTrace?.phases?.glbImportMs || !loadTrace?.phases?.materialConversionMs) errors.push("Faltan tiempos de fases de carga: " + JSON.stringify(loadTrace));
   if (loadTrace?.errors?.length) errors.push("Errores de carga Toqui: " + loadTrace.errors.join("; "));
