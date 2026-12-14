@@ -24,6 +24,9 @@ const { server } = require("../server/server.js");
   await page.waitForFunction(() => { const t=window.__dkLoadTrace; return !!t && (t.completed===true || t.completed===false); }, null, { timeout: 120000 });
   const fs = require("node:fs"); const path = require("node:path");
   const blenderSource = fs.readFileSync(path.join(__dirname, "../art/blender/mundo_toqui.py"), "utf8");
+  if (!/bm\.faces\.index_update\(\)[\s\S]*?not v\.link_faces[\s\S]*?context='VERTS'[\s\S]*?calc_loop_triangles\(\)/.test(blenderSource)) {
+    errors.push("El troceado Toqui debe recalcular índices, eliminar vértices sueltos y actualizar cada sector.");
+  }
   if (!/if k in \(1, 8\):[\s\S]*?fm\.append\(1 \+ \(\(i \/\/ 2\) % 2\)\)[\s\S]*?else:\s*fm\.append\(0\)/.test(blenderSource)) {
     errors.push("La pista Toqui no limita las soleras rojas/blancas a las dos bandas elevadas.");
   }
