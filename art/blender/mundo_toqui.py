@@ -138,6 +138,7 @@ MAT = {
     'huevo': tmat('huevo', TX.egg(256), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': tmat('madera', TX.planks(256), .55),
     'piedra': tmat('piedra', TX.blocks(512), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
     'roca_g': tmat('roca_g', TX.soft(256, 6, (.78, .76, .72), (.96, .93, .88), 0), .55),
+    'muro_piedra': tmat('muro_piedra', TX.soft(256, 18, (.70, .71, .70), (.90, .90, .87), 0), .58),
     'tunel_in': tmat('tunel_in', TX.strata(512, 14, [(.62, .46, .36), (.54, .40, .32), (.70, .54, .42)], 5), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
     'monte_a': tmat('monte_a', TX.soft(256, 11, (.62, .48, .34), (.82, .66, .46), 7), .5), 'monte_b': tmat('monte_b', TX.grass2(512, 7), .5),
     'volcan': tmat('volcan', TX.soft(256, 15, (.36, .22, .20), (.55, .34, .26), 9), .6), 'lava': tmat('lava', TX.lava(256), .3),
@@ -310,6 +311,26 @@ for i in range(0, N - 1, 2):
         for hh_ in (.8, 1.55): between(fn, p + [0, 0, hh_], q + [0, 0, hh_], .36, .36, 0, 8)
 fn_obj = fn.build('cercas', [MAT['tronco_c']], uvf=tri_uv([2.2]))
 
+# --- muro bajo de piedras redondeadas al pie de las lomas
+muro = Acc()
+muro_skip = set(bridge_idx) | set(range(TUN - 8, TUN + 45)) | set(range(RIB - 8, RIB + 32)) | set(range(N - 18, N)) | set(range(0, 18))
+for i in range(0, N, 2):
+    if i in muro_skip: continue
+    yaw = math.atan2(T[i, 1], T[i, 0])
+    for sd in (-1, 1):
+        found = None
+        for off in (20.0, 22.5, 25.0, 27.5):
+            p = S[i, :2] + Nrm[i]*off*sd
+            if abs(p[0]) > 340 or abs(p[1]) > 228: continue
+            ground = th(p[0], p[1]); rise = ground - S[i, 2]
+            if .35 <= rise <= 10.5:
+                found = (p, ground); break
+        if found is None: continue
+        p, ground = found
+        sx = rs.uniform(2.45, 2.9); sy = rs.uniform(1.15, 1.5); sz = rs.uniform(1.05, 1.45)
+        muro.add(*SPH, 0, LRS((p[0], p[1], ground + sz*.52), (0, 0, yaw), (sx, sy, sz)))
+muro_obj = muro.build('muro', [MAT['muro_piedra']], uvf=tri_uv([4.0]))
+
 # --- vegetacion, rocas, huevos gigantes, fosiles, flores, carteles
 trunk = Acc(); leaf = Acc(); leaf2 = Acc(); rock = Acc(); rockg = Acc(); egg = Acc(); spot = Acc(); bones = Acc(); hole = Acc(); wat = Acc(); lavA = Acc(); humo = Acc()
 fl = [Acc() for _ in range(4)]; cart = Acc(); flec = Acc()
@@ -457,7 +478,7 @@ fl_ = Acc(); fl_.add([(-2500, -2500, zfloor - 3), (2500, -2500, zfloor - 3), (25
 
 U = tri_uv
 props = []
-for nm, acc, mt_, sz in (('troncos', trunk, 'tronco', 2.0), ('hojas', leaf, 'hoja', 4.0), ('hojas2', leaf2, 'hoja2', 4.0), ('rocas', rock, 'roca', 5.0), ('rocas_g', rockg, 'roca_g', 4.0), ('huevos', egg, 'huevo', 6.0),
+for nm, acc, mt_, sz in (('muro', muro, 'muro_piedra', 4.0), ('troncos', trunk, 'tronco', 2.0), ('hojas', leaf, 'hoja', 4.0), ('hojas2', leaf2, 'hoja2', 4.0), ('rocas', rock, 'roca', 5.0), ('rocas_g', rockg, 'roca_g', 4.0), ('huevos', egg, 'huevo', 6.0),
                          ('huesos', bones, 'hueso', 3.5), ('huecos', hole, 'hueco', 4), ('agua', wat, 'agua', 20), ('lava', lavA, 'lava', 20), ('humo', humo, 'humo', 20), ('volcan', vol, 'volcan', 90),
                          ('cartel', cart, 'cartel', 4), ('flecha', flec, 'flecha', 4), ('flores1', fl[0], 'flor1', 4), ('flores2', fl[1], 'flor2', 4), ('flores3', fl[2], 'flor3', 4), ('flores4', fl[3], 'flor4', 4), ('manchas', spot, 'mancha', 4)):
     if acc.V: props.append(acc.build(nm, [MAT[mt_]], uvf=U([sz])))
