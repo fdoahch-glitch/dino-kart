@@ -1,7 +1,7 @@
 name: Pruebas
 on:
   push:
-    branches: [main, 'toqui-paso-*']
+    branches: [main, 'toqui-paso-*', 'toqui-*']
   pull_request:
 permissions:
   contents: read
