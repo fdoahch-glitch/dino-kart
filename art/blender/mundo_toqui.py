@@ -329,7 +329,6 @@ for i in range(0, N, 2):
         p, ground = found
         sx = rs.uniform(2.45, 2.9); sy = rs.uniform(1.15, 1.5); sz = rs.uniform(1.05, 1.45)
         muro.add(*SPH, 0, LRS((p[0], p[1], ground + sz*.52), (0, 0, yaw), (sx, sy, sz)))
-muro_obj = muro.build('muro', [MAT['muro_piedra']], uvf=tri_uv([4.0]))
 
 # --- vegetacion, rocas, huevos gigantes, fosiles, flores, carteles
 trunk = Acc(); leaf = Acc(); leaf2 = Acc(); rock = Acc(); rockg = Acc(); egg = Acc(); spot = Acc(); bones = Acc(); hole = Acc(); wat = Acc(); lavA = Acc(); humo = Acc()
