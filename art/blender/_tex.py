@@ -47,6 +47,7 @@ def grass(W=512, seed=1):
     return np.clip(img, 0, 1)
 
 def dirt_road(W=512, seed=2):
+    # Toqui: arena clara y huellas de bajo contraste.
     """u = a lo ancho de la calzada (0..1), v = a lo largo (tile de 9 m)"""
     rs = np.random.RandomState(seed)
     u = (np.arange(W)/W)[None, :].repeat(W, 0); v = (np.arange(W)/W)[:, None].repeat(W, 1)
