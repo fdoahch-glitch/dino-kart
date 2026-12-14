@@ -922,6 +922,7 @@ const MI=D.map(d=>{const m=new Image();m.src=d.img;return m});
 drawMap.n=0;
 /* ---------- bucle ---------- */
 window.__dkTestMode=new URLSearchParams(location.search).get('dkTest')==='1';
+if(window.__dkTestMode)window.__dkJumpToIndex=idx=>{if(!K[0]||!C||!NP)return false;const i=((idx%NP)+NP)%NP,q=K[0];q.x=C[i].x;q.z=C[i].z;q.idx=q.pi=i;q.psi=Math.atan2(Tg[i].x,Tg[i].z);q.gy=HT[i];q.hy=q.hv=0;q.spin=q.s=q.dr=0;q.vx=Tg[i].x*28;q.vz=Tg[i].z*28;q.spd=28;q.n.position.set(q.x,0,q.z);q.n.rotation.y=q.psi;return true};
 function step(dt){
  frameN++;tAcc+=dt;SND.tick(state,paused,state=='cd'?rev*22:K[0].spd,K[0].boost>0,K[0].dr,K[0].spin>0,S.lvl);if(S.set.tilt&&tiltOK){if(tiltBase===null)tiltBase=tiltRaw;const d=tiltRaw-tiltBase;tiltSt=Math.abs(d)<4?0:clamp((Math.abs(d)-4)/18,0,1)*Math.sign(d)}else tiltSt=0;const p=K[0],race=state=='race';
  if(state=='cd'){if(cdHold){cd=3.99;step.n=4}else cd-=dt;if(cd<1.2&&!step.cal){step.cal=1;tiltBase=tiltRaw}const n=Math.ceil(cd);if(n!=step.n){step.n=n;SND.cd(n,DI(K[0]));toast(n>0?String(n):'¡YA!',n>0?900:700)}
