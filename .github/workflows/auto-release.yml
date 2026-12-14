@@ -28,4 +28,4 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git tag -a "$TAG" -m "Dino Kart Chile $TAG"
           git push origin "$TAG"
-          gh workflow run release.yml --ref "$TAG"
+          gh workflow run release.yml --ref main
