@@ -52,21 +52,21 @@ def dirt_road(W=512, seed=2):
     u = (np.arange(W)/W)[None, :].repeat(W, 0); v = (np.arange(W)/W)[:, None].repeat(W, 1)
     t = fbm(W, rs, 3, 4)
     img = mix((.97, .88, .70), (1.0, .96, .83), np.clip((t - .3)*2, 0, 1)).astype(np.float32)
-    img *= (.94 + .12*pn(W, 32, 32, rs))[..., None]
-    rut = np.exp(-((u - .30)/.045)**2) + np.exp(-((u - .70)/.045)**2)
-    img *= (1 - .08*rut*(.7 + .6*pn(W, 4, 20, rs)))[..., None]
-    img *= (1 + .06*np.exp(-((u - .5)/.09)**2))[..., None]
-    edge = np.clip(np.maximum(.1 - u, u - .9)/.1, 0, 1); img = img*(1 - .18*edge[..., None]) + np.array([.42, .30, .17])*.18*edge[..., None]
+    img *= (.975 + .035*pn(W, 24, 24, rs))[..., None]
+    rut = np.exp(-((u - .30)/.055)**2) + np.exp(-((u - .70)/.055)**2)
+    img *= (1 - .035*rut*(.85 + .3*pn(W, 4, 20, rs)))[..., None]
+    img *= (1 + .025*np.exp(-((u - .5)/.10)**2))[..., None]
+    edge = np.clip(np.maximum(.1 - u, u - .9)/.1, 0, 1); img = img*(1 - .06*edge[..., None]) + np.array([.72, .59, .40])*.06*edge[..., None]
     for _ in range(1100):                       # piedritas
         cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 4); sh = rs.rand()
         col = np.array([.90, .78, .58]) if sh < .55 else np.array([.99, .94, .80])
         ellipse(img, cx, cy, r + rs.randint(0, 2), r, col, .55)
     for k, (cx, cy, fl) in enumerate(((.42, .20, 1), (.58, .38, -1), (.44, .62, 1), (.57, .82, -1))):   # huellas de dino
         X, Y = int(cx*W), int(cy*W); dk = np.array([.90, .78, .58])
-        ellipse(img, X, Y + 12, 16, 15, dk, .78)
+        ellipse(img, X, Y + 12, 16, 15, dk, .28)
         for ang in (-.75, 0, .75):
             ex = X + int(np.sin(ang)*26); ey = Y - 20 - int(np.cos(ang)*12)
-            ellipse(img, ex, ey, 7, 12, dk, .78)
+            ellipse(img, ex, ey, 7, 12, dk, .28)
     return np.clip(img, 0, 1)
 
 def verge_dirt(W=512, seed=3):
