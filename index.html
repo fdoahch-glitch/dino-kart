@@ -586,7 +586,7 @@ async function loadWorldAssets(l){const id=l.glb;if(TRK[id]&&WAC[id])return;
  ldProg(.8,'Preparando materiales…');
  const cc=new Map(),cv0=m=>{if(!m)return m;if(m.subMaterials){const mm=new B.MultiMaterial(m.name,scene);mm.subMaterials=m.subMaterials.map(cv);return mm}
   const q=new B.StandardMaterial(m.name,scene);q.diffuseColor=(m.albedoColor?m.albedoColor.clone():new B.Color3(1,1,1)).scale(1.9);if(m.albedoTexture)q.diffuseTexture=m.albedoTexture;if(m.emissiveColor&&m.emissiveColor.r+m.emissiveColor.g+m.emissiveColor.b>.01)q.emissiveColor=m.emissiveColor.clone();q.specularColor=new B.Color3(.22,.22,.22);q.specularPower=48;q.backFaceCulling=true;q.sideOrientation=m.sideOrientation;if(m.alpha<1||m.transparencyMode===2){q.alpha=Math.min(m.alpha,.78);q.transparencyMode=2;q.backFaceCulling=false;q.specularColor=new B.Color3(.7,.7,.7);q.specularPower=96}if(q.diffuseTexture)q.diffuseTexture.anisotropicFilteringLevel=4;q.backFaceCulling=true;return q},cv=m=>{if(!m)return m;if(!cc.has(m))cc.set(m,cv0(m));return cc.get(m)};
- ac.meshes.forEach(m=>{if(m.material)m.material=cv(m.material);if(/^(pista|terreno|faldon|puente)/.test(m.name))m.receiveShadows=true;m.isPickable=false;m.doNotSyncBoundingInfo=true});cc.forEach((v,k)=>{if(k!==v)try{k.dispose()}catch(e){}});
+ ac.meshes.forEach(m=>{if(m.material)m.material=cv(m.material);m.receiveShadows=false;m.isPickable=false;m.doNotSyncBoundingInfo=true});cc.forEach((v,k)=>{if(k!==v)try{k.dispose()}catch(e){}});
  WAC[id]=ac;ldProg(.9,'Compilando efectos…')}
 function near(x,z,h){let b=1e12,bi=0;const t=i=>{const d=(C[i].x-x)**2+(C[i].z-z)**2;if(d<b){b=d;bi=i}};
  if(h==null)for(let i=0;i<NP;i++)t(i);else for(let k=-12;k<=12;k++)t((h+k+NP)%NP);return bi}
@@ -988,9 +988,15 @@ document.body.appendChild(updateButton);updateButton.style.display='none';
   ${isPC?`<div class=pc-options><div class=row><b style="flex:1">👥 Jugadores locales</b>${[1,2,3,4].map(n=>`<button class="b ${nH==n?'on':''}" data-a=np data-i=${n} aria-pressed="${nH==n}">${n}</button>`).join('')}</div>${nH>1?'<div class=small>J1: A/D · S derrapa · W ítem — J2: ←/→ · ↓ derrapa · ↑ ítem.</div>':''}</div>`:''}
   <div class=mf><button class=b data-a=df>← Nivel</button><button class="b pri" data-a=go>¡A correr! 🏁</button></div></div>`}
  p.style.display='block'}
+async function warmWorld(){const ms=curAC?curAC.meshes:[],t0=performance.now(),sl=t=>new Promise(r=>setTimeout(r,t)),fr=()=>new Promise(r=>requestAnimationFrame(r));
+ ldProg(.92,'Compilando efectos…');ms.forEach(m=>{m.alwaysSelectAsActiveMesh=true});
+ let ok=false;while(performance.now()-t0<60000){try{ok=scene.isReady()}catch(e){ok=true}if(ok)break;await sl(120)}
+ for(let i=0;i<6;i++)await fr();
+ ms.forEach(m=>{m.alwaysSelectAsActiveMesh=false;const q=m.material;if(q&&q.freeze&&!q._fz){q._fz=1;try{q.freeze()}catch(e){}}});
+ try{DG.add('Precarga: efectos '+(ok?'listos':'NO listos')+' en '+Math.round(performance.now()-t0)+' ms, '+ms.length+' mallas')}catch(e){}}
 function go(){const l=L[S.lvl];if(!l.glb){go2();return}
  DG.loadMs=0;const _t0=performance.now();DG.ev=[];$('#ld2').style.display='flex';$('#menu').style.display=$('#over').style.display='none';ldProg(0,'Cargando '+l.n+'…');
- loadWorldAssets(l).then(()=>{go2();cdHold=1;step.n=4;return new Promise(r=>{let n=0;const t=setInterval(()=>{let ok=1;try{ok=scene.isReady()}catch(e){}if(ok||++n>50){clearInterval(t);r()}},150)})})
+ loadWorldAssets(l).then(()=>{go2();cdHold=1;step.n=4;return warmWorld()})
  .then(()=>{DG.loadMs=Math.round(performance.now()-_t0);ldProg(1,'¡Listo!');setTimeout(()=>{$('#ld2').style.display='none';cdHold=0;step.n=4},350)}).catch(e=>{DG.add('FALLÓ CARGA DEL MUNDO: '+(e&&e.message||e));console.warn('mundo',e);cdHold=0;$('#ld2').style.display='none';l.glb=null;go2()})}
 function go2(){rev=0;lastRk=-1;lastLap=-1;rt=0;paused=0;build();nitros=0;step.n=0;if(cup.on&&cup.r==0)cup.pts=[0,0,0,0,0];state='cd';cd=3.99;if(nH==1)tutor();$('#menu').style.display=$('#over').style.display=$('#title').style.display='none';if(nH>1){if(pipe){pipe.dispose();pipe=null}dl.shadowEnabled=false;setViews(nH);panels();$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='block'}else{$('#hud').style.display='block';$('#pad').style.display='flex';$('#mh').style.display='none';setViews(1)}document.body.classList.toggle('tilt',!!(S.set.tilt&&tiltOK&&nH==1));tiltBase=null;step.cal=0}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,i=+t.dataset.i;
