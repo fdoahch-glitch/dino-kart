@@ -51,18 +51,18 @@ def dirt_road(W=512, seed=2):
     rs = np.random.RandomState(seed)
     u = (np.arange(W)/W)[None, :].repeat(W, 0); v = (np.arange(W)/W)[:, None].repeat(W, 1)
     t = fbm(W, rs, 3, 4)
-    img = mix((.95, .83, .62), (1.0, .93, .76), np.clip((t - .3)*2, 0, 1)).astype(np.float32)
+    img = mix((.97, .88, .70), (1.0, .96, .83), np.clip((t - .3)*2, 0, 1)).astype(np.float32)
     img *= (.94 + .12*pn(W, 32, 32, rs))[..., None]
     rut = np.exp(-((u - .30)/.045)**2) + np.exp(-((u - .70)/.045)**2)
-    img *= (1 - .12*rut*(.7 + .6*pn(W, 4, 20, rs)))[..., None]
+    img *= (1 - .08*rut*(.7 + .6*pn(W, 4, 20, rs)))[..., None]
     img *= (1 + .06*np.exp(-((u - .5)/.09)**2))[..., None]
     edge = np.clip(np.maximum(.1 - u, u - .9)/.1, 0, 1); img = img*(1 - .18*edge[..., None]) + np.array([.42, .30, .17])*.18*edge[..., None]
     for _ in range(1100):                       # piedritas
         cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 4); sh = rs.rand()
-        col = np.array([.82, .68, .48]) if sh < .55 else np.array([.97, .88, .70])
+        col = np.array([.90, .78, .58]) if sh < .55 else np.array([.99, .94, .80])
         ellipse(img, cx, cy, r + rs.randint(0, 2), r, col, .55)
     for k, (cx, cy, fl) in enumerate(((.42, .20, 1), (.58, .38, -1), (.44, .62, 1), (.57, .82, -1))):   # huellas de dino
-        X, Y = int(cx*W), int(cy*W); dk = np.array([.84, .70, .50])
+        X, Y = int(cx*W), int(cy*W); dk = np.array([.90, .78, .58])
         ellipse(img, X, Y + 12, 16, 15, dk, .78)
         for ang in (-.75, 0, .75):
             ex = X + int(np.sin(ang)*26); ey = Y - 20 - int(np.cos(ang)*12)
@@ -76,8 +76,8 @@ def verge_dirt(W=512, seed=3):
     img *= (.92 + .16*pn(W, 40, 40, rs))[..., None]
     for _ in range(700):
         cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 4)
-        ellipse(img, cx, cy, r + 1, r, (.40, .28, .17) if rs.rand() < .6 else (.9, .8, .6), .6)
-    for _ in range(120): disk(img, rs.randint(W), rs.randint(W), 2, (.3, .62, .2), .8)    # matitas
+        ellipse(img, cx, cy, r + 1, r, (.74, .60, .42) if rs.rand() < .6 else (.96, .88, .70), .5)
+    for _ in range(40): disk(img, rs.randint(W), rs.randint(W), 2, (.4, .72, .25), .7)    # matitas
     return np.clip(img, 0, 1)
 
 def strata(W=512, seed=4, pal=None, bands=6, crack=True):
@@ -172,17 +172,17 @@ if __name__ == '__main__':     # contacto: python3 _tex.py out.png
     sheet.save(sys.argv[1] if len(sys.argv) > 1 else '/tmp/tex_sheet.png')
 
 def grass2(W=512, seed=1):
-    """pasto de dibujo animado: parches claros/oscuros, matitas y florecitas"""
+    """pasto de dibujo animado: verde vivo y parejo, franjas de corte muy suaves, matitas claras y florecitas"""
     rs = np.random.RandomState(seed)
-    t = fbm(W, rs, 2, 2); m = np.clip((t - .5)*5 + .5, 0, 1)
-    img = mix((.30, .72, .12), (.58, .92, .26), m).astype(np.float32)
-    gu = (np.arange(W)//(W//2))[None, :]; gv = (np.arange(W)//(W//2))[:, None]; img *= (1 + .06*(((gu + gv) % 2)*2 - 1))[..., None]
-    for _ in range(560):
+    t = fbm(W, rs, 2, 2); m = np.clip((t - .5)*2.2 + .5, 0, 1)
+    img = mix((.34, .76, .14), (.44, .84, .20), m).astype(np.float32)
+    gu = (np.arange(W)//(W//2))[None, :]; gv = (np.arange(W)//(W//2))[:, None]; img *= (1 + .045*(((gu + gv) % 2)*2 - 1))[..., None]
+    for _ in range(260):
         cx, cy = rs.randint(W), rs.randint(W)
         for a in (-.55, 0, .55):
-            for k in range(8):
+            for k in range(7):
                 x = int(cx + np.sin(a)*k*1.5) % W; y = int(cy - k*1.7) % W
-                img[y, x] = (.12, .46, .08) if k < 6 else (.78, .97, .38)
+                img[y, x] = (.26, .66, .10) if k < 5 else (.62, .92, .30)
                 img[y, (x + 1) % W] = img[y, x]
     for _ in range(45):
         cx, cy = rs.randint(W), rs.randint(W); col = [(1, .95, .4), (1, 1, 1), (1, .6, .75)][rs.randint(3)]

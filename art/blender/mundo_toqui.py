@@ -134,7 +134,7 @@ MAT = {
     'tierra': tmat('tierra', TX.dirt_road(512), .55), 'solera_a': pm('solera_a', (.95, .93, .88)), 'solera_b': pm('solera_b', (.9, .25, .2)),
     'faldon': tmat('faldon', TX.verge_dirt(256, 22), .6), 'tierra_borde': tmat('tierra_borde', TX.verge_dirt(512), .6),
     'pasto': tmat('pasto', TX.grass2(512), .42), 'roca': tmat('roca', TX.soft(256, 5, (.74, .74, .72), (.94, .92, .88), 0), .5), 'arena': tmat('arena', TX.verge_dirt(256, 31)*np.array([1.1, 1.08, 1.0]), .6),
-    'tronco': tmat('tronco', TX.bark(256), .5), 'tronco_c': tmat('tronco_c', np.clip(TX.bark(256, 16)*np.array([1.7, 1.55, 1.3]), 0, 1), .5), 'hoja': tmat('hoja', TX.soft(256, 7, (.14, .62, .17), (.36, .82, .24), 0), .38), 'hoja2': tmat('hoja2', TX.soft(256, 13, (.38, .78, .18), (.68, .95, .32), 0), .38),
+    'tronco': tmat('tronco', TX.soft(256, 3, (.66, .44, .26), (.84, .62, .38), 0), .5), 'tronco_c': tmat('tronco_c', TX.soft(256, 16, (.80, .58, .34), (.95, .76, .48), 0), .5), 'hoja': tmat('hoja', TX.soft(256, 7, (.14, .62, .17), (.36, .82, .24), 0), .38), 'hoja2': tmat('hoja2', TX.soft(256, 13, (.38, .78, .18), (.68, .95, .32), 0), .38),
     'huevo': tmat('huevo', TX.egg(256), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': tmat('madera', TX.planks(256), .55),
     'piedra': tmat('piedra', TX.blocks(512), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
     'roca_g': tmat('roca_g', TX.soft(256, 6, (.78, .76, .72), (.96, .93, .88), 0), .55),
@@ -214,7 +214,7 @@ H = HB + np.maximum(D_, 0)
 edge = np.minimum.reduce([GX - x0, x1 - GX, GY - y0, y1 - GY])
 LAG = []      # lagunas: centro, radio, nivel del agua
 _ok = (edge > 120) & (Dd > 62) & (np.hypot(GX - CX[0], GY - CX[1]) > 120)
-for q in range(2):
+for q in range(0):
     sc_ = np.where(_ok, Dd, -1); jj, ii = np.unravel_index(sc_.argmax(), sc_.shape); cx_, cy_ = GX[jj, ii], GY[jj, ii]; Rl = 46 + 8*q
     rr = np.hypot(GX - cx_, GY - cy_); ring = (rr > Rl*1.15) & (rr < Rl*1.5); lvl = float(H[ring].mean()) if ring.any() else float(H[jj, ii])
     LAG.append((cx_, cy_, Rl, lvl - 2.2)); bowl = 1 - sstep(.3*Rl, Rl*1.1, rr)
@@ -445,9 +445,6 @@ for l in LAG:
 mt = Acc(); mw = Acc(); sn = Acc(); RX, RY = 700, 560; vk = 4
 def peak(x, y, s_, hz, z0):
     mw.add(*g_sphere(30, 16), 0, LRS((x, y, z0 - hz*.05), (0, 0, 0), (s_*1.25, s_*1.25, hz*.5)))
-    if rs.rand() < .6:
-        x2 = x + rs.choice([-1, 1])*s_*.5; y2 = y + s_*.4
-        mt.add(*g_frustum(s_*.5, .8, hz*.95, 16), 0, LRS((x2, y2, z0 + hz*.1)))
 for k in range(16):
     a = 2*math.pi*k/16 + .12; s_ = rs.uniform(120, 170); hz = rs.uniform(230, 340); x, y = math.cos(a)*RX, math.sin(a)*RY
     if k == vk: volcano(x, y, 150, 34, 230, zfloor - 6); continue
@@ -464,7 +461,7 @@ for nm, acc, mt_, sz in (('troncos', trunk, 'tronco', 2.0), ('hojas', leaf, 'hoj
                          ('huesos', bones, 'hueso', 3.5), ('huecos', hole, 'hueco', 4), ('agua', wat, 'agua', 20), ('lava', lavA, 'lava', 20), ('humo', humo, 'humo', 20), ('volcan', vol, 'volcan', 90),
                          ('cartel', cart, 'cartel', 4), ('flecha', flec, 'flecha', 4), ('flores1', fl[0], 'flor1', 4), ('flores2', fl[1], 'flor2', 4), ('flores3', fl[2], 'flor3', 4), ('flores4', fl[3], 'flor4', 4), ('manchas', spot, 'mancha', 4)):
     if acc.V: props.append(acc.build(nm, [MAT[mt_]], uvf=U([sz])))
-mon = [mt.build('montanas', [MAT['monte_a']], uvf=U([160])), mw.build('montanas2', [MAT['monte_b']], uvf=U([70])), sn.build('nieve', [MAT['nieve']])]
+mon = [mw.build('montanas2', [MAT['monte_b']], uvf=U([70])), sn.build('nieve', [MAT['nieve']])]
 fl_obj = fl_.build('suelo', [MAT['suelo']])
 
 
