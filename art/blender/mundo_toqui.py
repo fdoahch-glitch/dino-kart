@@ -262,6 +262,7 @@ if bridge_idx:
     for i in bridge_idx[::5]:
         for sd in (-1, 1):
             p = S[i, :2] + Nrm[i]*6.0*sd; hh = S[i, 2] - 1.5 - (th(p[0], p[1]) - 1.5); v, f = g_frustum(1.5, 2.0, max(hh, .5), 12); br.add(v, f, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.5)))
+            COLLIDERS.append({'t':'c','x':round(float(p[0]),2),'z':round(float(p[1]),2),'r':2.0,'y':round(float(th(p[0],p[1])-1.5+max(hh,.5)*.5),2),'h':round(float(max(hh,.5)*.5),2)})
     br_obj = br.build('puente', [MAT['piedra']], uvf=tri_uv([8]))
 print('puente', bridge_idx[:1], bridge_idx[-1:], len(bridge_idx))
 
