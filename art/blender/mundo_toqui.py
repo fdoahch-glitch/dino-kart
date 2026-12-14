@@ -258,7 +258,7 @@ if bridge_idx:
     for i in bridge_idx:
         for sd in (-1, 1):
             p = S[i, :2] + Nrm[i]*9.0*sd; br.add(*g_box(), 0, LRS((p[0], p[1], S[i, 2] + .7), (0, 0, math.atan2(T[i, 1], T[i, 0])), (DS + .1, .45, 1.1)))
-            COLLIDERS.append({'t':'c','x':round(float(p[0]),2),'z':round(float(p[1]),2),'r':.62})
+            COLLIDERS.append({'t':'c','x':round(float(p[0]),2),'z':round(float(p[1]),2),'r':.62,'y':round(float(S[i,2]+.7),2),'h':.7})
     for i in bridge_idx[::5]:
         for sd in (-1, 1):
             p = S[i, :2] + Nrm[i]*6.0*sd; hh = S[i, 2] - 1.5 - (th(p[0], p[1]) - 1.5); v, f = g_frustum(1.5, 2.0, max(hh, .5), 12); br.add(v, f, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.5)))
@@ -313,7 +313,7 @@ for i in range(0, N - 1, 2):
     if i in skip or j in skip: continue
     for sd in (-1, 1):
         p = np.r_[S[i, :2] + Nrm[i]*10.6*sd, 0]; q = np.r_[S[j, :2] + Nrm[j]*10.6*sd, 0]
-        COLLIDERS.append({'t':'s','ax':round(float(p[0]),2),'az':round(float(p[1]),2),'bx':round(float(q[0]),2),'bz':round(float(q[1]),2),'r':.44})
+        COLLIDERS.append({'t':'s','ax':round(float(p[0]),2),'az':round(float(p[1]),2),'bx':round(float(q[0]),2),'bz':round(float(q[1]),2),'r':.44,'y':round(float(S[i,2]+1.1),2),'h':.8})
         p[2] = max(S[i, 2] - .1, th(p[0], p[1]) - .1); q[2] = max(S[j, 2] - .1, th(q[0], q[1]) - .1)
         # Postes de tronco con alturas ligeramente distintas y remate esférico.
         hp = 2.12 + .16*math.sin(i*.17 + sd*.65) + .09*math.sin(i*.053)
@@ -359,20 +359,20 @@ def in_lag(x, y, k=1.25): return any(math.hypot(x - l[0], y - l[1]) < l[2]*k for
 XM, YM = 340, 228
 def cicada(x, y, h, big=1.0):
     hh = rs.uniform(3, 5.5)*big; trunk.add(*g_frustum(.65*big, .45*big, hh, 7), 0, LRS((x, y, h - .2)))
-    COLLIDERS.append({'t':'c','x':round(float(x),2),'z':round(float(y),2),'r':round(.68*big,2)})
+    COLLIDERS.append({'t':'c','x':round(float(x),2),'z':round(float(y),2),'r':round(.68*big,2),'y':round(float(h+hh*.5),2),'h':round(float(hh*.5+.2),2)})
     for k in range(8):
         a = 2*math.pi*k/8 + rs.rand()*.4; leaf.add(*SPH_T, 0, LRS((x + math.cos(a)*1.9*big, y + math.sin(a)*1.9*big, h + hh + .4), (0, -.5, a), (2.3*big, .32*big, .12)))
     leaf2.add(*SPH_S, 0, LRS((x, y, h + hh + .5), (0, 0, 0), (.8*big, .8*big, .5*big)))
 def roundtree(x, y, h):
     hh = rs.uniform(4, 7); trunk.add(*g_frustum(.8, .6, hh, 7), 0, LRS((x, y, h - .2)))
-    COLLIDERS.append({'t':'c','x':round(float(x),2),'z':round(float(y),2),'r':.82})
+    COLLIDERS.append({'t':'c','x':round(float(x),2),'z':round(float(y),2),'r':.82,'y':round(float(h+hh*.5),2),'h':round(float(hh*.5+.2),2)})
     rr = rs.uniform(3.4, 5.0); leaf2.add(*SPH_L, 0, LRS((x, y, h + hh + rr*.6), (0, 0, 0), (rr, rr, rr*.85)))
     for q in range(rs.randint(3, 5)):
         a = rs.uniform(0, 6.28); r2 = rr*rs.uniform(.55, .8)
         (leaf if q % 2 else leaf2).add(*SPH_L, 0, LRS((x + math.cos(a)*rr*.75, y + math.sin(a)*rr*.75, h + hh + rr*rs.uniform(.5, 1.1)), (0, 0, 0), (r2, r2, r2*.8)))
 def conifer(x, y, h):
     hh = rs.uniform(2, 3); sc = rs.uniform(.9, 1.5); trunk.add(*g_frustum(.7, .55, hh + 1, 7), 0, LRS((x, y, h - .2)))
-    COLLIDERS.append({'t':'c','x':round(float(x),2),'z':round(float(y),2),'r':.72})
+    COLLIDERS.append({'t':'c','x':round(float(x),2),'z':round(float(y),2),'r':.72,'y':round(float(h+hh*.5),2),'h':round(float(hh*.5+.2),2)})
     for q in range(4):
         r0 = (4.6 - q*1.0)*sc; (leaf if q % 2 == 0 else leaf2).add(*g_frustum(r0, max(.25, r0 - 2.0*sc), 3.0*sc, 10, True, True), 0, LRS((x, y, h + hh + q*2.2*sc)))
 placed = 0; tries = 0
@@ -402,7 +402,7 @@ for k in range(130):          # rocas
         i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(12.6, 45); x, y = p
     if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 12.4) or in_lag(x, y, 1.0) or not flat_ok(x, y, .96): continue
     rr = rs.uniform(.8, 3.0); (rock if rs.rand() < .6 else rockg).add(*SPH_M, 0, LRS((x, y, th(x, y) + rr*.12), (0, 0, rs.rand()*3), (rr*1.2, rr, rr*.7)))
-    COLLIDERS.append({'t':'c','x':round(float(x),2),'z':round(float(y),2),'r':round(float(rr*1.2),2)})
+    COLLIDERS.append({'t':'c','x':round(float(x),2),'z':round(float(y),2),'r':round(float(rr*1.2),2),'y':round(float(th(x,y)+rr*.12),2),'h':round(float(rr*.7),2)})
 for k in range(900):          # flores de colores
     i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(11.6, 34); x, y = p
     if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 11.4) or in_lag(x, y) or not flat_ok(x, y, .95): continue
