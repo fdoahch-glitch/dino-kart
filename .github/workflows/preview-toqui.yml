@@ -2,7 +2,8 @@ name: Vista previa - Valle del Toqui
 on:
   push:
     branches:
-      - fix/cercas-troncos-toqui
+      - main
+      - fix/despliegue-preview-toqui
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,10 +12,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build-preview:
-    name: Compilar juego para probar en Android
+    name: Compilar juego web para Android
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar rama de prueba
+      - name: Descargar código
         uses: actions/checkout@v4
       - name: Preparar Node.js
         uses: actions/setup-node@v4
@@ -25,7 +26,7 @@ jobs:
         run: npm ci
       - name: Construir versión web
         run: npm run build:web
-      - name: Guardar versión de prueba
+      - name: Guardar juego web de prueba
         uses: actions/upload-artifact@v4
         with:
           name: dino-kart-valle-toqui-preview
@@ -34,6 +35,7 @@ jobs:
           retention-days: 14
       - name: Resumen
         run: |
-          echo "## Vista previa del Valle del Toqui" >> "$GITHUB_STEP_SUMMARY"
-          echo "La compilación web quedó guardada como artefacto: **dino-kart-valle-toqui-preview**." >> "$GITHUB_STEP_SUMMARY"
-          echo "Esta versión corresponde únicamente a la rama de prueba; no modifica main ni publica sobre el sitio oficial." >> "$GITHUB_STEP_SUMMARY"
+          echo "## Vista previa - Valle del Toqui" >> "$GITHUB_STEP_SUMMARY"
+          echo "La versión web está compilada y guardada como artefacto **dino-kart-valle-toqui-preview**." >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "Esta ejecución no publica ni modifica el sitio público ni crea un release." >> "$GITHUB_STEP_SUMMARY"
