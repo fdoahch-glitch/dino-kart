@@ -598,7 +598,7 @@ function toast(t,ms){if(nH>1&&(state=='cd'||state=='race')){for(let i=0;i<nH;i++
 /* ---------- pista ---------- */
 function setWorldColliders(list){
   WCOL_GRID.clear();if(!Array.isArray(list)||!list.length)return;
-  const size=24,expand=1.9;
+  const size=24,expand=1.25;
   for(const c of list){
     const ax=c.t==='s'?Math.min(c.ax,c.bx):c.x,bx=c.t==='s'?Math.max(c.ax,c.bx):c.x;
     const az=c.t==='s'?Math.min(c.az,c.bz):c.z,bz=c.t==='s'?Math.max(c.az,c.bz):c.z;
@@ -615,7 +615,8 @@ function worldCollision(k){
     let px,pz;
     if(c.t==='s'){const dx=c.bx-c.ax,dz=c.bz-c.az,t=clamp(((k.x-c.ax)*dx+(k.z-c.az)*dz)/(dx*dx+dz*dz||1),0,1);px=c.ax+dx*t;pz=c.az+dz*t}
     else{px=c.x;pz=c.z}
-    let dx=k.x-px,dz=k.z-pz,d=Math.hypot(dx,dz),rr=c.r+1.9;
+    const ky=k.gy||0,lo=c.y==null?-Infinity:c.y-(c.h||0),hi=c.y==null?Infinity:c.y+(c.h||0);if(ky+1.5<lo||ky>hi)continue;
+    let dx=k.x-px,dz=k.z-pz,d=Math.hypot(dx,dz),rr=c.r+1.25;
     if(d>=rr)continue;
     if(d<.001){dx=Math.sin(k.psi);dz=Math.cos(k.psi);d=1}
     const nx=dx/d,nz=dz/d,pen=rr-d+.015;
@@ -626,7 +627,7 @@ function worldCollision(k){
   }
 }
 function mkTrack(){
- const J=Lv.glb&&TRK[Lv.glb],ctl=[],sd=Lv.seed;setWorldColliders(J&&J.colliders);if(!J)for(let i=0;i<10;i++){const a=i/10*6.2832,r=150+Lv.tw[0]*Math.sin(3*a+sd)+Lv.tw[1]*Math.cos(2*a+sd*2);ctl.push(new V3(Math.cos(a)*r,0,Math.sin(a)*r))}
+ const J=Lv.glb&&TRK[Lv.glb],ctl=[],sd=Lv.seed;setWorldColliders(J&&J.colliders);if(window.__dkTestMode&&J&&Array.isArray(J.colliders)){const c=J.colliders.find(q=>q.t==='s');if(c){const x=(c.ax+c.bx)/2,z=(c.az+c.bz)/2,test={x,z,vx:0,vz:0,hy:0,gy:c.y||0,psi:0,spin:0};worldCollision(test);window.__dkCollisionProbe={count:J.colliders.length,pushed:Math.hypot(test.x-x,test.z-z)>.1}}}if(!J)for(let i=0;i<10;i++){const a=i/10*6.2832,r=150+Lv.tw[0]*Math.sin(3*a+sd)+Lv.tw[1]*Math.cos(2*a+sd*2);ctl.push(new V3(Math.cos(a)*r,0,Math.sin(a)*r))}
  let p=J?null:B.Curve3.CreateCatmullRomSpline(ctl,40,true).getPoints();if(p&&V3.Distance(p[0],p[p.length-1])<.05)p.pop();
  C=J?J.pts.map(q=>({x:q[0],z:q[2]})):p.map(v=>({x:v.x,z:v.z}));NP=C.length;Tg=[];Nr=[];cum=[0];
  for(let i=0;i<NP;i++){const a=C[(i+1)%NP],b=C[(i-1+NP)%NP],l=hp(a.x-b.x,a.z-b.z);const tx=(a.x-b.x)/l,tz=(a.z-b.z)/l;Tg.push({x:tx,z:tz});Nr.push({x:tz,z:-tx});if(i)cum.push(cum[i-1]+hp(C[i].x-C[i-1].x,C[i].z-C[i-1].z))}
@@ -875,7 +876,7 @@ function drive(k,dt,st,dr){
  if(!k.ramp&&(k.hv!=0||k.hy>0)){k.hv-=24*dt;k.hy+=k.hv*dt;if(k.hy>0)k.air+=dt;if(k.hy<=0){k.hy=0;k.hv=0;if(k.fly&&k.air>.5){k.boost=Math.max(k.boost,Math.min(2,k.air*1.2));if(k.hum>=0)ptoast(k,'¡Turbo de salto!',900)}k.fly=0;k.air=0}}
  k.x+=k.vx*dt;k.z+=k.vz*dt;worldCollision(k);k.spd=hp(k.vx,k.vz);
  const i=near(k.x,k.z,k.idx);k.idx=i;k.lat=(k.x-C[i].x)*Nr[i].x+(k.z-C[i].z)*Nr[i].z;k.gy=HT[i]+(HT[(i+1)%NP]-HT[i])*clamp(((k.x-C[i].x)*Tg[i].x+(k.z-C[i].z)*Tg[i].z)/SEG,0,1);k.sl=(HT[(i+2)%NP]-HT[(i-2+NP)%NP])/(4*SEG);
- if(Math.abs(k.lat)>8.4){const sg2=Math.sign(k.lat),e=Math.abs(k.lat)-8.4,vn=k.vx*Nr[i].x*sg2+k.vz*Nr[i].z*sg2;k.x-=Nr[i].x*sg2*e;k.z-=Nr[i].z*sg2*e;if(vn>0){k.vx-=Nr[i].x*sg2*vn*1.2;k.vz-=Nr[i].z*sg2*vn*1.2;k.vx*=1-Math.min(.2,vn*.01);k.vz*=1-Math.min(.2,vn*.01)}k.psi+=ang(Math.atan2(Tg[i].x,Tg[i].z)-k.psi)*Math.min(1,dt*2.5)}
+ if(Math.abs(k.lat)>9.3){const sg2=Math.sign(k.lat),e=Math.abs(k.lat)-9.3,vn=k.vx*Nr[i].x*sg2+k.vz*Nr[i].z*sg2;k.x-=Nr[i].x*sg2*e;k.z-=Nr[i].z*sg2*e;if(vn>0){k.vx-=Nr[i].x*sg2*vn*1.2;k.vz-=Nr[i].z*sg2*vn*1.2;k.vx*=1-Math.min(.2,vn*.01);k.vz*=1-Math.min(.2,vn*.01)}k.psi+=ang(Math.atan2(Tg[i].x,Tg[i].z)-k.psi)*Math.min(1,dt*2.5)}
  if(k.pi>NP*.75&&i<NP*.25)k.lap++;else if(k.pi<NP*.25&&i>NP*.75)k.lap--;k.pi=i;k.pr=k.lap*NP+i;
  for(const p of pads)if(Math.abs(p.position.x-k.x)<3&&Math.abs(p.position.z-k.z)<4)k.boost=Math.max(k.boost,1.2)}
 function aiItem(k,dt){if(k.item<0)return;k.itT-=dt;if(k.itT>1.2)return;const t=k.item,f0=Math.sin(k.psi),f1=Math.cos(k.psi);let ah=0,bh=0,nr=0;
