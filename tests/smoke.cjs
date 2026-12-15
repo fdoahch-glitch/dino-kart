@@ -39,6 +39,12 @@ const { server } = require("../server/server.js");
   if (!blenderSource.includes(tunnelOuterFace) || !blenderSource.includes(tunnelInnerFace)) {
     errors.push("El winding exterior/interior del túnel Toqui no conserva las orientaciones opuestas correctas.");
   }
+  const bridgeRailOffset = "BRIDGE_RAIL_OFFSET = HALF + 0.6";
+  const bridgePierOffset = "BRIDGE_PIER_OFFSET = HALF + 3.0";
+  if (!blenderSource.includes(bridgeRailOffset) || !blenderSource.includes(bridgePierOffset) ||
+      !blenderSource.includes("Nrm[i]*BRIDGE_RAIL_OFFSET*sd") || !blenderSource.includes("Nrm[i]*BRIDGE_PIER_OFFSET*sd")) {
+    errors.push("Las barandas y pilares del puente deben quedar fuera de la calzada, no dentro de los carriles.");
+  }
   const bridgePreviewTarget = "j = (int(bridge_idx[0]) + int(bridge_idx[-1])) // 2";
   if (!blenderSource.includes(bridgePreviewTarget) || !blenderSource.includes("shot('mundo_toqui_puente'")) {
     errors.push("La captura de puente debe apuntar al punto medio del tramo elevado, no al nivel inferior del cruce.");
