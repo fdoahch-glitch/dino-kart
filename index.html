@@ -878,7 +878,7 @@ function drive(k,dt,st,dr){
  const f0x=Math.sin(k.psi),f0z=Math.cos(k.psi);let vf=k.vx*f0x+k.vz*f0z;const v0=vf;
  vf+=((road?vmx:vmx*.55)-vf)*Math.min(1,dt*(k.boost>0?5:1.1+T.a*.4));if(k.spin>0)vf*=1-1.6*dt;k.vx+=f0x*(vf-v0);k.vz+=f0z*(vf-v0);
  k.s+=(st-k.s)*Math.min(1,dt*(Math.abs(st)>Math.abs(k.s)?6:10));
- const low=ss(1,8,vf),lim=1-.5*clamp(vf/vmx,0,1);
+ const low=ss(1,8,vf),lim=1-.32*clamp(vf/vmx,0,1);
  if(dr&&!k.dr&&Math.abs(k.s)>.25&&vf>16&&k.hy<.05){k.dr=1;k.dd=Math.sign(k.s);k.charge=0;k.hv=5.2}
  if(k.dr&&(!dr||vf<11)){const t=k.charge>3?3:k.charge>1.8?2:k.charge>.9?1:0;if(t){if(t==3)k.cel=.9;if(k.hum>=0)SND.turbo(t);k.boost=[.7,1.2,1.8][t-1]*(1+T.t*.07);if(k.hum>=0)ptoast(k,['','Mini turbo','Super turbo','¡ULTRA TURBO!'][t],800)}k.dr=0;k.charge=0}
  let yaw;if(k.dr){k.charge+=dt*(1+T.t*.06)*(1+.4*Math.max(0,k.s*k.dd));yaw=k.dd*(.95+.55*k.s*k.dd)*low*(1+T.h*.05)}else yaw=k.s*lim*low*(1.35+T.h*.12);
