@@ -248,3 +248,11 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Cobertura visual añadida: además de túnel y puente, el smoke genera 24 capturas distribuidas a lo largo de todo el trazado y guarda toqui-route-coverage.json.
 - Nota de diagnóstico: las diez mallas de nombre 's' observadas en el escenario no demuestran duplicación de la calzada; el diagnóstico correcto del GLB identifica una malla de carretera y, en el GLB recién regenerado, tres primitivas/materiales.
 - La fase 2 solo se cerrará cuando la prueba de humo del HEAD que contiene el GLB nuevo termine y se revisen las capturas de runtime. Los fallos de giro spin corresponden a la etapa física 1 y no se atribuirán a esta fase.
+
+### Corrección de raíz — proxies del puente dentro de la calzada — 2026-12-15
+- Estado: CORRECCIÓN SUBIDA; pendiente de regeneración Blender/GLB y Actions completos.
+- Evidencia reproducible: run de pruebas `49649900581`, SHA de artefactos `966e4f988024b1cc95b49b3936c1df1ffc6472b7`. Los colisionadores 102–105 tenían distancias mínimas de 10.80, 4.29, 1.45 y 7.98 m respecto del eje de pista; el despeje exigido era 12.70 m. El kart registró `spin=0.09` en el sector 232.
+- Causa raíz: `Nrm = [T_y, -T_x]` no garantiza una normal unitaria. El generador multiplicaba esa normal directamente por offsets expresados en metros, por lo que el desplazamiento real no correspondía a `BRIDGE_PIER_OFFSET`. Además, la comprobación excluía los 12 puntos locales de la misma calzada elevada, ocultando pilares que invadían esa propia vía.
+- Corrección: normalizar la normal antes de desplazar cada baranda/pilar; comprobar la distancia contra todos los puntos de la ruta, incluida la calzada elevada local; omitir conjuntamente la geometría y el proxy si el despeje real no alcanza el margen. Las barandas también reciben un margen calculado a partir del ancho de pista, radio del proxy, radio del kart y tolerancia.
+- Regresión: smoke exige normales unitarias, comprobación de despeje global para pilares y barandas, y mantiene la validación geométrica de todos los proxies exportados. No se desactivan colisiones ni se reducen umbrales.
+- Siguiente paso: regenerar GLB y `assets/tracks/toqui.json`, comprobar que no existan invasiones de proxies y repetir las tres capturas de conducción con `spin=0`. La etapa 1 continúa ABIERTA hasta superar el runtime.
