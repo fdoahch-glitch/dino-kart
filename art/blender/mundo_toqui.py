@@ -188,9 +188,12 @@ nv = len(OFF)
 for i in range(N):
     for k in range(nv - 1):
         a = i*nv + k; b = a + 1; c = a + nv + 1; d = a + nv; faces.append((a, b, c, d))
-        if 3 <= k <= 6: fm.append(0)
-        elif k in (1, 8): fm.append(1 + (i % 2))
-        else: fm.append(1 + (i % 2))
+        if k in (1, 8):
+            # Soleras elevadas: alternancia roja/blanca en bloques de 5 m.
+            # El resto de la calzada conserva tierra y no debe parpadear por cambios de material.
+            fm.append(1 + ((i // 2) % 2))
+        else:
+            fm.append(0)
 road.V = [np.array(verts)]; road.F = faces; road.M = fm; road.n = len(verts)
 UVR = np.array(uvs)
 road_obj = road.build('pista', [dirt, MAT['solera_a'], MAT['solera_b']], UVR)
