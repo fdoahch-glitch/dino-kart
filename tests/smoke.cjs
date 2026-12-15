@@ -80,6 +80,14 @@ const { server } = require("../server/server.js");
   fs.mkdirSync(out, { recursive: true });
   const loadTrace = await page.evaluate(() => window.__dkLoadTrace || null);
   fs.writeFileSync(path.join(out, "toqui-load-diagnostics.json"), JSON.stringify(loadTrace, null, 2));
+  const roadProbe = await page.evaluate(() => window.__dkRoadMaterialProbe ? window.__dkRoadMaterialProbe() : null);
+  fs.writeFileSync(path.join(out, "toqui-road-material-diagnostics.json"), JSON.stringify(roadProbe, null, 2));
+  if (!roadProbe || roadProbe.roadMeshCount < 1 || !roadProbe.roadMaterials?.length) {
+    errors.push("No se pudo identificar la malla/material de tierra que realmente dibuja la calzada: " + JSON.stringify(roadProbe));
+  } else {
+    const invalidRoadMaterials = roadProbe.roadMaterials.filter(m => !m.texture || !m.meshes?.length || m.meshes.some(x => !x.uv));
+    if (invalidRoadMaterials.length) errors.push("La calzada tiene material sin textura, malla sin UV o asignación incompleta: " + JSON.stringify(invalidRoadMaterials));
+  }
   if (!loadTrace || loadTrace.world !== "toqui" || loadTrace.completed !== true) errors.push("Carga Toqui incompleta o fallback: " + JSON.stringify(loadTrace));
   if (loadTrace?.phases?.worldWarmupMs > 10000) errors.push("Warmup Toqui supera 10 s: " + loadTrace.phases.worldWarmupMs + " ms.");
   const collisionProbe = await page.evaluate(() => window.__dkCollisionProbe || null);
