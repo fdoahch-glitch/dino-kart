@@ -235,3 +235,16 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Commit `ad3726a`: el smoke guarda `toqui-road-material-diagnostics.json` y comprueba que la calzada real tenga malla, textura y UV.
 - Evidencia CI del SHA anterior `63d2170`: el evento `pull_request` terminó success, pero el evento `push` falló en la prueba de conducción por `spin` máximo 0.77 s en la segunda captura y 0.38 s en la tercera. Es un fallo de fase 1 y no se atribuye a materiales.
 - Próximo paso: ejecutar Actions sobre el nuevo HEAD, inspeccionar el JSON de material/UV del GLB y comparar las capturas por tramo. Solo entonces aplicar una corrección visual dirigida.
+
+
+### Corrección aplicada — fase 2: calzada, soleras y terreno — 2026-12-15
+- Estado: CAMBIOS SUBIDOS; regeneración de Blender/GLB exitosa; falta validar la ejecución Babylon y sus capturas posteriores al GLB nuevo.
+- Evidencia visual previa: las capturas del runtime muestran una calzada ocre lisa en los primeros tramos y una superficie mucho más granulada en otro sector; también muestran soleras rojo/blanco interrumpidas visualmente.
+- Causa técnica comprobada: el diagnóstico Babylon del GLB anterior registró la textura de 'tierra' con gammaSpace=false, aunque se reutilizaba como textura emisiva. Esto hacía que el albedo se interpretara con el espacio de color incorrecto. La nueva conversión fija explícitamente gammaSpace=true tanto en la textura difusa como en la emisiva.
+- Causa geométrica de riesgo corregida: el terreno podía elevarse progresivamente desde 3.5 m fuera del borde de la calzada. El nuevo límite mantiene el terreno por debajo de la cota de pista hasta 10 m más allá del borde, y solo después permite recuperar altura. Esto protege la superficie visible de la calzada y reduce la posibilidad de que lomas/pasto se dibujen sobre ella.
+- Integridad de soleras: Blender ahora falla la generación si la malla 'pista' no conserva los tres índices de material {0,1,2}. El GLB regenerado ya contiene tres primitivas separadas: 'tierra', 'solera_a' y 'solera_b'.
+- Evidencia de generación: Actions Assets 3D run 49643588641 terminó success. El artefacto 16929345494 contiene el GLB y vistas previas; la vista Blender del puente muestra la calzada continua con ambas soleras rojo/blanco.
+- Regresión añadida: el smoke exige los tres materiales/submallas, UV y textura de tierra con gamma correcto; también verifica el nuevo límite del terreno.
+- Cobertura visual añadida: además de túnel y puente, el smoke genera 24 capturas distribuidas a lo largo de todo el trazado y guarda toqui-route-coverage.json.
+- Nota de diagnóstico: las diez mallas de nombre 's' observadas en el escenario no demuestran duplicación de la calzada; el diagnóstico correcto del GLB identifica una malla de carretera y, en el GLB recién regenerado, tres primitivas/materiales.
+- La fase 2 solo se cerrará cuando la prueba de humo del HEAD que contiene el GLB nuevo termine y se revisen las capturas de runtime. Los fallos de giro spin corresponden a la etapa física 1 y no se atribuirán a esta fase.
