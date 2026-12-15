@@ -183,3 +183,13 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Física: se reduce la caída de autoridad de dirección a alta velocidad (`lim=1-.18*...`) y se aumenta progresivamente el yaw base según manejo (`1.65 + T.h*.16`). No se modifica el ancho de pista ni el límite de contención de 9.3 m.
 - Ensayo: el controlador exclusivo de `?dkTest=1` ahora recalcula la dirección dentro de cada subpaso físico usando posición, tangente y error angular actuales. Se elimina la dependencia de la frecuencia de consultas Playwright para aplicar el volante. No recoloca ni rota el kart durante la conducción.
 - Los umbrales de aprobación permanecen: lateral <= 8.8 m, error angular <= 0.85 rad y velocidad mínima >= 8 m/s. La etapa 1 sigue pendiente hasta que Actions ejecute y supere el ensayo completo.
+
+### Corrección del ensayo de seguimiento en curva — 2026-12-15
+- Estado: cambio subido a la rama; pendiente de Actions y revisión de telemetría.
+- Commit: `84b8e5376448d3a52580262d4e1211701dbb0250`.
+- Archivo: `index.html`.
+- Causa confirmada en la prueba fallida del SHA `00547a000ec230e69889188fbec9d13e12e9f08b`: el tercer tramo alcanzó 9.30 m de desviación lateral con velocidad 20.78 m/s y error angular 0.567 rad. El controlador exclusivo de `?dkTest=1` solo reaccionaba al error lateral/angular y no anticipaba la curvatura local; el test recorría curvas sucesivas durante 60 s, por lo que la falta de anticipación se acumulaba en el tramo 3.
+- Cambio: el controlador de prueba calcula la curvatura firmada entre tangentes consecutivas y añade anticipación (feed-forward) proporcional a velocidad/curvatura, compensada por la autoridad de giro y manejo del kart. Se conserva la realimentación lateral/angular y los límites de aceptación; no se teletransporta ni se fuerza la física del kart. El cambio está limitado a `?dkTest=1`; la conducción normal no usa este controlador.
+- Pruebas: pendientes en el nuevo SHA. La desviación de 9.30 m no se considera resuelta hasta que la ejecución completa pase y se revise la nueva traza.
+- Puente: sigue sin corrección visual; no se cambian offsets a ciegas. La geometría visible de los pilares no queda explicada todavía por la separación declarada del generador y requiere aislar el origen de esas mallas antes de modificarla.
+- Siguiente paso: revisar Actions y traza del nuevo SHA; si pasa, continuar con inspección geométrica del puente y después el túnel.
