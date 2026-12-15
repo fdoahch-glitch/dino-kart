@@ -68,6 +68,10 @@ const { server } = require("../server/server.js");
   if (!collisionProbe || collisionProbe.count < 100 || !collisionProbe.segmentPushed || !collisionProbe.circlePushed) {
     errors.push("No respondieron ambos tipos de proxy de colisión (circular y segmento): " + JSON.stringify(collisionProbe));
   }
+  const physicsProbe = await page.evaluate(() => window.__dkPhysicsProbe ? window.__dkPhysicsProbe() : null);
+  if (!physicsProbe || !physicsProbe.finite || physicsProbe.distance < 2.58 || physicsProbe.hits < 1) {
+    errors.push("La resolución de contacto entre karts no separa un solapamiento exacto de forma estable: " + JSON.stringify(physicsProbe));
+  }
   if (!loadTrace?.phases?.trackJsonMs || !loadTrace?.phases?.glbImportMs || !loadTrace?.phases?.materialConversionMs) errors.push("Faltan tiempos de fases de carga: " + JSON.stringify(loadTrace));
   if (loadTrace?.errors?.length) errors.push("Errores de carga Toqui: " + loadTrace.errors.join("; "));
   // Seguir la tangente real de la pista: ArrowUp usa ítems, no acelera ni dirige.
