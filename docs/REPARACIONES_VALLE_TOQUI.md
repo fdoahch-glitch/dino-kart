@@ -52,6 +52,15 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Evidencia visual/dispositivo: pendiente; no se declara validado en teléfono.
 - Próximo paso: revisar Actions y logs; corregir cualquier fallo antes de pasar a etapa 2.
 
+### Revisión y corrección de CI — 2026-12-15
+- SHA revisado: `f007d8f670dd84ad95cd913ad89d7316866bc1a0`.
+- Run #186: FALLÓ en `Prueba de humo (carrera Valle del Toqui y capturas)`; lint, tests de servidor y Playwright finalizaron correctamente.
+- Error exacto: `TypeError: Cannot read properties of undefined (reading 'n')` en `KW`, invocada por `resolveKartPair` desde `__dkPhysicsProbe`; el fixture de prueba no incluía `P.n`.
+- Segundo defecto detectado en la revisión: el algoritmo reemplazaba la distancia cero por 1 para calcular la normal y reutilizaba ese valor para calcular la penetración, dejando separación residual insuficiente.
+- Corrección subida en dos commits: `85d6524d012810cc0c3b5b3e379dac3c9dbba702` añade los datos de dinosaurio al fixture y conserva la distancia geométrica original; `7826e4354856197d6bd1f122cfb94b1c0c59b755` completa la corrección posicional para eliminar el solapamiento residual.
+- Estado de la etapa 1: EN VALIDACIÓN. Se espera el nuevo Actions del HEAD actualizado; no está certificada ni probada en teléfono.
+- Siguiente paso: comprobar el nuevo run exacto, inspeccionar cualquier fallo y volver a corregir antes de iniciar la etapa 2.
+
 ### Inicio — 2026-12-15
 - Rama creada desde el último commit conocido de `main`.
 - Análisis inicial: las capturas muestran contacto del kart con la cerca, piedras alineadas a altura sospechosa, objetos sobre la calzada y defectos de integración en el recorrido.
