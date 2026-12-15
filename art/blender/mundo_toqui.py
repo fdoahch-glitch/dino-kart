@@ -279,6 +279,8 @@ for i in range(i0, i1 + 1):
     rings_o.append(row_o); rings_i.append(row_i)
 nrg = len(rings_o)
 Vo = np.array(rings_o).reshape(-1, 3); Vi = np.array(rings_i).reshape(-1, 3); bo = tn.n; tn.add(Vo, [], 0); bi = tn.n; tn.add(Vi, [], 1)
+# Winding corregido: la piel exterior mira fuera de la roca y la interior hacia el pasadizo.
+# El orden contrario hacía que Babylon descartara las caras al mirar desde esos lados.
 for r in range(nrg - 1):
     for k in range(K):
         a = bo + r*(K + 1) + k; tn.F.append((a, a + 1, a + K + 2, a + K + 1)); tn.M.append(0)
