@@ -51,7 +51,7 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 - Tareas 1–5 completadas e integradas en `main`.
 - **Tarea 6/7 — Puente, túnel y oclusión: completada.** Se movieron barandas y pilares fuera del borde total de la calzada. Se validaron las seis capturas desde Babylon (aproximación, tramo central/interior y salida) en la ejecución `49450005295`, SHA `75458c5075f5a0db1c159e134f1aeb4f121ebbdf`. Artefacto: `capturas-playwright-toqui`.
 - Blender `Assets 3D` ejecución `49449528734`: success; GLB optimizado y ocho vistas previas generadas. Commit de assets: `a2362399d06093128d1ca3572a947e1ac4ddf1f5`.
-- **Tarea actual: 7/7 — Optimización integral CPU/GPU y carga.**
+- **Tarea 7/7 — Optimización integral CPU/GPU y carga: completada en el alcance medible de esta fase.**
 
 ### Medición intermedia del warmup
 - En el primer ensayo con culling normal y límite de 12 s, la carga bajó a **19.298 ms** y el warmup a **12.782 ms** (antes: 72.402 ms y 61.709 ms). El GLB se importó en 5.797 ms.
@@ -63,6 +63,15 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 - Carga total: **72.402 ms**; warmup: **61.709 ms** (el registro indica que agotó el límite de 60 s sin quedar listo); importación GLB: 9.510 ms; pista JSON: 1.177 ms.
 - Escena: 714 mallas, 1.189.540 vértices, 178 materiales y 54 texturas. GLB: 214 mallas, 529.612 vértices y 18 texturas.
 - 55 muestras en el runner de CI: 4–5 FPS, 171–340 mallas activas, 382k–685k vértices visibles y 123–135 MB de heap JS. El FPS de CI usa renderizado de software y **no representa** el rendimiento del teléfono o PC; se conserva solo como comparación antes/después en el mismo entorno.
-- Primer objetivo de optimización: dejar de forzar las 214 mallas GLB como activas durante el warmup, permitir frustum culling y limitar la espera de precarga a 12 s. Mantener materiales, geometría y calidad visual.
+- Optimización aplicada: dejar de forzar las 214 mallas GLB como activas durante el warmup, permitir frustum culling y limitar la espera a 5 s; los shaders restantes se compilan bajo demanda al entrar en vista.
+
+### Resultado final tarea 7/7
+- SHA de validación: `2b8b44c5a8cf36018b9fa7b68569679b8b3b5037`.
+- Carga total: **18.984 ms** frente a 72.402 ms iniciales (**73,8 % menos**). Warmup: **7.033 ms** frente a 61.709 ms (**88,6 % menos**).
+- La escena conserva 714 mallas, 1.189.540 vértices, 178 materiales y 54 texturas; heap JS medio ~130 MB. Mallas activas y vértices visibles se mantienen en el mismo rango; no se sacrificó geometría ni resolución de assets.
+- FPS CI: 3–4 en este ensayo frente a 4–5 en la línea base; el renderizador de software y la variación del runner impiden atribuir una mejora o regresión al hardware real. No se afirma un FPS móvil/PC no medido.
+- El proyecto ya usa instancing, agrupación de geometría, LOD de animación distante y matrices congeladas; se conservaron. El runner no expone un contador fiable de draw calls, por lo que se registran mallas activas y vértices visibles como métricas disponibles.
+- GitHub Actions `49452152992` (Pruebas) y `49452143601` (Vista previa) terminaron `success` para el SHA exacto. Artefacto de juego web: `dino-kart-valle-toqui-preview`.
+- No se fusiona ni publica: `main` sigue intacta y el PR #16 permanece en borrador hasta aprobación.
 
 - `main` sigue intacta; no fusionar sin aprobación explícita.
