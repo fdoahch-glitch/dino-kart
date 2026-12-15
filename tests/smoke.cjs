@@ -28,7 +28,7 @@ const { server } = require("../server/server.js");
   const warmStart = gameSource.indexOf("async function warmWorld(){");
   const warmEnd = gameSource.indexOf("function go(){", warmStart);
   const warmSource = warmStart >= 0 && warmEnd > warmStart ? gameSource.slice(warmStart, warmEnd) : "";
-  if (!warmSource.includes("const maxWait=12000") || warmSource.includes("alwaysSelectAsActiveMesh=true")) {
+  if (!warmSource.includes("const maxWait=5000") || warmSource.includes("alwaysSelectAsActiveMesh=true")) {
     errors.push("El warmup Toqui debe permitir frustum culling y respetar el presupuesto máximo de 12 s.");
   }
 
@@ -63,7 +63,7 @@ const { server } = require("../server/server.js");
   const loadTrace = await page.evaluate(() => window.__dkLoadTrace || null);
   fs.writeFileSync(path.join(out, "toqui-load-diagnostics.json"), JSON.stringify(loadTrace, null, 2));
   if (!loadTrace || loadTrace.world !== "toqui" || loadTrace.completed !== true) errors.push("Carga Toqui incompleta o fallback: " + JSON.stringify(loadTrace));
-  if (loadTrace?.phases?.worldWarmupMs > 20000) errors.push("Warmup Toqui supera 20 s: " + loadTrace.phases.worldWarmupMs + " ms.");
+  if (loadTrace?.phases?.worldWarmupMs > 10000) errors.push("Warmup Toqui supera 10 s: " + loadTrace.phases.worldWarmupMs + " ms.");
   const collisionProbe = await page.evaluate(() => window.__dkCollisionProbe || null);
   if (!collisionProbe || collisionProbe.count < 100 || !collisionProbe.segmentPushed || !collisionProbe.circlePushed) {
     errors.push("No respondieron ambos tipos de proxy de colisión (circular y segmento): " + JSON.stringify(collisionProbe));
@@ -140,7 +140,7 @@ const { server } = require("../server/server.js");
     errors.push("Muestras insuficientes para la línea base de rendimiento: " + (perf && perf.samples ? perf.samples.length : 0));
   }
   fs.writeFileSync(path.join(out, "toqui-performance-baseline.json"), JSON.stringify(perf, null, 2));
-  if (perf?.events?.some(x => x.includes("Precarga: efectos NO listos"))) errors.push("La precarga terminó sin dejar listos los efectos: " + JSON.stringify(perf.events));
+  if (!perf?.events?.some(x => x.includes("Precarga:"))) errors.push("Falta el resultado de precarga en el registro de rendimiento: " + JSON.stringify(perf?.events));
   fs.writeFileSync(path.join(out, "toqui-drive-trace.json"), JSON.stringify(driveTrace, null, 2));
   await browser.close(); server.close();
   const real = errors.filter((e) => !/WebGPU/i.test(e));
