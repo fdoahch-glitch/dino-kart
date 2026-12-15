@@ -212,3 +212,14 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Corrección: solo el material `tierra` de Toqui pasa a renderizado no iluminado usando su propia textura como `emissiveTexture`; las soleras mantienen sus materiales `solera_a` y `solera_b` y no se altera el render de otros mundos.
 - Prueba: smoke estático exige que el material `tierra` se estabilice tras la conversión GLB y que el ajuste se aplique al material de la malla importada. Esta prueba no sustituye captura visual.
 - Pendiente: confirmar que el GLB generado contiene el material `tierra`, que Assets 3D terminó correctamente y revisar capturas del tramo bajo sol y sombra; si se pierde legibilidad o sombras útiles, ajustar sin reintroducir cambios de tono.
+
+
+### Avance 1 — endurecer detección de impactos durante la conducción — 2026-12-15
+- Estado: DIAGNÓSTICO EN CURSO; la etapa 1 permanece ABIERTA.
+- Evidencia del artefacto de prueba del HEAD anterior `2e96815fe381b3ea8f033a8ab36ef4a129a6dad6`, run push `49627392679` y run PR `49627399458` (ambos Actions success): la traza `toqui-drive-trace.json` contiene activaciones de `spin` aunque los límites de lateral, alineación y velocidad pasan.
+- Resumen medido: desviación lateral máxima aproximada 5.50 m; velocidad mínima muestreada aproximada 24.98 m/s; error angular máximo aproximado 0.43 rad; `spin` máximo 0.38 s. Se observan muestras con `spin` en torno a los índices de pista 233 y 346–350.
+- Análisis espacial: cerca del índice 233 hay un proxy circular de radio 2 m cuya distancia horizontal al kart es compatible con un contacto; falta verificar la altura exacta en el instante del impacto. Cerca de 346–350 los proxies estáticos más próximos están a más de 8 m, por lo que no se atribuye ese giro a una roca/cerca sin evidencia.
+- Defecto de cobertura del test: el smoke anterior no fallaba cuando la telemetría registraba `spin>0`; por eso Actions podía aparecer verde pese a impactos durante la vuelta.
+- Corrección de prueba subida: el smoke ahora calcula `maxSpin`, conserva muestras de giro con tiempo/posición/velocidad y falla si detecta `spin>0.02` durante los tres tramos. No se ha modificado todavía la física de juego ni se ha relajado ningún umbral.
+- Commit de prueba: `37ad9b505f98197d2c897893c724f76133b43bfe`.
+- Siguiente paso: ejecutar Actions sobre este nuevo HEAD, usar el fallo y sus muestras para identificar el origen de cada activación; instrumentar por separado contactos de mundo, impactos de proyectiles/ataques y colisiones entre karts antes de tocar la respuesta física.
