@@ -33,7 +33,7 @@ const { server } = require("../server/server.js");
   if (!/if k in \(1, 8\):[\s\S]*?fm\.append\(1 \+ \(\(i \/\/ 2\) % 2\)\)[\s\S]*?else:\s*fm\.append\(0\)/.test(blenderSource)) {
     errors.push("La pista Toqui no limita las soleras rojas/blancas a las dos bandas elevadas.");
   }
-  const out = path.join(process.cwd(), "artifacts", "toqui");
+  if (!/a = bo + r\\*\\(K + 1\\) + k; tn\\.F\\.append\\(\\(a, a + 1, a + K + 2, a + K + 1\\)\\); tn\\.M\\.append\\(0\\)/.test(blenderSource) || !/a = bi + r\\*\\(K + 1\\) + k; tn\\.F\\.append\\(\\(a, a + K + 1, a + K + 2, a + 1\\)\\); tn\\.M\\.append\\(1\\)/.test(blenderSource)) {\n    errors.push("Las caras del túnel Toqui deben tener normales hacia el exterior de la roca y hacia el interior del pasadizo; revisar el winding de ambas superficies.");\n  }\n  const out = path.join(process.cwd(), "artifacts", "toqui");
   fs.mkdirSync(out, { recursive: true });
   const loadTrace = await page.evaluate(() => window.__dkLoadTrace || null);
   fs.writeFileSync(path.join(out, "toqui-load-diagnostics.json"), JSON.stringify(loadTrace, null, 2));
