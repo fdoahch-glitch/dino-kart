@@ -52,8 +52,9 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 - Rama de trabajo: `toqui-3-pista-materiales-demarcaciones`.
 - Tareas 1–5 completadas e integradas en `main`.
 - Tarea actual: **6/7 — Puente, túnel y oclusión** (en desarrollo en `toqui-paso-6-puente-tunel`).
-- Blender `Assets 3D` ejecución `49448406299`: success; GLB optimizado y ocho vistas previas generadas. Commit de assets: `d27aeaf8204a4402164b2ef4e0845ea827d75215`.
-- Se revisaron las previsualizaciones regeneradas de puente y túnel: ambas estructuras aparecen completas; los pilares ya quedan fuera de la calzada. El winding original del túnel se conserva; se descartó la hipótesis inicial de inversión de caras.
+- Blender `Assets 3D` ejecución `49449528734`: success; GLB optimizado y ocho vistas previas generadas. Commit de assets: `a2362399d06093128d1ca3572a947e1ac4ddf1f5`.
+- Los soportes se reubicaron respecto del borde completo de la calzada (`max(abs(OFF))`): barandas +0,6 m y pilares +2,5 m. La geometría GLB y las vistas previas se regeneraron correctamente.
+- Pendiente: ejecutar smoke de juego sobre este GLB exacto y revisar las seis capturas deterministas para confirmar que no queda ningún pilar dentro de la superficie. El winding original del túnel se conserva; se descartó la hipótesis inicial de inversión de caras.
 - La prueba de carrera anterior capturaba solo tres instantes genéricos y no alcanzaba a documentar puente/túnel. Se añadió posicionamiento exclusivo de `?dkTest=1` y seis capturas deterministas: aproximación, interior/tramo central y salida de ambas estructuras.
 - Pendiente: validar esas seis capturas desde Babylon en el juego real, identificar y corregir cualquier desaparición por culling/oclusión y verificar el SHA final.
 - `main` sigue intacta; no fusionar sin aprobación explícita.
