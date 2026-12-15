@@ -62,7 +62,7 @@ const { server } = require("../server/server.js");
       !blenderSource.includes("Nrm[i]*BRIDGE_RAIL_OFFSET*sd") || !blenderSource.includes("Nrm[i]*BRIDGE_PIER_OFFSET*sd")) {
     errors.push("Las barandas y pilares del puente deben quedar fuera del radio de colisión del kart.");
   }
-  if (!blenderSource.includes("S[i, :2] + Nrm[i]*11.6*sd")) {
+  if (!blenderSource.includes("S[i, :2] + Nrm[i]*11.6*sd") || !blenderSource.includes("S[j, :2] + Nrm[j]*11.6*sd")) {
     errors.push("Las cercas laterales deben respetar el margen de seguridad del kart y no invadir la calzada.");
   }
   const bridgePreviewTarget = "j = (int(bridge_idx[0]) + int(bridge_idx[-1])) // 2";
