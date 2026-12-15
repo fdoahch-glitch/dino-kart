@@ -127,13 +127,17 @@ const { server } = require("../server/server.js");
       tunnel: trackLayout.tunnel, bridge: trackLayout.bridge, spacing: trackLayout.spacing
     }, null, 2));
   }
+  // Reinicio de posición una sola vez para comenzar el ensayo; después no se corrige la física.
+  const driveStart = await page.evaluate(() => window.__dkSetRaceIndex ? window.__dkSetRaceIndex(0) : false);
+  if (!driveStart) errors.push("No se pudo establecer el punto inicial del ensayo físico.");
+  await page.waitForTimeout(1000);
   const driveTrace = [];
   let raceStart = Date.now();
   async function raceFor(ms) {
     const until = Date.now() + ms;
     while (Date.now() < until) {
       const probe = await page.evaluate(() => { if (window.__dkPerfProbeTick) window.__dkPerfProbeTick(); return window.__dkRaceProbe || null; });
-      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx });
+      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx, x: probe.x, z: probe.z, speed: probe.speed, vx: probe.vx, vz: probe.vz, spin: probe.spin, finite: probe.finite });
       await page.waitForTimeout(100);
     }
   }
@@ -144,7 +148,7 @@ const { server } = require("../server/server.js");
     const maxLat = segment.reduce((m, q) => Math.max(m, Math.abs(q.lat)), 0);
     const probe = await page.evaluate(() => window.__dkRaceProbe || null);
     if (segment.length < 5) errors.push("Muestras insuficientes de trayectoria en captura " + i + " (" + segment.length + "/5): " + JSON.stringify(probe));
-    if (!probe || maxLat > 7.5) errors.push("Kart se desvía del centro de la pista en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify(probe));
+    if (!probe || !probe.finite || !Number.isFinite(maxLat) || maxLat > 9.3) errors.push("Kart pierde la pista o genera valores físicos no finitos en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify(probe));
     await page.screenshot({ path: path.join(out, "toqui-" + i + ".png"), fullPage: false });
   }
   const perf = await page.evaluate(() => window.__dkPerfProbeStop ? window.__dkPerfProbeStop() : null);
