@@ -176,3 +176,10 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Causa física investigada: el limitador `lim` reducía hasta el 50% la autoridad de giro al acercarse a la velocidad máxima, incluso en curvas del trazado con radios de 38–52 m. La dirección podía saturarse antes de alcanzar la curvatura necesaria.
 - Corrección en `index.html`: se suaviza esa reducción de alta velocidad de 50% a 32% (`lim=1-.32*clamp(vf/vmx,0,1)`). No se añade asistencia automática al jugador, no se altera la pista ni se cambia ningún umbral de prueba.
 - Estado: PENDIENTE de Actions en el nuevo SHA. La etapa 1 sigue ABIERTA hasta revisar telemetría y capturas.
+
+
+### Corrección de autoridad de giro y sincronización del ensayo (15-12-2026)
+- Diagnóstico del ensayo #211: la curva crítica del trazado presenta radios aproximados de 33–37 m; el límite anterior de yaw a velocidad elevada no daba margen suficiente, especialmente con vehículos de manejo bajo y turbo.
+- Física: se reduce la caída de autoridad de dirección a alta velocidad (`lim=1-.18*...`) y se aumenta progresivamente el yaw base según manejo (`1.65 + T.h*.16`). No se modifica el ancho de pista ni el límite de contención de 9.3 m.
+- Ensayo: el controlador exclusivo de `?dkTest=1` ahora recalcula la dirección dentro de cada subpaso físico usando posición, tangente y error angular actuales. Se elimina la dependencia de la frecuencia de consultas Playwright para aplicar el volante. No recoloca ni rota el kart durante la conducción.
+- Los umbrales de aprobación permanecen: lateral <= 8.8 m, error angular <= 0.85 rad y velocidad mínima >= 8 m/s. La etapa 1 sigue pendiente hasta que Actions ejecute y supere el ensayo completo.
