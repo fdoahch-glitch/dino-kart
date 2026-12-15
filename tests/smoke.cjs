@@ -36,6 +36,11 @@ const { server } = require("../server/server.js");
   const out = path.join(process.cwd(), "artifacts", "toqui");
   fs.mkdirSync(out, { recursive: true });
   const loadTrace = await page.evaluate(() => window.__dkLoadTrace || null);
+  const perfProbe = await page.evaluate(() => window.__dkPerfProbe || null);
+  if (!perfProbe || perfProbe.samples !== 256 || perfProbe.mismatches !== 0 || perfProbe.gridCalls !== perfProbe.samples || perfProbe.gridChecks * 2 >= perfProbe.fullScanChecks) {
+    errors.push("La cuadrícula espacial no conserva el punto más cercano o no reduce las comparaciones: " + JSON.stringify(perfProbe));
+  }
+  fs.writeFileSync(path.join(out, "toqui-performance-grid.json"), JSON.stringify(perfProbe, null, 2));
   const structureProbe = await page.evaluate(() => window.__dkStructureProbe || null);
   if (!structureProbe || structureProbe.bridge < 1 || structureProbe.tunnel < 1 || !structureProbe.alwaysActive || !structureProbe.boundsSynced) {
     errors.push("Puente/túnel no quedaron protegidos contra desaparición por frustum culling: " + JSON.stringify(structureProbe));
