@@ -162,11 +162,14 @@ const { server } = require("../server/server.js");
     const maxLat = segment.reduce((m, q) => Math.max(m, Math.abs(q.lat)), 0);
     const maxHeading = segment.reduce((m, q) => Math.max(m, Math.abs(q.headingError)), 0);
     const minSpeed = segment.reduce((m, q) => Math.min(m, q.speed), Infinity);
+    const spinSamples = segment.filter(q => Number.isFinite(q.spin) && q.spin > 0.02);
+    const maxSpin = segment.reduce((m, q) => Math.max(m, Number(q.spin) || 0), 0);
     const probe = await page.evaluate(() => window.__dkRaceProbe || null);
     if (segment.length < 5) errors.push("Muestras insuficientes de trayectoria en captura " + i + " (" + segment.length + "/5): " + JSON.stringify(probe));
     if (!probe || !probe.finite || !Number.isFinite(maxLat) || maxLat > 8.8) errors.push("Kart pierde estabilidad lateral en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify(probe));
     if (!Number.isFinite(maxHeading) || maxHeading > 0.85) errors.push("Kart pierde alineación con la pista en captura " + i + " (máx. error " + maxHeading.toFixed(2) + " rad): " + JSON.stringify(probe));
     if (!Number.isFinite(minSpeed) || minSpeed < 8) errors.push("Kart queda casi detenido durante la captura " + i + " (velocidad mínima " + minSpeed.toFixed(2) + "): " + JSON.stringify(probe));
+    if (maxSpin > 0.02) errors.push("Giro/impacto inesperado durante la captura " + i + " (spin máximo " + maxSpin.toFixed(2) + ", muestras " + JSON.stringify(spinSamples.slice(0, 8)) + ").");
     await page.screenshot({ path: path.join(out, "toqui-" + i + ".png"), fullPage: false });
   }
   const perf = await page.evaluate(() => window.__dkPerfProbeStop ? window.__dkPerfProbeStop() : null);
