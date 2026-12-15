@@ -71,6 +71,32 @@ const { server } = require("../server/server.js");
     }));
     errors.push("La carrera no publicó muestras de trayectoria en 60 s: " + JSON.stringify(state));
   }
+  const trackLayout = JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/tracks/toqui.json"), "utf8"));
+  if (!Array.isArray(trackLayout.tunnel) || !Array.isArray(trackLayout.bridge)) {
+    errors.push("La pista Toqui debe exportar los rangos de túnel y puente para las capturas de validación.");
+  } else {
+    const sections = [
+      ["tunel-aproximacion", Math.max(0, trackLayout.tunnel[0] - 4)],
+      ["tunel-interior", Math.floor((trackLayout.tunnel[0] + trackLayout.tunnel[1]) / 2)],
+      ["tunel-salida", Math.min(trackLayout.pts.length - 1, trackLayout.tunnel[1] + 4)],
+      ["puente-aproximacion", Math.max(0, trackLayout.bridge[0] - 4)],
+      ["puente-tramo-central", Math.floor((trackLayout.bridge[0] + trackLayout.bridge[1]) / 2)],
+      ["puente-salida", Math.min(trackLayout.pts.length - 1, trackLayout.bridge[1] + 4)]
+    ];
+    for (const [name, targetIndex] of sections) {
+      const moved = await page.evaluate((i) => window.__dkSetRaceIndex ? window.__dkSetRaceIndex(i) : false, targetIndex);
+      if (!moved) errors.push("No se pudo posicionar la cámara de prueba en " + name + ".");
+      await page.waitForTimeout(300);
+      const sectionProbe = await page.evaluate(() => window.__dkRaceProbe || null);
+      if (!sectionProbe || Math.abs(sectionProbe.idx - targetIndex) > 6) {
+        errors.push("La cámara no alcanzó el tramo " + name + ": " + JSON.stringify(sectionProbe));
+      }
+      await page.screenshot({ path: path.join(out, "toqui-" + name + ".png"), fullPage: false });
+    }
+    fs.writeFileSync(path.join(out, "toqui-track-layout.json"), JSON.stringify({
+      tunnel: trackLayout.tunnel, bridge: trackLayout.bridge, spacing: trackLayout.spacing
+    }, null, 2));
+  }
   const driveTrace = [];
   let raceStart = Date.now();
   async function raceFor(ms) {
