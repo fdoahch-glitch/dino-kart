@@ -78,6 +78,8 @@ const { server } = require("../server/server.js");
     }));
     errors.push("La carrera no publicó muestras de trayectoria en 60 s: " + JSON.stringify(state));
   }
+  const perfStarted = await page.evaluate(() => window.__dkPerfProbeStart ? window.__dkPerfProbeStart() : false);
+  if (!perfStarted) errors.push("No se pudo iniciar el registro de rendimiento de la carrera.");
   const trackLayout = JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/tracks/toqui.json"), "utf8"));
   if (!Array.isArray(trackLayout.tunnel) || !Array.isArray(trackLayout.bridge)) {
     errors.push("La pista Toqui debe exportar los rangos de túnel y puente para las capturas de validación.");
@@ -109,7 +111,7 @@ const { server } = require("../server/server.js");
   async function raceFor(ms) {
     const until = Date.now() + ms;
     while (Date.now() < until) {
-      const probe = await page.evaluate(() => window.__dkRaceProbe || null);
+      const probe = await page.evaluate(() => { if (window.__dkPerfProbeTick) window.__dkPerfProbeTick(); return window.__dkRaceProbe || null; });
       if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx });
       await page.waitForTimeout(100);
     }
@@ -124,6 +126,11 @@ const { server } = require("../server/server.js");
     if (!probe || maxLat > 7.5) errors.push("Kart se desvía del centro de la pista en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify(probe));
     await page.screenshot({ path: path.join(out, "toqui-" + i + ".png"), fullPage: false });
   }
+  const perf = await page.evaluate(() => window.__dkPerfProbeStop ? window.__dkPerfProbeStop() : null);
+  if (!perf || !Array.isArray(perf.samples) || perf.samples.length < 10) {
+    errors.push("Muestras insuficientes para la línea base de rendimiento: " + (perf && perf.samples ? perf.samples.length : 0));
+  }
+  fs.writeFileSync(path.join(out, "toqui-performance-baseline.json"), JSON.stringify(perf, null, 2));
   fs.writeFileSync(path.join(out, "toqui-drive-trace.json"), JSON.stringify(driveTrace, null, 2));
   await browser.close(); server.close();
   const real = errors.filter((e) => !/WebGPU/i.test(e));
