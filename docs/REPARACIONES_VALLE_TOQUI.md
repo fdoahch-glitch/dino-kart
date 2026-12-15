@@ -22,8 +22,8 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 
 | Etapa | Alcance | Estado |
 |---|---|---|
-| 1 | Física y colisiones: evitar giro infinito, bloqueo y contactos persistentes entre karts; recuperación segura | CI APROBADO · PRUEBA EN DISPOSITIVO PENDIENTE |
-| 2 | Materiales de pista: calzada de color estable; conservar soleras rojas/blancas; eliminar parpadeos y z-fighting | EN VALIDACIÓN |
+| 1 | Física y colisiones: evitar giro infinito, bloqueo y contactos persistentes entre karts; recuperación segura | CI PARCIAL · FÍSICA REAL PENDIENTE |
+| 2 | Materiales de pista: calzada de color estable; conservar soleras rojas/blancas; eliminar parpadeos y z-fighting | CÓDIGO CI VERDE · GLB NUEVO PENDIENTE DE SMOKE |
 | 3 | Terreno y objetos: anclaje real de árboles, piedras, troncos, cercas y bases | PENDIENTE |
 | 4 | Puente: geometría, apoyos, barandas, límites y relación con la calzada | PENDIENTE |
 | 5 | Túnel: bocas, malla interior/exterior, orientación, cobertura del cerro y continuidad | PENDIENTE |
@@ -71,6 +71,29 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Regeneración GLB/capturas: pendiente de workflow Blender.
 - Validación visual: pendiente; no se declara eliminado el z-fighting ni el cambio de color hasta inspeccionar los assets generados.
 - Siguiente paso: revisar Actions del HEAD, logs del generador Blender, comparar las capturas de calzada y corregir cualquier artefacto antes de aprobar etapa 2.
+
+### Revisión de estado y evidencia visual — 2026-12-15
+- PR: `#17`, abierto en borrador, sin fusionar. Base `main`: `a4d89e3e9a8386018f899b386c98a3350a150b15`.
+- HEAD revisado: `22a31f9a41f4280556fb2ebf24abda46f3dba4ba` (commit automático `Assets 3D generados con Blender`).
+- Historial de Actions:
+  - Run `#188`, SHA `af239f9aae4ce335127b3c300c20bef79dd3b50f`: success.
+  - Run `#189`, SHA `a570f223f5933a761fdc37709932d91f8dcd0cfa`: success.
+  - Run `#190`, SHA `e0302f7343b2346f68d33e98d090150dd9420d73`: success.
+  - Run `#191`, SHA `41b645ebc1340c8bb75555577ebe2c6ae0b43970`: success.
+  - Run `#192`, SHA `7551945374cfb311eabe0ed3dd80f0036544e36e`: success.
+  - Run `#193`, SHA `81d6df410e64f2840d8b92e6e4a14818f110d6e0`: success.
+  - Workflow `Assets 3D #70`, SHA de entrada `7551945374cfb311eabe0ed3dd80f0036544e36e`: success; generó GLB y previews y guardó el commit nuevo `22a31f9`.
+  - Run `#194`, SHA exacto actual `22a31f9a41f4280556fb2ebf24abda46f3dba4ba`: conclusión `action_required`, cero jobs; las pruebas NO se ejecutaron sobre el HEAD actual. Se requiere aprobación/acción en GitHub o un nuevo disparo autorizado. No clasificarlo como éxito ni como fallo de test.
+- Evidencia de material/color: el cambio de `_tex.py` acota la variación de textura y el bake de la calzada deja vertex colors neutros. Los smoke de #191–#193 pasaron los checks de fuente. El GLB regenerado se generó después de esos smoke, así que todavía falta ejecutar smoke en el GLB actualizado.
+- Capturas del artefacto Playwright de run #193 (SHA `81d6df4`, previo al nuevo GLB):
+  - `toqui-puente-aproximacion.png` y `toqui-puente-tramo-central.png`: muestran varios pilares/bases de piedra aparentemente dentro del ancho transitable y una pieza de madera atravesando la aproximación. Etapa 4 sigue abierta.
+  - `toqui-tunel-aproximacion.png` y `toqui-tunel-interior.png`: muestran líneas oscuras/discontinuidades visibles en la piel interior y una transición exterior/terreno que necesita revisión. Etapa 5 sigue abierta.
+  - Esas imágenes son del GLB anterior a `22a31f9`; NO prueban que el GLB nuevo conserve los mismos defectos ni que los haya corregido.
+- Preview Blender del artefacto #70: el encuadre `mundo_toqui_puente.png` muestra calzada y parapetos continuos; `mundo_toqui_tunel.png` muestra portal y bóveda exterior. Son previews del generador, no capturas del juego en ejecución y no sustituyen el smoke del GLB nuevo.
+- Limitación detectada en las pruebas de conducción: con `?dkTest=1`, el bucle de carrera vuelve a colocar al kart jugador sobre el centro de la pista en cada frame y publica `lat=0`/ `headingError=0`. Por tanto, `toqui-drive-trace.json` no mide conducción ni estabilidad física reales. `__dkPhysicsProbe` solo prueba el resolutor con dos fixtures sintéticos; no integra `drive()`, `worldCollision()`, IA ni una secuencia de impactos real.
+- La línea base de rendimiento del run #193 (SwiftShader/software en runner de CI) dio ~4.7 FPS promedio y 13.9 s de carga. No usar ese FPS como medición del teléfono ni como benchmark de GPU real.
+- Estado honesto: el CI de fuente está verde en SHAs anteriores; la etapa 1 NO está validada en carrera real; la etapa 2 tiene cambios y smoke de fuente verde pero el GLB regenerado aún no está probado en runtime; etapas 4 y 5 tienen defectos visibles en capturas antiguas que requieren inspección del nuevo modelo.
+- Siguiente paso: disparar nuevamente las pruebas sobre el GLB de `22a31f9`; después reforzar smoke con pruebas físicas que no teletransporten el kart cada frame. Comparar las nuevas capturas de puente y túnel con las del run #193.
 
 ### Inicio — 2026-12-15
 - Rama creada desde el último commit conocido de `main`.
