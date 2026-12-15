@@ -587,7 +587,9 @@ def ahead(i, back, up, fwd):
     p = S[(i - back) % N]; q = S[(i + fwd) % N]; return (p[0], p[1], p[2] + up), (q[0], q[1], q[2] + 2)
 loc, tg = ahead(0, 10, 4.2, 40); shot('mundo_toqui_salida', cam('c1', loc, tg))
 if bridge_idx:
-    j = int(np.argmin(np.hypot(S[:, 0] - CX[0], S[:, 1] - CX[1]) + (S[:, 2] > zmid)*1e9)); loc, tg = ahead(j, 40, 4.2, 20); shot('mundo_toqui_puente', cam('c2', loc, tg, 26))
+    # La toma debe apuntar al tramo realmente elevado, no al nivel inferior más cercano al cruce.
+    j = (int(bridge_idx[0]) + int(bridge_idx[-1])) // 2
+    loc, tg = ahead(j, 28, 8.0, 24); shot('mundo_toqui_puente', cam('c2', loc, tg, 26))
 loc, tg = ahead(TUN, 24, 4.0, 30); shot('mundo_toqui_tunel', cam('c3', loc, tg))
 loc, tg = ahead(RIB, 24, 4.0, 30); shot('mundo_toqui_costillas', cam('c4', loc, tg))
 shot('mundo_toqui_aerea', cam('c5', (0, -900, 800), (0, 20, 15), 30), 960, 540)
