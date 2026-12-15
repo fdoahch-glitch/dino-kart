@@ -56,11 +56,14 @@ const { server } = require("../server/server.js");
     errors.push("El winding exterior/interior del túnel Toqui no conserva las orientaciones opuestas correctas.");
   }
   const bridgeEdgeOffset = "BRIDGE_ROAD_EDGE_OFFSET = float(np.max(np.abs(OFF)))";
-  const bridgeRailOffset = "BRIDGE_RAIL_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 0.6";
-  const bridgePierOffset = "BRIDGE_PIER_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 2.5";
+  const bridgeRailOffset = "BRIDGE_RAIL_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 2.0";
+  const bridgePierOffset = "BRIDGE_PIER_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 3.9";
   if (!blenderSource.includes(bridgeEdgeOffset) || !blenderSource.includes(bridgeRailOffset) || !blenderSource.includes(bridgePierOffset) ||
       !blenderSource.includes("Nrm[i]*BRIDGE_RAIL_OFFSET*sd") || !blenderSource.includes("Nrm[i]*BRIDGE_PIER_OFFSET*sd")) {
-    errors.push("Las barandas y pilares del puente deben quedar fuera de la calzada, no dentro de los carriles.");
+    errors.push("Las barandas y pilares del puente deben quedar fuera del radio de colisión del kart.");
+  }
+  if (!blenderSource.includes("S[i, :2] + Nrm[i]*11.6*sd")) {
+    errors.push("Las cercas laterales deben respetar el margen de seguridad del kart y no invadir la calzada.");
   }
   const bridgePreviewTarget = "j = (int(bridge_idx[0]) + int(bridge_idx[-1])) // 2";
   if (!blenderSource.includes(bridgePreviewTarget) || !blenderSource.includes("shot('mundo_toqui_puente'")) {
