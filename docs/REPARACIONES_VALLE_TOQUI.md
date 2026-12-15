@@ -145,3 +145,12 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Archivos: `index.html`, `tests/smoke.cjs`.
 - Pruebas: pendientes en Actions para el nuevo SHA. La prueba sigue siendo un ensayo automatizado de seguimiento de pista, no sustituye la conducción manual en dispositivo.
 - Pendiente: comprobar telemetría y ajustar el modelo de dirección solo si los datos muestran un defecto reproducible; después continuar con puente y túnel.
+
+
+### Revisión del Avance 5 — corrección incompleta detectada — 2026-12-15
+- Run Assets 3D #71 (49598258962) terminó SUCCESS: Blender generó y optimizó el GLB y guardó los resultados en la rama.
+- Run Pruebas #202 (49598805335) quedó en action_required, sin jobs ejecutados. No equivale a test aprobado; la ejecución requiere autorización/acción en GitHub.
+- Revisión del código detectó que el avance 5 había desplazado solo el extremo p de cada segmento de cerca a 11.6 m; el extremo q permanecía a 10.6 m. El smoke anterior solo verificaba p, por lo que no detectaba el defecto.
+- Corrección adicional: ambos extremos p y q quedan ahora a 11.6 m. El smoke exige explícitamente ambas expresiones.
+- Commits: generador 8131d0a17e66c48985b8dd312ab751c27d40bc63; test 46747c694949c3620afd57306a0f018a866afa88.
+- Estado: no declarar resuelta la etapa 1. Debe regenerarse el GLB con el nuevo HEAD, ejecutar los tests (el workflow anterior requería aprobación) e inspeccionar las trazas y capturas nuevas.
