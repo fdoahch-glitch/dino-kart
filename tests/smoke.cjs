@@ -36,6 +36,11 @@ const { server } = require("../server/server.js");
   const out = path.join(process.cwd(), "artifacts", "toqui");
   fs.mkdirSync(out, { recursive: true });
   const loadTrace = await page.evaluate(() => window.__dkLoadTrace || null);
+  const structureProbe = await page.evaluate(() => window.__dkStructureProbe || null);
+  if (!structureProbe || structureProbe.bridge < 1 || structureProbe.tunnel < 1 || !structureProbe.alwaysActive || !structureProbe.boundsSynced) {
+    errors.push("Puente/túnel no quedaron protegidos contra desaparición por frustum culling: " + JSON.stringify(structureProbe));
+  }
+  fs.writeFileSync(path.join(out, "toqui-structure-visibility.json"), JSON.stringify(structureProbe, null, 2));
   fs.writeFileSync(path.join(out, "toqui-load-diagnostics.json"), JSON.stringify(loadTrace, null, 2));
   if (!loadTrace || loadTrace.world !== "toqui" || loadTrace.completed !== true) errors.push("Carga Toqui incompleta o fallback: " + JSON.stringify(loadTrace));
   const collisionProbe = await page.evaluate(() => window.__dkCollisionProbe || null);
