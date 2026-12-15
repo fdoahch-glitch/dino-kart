@@ -22,7 +22,7 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 
 | Etapa | Alcance | Estado |
 |---|---|---|
-| 1 | Física y colisiones: evitar giro infinito, bloqueo y contactos persistentes entre karts; recuperación segura | EN CURSO |
+| 1 | Física y colisiones: evitar giro infinito, bloqueo y contactos persistentes entre karts; recuperación segura | EN VALIDACIÓN |
 | 2 | Materiales de pista: calzada de color estable; conservar soleras rojas/blancas; eliminar parpadeos y z-fighting | PENDIENTE |
 | 3 | Terreno y objetos: anclaje real de árboles, piedras, troncos, cercas y bases | PENDIENTE |
 | 4 | Puente: geometría, apoyos, barandas, límites y relación con la calzada | PENDIENTE |
@@ -38,6 +38,19 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - El smoke actual no demuestra estabilidad ante contactos prolongados ni apoyo físico de cada objeto.
 
 ## Registro de avances
+
+### Avance 1 — física de karts — 2026-12-15
+- Estado: EN VALIDACIÓN; no declarar resuelto hasta pasar Actions y revisar evidencia.
+- Commit de motor: `6ae33751a6cd45f1bc12dd721f6b20fd003f846c`.
+- Commit de prueba: `2595f0b1e34ef6dc522ccc1d422d505cee7aa628`.
+- Archivos: `index.html`, `tests/smoke.cjs`.
+- Causa abordada: `worldCollision(k)` asignaba `spin` en cada frame de solapamiento, incluso cuando el kart ya se separaba; además el contacto exacto entre dos karts se ignoraba cuando la distancia era prácticamente cero.
+- Cambio: el impacto contra proxies solo activa un giro breve cuando existe velocidad entrante, con enfriamiento por kart; la resolución entre karts ahora trata el solapamiento exacto y aplica corrección posicional e impulso solo si se están acercando.
+- Reinicio de carrera y respawn limpian el enfriamiento y la rotación visual acumulada.
+- Prueba añadida: probe de dos karts exactamente superpuestos, repetido 120 veces; debe terminar finito y con separación mínima.
+- Pruebas ejecutadas: pendientes de GitHub Actions en esta rama.
+- Evidencia visual/dispositivo: pendiente; no se declara validado en teléfono.
+- Próximo paso: revisar Actions y logs; corregir cualquier fallo antes de pasar a etapa 2.
 
 ### Inicio — 2026-12-15
 - Rama creada desde el último commit conocido de `main`.
