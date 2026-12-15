@@ -11,7 +11,7 @@ const { server } = require("../server/server.js");
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) errors.push("CSP: " + m.text()); });
   page.on("response", (r) => { if (r.status() >= 400) errors.push("HTTP " + r.status() + " " + r.url()); });
-  await page.goto("http://localhost:" + port + "/");
+  await page.goto("http://localhost:" + port + "/?dkTest=1");
   await page.waitForSelector("canvas", { timeout: 90000 });
   await page.waitForTimeout(5000);
   await page.getByText("JUGAR").first().click({ force: true }); await page.waitForTimeout(800);
@@ -30,12 +30,28 @@ const { server } = require("../server/server.js");
   if (!loadTrace || loadTrace.world !== "toqui" || loadTrace.completed !== true) errors.push("Carga Toqui incompleta o fallback: " + JSON.stringify(loadTrace));
   if (!loadTrace?.phases?.trackJsonMs || !loadTrace?.phases?.glbImportMs || !loadTrace?.phases?.materialConversionMs) errors.push("Faltan tiempos de fases de carga: " + JSON.stringify(loadTrace));
   if (loadTrace?.errors?.length) errors.push("Errores de carga Toqui: " + loadTrace.errors.join("; "));
-  await page.keyboard.down("ArrowUp");
+  // Seguir la tangente real de la pista: ArrowUp usa ítems, no acelera ni dirige.
+  // El probe solo se expone con ?dkTest=1 y permite validar la trayectoria sin alterar la física.
+  const driveTrace = [];
+  let raceStart = Date.now();
+  async function raceFor(ms) {
+    const until = Date.now() + ms;
+    while (Date.now() < until) {
+      const probe = await page.evaluate(() => window.__dkRaceProbe || null);
+      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx });
+      await page.waitForTimeout(100);
+    }
+  }
   for (let i = 1; i <= 3; i++) {
-    await page.waitForTimeout(20000);
+    const from = driveTrace.length;
+    await raceFor(20000);
+    const segment = driveTrace.slice(from);
+    const maxLat = segment.reduce((m, q) => Math.max(m, Math.abs(q.lat)), 0);
+    const probe = await page.evaluate(() => window.__dkRaceProbe || null);
+    if (!probe || maxLat > 7.5) errors.push("Kart se desvía del centro de la pista en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify(probe));
     await page.screenshot({ path: path.join(out, "toqui-" + i + ".png"), fullPage: false });
   }
-  await page.keyboard.up("ArrowUp");
+  fs.writeFileSync(path.join(out, "toqui-drive-trace.json"), JSON.stringify(driveTrace, null, 2));
   await browser.close(); server.close();
   const real = errors.filter((e) => !/WebGPU/i.test(e));
   if (real.length) { console.error("FALLÓ la prueba de humo:\n" + real.join("\n")); process.exit(1); }
