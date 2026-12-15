@@ -41,6 +41,14 @@ const { server } = require("../server/server.js");
   if (!/if k in \(1, 8\):[\s\S]*?fm\.append\(1 \+ \(\(i \/\/ 2\) % 2\)\)[\s\S]*?else:\s*fm\.append\(0\)/.test(blenderSource)) {
     errors.push("La pista Toqui no limita las soleras rojas/blancas a las dos bandas elevadas.");
   }
+  const roadBakeBlock = blenderSource.match(/if o\.name == 'pista':[\s\S]*?C = np\.ones\(\(nv, 3\), dtype=np\.float32\)/);
+  if (!roadBakeBlock || !/rgba\[:, :3\] = np\.clip\(C, 0, 1\)/.test(blenderSource)) {
+    errors.push("La calzada Toqui debe exportar vertex colors neutros y no hornear iluminación/tinte sobre su textura.");
+  }
+  const roadTextureBlock = blenderSource.includes("TX.dirt_road(512)") &&
+    /def dirt_road\([\s\S]*?base = np\.array\(\[\.86, \.70, \.48\]/.test(fs.readFileSync(path.join(__dirname, "../art/blender/_tex.py"), "utf8"));
+  if (!roadTextureBlock) errors.push("La textura de tierra Toqui no conserva una base cromática única y estable.");
+
   // Las dos pieles del túnel requieren orientaciones opuestas: exterior hacia fuera, interior hacia el pasadizo.
   const tunnelOuterFace = "a = bo + r*(K + 1) + k; tn.F.append((a, a + K + 1, a + K + 2, a + 1)); tn.M.append(0)";
   const tunnelInnerFace = "a = bi + r*(K + 1) + k; tn.F.append((a, a + 1, a + K + 2, a + K + 1)); tn.M.append(1)";
