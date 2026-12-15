@@ -24,7 +24,7 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 |---|---|---|
 | 1 | Física y colisiones: evitar giro infinito, bloqueo y contactos persistentes entre karts; recuperación segura | NUEVA PRUEBA DE CONDUCCIÓN REAL IMPLEMENTADA · CI PENDIENTE |
 | 2 | Materiales de pista: calzada de color estable; conservar soleras rojas/blancas; eliminar parpadeos y z-fighting | INSTRUMENTACIÓN RUNTIME AÑADIDA · CAUSA VISUAL PENDIENTE DE CONFIRMAR |
-| 3 | Terreno y objetos: anclaje real de árboles, piedras, troncos, cercas y bases | PENDIENTE |
+| 3 | Terreno y objetos: anclaje real de árboles, piedras, troncos, cercas y bases | CORRECCIÓN DE CERCA Y FLORES SUBIDA · CI/GLB PENDIENTE |
 | 4 | Puente: geometría, apoyos, barandas, límites y relación con la calzada | PENDIENTE |
 | 5 | Túnel: bocas, malla interior/exterior, orientación, cobertura del cerro y continuidad | PENDIENTE |
 | 6 | Visibilidad y streaming: impedir pop-in/pop-out, culling incorrecto y desaparición de elementos | PENDIENTE |
@@ -259,3 +259,12 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Regeneración posterior a la corrección: Assets 3D run `49660668869` terminó `success`; commit automático de assets `547af4d29985ae6795338ccdb3f707f2771924bf`.
 - Verificación geométrica del JSON recién generado: 812 proxies, 575 puntos de pista y **0 invasiones** del volumen de circulación según distancia horizontal + solapamiento vertical. Esto confirma que desaparecieron las cuatro intrusiones detectadas en el artefacto anterior.
 - Pendiente: ejecutar smoke/runtime sobre el commit que contiene los assets regenerados y comprobar que las tres capturas de conducción no registren `spin`. No se cierra todavía la etapa 1.
+
+### Fase 3 — anclaje de cercas y vegetación — 2026-12-15
+- Estado: CORRECCIÓN DE FUENTE SUBIDA; pendiente de Blender/GLB, smoke, inspección de artefactos y validación visual.
+- Causa confirmada en el generador: los postes de cerca tomaban como base `max(cota_pista - 0.1, cota_terreno - 0.1)`. En sectores donde la pista está elevada, la cerca podía quedar suspendida sobre el terreno. El proxy de segmento también usaba la altura de la pista, no la del suelo.
+- Corrección: calcular por separado `ground_p` y `ground_q` con la función de altura interpolada `th()`; anclar cada poste 0.18 m dentro del terreno y centrar el proxy de colisión según las cotas reales de ambos extremos. Se conserva el margen lateral de 11.6 m y no se cambia la física de los karts.
+- Hallazgo adicional: los grupos de flores calculaban una única altura en el centro y la reutilizaban para flores desplazadas hasta 1.4 m; en laderas eso podía dejar flores flotantes o enterradas. Ahora cada flor consulta `th(fx, fy)` en su propia posición.
+- Archivos: `art/blender/mundo_toqui.py`, `tests/smoke.cjs`, este documento.
+- Regresiones añadidas: el smoke falla si reaparece la referencia de cerca a la cota de pista o si las flores dejan de muestrear su altura local.
+- Pendiente: regenerar GLB y JSON de colisiones con Blender, ejecutar Actions completo y revisar las capturas de terreno/cercas. No se declara cerrada la fase 3 hasta comprobar el asset generado y su apariencia en runtime.
