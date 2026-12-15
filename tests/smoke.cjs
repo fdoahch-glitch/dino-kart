@@ -39,9 +39,10 @@ const { server } = require("../server/server.js");
   if (!blenderSource.includes(tunnelOuterFace) || !blenderSource.includes(tunnelInnerFace)) {
     errors.push("El winding exterior/interior del túnel Toqui no conserva las orientaciones opuestas correctas.");
   }
-  const bridgeRailOffset = "BRIDGE_RAIL_OFFSET = HALF + 0.6";
-  const bridgePierOffset = "BRIDGE_PIER_OFFSET = HALF + 3.0";
-  if (!blenderSource.includes(bridgeRailOffset) || !blenderSource.includes(bridgePierOffset) ||
+  const bridgeEdgeOffset = "BRIDGE_ROAD_EDGE_OFFSET = float(np.max(np.abs(OFF)))";
+  const bridgeRailOffset = "BRIDGE_RAIL_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 0.6";
+  const bridgePierOffset = "BRIDGE_PIER_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 2.5";
+  if (!blenderSource.includes(bridgeEdgeOffset) || !blenderSource.includes(bridgeRailOffset) || !blenderSource.includes(bridgePierOffset) ||
       !blenderSource.includes("Nrm[i]*BRIDGE_RAIL_OFFSET*sd") || !blenderSource.includes("Nrm[i]*BRIDGE_PIER_OFFSET*sd")) {
     errors.push("Las barandas y pilares del puente deben quedar fuera de la calzada, no dentro de los carriles.");
   }
