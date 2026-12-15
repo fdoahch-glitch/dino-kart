@@ -159,6 +159,27 @@ const { server } = require("../server/server.js");
     fs.writeFileSync(path.join(out, "toqui-track-layout.json"), JSON.stringify({
       tunnel: trackLayout.tunnel, bridge: trackLayout.bridge, spacing: trackLayout.spacing
     }, null, 2));
+    // Cobertura visual distribuida por todo el trazado: no basta con fotografiar
+    // únicamente túnel y puente. Cada captura se toma desde la cámara real de carrera.
+    const routeCoverage = [];
+    const routeSamples = 24;
+    for (let n = 0; n < routeSamples; n++) {
+      const targetIndex = Math.floor(n * trackLayout.pts.length / routeSamples);
+      const moved = await page.evaluate(i => window.__dkSetRaceIndex ? window.__dkSetRaceIndex(i) : false, targetIndex);
+      if (!moved) {
+        errors.push("No se pudo posicionar la cámara para cobertura visual " + (n + 1) + "/" + routeSamples + ".");
+        continue;
+      }
+      await page.waitForTimeout(300);
+      const p = await page.evaluate(() => window.__dkRaceProbe || null);
+      routeCoverage.push({ sample: n + 1, targetIndex, actualIndex: p?.idx ?? null, lat: p?.lat ?? null, headingError: p?.headingError ?? null });
+      if (!p || !Number.isFinite(p.lat) || !Number.isFinite(p.headingError) || Math.abs(p.lat) > 8.8) {
+        errors.push("Cobertura visual inestable en sector " + (n + 1) + ": " + JSON.stringify(p));
+      }
+      await page.screenshot({ path: path.join(out, "toqui-recorrido-" + String(n + 1).padStart(2, "0") + ".png"), fullPage: false });
+    }
+    fs.writeFileSync(path.join(out, "toqui-route-coverage.json"), JSON.stringify(routeCoverage, null, 2));
+    if (routeCoverage.length !== routeSamples) errors.push("Cobertura visual incompleta: " + routeCoverage.length + "/" + routeSamples + " sectores.");
   }
   // Reinicio de posición una sola vez para comenzar el ensayo; después no se corrige la física.
   const driveStart = await page.evaluate(() => window.__dkSetRaceIndex ? window.__dkSetRaceIndex(0) : false);
