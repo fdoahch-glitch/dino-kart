@@ -169,3 +169,10 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Se añadió `fix/toqui-reparaciones-integrales` al disparador `push` de pruebas para que cada commit de esta rama ejecute el pipeline sin depender del permiso manual del evento `pull_request`.
 - Commit de workflow: `bde8fb27e741bd2b0aba5d5600e8294ea114bc4e`.
 - Próximo paso: comprobar que el nuevo run por `push` se inicia y revisar todos sus jobs, logs, trazas y capturas. La etapa 1 permanece ABIERTA hasta pasar.
+
+
+### Corrección de autoridad de dirección a alta velocidad — 2026-12-15
+- Fallo reproducible del run #208: el kart alcanzó 9.29 m y 9.30 m de desviación lateral en dos tramos; los límites de aprobación permanecen en 8.8 m lateral, 0.85 rad de error angular y 8 m/s mínimos.
+- Causa física investigada: el limitador `lim` reducía hasta el 50% la autoridad de giro al acercarse a la velocidad máxima, incluso en curvas del trazado con radios de 38–52 m. La dirección podía saturarse antes de alcanzar la curvatura necesaria.
+- Corrección en `index.html`: se suaviza esa reducción de alta velocidad de 50% a 32% (`lim=1-.32*clamp(vf/vmx,0,1)`). No se añade asistencia automática al jugador, no se altera la pista ni se cambia ningún umbral de prueba.
+- Estado: PENDIENTE de Actions en el nuevo SHA. La etapa 1 sigue ABIERTA hasta revisar telemetría y capturas.
