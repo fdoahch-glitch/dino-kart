@@ -634,7 +634,7 @@ function resolveKartPair(A,Q){
   if(d>=min)return false;
   const distance=d;
   if(d<1e-5){const rvx=Q.vx-A.vx,rvz=Q.vz-A.vz,rv=Math.hypot(rvx,rvz);if(rv>1e-5){dx=-rvx/rv;dz=-rvz/rv}else{const h=((A.idx||0)*31+(Q.idx||0)*17+(A.hum||0)*7+(Q.hum||0)*13)*.017;dx=Math.cos(h);dz=Math.sin(h)}d=1}
-  const nx=dx/d,nz=dz/d,penetration=min-distance,ma=KW(A),mb=KW(Q),sum=ma+mb,correction=Math.max(0,penetration-.015)*.82;
+  const nx=dx/d,nz=dz/d,penetration=min-distance,ma=KW(A),mb=KW(Q),sum=ma+mb,correction=Math.max(0,penetration+.015);
   A.x-=nx*correction*(mb/sum);A.z-=nz*correction*(mb/sum);Q.x+=nx*correction*(ma/sum);Q.z+=nz*correction*(ma/sum);
   const closing=(Q.vx-A.vx)*nx+(Q.vz-A.vz)*nz;
   if(closing<0){const impulse=-(1.08*closing)/(1/ma+1/mb);A.vx-=impulse*nx/ma;A.vz-=impulse*nz/ma;Q.vx+=impulse*nx/mb;Q.vz+=impulse*nz/mb}
