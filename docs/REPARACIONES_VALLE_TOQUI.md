@@ -22,7 +22,7 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 
 | Etapa | Alcance | Estado |
 |---|---|---|
-| 1 | Física y colisiones: evitar giro infinito, bloqueo y contactos persistentes entre karts; recuperación segura | CI PARCIAL · FÍSICA REAL PENDIENTE |
+| 1 | Física y colisiones: evitar giro infinito, bloqueo y contactos persistentes entre karts; recuperación segura | NUEVA PRUEBA DE CONDUCCIÓN REAL IMPLEMENTADA · CI PENDIENTE |
 | 2 | Materiales de pista: calzada de color estable; conservar soleras rojas/blancas; eliminar parpadeos y z-fighting | CÓDIGO CI VERDE · GLB NUEVO PENDIENTE DE SMOKE |
 | 3 | Terreno y objetos: anclaje real de árboles, piedras, troncos, cercas y bases | PENDIENTE |
 | 4 | Puente: geometría, apoyos, barandas, límites y relación con la calzada | PENDIENTE |
@@ -114,3 +114,13 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Evidencia visual:
 - Pendiente:
 - Siguiente paso:
+
+
+### Avance 3 — separar capturas y prueba física real — 2026-12-15
+- Estado: cambio implementado en la rama; pendiente CI del nuevo SHA y revisión de los nuevos registros.
+- Archivos: `index.html`, `tests/smoke.cjs`, este documento.
+- Causa confirmada: el bloque `?dkTest=1` reposicionaba el kart en el centro de la pista, forzaba su orientación a la tangente y asignaba `lat=0` y `headingError=0` después de cada actualización. Así, el registro no medía la física real.
+- Cambio: se elimina la corrección de posición/velocidad/orientación por fotograma. El probe ahora calcula lateral y error angular desde la posición y orientación efectivas del kart, y registra velocidad, componentes de velocidad, giro y validez numérica.
+- Las capturas por tramos conservan el posicionamiento controlado mediante `__dkSetRaceIndex`; el ensayo de conducción fija el punto inicial una sola vez y después deja actuar al motor sin teletransporte.
+- Pruebas: todavía no ejecutadas sobre este cambio. El smoke ahora falla si hay valores no finitos o si el kart supera el límite lateral de la pista.
+- Siguiente paso: ejecutar Actions en el SHA nuevo, inspeccionar `toqui-drive-trace.json` y ajustar únicamente con evidencia si el kart se sale o se atasca.
