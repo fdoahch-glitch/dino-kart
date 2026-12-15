@@ -942,6 +942,7 @@ if(window.__dkTestMode)window.__dkSetRaceIndex=index=>{
  q.idx=i;q.x=C[i].x;q.z=C[i].z;q.psi=Math.atan2(Tg[i].x,Tg[i].z);q.lat=0;q.gy=HT[i];q.vx=Tg[i].x*speed;q.vz=Tg[i].z*speed;q.spd=speed;
  return true;
 };
+if(window.__dkTestMode)window.__dkSetTestSteer=v=>{if(!PI[0]||state!=='race')return false;PI[0].ax=clamp(Number(v)||0,-1,1);return true;};
 if(window.__dkTestMode)window.__dkPhysicsProbe=()=>{const A={x:0,z:0,vx:8,vz:0,idx:1,hum:0,P:{n:'Atacamatitan'}},Q={x:0,z:0,vx:-8,vz:0,idx:2,hum:1,P:{n:'Arackar licanantay'}};let hits=0;for(let i=0;i<120;i++)if(resolveKartPair(A,Q))hits++;const distance=Math.hypot(Q.x-A.x,Q.z-A.z),finite=[A.x,A.z,A.vx,A.vz,Q.x,Q.z,Q.vx,Q.vz].every(Number.isFinite);return {hits,distance,finite};};
 function step(dt){
  frameN++;tAcc+=dt;SND.tick(state,paused,state=='cd'?rev*22:K[0].spd,K[0].boost>0,K[0].dr,K[0].spin>0,S.lvl);if(S.set.tilt&&tiltOK){if(tiltBase===null)tiltBase=tiltRaw;const d=tiltRaw-tiltBase;tiltSt=Math.abs(d)<4?0:clamp((Math.abs(d)-4)/18,0,1)*Math.sign(d)}else tiltSt=0;const p=K[0],race=state=='race';
