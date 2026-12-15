@@ -281,8 +281,8 @@ nrg = len(rings_o)
 Vo = np.array(rings_o).reshape(-1, 3); Vi = np.array(rings_i).reshape(-1, 3); bo = tn.n; tn.add(Vo, [], 0); bi = tn.n; tn.add(Vi, [], 1)
 for r in range(nrg - 1):
     for k in range(K):
-        a = bo + r*(K + 1) + k; tn.F.append((a, a + K + 1, a + K + 2, a + 1)); tn.M.append(0)
-        a = bi + r*(K + 1) + k; tn.F.append((a, a + 1, a + K + 2, a + K + 1)); tn.M.append(1)
+        a = bo + r*(K + 1) + k; tn.F.append((a, a + 1, a + K + 2, a + K + 1)); tn.M.append(0)
+        a = bi + r*(K + 1) + k; tn.F.append((a, a + K + 1, a + K + 2, a + 1)); tn.M.append(1)
 for r in (0, nrg - 1):          # portales
     for k in range(K):
         ao = bo + r*(K + 1) + k; ai = bi + r*(K + 1) + k
