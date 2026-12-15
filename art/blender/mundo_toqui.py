@@ -198,6 +198,11 @@ for i in range(N):
 road.V = [np.array(verts)]; road.F = faces; road.M = fm; road.n = len(verts)
 UVR = np.array(uvs)
 road_obj = road.build('pista', [dirt, MAT['solera_a'], MAT['solera_b']], UVR)
+# El export debe conservar las tres bandas de material: tierra, solera clara y solera roja.
+road_material_indices = {int(p.material_index) for p in road_obj.data.polygons}
+if road_material_indices != {0, 1, 2}:
+    raise RuntimeError('Pista Toqui perdió asignaciones de material: %r' % sorted(road_material_indices))
+print('materiales pista', [(m.name, sum(1 for p in road_obj.data.polygons if p.material_index == i)) for i, m in enumerate(road_obj.data.materials)])
 # --- faldon bajo la calzada (da grosor al puente)
 sk = Acc()
 for side in (0, nv - 1):
@@ -217,7 +222,10 @@ D_ = H - HB
 for _ in range(3): D_ = blur(D_)
 D_ = D_*sstep(HALF + 3.5, HALF + 11.0, Dd)     # el suavizado no debe subir el terreno hasta la calzada
 H = HB + np.maximum(D_, 0)
-H = np.minimum(H, ZR - .5 + 12*sstep(HALF + 3.5, HALF + 11.0, Dd))   # tope junto a la calzada
+# Mantener el terreno bajo el nivel de la calzada también en el hombro.
+# El desnivel solo puede crecer después de dejar una franja de seguridad de 10 m
+# desde el borde de la pista; evita que lomas/pasto cubran la textura de tierra.
+H = np.minimum(H, ZR - .5 + 12*sstep(HALF + 10.0, HALF + 24.0, Dd))
 edge = np.minimum.reduce([GX - x0, x1 - GX, GY - y0, y1 - GY])
 LAG = []      # lagunas: centro, radio, nivel del agua
 _ok = (edge > 120) & (Dd > 62) & (np.hypot(GX - CX[0], GY - CX[1]) > 120)
