@@ -24,6 +24,12 @@ const { server } = require("../server/server.js");
   await page.waitForFunction(() => { const t=window.__dkLoadTrace; return !!t && (t.completed===true || t.completed===false); }, null, { timeout: 120000 });
   const fs = require("node:fs"); const path = require("node:path");
   const blenderSource = fs.readFileSync(path.join(__dirname, "../art/blender/mundo_toqui.py"), "utf8");
+  if (!/COLLIDERS = \[\][\s\S]*?'colliders': COLLIDERS/.test(blenderSource)) {
+    errors.push("El generador Blender no exporta proxies de colisión al JSON Toqui.");
+  }
+  if (!/bm\.faces\.index_update\(\)[\s\S]*?not v\.link_faces[\s\S]*?context='VERTS'[\s\S]*?calc_loop_triangles\(\)/.test(blenderSource)) {
+    errors.push("El troceado Toqui debe recalcular índices, eliminar vértices sueltos y actualizar cada sector.");
+  }
   if (!/if k in \(1, 8\):[\s\S]*?fm\.append\(1 \+ \(\(i \/\/ 2\) % 2\)\)[\s\S]*?else:\s*fm\.append\(0\)/.test(blenderSource)) {
     errors.push("La pista Toqui no limita las soleras rojas/blancas a las dos bandas elevadas.");
   }
@@ -32,10 +38,29 @@ const { server } = require("../server/server.js");
   const loadTrace = await page.evaluate(() => window.__dkLoadTrace || null);
   fs.writeFileSync(path.join(out, "toqui-load-diagnostics.json"), JSON.stringify(loadTrace, null, 2));
   if (!loadTrace || loadTrace.world !== "toqui" || loadTrace.completed !== true) errors.push("Carga Toqui incompleta o fallback: " + JSON.stringify(loadTrace));
+  const collisionProbe = await page.evaluate(() => window.__dkCollisionProbe || null);
+  if (!collisionProbe || collisionProbe.count < 100 || !collisionProbe.segmentPushed || !collisionProbe.circlePushed) {
+    errors.push("No respondieron ambos tipos de proxy de colisión (circular y segmento): " + JSON.stringify(collisionProbe));
+  }
   if (!loadTrace?.phases?.trackJsonMs || !loadTrace?.phases?.glbImportMs || !loadTrace?.phases?.materialConversionMs) errors.push("Faltan tiempos de fases de carga: " + JSON.stringify(loadTrace));
   if (loadTrace?.errors?.length) errors.push("Errores de carga Toqui: " + loadTrace.errors.join("; "));
   // Seguir la tangente real de la pista: ArrowUp usa ítems, no acelera ni dirige.
   // El probe solo se expone con ?dkTest=1 y permite validar la trayectoria sin alterar la física.
+  // En equipos lentos (SwiftShader + carga GLB Toqui) el estado de carrera puede
+  // comenzar varios segundos después de terminar la precarga. Esperar al primer
+  // probe real evita marcar la captura 1 como fallida por una carrera aún no iniciada.
+  try {
+    await page.waitForFunction(() => {
+      const p = window.__dkRaceProbe;
+      return !!p && Number.isFinite(p.lat) && Number.isFinite(p.headingError);
+    }, null, { timeout: 60000 });
+  } catch {
+    const state = await page.evaluate(() => ({
+      load: window.__dkLoadTrace || null,
+      probe: window.__dkRaceProbe || null
+    }));
+    errors.push("La carrera no publicó muestras de trayectoria en 60 s: " + JSON.stringify(state));
+  }
   const driveTrace = [];
   let raceStart = Date.now();
   async function raceFor(ms) {
@@ -52,6 +77,7 @@ const { server } = require("../server/server.js");
     const segment = driveTrace.slice(from);
     const maxLat = segment.reduce((m, q) => Math.max(m, Math.abs(q.lat)), 0);
     const probe = await page.evaluate(() => window.__dkRaceProbe || null);
+    if (segment.length < 5) errors.push("Muestras insuficientes de trayectoria en captura " + i + " (" + segment.length + "/5): " + JSON.stringify(probe));
     if (!probe || maxLat > 7.5) errors.push("Kart se desvía del centro de la pista en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify(probe));
     await page.screenshot({ path: path.join(out, "toqui-" + i + ".png"), fullPage: false });
   }
