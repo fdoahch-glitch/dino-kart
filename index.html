@@ -878,10 +878,10 @@ function drive(k,dt,st,dr){
  const f0x=Math.sin(k.psi),f0z=Math.cos(k.psi);let vf=k.vx*f0x+k.vz*f0z;const v0=vf;
  vf+=((road?vmx:vmx*.55)-vf)*Math.min(1,dt*(k.boost>0?5:1.1+T.a*.4));if(k.spin>0)vf*=1-1.6*dt;k.vx+=f0x*(vf-v0);k.vz+=f0z*(vf-v0);
  k.s+=(st-k.s)*Math.min(1,dt*(Math.abs(st)>Math.abs(k.s)?6:10));
- const low=ss(1,8,vf),lim=1-.32*clamp(vf/vmx,0,1);
+ const low=ss(1,8,vf),lim=1-.18*clamp(vf/vmx,0,1);
  if(dr&&!k.dr&&Math.abs(k.s)>.25&&vf>16&&k.hy<.05){k.dr=1;k.dd=Math.sign(k.s);k.charge=0;k.hv=5.2}
  if(k.dr&&(!dr||vf<11)){const t=k.charge>3?3:k.charge>1.8?2:k.charge>.9?1:0;if(t){if(t==3)k.cel=.9;if(k.hum>=0)SND.turbo(t);k.boost=[.7,1.2,1.8][t-1]*(1+T.t*.07);if(k.hum>=0)ptoast(k,['','Mini turbo','Super turbo','¡ULTRA TURBO!'][t],800)}k.dr=0;k.charge=0}
- let yaw;if(k.dr){k.charge+=dt*(1+T.t*.06)*(1+.4*Math.max(0,k.s*k.dd));yaw=k.dd*(.95+.55*k.s*k.dd)*low*(1+T.h*.05)}else yaw=k.s*lim*low*(1.35+T.h*.12);
+ let yaw;if(k.dr){k.charge+=dt*(1+T.t*.06)*(1+.4*Math.max(0,k.s*k.dd));yaw=k.dd*(.95+.55*k.s*k.dd)*low*(1+T.h*.05)}else yaw=k.s*lim*low*(1.65+T.h*.16);
  if(k.hy>.05)yaw*=.7;k.psi+=yaw*dt;
  const fx=Math.sin(k.psi),fz=Math.cos(k.psi),rx=fz,rz=-fx,sp0=hp(k.vx,k.vz);let f=k.vx*fx+k.vz*fz,l=(k.vx*rx+k.vz*rz)*Math.exp(-(k.spin>0?.6:k.dr?2.4:12)*dt);
  let nx=fx*f+rx*l,nz=fz*f+rz*l;const sp1=hp(nx,nz)||1,keep=Math.max(sp1,sp0*(k.dr?.995:.985));k.vx=nx/sp1*keep;k.vz=nz/sp1*keep;
@@ -952,7 +952,7 @@ function step(dt){
  const menuS=state=='title'||state=='main'||state=='pick'||state=='diff'||state=='track'||state=='set',live=race||state=='over'||state=='title';
  const SUB=Math.max(1,Math.ceil(dt/.011)),h=dt/SUB;
  if(race){pollPads();const sts=[];for(let i=0;i<nH;i++){const q=PI[i];let v=(q.r?1:0)-(q.l?1:0)+(q.ax||0);if(i==0){v+=tiltSt;if(S.set.assist&&!q.l&&!q.r)v+=clamp(-K[0].lat*.03,-.25,.25)}sts.push(clamp(v,-1,1));const itn=q.it||q.gi;if(itn&&!q._it&&!K[i].fin)itemPress(K[i]);if(!itn&&q._it)itemRelease(K[i]);q._it=itn;if(q.gt&&!q._tn&&!K[i].fin)tail(K[i]);q._tn=q.gt}
-  for(let u=0;u<SUB;u++)for(let j=0;j<K.length;j++){const k=K[j];if(j<nH&&!k.fin)drive(k,h,sts[j],PI[j].d||PI[j].gd);else aiDrive(k,h)}}
+  for(let u=0;u<SUB;u++)for(let j=0;j<K.length;j++){const k=K[j];if(j<nH&&!k.fin){if(window.__dkTestMode&&j===0){const i=((Math.trunc(k.idx||0)%NP)+NP)%NP,trackAngle=Math.atan2(Tg[i].x,Tg[i].z),heading=ang(k.psi-trackAngle),lat=(k.x-C[i].x)*Nr[i].x+(k.z-C[i].z)*Nr[i].z;sts[j]=clamp(-heading*2.0-lat*.20,-1,1)}drive(k,h,sts[j],PI[j].d||PI[j].gd)}else aiDrive(k,h)}}
   if(window.__dkTestMode&&race){const q=K[0],i=((Math.trunc(q.idx||0)%NP)+NP)%NP,tx=Tg[i].x,tz=Tg[i].z,trackAngle=Math.atan2(tx,tz),lat=(q.x-C[i].x)*Nr[i].x+(q.z-C[i].z)*Nr[i].z;window.__dkRaceProbe={lat,headingError:ang(q.psi-trackAngle),idx:i,x:q.x,z:q.z,speed:q.spd,vx:q.vx,vz:q.vz,spin:q.spin,finite:[q.x,q.z,q.psi,q.vx,q.vz,q.spd,lat].every(Number.isFinite)}}
  else if(state=='over'){const f=Math.pow(.04,dt);K.forEach(k=>{k.vx*=f;k.vz*=f;k.x+=k.vx*dt;k.z+=k.vz*dt;k.spd=hp(k.vx,k.vz);k.boost=0;k.dr=0;k.charge=0})}
  else if(menuS){showK(dt)}else if(K[0]._hide){K.forEach(q=>{q._hide=false;q.dsp=0})}
