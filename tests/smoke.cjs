@@ -65,6 +65,10 @@ const { server } = require("../server/server.js");
   if (!blenderSource.includes("S[i, :2] + Nrm[i]*11.6*sd") || !blenderSource.includes("S[j, :2] + Nrm[j]*11.6*sd")) {
     errors.push("Las cercas laterales deben respetar el margen de seguridad del kart y no invadir la calzada.");
   }
+  const rockPlacement = blenderSource.match(/for k in range\(130\):\\s+# rocas[\\s\\S]*?not keep_away\(x, y, ([0-9.]+)\)/);
+  if (!rockPlacement || Number(rockPlacement[1]) < 15.2) {
+    errors.push("Las rocas grandes con proxies de colisión deben mantenerse al menos a 15.2 m del eje de la calzada (9.6 m de semiancho + 3.6 m de proxy + 1.25 m de kart + margen).");
+  }
   const bridgePreviewTarget = "j = (int(bridge_idx[0]) + int(bridge_idx[-1])) // 2";
   if (!blenderSource.includes(bridgePreviewTarget) || !blenderSource.includes("shot('mundo_toqui_puente'")) {
     errors.push("La captura de puente debe apuntar al punto medio del tramo elevado, no al nivel inferior del cruce.");
