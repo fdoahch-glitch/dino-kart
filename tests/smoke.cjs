@@ -46,6 +46,21 @@ const { server } = require("../server/server.js");
   if (loadTrace?.errors?.length) errors.push("Errores de carga Toqui: " + loadTrace.errors.join("; "));
   // Seguir la tangente real de la pista: ArrowUp usa ítems, no acelera ni dirige.
   // El probe solo se expone con ?dkTest=1 y permite validar la trayectoria sin alterar la física.
+  // En equipos lentos (SwiftShader + carga GLB Toqui) el estado de carrera puede
+  // comenzar varios segundos después de terminar la precarga. Esperar al primer
+  // probe real evita marcar la captura 1 como fallida por una carrera aún no iniciada.
+  try {
+    await page.waitForFunction(() => {
+      const p = window.__dkRaceProbe;
+      return !!p && Number.isFinite(p.lat) && Number.isFinite(p.headingError);
+    }, null, { timeout: 60000 });
+  } catch {
+    const state = await page.evaluate(() => ({
+      load: window.__dkLoadTrace || null,
+      probe: window.__dkRaceProbe || null
+    }));
+    errors.push("La carrera no publicó muestras de trayectoria en 60 s: " + JSON.stringify(state));
+  }
   const driveTrace = [];
   let raceStart = Date.now();
   async function raceFor(ms) {
@@ -62,6 +77,7 @@ const { server } = require("../server/server.js");
     const segment = driveTrace.slice(from);
     const maxLat = segment.reduce((m, q) => Math.max(m, Math.abs(q.lat)), 0);
     const probe = await page.evaluate(() => window.__dkRaceProbe || null);
+    if (segment.length < 5) errors.push("Muestras insuficientes de trayectoria en captura " + i + " (" + segment.length + "/5): " + JSON.stringify(probe));
     if (!probe || maxLat > 7.5) errors.push("Kart se desvía del centro de la pista en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify(probe));
     await page.screenshot({ path: path.join(out, "toqui-" + i + ".png"), fullPage: false });
   }
