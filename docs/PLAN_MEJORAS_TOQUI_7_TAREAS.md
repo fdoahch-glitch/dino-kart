@@ -48,14 +48,16 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 - Diagnóstico de carga: 0 errores; GLB 23.747.620 bytes, 214 mallas, 31 materiales, 18 texturas, 529.612 vértices; carga total 67.965 ms.
 
 ### Estado
-- Tarea actual: **4/7 — Persistencia y distribución de árboles, cercos y troncos**.
-- Rama de trabajo: `toqui-3-pista-materiales-demarcaciones`.
 - Tareas 1–5 completadas e integradas en `main`.
-- **Tarea 6/7 — Puente, túnel y oclusión: completada.** Los soportes quedaron fuera del borde total de calzada; el smoke test y las seis capturas de juego validaron aproximación, tramo central/interior y salida. PR #16 mantiene `main` intacta.
-- **Tarea actual: 7/7 — Optimización integral CPU/GPU y carga.** Se añade medición de FPS, mallas activas, vértices visibles, resolución y heap JS para comparar antes/después en el mismo runner.
+- **Tarea 6/7 — Puente, túnel y oclusión: completada.** Se movieron barandas y pilares fuera del borde total de la calzada. Se validaron las seis capturas desde Babylon (aproximación, tramo central/interior y salida) en la ejecución `49450005295`, SHA `75458c5075f5a0db1c159e134f1aeb4f121ebbdf`. Artefacto: `capturas-playwright-toqui`.
 - Blender `Assets 3D` ejecución `49449528734`: success; GLB optimizado y ocho vistas previas generadas. Commit de assets: `a2362399d06093128d1ca3572a947e1ac4ddf1f5`.
-- Los soportes se reubicaron respecto del borde completo de la calzada (`max(abs(OFF))`): barandas +0,6 m y pilares +2,5 m. La geometría GLB y las vistas previas se regeneraron correctamente.
-- Pendiente: ejecutar smoke de juego sobre este GLB exacto y revisar las seis capturas deterministas para confirmar que no queda ningún pilar dentro de la superficie. El winding original del túnel se conserva; se descartó la hipótesis inicial de inversión de caras.
-- La prueba de carrera anterior capturaba solo tres instantes genéricos y no alcanzaba a documentar puente/túnel. Se añadió posicionamiento exclusivo de `?dkTest=1` y seis capturas deterministas: aproximación, interior/tramo central y salida de ambas estructuras.
-- Pendiente: validar esas seis capturas desde Babylon en el juego real, identificar y corregir cualquier desaparición por culling/oclusión y verificar el SHA final.
+- **Tarea actual: 7/7 — Optimización integral CPU/GPU y carga.**
+
+### Línea base de rendimiento — antes de optimizar
+- SHA `937354397efe1944e3c141c82a6665117a222a38`; GitHub Actions `49450874641`: success. Artefacto incluye `toqui-performance-baseline.json`.
+- Carga total: **72.402 ms**; warmup: **61.709 ms** (el registro indica que agotó el límite de 60 s sin quedar listo); importación GLB: 9.510 ms; pista JSON: 1.177 ms.
+- Escena: 714 mallas, 1.189.540 vértices, 178 materiales y 54 texturas. GLB: 214 mallas, 529.612 vértices y 18 texturas.
+- 55 muestras en el runner de CI: 4–5 FPS, 171–340 mallas activas, 382k–685k vértices visibles y 123–135 MB de heap JS. El FPS de CI usa renderizado de software y **no representa** el rendimiento del teléfono o PC; se conserva solo como comparación antes/después en el mismo entorno.
+- Primer objetivo de optimización: dejar de forzar las 214 mallas GLB como activas durante el warmup, permitir frustum culling y limitar la espera de precarga a 12 s. Mantener materiales, geometría y calidad visual.
+
 - `main` sigue intacta; no fusionar sin aprobación explícita.
