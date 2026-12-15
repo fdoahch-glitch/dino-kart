@@ -142,11 +142,6 @@ const { server } = require("../server/server.js");
       const probe = await page.evaluate(() => {
         if (window.__dkPerfProbeTick) window.__dkPerfProbeTick();
         const p = window.__dkRaceProbe || null;
-        if (p && window.__dkSetTestSteer) {
-          // Controlador de ensayo: solo aplica dirección; nunca recoloca ni rota el kart.
-          const steer = Math.max(-1, Math.min(1, -p.headingError * 2.0 - p.lat * 0.20));
-          window.__dkSetTestSteer(steer);
-        }
         return p;
       });
       if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx, x: probe.x, z: probe.z, speed: probe.speed, vx: probe.vx, vz: probe.vz, spin: probe.spin, finite: probe.finite });
