@@ -250,6 +250,10 @@ def th(x, y):
     return float(H[j, i]*(1 - u)*(1 - v) + H[j, i + 1]*u*(1 - v) + H[j + 1, i]*(1 - u)*v + H[j + 1, i + 1]*u*v)
 
 # --- puente: pilares y parapetos donde la calzada va alta sobre el terreno
+# Todos los soportes quedan fuera del ancho completo de la calzada y sus soleras.
+BRIDGE_ROAD_EDGE_OFFSET = float(np.max(np.abs(OFF)))
+BRIDGE_RAIL_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 0.6
+BRIDGE_PIER_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 2.5
 br = Acc(); bridge_idx = []
 for i in range(N):
     g = S[i, 2] - th(S[i, 0], S[i, 1]) if dist_cross[i] < 130 else 0
@@ -257,11 +261,11 @@ for i in range(N):
 if bridge_idx:
     for i in bridge_idx:
         for sd in (-1, 1):
-            p = S[i, :2] + Nrm[i]*9.0*sd; br.add(*g_box(), 0, LRS((p[0], p[1], S[i, 2] + .7), (0, 0, math.atan2(T[i, 1], T[i, 0])), (DS + .1, .45, 1.1)))
+            p = S[i, :2] + Nrm[i]*BRIDGE_RAIL_OFFSET*sd; br.add(*g_box(), 0, LRS((p[0], p[1], S[i, 2] + .7), (0, 0, math.atan2(T[i, 1], T[i, 0])), (DS + .1, .45, 1.1)))
             COLLIDERS.append({'t':'c','x':round(float(p[0]),2),'z':round(float(p[1]),2),'r':.62,'y':round(float(S[i,2]+.7),2),'h':.7})
     for i in bridge_idx[::5]:
         for sd in (-1, 1):
-            p = S[i, :2] + Nrm[i]*6.0*sd; hh = S[i, 2] - 1.5 - (th(p[0], p[1]) - 1.5); v, f = g_frustum(1.5, 2.0, max(hh, .5), 12); br.add(v, f, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.5)))
+            p = S[i, :2] + Nrm[i]*BRIDGE_PIER_OFFSET*sd; hh = S[i, 2] - 1.5 - (th(p[0], p[1]) - 1.5); v, f = g_frustum(1.5, 2.0, max(hh, .5), 12); br.add(v, f, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.5)))
             COLLIDERS.append({'t':'c','x':round(float(p[0]),2),'z':round(float(p[1]),2),'r':2.0,'y':round(float(th(p[0],p[1])-1.5+max(hh,.5)*.5),2),'h':round(float(max(hh,.5)*.5),2)})
     br_obj = br.build('puente', [MAT['piedra']], uvf=tri_uv([8]))
 print('puente', bridge_idx[:1], bridge_idx[-1:], len(bridge_idx))
@@ -587,7 +591,9 @@ def ahead(i, back, up, fwd):
     p = S[(i - back) % N]; q = S[(i + fwd) % N]; return (p[0], p[1], p[2] + up), (q[0], q[1], q[2] + 2)
 loc, tg = ahead(0, 10, 4.2, 40); shot('mundo_toqui_salida', cam('c1', loc, tg))
 if bridge_idx:
-    j = int(np.argmin(np.hypot(S[:, 0] - CX[0], S[:, 1] - CX[1]) + (S[:, 2] > zmid)*1e9)); loc, tg = ahead(j, 40, 4.2, 20); shot('mundo_toqui_puente', cam('c2', loc, tg, 26))
+    # La toma debe apuntar al tramo realmente elevado, no al nivel inferior más cercano al cruce.
+    j = (int(bridge_idx[0]) + int(bridge_idx[-1])) // 2
+    loc, tg = ahead(j, 28, 8.0, 24); shot('mundo_toqui_puente', cam('c2', loc, tg, 26))
 loc, tg = ahead(TUN, 24, 4.0, 30); shot('mundo_toqui_tunel', cam('c3', loc, tg))
 loc, tg = ahead(RIB, 24, 4.0, 30); shot('mundo_toqui_costillas', cam('c4', loc, tg))
 shot('mundo_toqui_aerea', cam('c5', (0, -900, 800), (0, 20, 15), 30), 960, 540)
