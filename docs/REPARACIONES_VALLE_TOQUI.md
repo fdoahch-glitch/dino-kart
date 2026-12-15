@@ -163,3 +163,9 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Commit de prueba: `d1b0655173c3cfa8b5111256a87a64f3490c2093`.
 - Estado: EN VALIDACIÓN. Debe repetirse el smoke completo y comprobar telemetría/capturas; si vuelve a fallar, analizar el trace por curva y corregir el comportamiento real, sin relajar umbrales.
 - Run `49599933906` (#206) terminó `action_required` con cero jobs; no es una prueba ejecutada ni aprobada.
+
+### Ajuste de disparador CI — 2026-12-15
+- Se detectó que `tests.yml` ejecutaba `push` solo en `main` y ramas `toqui-*`; la rama de reparación no estaba incluida. Las ejecuciones del PR quedaban en `action_required` sin jobs, por lo que no validaban los commits nuevos.
+- Se añadió `fix/toqui-reparaciones-integrales` al disparador `push` de pruebas para que cada commit de esta rama ejecute el pipeline sin depender del permiso manual del evento `pull_request`.
+- Commit de workflow: `bde8fb27e741bd2b0aba5d5600e8294ea114bc4e`.
+- Próximo paso: comprobar que el nuevo run por `push` se inicia y revisar todos sus jobs, logs, trazas y capturas. La etapa 1 permanece ABIERTA hasta pasar.
