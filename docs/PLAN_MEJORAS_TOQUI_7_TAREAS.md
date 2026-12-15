@@ -52,6 +52,7 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 - Rama de trabajo: `toqui-3-pista-materiales-demarcaciones`.
 - Tareas 1–5 completadas e integradas en `main`.
 - Tarea actual: **6/7 — Puente, túnel y oclusión** (en desarrollo en `v1.0.36-toqui-puente-tunel`).
-- Auditoría inicial: el orden de caras del túnel se conserva; la prueba de humo ahora protege la orientación opuesta correcta entre la piel exterior y la interior.
-- Pendiente: revisar las tomas de puente y túnel generadas por Blender, localizar la causa real de la desaparición reportada y completar Actions para el SHA exacto.
+- Corrección de validación: la cámara de la previsualización del puente apuntaba al nivel inferior más cercano al cruce, no al tramo elevado. Ahora se centra en el punto medio de `bridge_idx`; smoke test protege esa selección.
+- El winding exterior/interior del túnel se conserva porque ya era opuesto correctamente.
+- Pendiente: regenerar GLB/previews con Blender y revisar las tomas reales para aislar la causa visual restante.
 - `main` sigue intacta; no fusionar sin aprobación explícita.
