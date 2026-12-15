@@ -23,7 +23,7 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 | Etapa | Alcance | Estado |
 |---|---|---|
 | 1 | Física y colisiones: evitar giro infinito, bloqueo y contactos persistentes entre karts; recuperación segura | NUEVA PRUEBA DE CONDUCCIÓN REAL IMPLEMENTADA · CI PENDIENTE |
-| 2 | Materiales de pista: calzada de color estable; conservar soleras rojas/blancas; eliminar parpadeos y z-fighting | CÓDIGO CI VERDE · GLB NUEVO PENDIENTE DE SMOKE |
+| 2 | Materiales de pista: calzada de color estable; conservar soleras rojas/blancas; eliminar parpadeos y z-fighting | INSTRUMENTACIÓN RUNTIME AÑADIDA · CAUSA VISUAL PENDIENTE DE CONFIRMAR |
 | 3 | Terreno y objetos: anclaje real de árboles, piedras, troncos, cercas y bases | PENDIENTE |
 | 4 | Puente: geometría, apoyos, barandas, límites y relación con la calzada | PENDIENTE |
 | 5 | Túnel: bocas, malla interior/exterior, orientación, cobertura del cerro y continuidad | PENDIENTE |
@@ -223,3 +223,15 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Corrección de prueba subida: el smoke ahora calcula `maxSpin`, conserva muestras de giro con tiempo/posición/velocidad y falla si detecta `spin>0.02` durante los tres tramos. No se ha modificado todavía la física de juego ni se ha relajado ningún umbral.
 - Commit de prueba: `37ad9b505f98197d2c897893c724f76133b43bfe`.
 - Siguiente paso: ejecutar Actions sobre este nuevo HEAD, usar el fallo y sus muestras para identificar el origen de cada activación; instrumentar por separado contactos de mundo, impactos de proyectiles/ataques y colisiones entre karts antes de tocar la respuesta física.
+
+
+### Instrumentación de fase 2 — 2026-12-15
+- Estado: DIAGNÓSTICO ACTIVO; no se declara corregido el cambio visual de tono.
+- Evidencia del runtime del SHA `63d2170`: el GLB cargado es `assets/models/mundo_toqui.glb` (23,737,100 bytes), con 215 mallas, 31 materiales, 18 texturas y 529,557 vértices. No se reportaron errores de carga.
+- La ruta normal con JSON de pista no crea la carretera procedural de `mkTrack()`: esa geometría solo se construye dentro de `if (!J)`. Por tanto, no hay evidencia de una segunda calzada procedural superpuesta al GLB en la carrera normal.
+- Las capturas de las secciones muestran diferencias de apariencia entre tramos, pero no bastan para atribuirlas a dos pistas: el material/textura visible sigue presente y la exposición/iluminación del runtime también debe medirse.
+- Hallazgo adicional: la conversión glTF aplica un factor `1.9` al color y luego lo revierte mediante `1/1.9`; es una compensación redundante que conviene simplificar solo después de inspeccionar los valores reales del material y sus texturas.
+- Commit `8d1e0cc`: añade `window.__dkRoadMaterialProbe` exclusivamente en modo de prueba. Registra las mallas que usan el material `tierra`, UV, colores de vértice, materiales, texturas y sus parámetros de muestreo.
+- Commit `ad3726a`: el smoke guarda `toqui-road-material-diagnostics.json` y comprueba que la calzada real tenga malla, textura y UV.
+- Evidencia CI del SHA anterior `63d2170`: el evento `pull_request` terminó success, pero el evento `push` falló en la prueba de conducción por `spin` máximo 0.77 s en la segunda captura y 0.38 s en la tercera. Es un fallo de fase 1 y no se atribuye a materiales.
+- Próximo paso: ejecutar Actions sobre el nuevo HEAD, inspeccionar el JSON de material/UV del GLB y comparar las capturas por tramo. Solo entonces aplicar una corrección visual dirigida.
