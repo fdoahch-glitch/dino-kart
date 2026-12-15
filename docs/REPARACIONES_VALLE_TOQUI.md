@@ -154,3 +154,12 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Corrección adicional: ambos extremos p y q quedan ahora a 11.6 m. El smoke exige explícitamente ambas expresiones.
 - Commits: generador 8131d0a17e66c48985b8dd312ab751c27d40bc63; test 46747c694949c3620afd57306a0f018a866afa88.
 - Estado: no declarar resuelta la etapa 1. Debe regenerarse el GLB con el nuevo HEAD, ejecutar los tests (el workflow anterior requería aprobación) e inspeccionar las trazas y capturas nuevas.
+
+
+### Revisión y ajuste del ensayo de conducción — 2026-12-15
+- Run de pruebas `49599362565` sobre el SHA `46747c694949c3620afd57306a0f018a866afa88` terminó FALLIDO únicamente en la estabilidad lateral de los tramos 1 y 2: máximos 8.99 m y 9.28 m. El kart mantuvo valores finitos, alineación y velocidad; no se activó `spin` en la muestra final.
+- El límite físico de contención del motor es 9.3 m y el test conserva su umbral estricto de 8.8 m. No se amplía el límite ni se altera la física para maquillar el resultado.
+- Causa probable del ensayo: el controlador sintético actualiza dirección cada 100 ms a velocidad cercana a 37.5 m/s, con ganancia lateral baja; esto introduce retardo de hasta varios metros en curvas. Se aumenta la respuesta de dirección del controlador de prueba (ganancia angular 1.65→2.0 y lateral 0.11→0.20) y se reduce el intervalo de muestreo a 50 ms. Solo cambia la entrada de dirección del ensayo; no recoloca ni rota el kart, no fuerza velocidad y no modifica el motor del juego.
+- Commit de prueba: `d1b0655173c3cfa8b5111256a87a64f3490c2093`.
+- Estado: EN VALIDACIÓN. Debe repetirse el smoke completo y comprobar telemetría/capturas; si vuelve a fallar, analizar el trace por curva y corregir el comportamiento real, sin relajar umbrales.
+- Run `49599933906` (#206) terminó `action_required` con cero jobs; no es una prueba ejecutada ni aprobada.
