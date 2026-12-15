@@ -250,6 +250,9 @@ def th(x, y):
     return float(H[j, i]*(1 - u)*(1 - v) + H[j, i + 1]*u*(1 - v) + H[j + 1, i]*(1 - u)*v + H[j + 1, i + 1]*u*v)
 
 # --- puente: pilares y parapetos donde la calzada va alta sobre el terreno
+# Todos los soportes quedan fuera del borde de la calzada; los pilares dejan 1 m de holgura.
+BRIDGE_RAIL_OFFSET = HALF + 0.6
+BRIDGE_PIER_OFFSET = HALF + 3.0
 br = Acc(); bridge_idx = []
 for i in range(N):
     g = S[i, 2] - th(S[i, 0], S[i, 1]) if dist_cross[i] < 130 else 0
@@ -257,11 +260,11 @@ for i in range(N):
 if bridge_idx:
     for i in bridge_idx:
         for sd in (-1, 1):
-            p = S[i, :2] + Nrm[i]*9.0*sd; br.add(*g_box(), 0, LRS((p[0], p[1], S[i, 2] + .7), (0, 0, math.atan2(T[i, 1], T[i, 0])), (DS + .1, .45, 1.1)))
+            p = S[i, :2] + Nrm[i]*BRIDGE_RAIL_OFFSET*sd; br.add(*g_box(), 0, LRS((p[0], p[1], S[i, 2] + .7), (0, 0, math.atan2(T[i, 1], T[i, 0])), (DS + .1, .45, 1.1)))
             COLLIDERS.append({'t':'c','x':round(float(p[0]),2),'z':round(float(p[1]),2),'r':.62,'y':round(float(S[i,2]+.7),2),'h':.7})
     for i in bridge_idx[::5]:
         for sd in (-1, 1):
-            p = S[i, :2] + Nrm[i]*6.0*sd; hh = S[i, 2] - 1.5 - (th(p[0], p[1]) - 1.5); v, f = g_frustum(1.5, 2.0, max(hh, .5), 12); br.add(v, f, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.5)))
+            p = S[i, :2] + Nrm[i]*BRIDGE_PIER_OFFSET*sd; hh = S[i, 2] - 1.5 - (th(p[0], p[1]) - 1.5); v, f = g_frustum(1.5, 2.0, max(hh, .5), 12); br.add(v, f, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.5)))
             COLLIDERS.append({'t':'c','x':round(float(p[0]),2),'z':round(float(p[1]),2),'r':2.0,'y':round(float(th(p[0],p[1])-1.5+max(hh,.5)*.5),2),'h':round(float(max(hh,.5)*.5),2)})
     br_obj = br.build('puente', [MAT['piedra']], uvf=tri_uv([8]))
 print('puente', bridge_idx[:1], bridge_idx[-1:], len(bridge_idx))
