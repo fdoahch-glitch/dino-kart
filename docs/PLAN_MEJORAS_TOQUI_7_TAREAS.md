@@ -53,6 +53,11 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 - Blender `Assets 3D` ejecución `49449528734`: success; GLB optimizado y ocho vistas previas generadas. Commit de assets: `a2362399d06093128d1ca3572a947e1ac4ddf1f5`.
 - **Tarea actual: 7/7 — Optimización integral CPU/GPU y carga.**
 
+### Medición intermedia del warmup
+- En el primer ensayo con culling normal y límite de 12 s, la carga bajó a **19.298 ms** y el warmup a **12.782 ms** (antes: 72.402 ms y 61.709 ms). El GLB se importó en 5.797 ms.
+- El runner CI no marcó todos los efectos como listos al agotar 12 s, pero la carrera completó las seis capturas y no registró errores de carga. Se trata como compilación restante bajo demanda; no como una validación de FPS de dispositivo.
+- Siguiente ajuste: reducir el presupuesto de espera a 5 s y medir de nuevo; el juego no debe esperar a shaders de objetos lejanos para iniciar.
+
 ### Línea base de rendimiento — antes de optimizar
 - SHA `937354397efe1944e3c141c82a6665117a222a38`; GitHub Actions `49450874641`: success. Artefacto incluye `toqui-performance-baseline.json`.
 - Carga total: **72.402 ms**; warmup: **61.709 ms** (el registro indica que agotó el límite de 60 s sin quedar listo); importación GLB: 9.510 ms; pista JSON: 1.177 ms.
