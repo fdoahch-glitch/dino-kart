@@ -9,8 +9,8 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 - [x] **3/7 — Estabilizar pista, materiales y demarcaciones.** Corregida la asignación de materiales: tierra en toda la calzada y alternancia roja/blanca solo en las dos soleras elevadas, en bloques de 5 m. Continuidad visual revisada en tres capturas.
 - [x] **4/7 — Persistencia y distribución de árboles, cercos y troncos.** Corregido el troceado: cada sector elimina vértices huérfanos, actualiza índices y recalcula sus datos de malla para obtener límites espaciales correctos. Tres capturas de carrera revisadas.
 - [x] **5/7 — Físicas y colisiones del entorno.** Exportados 841 proxies ligeros (423 circulares y 418 segmentos) para árboles, rocas, cercos y soportes. Babylon resuelve contactos con una cuadrícula espacial y respuesta de separación/desaceleración; smoke test valida que un contacto de cerca desplaza el kart de prueba.
-- [ ] **6/7 — Puente, túnel y oclusión.** Corregir desaparición del tablero/estructura superior, orden de render, clipping, culling, sombras y visibilidad desde todos los ángulos de carrera.
-- [ ] **7/7 — Optimización integral CPU/GPU y carga.** Reducir trabajo repetido, draw calls y picos de carga con instancing/agrupación/LOD/culling y carga progresiva segura; conservar calidad visual. Medir antes/después en móvil y escritorio.
+- [x] **6/7 — Puente, túnel y oclusión.** Corregir desaparición del tablero/estructura superior, orden de render, clipping, culling, sombras y visibilidad desde todos los ángulos de carrera.
+- [ ] **7/7 — Optimización integral CPU/GPU y carga (en curso).** Reducir trabajo repetido, draw calls y picos de carga con instancing/agrupación/LOD/culling y carga progresiva segura; conservar calidad visual. Medir antes/después en móvil y escritorio.
 
 ### Criterios de aceptación por tarea
 1. La prueba automatizada guarda tiempos de carga por fase, lista de recursos fallidos, errores de consola/CSP, conteo de meshes y capturas; la partida de Toqui se reproduce sin fallos de carga.
@@ -47,8 +47,14 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 - Artefacto `capturas-playwright-toqui` revisado: tres capturas muestran calzada de tierra continua y bandas rojas/blancas limitadas a las dos soleras elevadas, sin cambios bruscos de material en el ancho exterior.
 - Diagnóstico de carga: 0 errores; GLB 23.747.620 bytes, 214 mallas, 31 materiales, 18 texturas, 529.612 vértices; carga total 67.965 ms.
 
+### Evidencia de cierre de la tarea 6
+- PR #13, rama `toqui-6-puente-tunel-oclusion`, SHA `989fe0056543176e3250ddd9e575f1f66e9e9dc9`.
+- Actions `49428351043` (pull request) y `49428331674` (push): `success`; Playwright y smoke de Toqui completados, con artefactos de capturas.
+- La prueba verificó presencia de meshes de puente/túnel, flags de visibilidad y bounds sincronizados.
+- PR #13 permanece abierto y sin fusionar.
+
 ### Estado
-- Tarea actual: **4/7 — Persistencia y distribución de árboles, cercos y troncos**.
-- Rama de trabajo: `toqui-3-pista-materiales-demarcaciones`.
-- PR #10 abierto, basado en la rama validada de tarea 2; sin fusionar.
-- `main` sigue intacta; no fusionar sin aprobación explícita.
+- Tarea actual: **7/7 — Optimización integral CPU/GPU y carga (en curso)**.
+- Rama de trabajo: `toqui-7-optimizacion-cpu-carga`, creada desde el SHA validado de tarea 6.
+- Mejora inicial: índice espacial de la ruta para evitar barridos completos repetidos al localizar el punto más cercano; prueba de equivalencia añadida.
+- PR #13 sigue abierto, sin fusionar; `main` intacta. No fusionar sin aprobación explícita.
