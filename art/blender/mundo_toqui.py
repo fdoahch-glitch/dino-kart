@@ -346,11 +346,14 @@ for i in range(0, N - 1, 2):
     if i in skip or j in skip: continue
     for sd in (-1, 1):
         p = np.r_[S[i, :2] + Nrm[i]*11.6*sd, 0]; q = np.r_[S[j, :2] + Nrm[j]*11.6*sd, 0]
-        COLLIDERS.append({'t':'s','ax':round(float(p[0]),2),'az':round(float(p[1]),2),'bx':round(float(q[0]),2),'bz':round(float(q[1]),2),'r':.44,'y':round(float(S[i,2]+1.1),2),'h':.8})
-        p[2] = max(S[i, 2] - .1, th(p[0], p[1]) - .1); q[2] = max(S[j, 2] - .1, th(q[0], q[1]) - .1)
+        # La cerca se apoya en el terreno muestreado, nunca en la cota de la pista:
+        # en el puente/cruce esa cota puede estar muchos metros sobre el suelo.
+        ground_p = th(p[0], p[1]); ground_q = th(q[0], q[1])
+        p[2] = ground_p - .18; q[2] = ground_q - .18
         # Postes de tronco con alturas ligeramente distintas y remate esférico.
         hp = 2.12 + .16*math.sin(i*.17 + sd*.65) + .09*math.sin(i*.053)
         hq = 2.12 + .16*math.sin(j*.17 + sd*.65) + .09*math.sin(j*.053)
+        COLLIDERS.append({'t':'s','ax':round(float(p[0]),2),'az':round(float(p[1]),2),'bx':round(float(q[0]),2),'bz':round(float(q[1]),2),'r':.44,'y':round(float((ground_p + ground_q)*.5 + 1.0),2),'h':.8})
         fn.add(*g_frustum(.64, .59, hp, 8), 0, LRS((p[0], p[1], p[2] - .18)))
         fn.add(*SPH_M, 0, LRS((p[0], p[1], p[2] + hp - .18), (0, 0, 0), (.62, .62, .58)))
         # Dos travesaños gruesos como troncos, siguiendo la pendiente entre postes.
@@ -439,9 +442,12 @@ for k in range(130):          # rocas
 for k in range(900):          # flores de colores
     i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(11.6, 34); x, y = p
     if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 11.4) or in_lag(x, y) or not flat_ok(x, y, .95): continue
-    h = th(x, y); q = int(rs.randint(4))
+    q = int(rs.randint(4))
     for _ in range(int(rs.randint(2, 5))):
-        fl[q].add(*SPH_T, 0, LRS((x + rs.uniform(-1.4, 1.4), y + rs.uniform(-1.4, 1.4), h + .35), (0, 0, 0), (.45, .45, .3)))
+        # Cada flor recibe la altura interpolada de su propia coordenada XY;
+        # reutilizar la altura del centro del grupo las dejaba flotando en laderas.
+        fx = x + rs.uniform(-1.4, 1.4); fy = y + rs.uniform(-1.4, 1.4)
+        fl[q].add(*SPH_T, 0, LRS((fx, fy, th(fx, fy) + .35), (0, 0, 0), (.45, .45, .3)))
 placed = 0; tries = 0
 while placed < 10 and tries < 5000:                     # huevos gigantes sobre los cerros
     tries += 1; i = int(rs.randint(N)); sd = 1 if placed % 2 else -1; p = S[i, :2] + Nrm[i]*sd*rs.uniform(34, 56)
