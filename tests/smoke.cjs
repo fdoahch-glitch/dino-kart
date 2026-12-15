@@ -79,6 +79,16 @@ const { server } = require("../server/server.js");
   if (!blenderSource.includes("S[i, :2] + Nrm[i]*11.6*sd") || !blenderSource.includes("S[j, :2] + Nrm[j]*11.6*sd")) {
     errors.push("Las cercas laterales deben respetar el margen de seguridad del kart y no invadir la calzada.");
   }
+  if (!blenderSource.includes("ground_p = th(p[0], p[1]); ground_q = th(q[0], q[1])") ||
+      !blenderSource.includes("p[2] = ground_p - .18; q[2] = ground_q - .18") ||
+      !blenderSource.includes("(ground_p + ground_q)*.5 + 1.0") ||
+      blenderSource.includes("p[2] = max(S[i, 2] - .1, th(p[0], p[1]) - .1)")) {
+    errors.push("Las cercas deben apoyar postes y proxies sobre la altura real del terreno, no sobre la pista elevada.");
+  }
+  if (!blenderSource.includes("fx = x + rs.uniform(-1.4, 1.4); fy = y + rs.uniform(-1.4, 1.4)") ||
+      !blenderSource.includes("th(fx, fy) + .35")) {
+    errors.push("Cada flor debe muestrear la altura del terreno en su propia posición para evitar flotar en pendientes.");
+  }
   if (!blenderSource.includes("BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + .35") ||
       !blenderSource.includes("bridge_normal = Nrm[i] / max(float(np.linalg.norm(Nrm[i])), 1e-8)") ||
       !blenderSource.includes("track_xy = S[:, :2]") ||
