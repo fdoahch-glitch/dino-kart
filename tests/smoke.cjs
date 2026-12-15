@@ -82,7 +82,9 @@ const { server } = require("../server/server.js");
   if (!blenderSource.includes("BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + .35") ||
       !blenderSource.includes("bridge_normal = Nrm[i] / max(float(np.linalg.norm(Nrm[i])), 1e-8)") ||
       !blenderSource.includes("track_xy = S[:, :2]") ||
-      !/np\.hypot\(track_xy\[:, 0\] - p\[0\], track_xy\[:, 1\] - p\[1\]\)\.min\(\) < BRIDGE_PIER_CLEARANCE[\s\S]*?pilar omitido: invade volumen de pista/.test(blenderSource) ||
+      !blenderSource.includes("pier_distance = np.hypot(track_xy[:, 0] - p[0], track_xy[:, 1] - p[1]).min()") ||
+      !blenderSource.includes("if pier_distance < BRIDGE_PIER_CLEARANCE:") ||
+      !blenderSource.includes("pilar omitido: invade volumen de pista") ||
       !blenderSource.includes("BRIDGE_RAIL_CLEARANCE = HALF + .62 + 1.25 + .35")) {
     errors.push("Los apoyos y barandas del puente deben usar normales unitarias y despeje contra todo el recorrido.");
   }
