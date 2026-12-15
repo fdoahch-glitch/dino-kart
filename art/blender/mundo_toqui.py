@@ -405,7 +405,7 @@ for k in range(130):          # rocas
     x = rs.uniform(-XM, XM); y = rs.uniform(-YM, YM)
     if rs.rand() < .5:
         i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(12.6, 45); x, y = p
-    if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 12.4) or in_lag(x, y, 1.0) or not flat_ok(x, y, .96): continue
+    if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 15.2) or in_lag(x, y, 1.0) or not flat_ok(x, y, .96): continue
     rr = rs.uniform(.8, 3.0); (rock if rs.rand() < .6 else rockg).add(*SPH_M, 0, LRS((x, y, th(x, y) + rr*.12), (0, 0, rs.rand()*3), (rr*1.2, rr, rr*.7)))
     COLLIDERS.append({'t':'c','x':round(float(x),2),'z':round(float(y),2),'r':round(float(rr*1.2),2),'y':round(float(th(x,y)+rr*.12),2),'h':round(float(rr*.7),2)})
 for k in range(900):          # flores de colores
