@@ -632,8 +632,9 @@ function worldCollision(k){
 function resolveKartPair(A,Q){
   let dx=Q.x-A.x,dz=Q.z-A.z,d=Math.hypot(dx,dz),min=2.6;
   if(d>=min)return false;
+  const distance=d;
   if(d<1e-5){const rvx=Q.vx-A.vx,rvz=Q.vz-A.vz,rv=Math.hypot(rvx,rvz);if(rv>1e-5){dx=-rvx/rv;dz=-rvz/rv}else{const h=((A.idx||0)*31+(Q.idx||0)*17+(A.hum||0)*7+(Q.hum||0)*13)*.017;dx=Math.cos(h);dz=Math.sin(h)}d=1}
-  const nx=dx/d,nz=dz/d,penetration=min-d,ma=KW(A),mb=KW(Q),sum=ma+mb,correction=Math.max(0,penetration-.015)*.82;
+  const nx=dx/d,nz=dz/d,penetration=min-distance,ma=KW(A),mb=KW(Q),sum=ma+mb,correction=Math.max(0,penetration-.015)*.82;
   A.x-=nx*correction*(mb/sum);A.z-=nz*correction*(mb/sum);Q.x+=nx*correction*(ma/sum);Q.z+=nz*correction*(ma/sum);
   const closing=(Q.vx-A.vx)*nx+(Q.vz-A.vz)*nz;
   if(closing<0){const impulse=-(1.08*closing)/(1/ma+1/mb);A.vx-=impulse*nx/ma;A.vz-=impulse*nz/ma;Q.vx+=impulse*nx/mb;Q.vz+=impulse*nz/mb}
@@ -941,7 +942,7 @@ if(window.__dkTestMode)window.__dkSetRaceIndex=index=>{
  q.idx=i;q.x=C[i].x;q.z=C[i].z;q.psi=Math.atan2(Tg[i].x,Tg[i].z);q.lat=0;q.gy=HT[i];q.vx=Tg[i].x*speed;q.vz=Tg[i].z*speed;q.spd=speed;
  return true;
 };
-if(window.__dkTestMode)window.__dkPhysicsProbe=()=>{const A={x:0,z:0,vx:8,vz:0,idx:1,hum:0},Q={x:0,z:0,vx:-8,vz:0,idx:2,hum:1};let hits=0;for(let i=0;i<120;i++)if(resolveKartPair(A,Q))hits++;const distance=Math.hypot(Q.x-A.x,Q.z-A.z),finite=[A.x,A.z,A.vx,A.vz,Q.x,Q.z,Q.vx,Q.vz].every(Number.isFinite);return {hits,distance,finite};};
+if(window.__dkTestMode)window.__dkPhysicsProbe=()=>{const A={x:0,z:0,vx:8,vz:0,idx:1,hum:0,P:{n:'Atacamatitan'}},Q={x:0,z:0,vx:-8,vz:0,idx:2,hum:1,P:{n:'Arackar licanantay'}};let hits=0;for(let i=0;i<120;i++)if(resolveKartPair(A,Q))hits++;const distance=Math.hypot(Q.x-A.x,Q.z-A.z),finite=[A.x,A.z,A.vx,A.vz,Q.x,Q.z,Q.vx,Q.vz].every(Number.isFinite);return {hits,distance,finite};};
 function step(dt){
  frameN++;tAcc+=dt;SND.tick(state,paused,state=='cd'?rev*22:K[0].spd,K[0].boost>0,K[0].dr,K[0].spin>0,S.lvl);if(S.set.tilt&&tiltOK){if(tiltBase===null)tiltBase=tiltRaw;const d=tiltRaw-tiltBase;tiltSt=Math.abs(d)<4?0:clamp((Math.abs(d)-4)/18,0,1)*Math.sign(d)}else tiltSt=0;const p=K[0],race=state=='race';
  if(state=='cd'){if(cdHold){cd=3.99;step.n=4}else cd-=dt;if(cd<1.2&&!step.cal){step.cal=1;tiltBase=tiltRaw}const n=Math.ceil(cd);if(n!=step.n){step.n=n;SND.cd(n,DI(K[0]));toast(n>0?String(n):'¡YA!',n>0?900:700)}
