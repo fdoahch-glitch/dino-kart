@@ -317,7 +317,7 @@ for i in range(0, N - 1, 2):
     j = (i + 2) % N
     if i in skip or j in skip: continue
     for sd in (-1, 1):
-        p = np.r_[S[i, :2] + Nrm[i]*11.6*sd, 0]; q = np.r_[S[j, :2] + Nrm[j]*10.6*sd, 0]
+        p = np.r_[S[i, :2] + Nrm[i]*11.6*sd, 0]; q = np.r_[S[j, :2] + Nrm[j]*11.6*sd, 0]
         COLLIDERS.append({'t':'s','ax':round(float(p[0]),2),'az':round(float(p[1]),2),'bx':round(float(q[0]),2),'bz':round(float(q[1]),2),'r':.44,'y':round(float(S[i,2]+1.1),2),'h':.8})
         p[2] = max(S[i, 2] - .1, th(p[0], p[1]) - .1); q[2] = max(S[j, 2] - .1, th(q[0], q[1]) - .1)
         # Postes de tronco con alturas ligeramente distintas y remate esférico.
