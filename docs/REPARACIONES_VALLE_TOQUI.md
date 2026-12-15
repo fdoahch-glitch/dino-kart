@@ -101,6 +101,17 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - No se considera corregido ningún defecto todavía.
 - Próximo paso: instrumentar y corregir la física de colisiones en `index.html`, con pruebas reproducibles de giro persistente y contactos entre karts.
 
+### Avance 5 — despejar colisiones laterales de la pista — 2026-12-15
+- Estado: corrección del generador y validación de fuente subida; pendiente regeneración GLB y nueva carrera de Actions.
+- Evidencia del fallo anterior (run 49591988805, SHA `ccb8dbb310ccc1dbe96477b08a5c04ca2f47d23f`): la telemetría llegó repetidamente a lateral 8.8–8.89 y recibió pulsos de `spin` de 0.12 s; en otro tramo la velocidad cayó a 6.80. No eran valores aleatorios del controlador.
+- Causa confirmada en el generador: las cercas estaban a 10.6 m del eje y el resolutor suma 1.25 m de radio del kart al radio del proxy (0.44 m). El contacto comenzaba cerca de 8.91 m, antes del borde útil de la calzada (9.6 m). En el puente, las barandas estaban solo 0.6 m más allá del borde y los pilares 2.5 m, también insuficiente al considerar el radio del kart.
+- Cambio: se desplazan las cercas a 11.6 m del eje, las barandas del puente a 2.0 m más allá del borde de calzada y los pilares a 3.9 m más allá. Se mantiene el radio físico del kart y no se debilita el test ni se amplían sus límites.
+- Archivos: `art/blender/mundo_toqui.py`, `tests/smoke.cjs`, este documento.
+- Commits: generador `3065e23e16e6831097c6c6966e8f7457266008ce`; smoke `043fc70b09db2256e070e4aad0b68cbad8779dfe`.
+- Pruebas: añadida comprobación de fuente para los nuevos márgenes; falta ejecutar el workflow Blender, revisar el GLB regenerado y repetir las tres trazas de 20 s.
+- Pendiente: confirmar que no hay colisión anticipada contra cercas/barandas/pilares y que lateral, alineación y velocidad cumplen los mismos umbrales.
+- Siguiente paso: regenerar assets y ejecutar Actions sobre el nuevo HEAD; no avanzar de etapa hasta que la prueba completa esté verde.
+
 ## Plantilla obligatoria para cada actualización
 - Fecha:
 - Etapa:
