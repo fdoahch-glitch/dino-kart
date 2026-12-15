@@ -37,6 +37,9 @@ const { server } = require("../server/server.js");
   if (!/a = bo \+ r\*\(K \+ 1\) \+ k; tn\.F\.append\(\(a, a \+ K \+ 1, a \+ K \+ 2, a \+ 1\)\); tn\.M\.append\(0\)/.test(blenderSource) || !/a = bi \+ r\*\(K \+ 1\) \+ k; tn\.F\.append\(\(a, a \+ 1, a \+ K \+ 2, a \+ K \+ 1\)\); tn\.M\.append\(1\)/.test(blenderSource)) {
     errors.push("El winding de las superficies exterior e interior del túnel Toqui está invertido; corregir normales antes de exportar.");
   }
+  if (!/j = \\(int\\(bridge_idx\\[0\\]\\) \\+ int\\(bridge_idx\\[-1\\]\\)\\) \\/\\/ 2/.test(blenderSource) || !/shot\\('mundo_toqui_puente'/.test(blenderSource)) {
+    errors.push("La captura de puente debe usar el punto medio del tramo elevado, no el nivel inferior del cruce.");
+  }
   const out = path.join(process.cwd(), "artifacts", "toqui");
   fs.mkdirSync(out, { recursive: true });
   const loadTrace = await page.evaluate(() => window.__dkLoadTrace || null);
