@@ -51,7 +51,8 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 - Tarea actual: **4/7 — Persistencia y distribución de árboles, cercos y troncos**.
 - Rama de trabajo: `toqui-3-pista-materiales-demarcaciones`.
 - Tareas 1–5 completadas e integradas en `main`.
-- Tarea actual: **6/7 — Puente, túnel y oclusión** (en desarrollo en `toqui-paso-6-puente-tunel`).
+- **Tarea 6/7 — Puente, túnel y oclusión: completada.** Los soportes quedaron fuera del borde total de calzada; el smoke test y las seis capturas de juego validaron aproximación, tramo central/interior y salida. PR #16 mantiene `main` intacta.
+- **Tarea actual: 7/7 — Optimización integral CPU/GPU y carga.** Se añade medición de FPS, mallas activas, vértices visibles, resolución y heap JS para comparar antes/después en el mismo runner.
 - Blender `Assets 3D` ejecución `49449528734`: success; GLB optimizado y ocho vistas previas generadas. Commit de assets: `a2362399d06093128d1ca3572a947e1ac4ddf1f5`.
 - Los soportes se reubicaron respecto del borde completo de la calzada (`max(abs(OFF))`): barandas +0,6 m y pilares +2,5 m. La geometría GLB y las vistas previas se regeneraron correctamente.
 - Pendiente: ejecutar smoke de juego sobre este GLB exacto y revisar las seis capturas deterministas para confirmar que no queda ningún pilar dentro de la superficie. El winding original del túnel se conserva; se descartó la hipótesis inicial de inversión de caras.
