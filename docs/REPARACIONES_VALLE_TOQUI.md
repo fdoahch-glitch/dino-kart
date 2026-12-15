@@ -124,3 +124,13 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Las capturas por tramos conservan el posicionamiento controlado mediante `__dkSetRaceIndex`; el ensayo de conducción fija el punto inicial una sola vez y después deja actuar al motor sin teletransporte.
 - Pruebas: todavía no ejecutadas sobre este cambio. El smoke ahora falla si hay valores no finitos o si el kart supera el límite lateral de la pista.
 - Siguiente paso: ejecutar Actions en el SHA nuevo, inspeccionar `toqui-drive-trace.json` y ajustar únicamente con evidencia si el kart se sale o se atasca.
+
+
+### Avance 4 — ensayo de conducción con dirección activa — 2026-12-15
+- Estado: instrumentación actualizada; pendiente ejecución de Actions y análisis de telemetría.
+- Causa confirmada del falso diagnóstico anterior: el ensayo dejaba la dirección del jugador en cero durante todo el recorrido. En curvas, eso equivale a soltar el volante; no era una prueba válida de la capacidad de conducción con entradas.
+- Cambio: se añadió un control de dirección exclusivo de `?dkTest=1`. El ensayo aplica dirección calculada a partir del error angular y lateral; no teletransporta, no corrige posición, no fuerza velocidad ni modifica orientación.
+- Criterios reforzados: desviación lateral máxima 8.8, error angular máximo 0.85 rad y velocidad mínima 8 durante cada tramo de 20 s.
+- Archivos: `index.html`, `tests/smoke.cjs`.
+- Pruebas: pendientes en Actions para el nuevo SHA. La prueba sigue siendo un ensayo automatizado de seguimiento de pista, no sustituye la conducción manual en dispositivo.
+- Pendiente: comprobar telemetría y ajustar el modelo de dirección solo si los datos muestran un defecto reproducible; después continuar con puente y túnel.
