@@ -33,12 +33,15 @@ const { server } = require("../server/server.js");
   if (!/if k in \(1, 8\):[\s\S]*?fm\.append\(1 \+ \(\(i \/\/ 2\) % 2\)\)[\s\S]*?else:\s*fm\.append\(0\)/.test(blenderSource)) {
     errors.push("La pista Toqui no limita las soleras rojas/blancas a las dos bandas elevadas.");
   }
-  // El túnel usa winding opuesto en la piel exterior e interior para que ambas caras miren al espacio correcto.
-  if (!/a = bo \+ r\*\(K \+ 1\) \+ k; tn\.F\.append\(\(a, a \+ K \+ 1, a \+ K \+ 2, a \+ 1\)\); tn\.M\.append\(0\)/.test(blenderSource) || !/a = bi \+ r\*\(K \+ 1\) \+ k; tn\.F\.append\(\(a, a \+ 1, a \+ K \+ 2, a \+ K \+ 1\)\); tn\.M\.append\(1\)/.test(blenderSource)) {
-    errors.push("El winding de las superficies exterior e interior del túnel Toqui está invertido; corregir normales antes de exportar.");
+  // Las dos pieles del túnel requieren orientaciones opuestas: exterior hacia fuera, interior hacia el pasadizo.
+  const tunnelOuterFace = "a = bo + r*(K + 1) + k; tn.F.append((a, a + K + 1, a + K + 2, a + 1)); tn.M.append(0)";
+  const tunnelInnerFace = "a = bi + r*(K + 1) + k; tn.F.append((a, a + 1, a + K + 2, a + K + 1)); tn.M.append(1)";
+  if (!blenderSource.includes(tunnelOuterFace) || !blenderSource.includes(tunnelInnerFace)) {
+    errors.push("El winding exterior/interior del túnel Toqui no conserva las orientaciones opuestas correctas.");
   }
-  if (!/j = \\(int\\(bridge_idx\\[0\\]\\) \\+ int\\(bridge_idx\\[-1\\]\\)\\) \\/\\/ 2/.test(blenderSource) || !/shot\\('mundo_toqui_puente'/.test(blenderSource)) {
-    errors.push("La captura de puente debe usar el punto medio del tramo elevado, no el nivel inferior del cruce.");
+  const bridgePreviewTarget = "j = (int(bridge_idx[0]) + int(bridge_idx[-1])) // 2";
+  if (!blenderSource.includes(bridgePreviewTarget) || !blenderSource.includes("shot('mundo_toqui_puente'")) {
+    errors.push("La captura de puente debe apuntar al punto medio del tramo elevado, no al nivel inferior del cruce.");
   }
   const out = path.join(process.cwd(), "artifacts", "toqui");
   fs.mkdirSync(out, { recursive: true });
