@@ -81,8 +81,11 @@ const { server } = require("../server/server.js");
     errors.push("Las cercas laterales deben respetar el margen de seguridad del kart y no invadir la calzada.");
   }
   if (!blenderSource.includes("BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + .35") ||
-      !/other_road = S\[~local, :2\][\s\S]*?\.min\(\) < BRIDGE_PIER_CLEARANCE[\s\S]*?pilar omitido: invade otra calzada/.test(blenderSource)) {
-    errors.push("Los pilares del puente deben comprobar el despeje respecto de la segunda calzada del trazado en 8.");
+      !blenderSource.includes("bridge_normal = Nrm[i] / max(float(np.linalg.norm(Nrm[i])), 1e-8)") ||
+      !blenderSource.includes("track_xy = S[:, :2]") ||
+      !/np\.hypot\(track_xy\[:, 0\] - p\[0\], track_xy\[:, 1\] - p\[1\]\)\.min\(\) < BRIDGE_PIER_CLEARANCE[\s\S]*?pilar omitido: invade volumen de pista/.test(blenderSource) ||
+      !blenderSource.includes("BRIDGE_RAIL_CLEARANCE = HALF + .62 + 1.25 + .35")) {
+    errors.push("Los apoyos y barandas del puente deben usar normales unitarias y despeje contra todo el recorrido.");
   }
   const rockPlacement = blenderSource.match(/for k in range\(130\):[^\n]*# rocas[\s\S]*?not keep_away\(x, y, ([0-9.]+)\)/);
   if (!rockPlacement || Number(rockPlacement[1]) < 15.2) {
