@@ -80,6 +80,10 @@ const { server } = require("../server/server.js");
   if (!blenderSource.includes("S[i, :2] + Nrm[i]*11.6*sd") || !blenderSource.includes("S[j, :2] + Nrm[j]*11.6*sd")) {
     errors.push("Las cercas laterales deben respetar el margen de seguridad del kart y no invadir la calzada.");
   }
+  if (!blenderSource.includes("BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + .35") ||
+      !/other_road = S\[~local, :2\][\s\S]*?\.min\(\) < BRIDGE_PIER_CLEARANCE[\s\S]*?pilar omitido: invade otra calzada/.test(blenderSource)) {
+    errors.push("Los pilares del puente deben comprobar el despeje respecto de la segunda calzada del trazado en 8.");
+  }
   const rockPlacement = blenderSource.match(/for k in range\(130\):[^\n]*# rocas[\s\S]*?not keep_away\(x, y, ([0-9.]+)\)/);
   if (!rockPlacement || Number(rockPlacement[1]) < 15.2) {
     errors.push("Las rocas grandes con proxies de colisión deben mantenerse al menos a 15.2 m del eje de la calzada (9.6 m de semiancho + 3.6 m de proxy + 1.25 m de kart + margen).");
@@ -138,6 +142,28 @@ const { server } = require("../server/server.js");
   const perfStarted = await page.evaluate(() => window.__dkPerfProbeStart ? window.__dkPerfProbeStart() : false);
   if (!perfStarted) errors.push("No se pudo iniciar el registro de rendimiento de la carrera.");
   const trackLayout = JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/tracks/toqui.json"), "utf8"));
+  const roadHalfWidth = Number(trackLayout.halfWidth || 9.6);
+  const roadIntrusions = [];
+  for (const [ci, c] of (trackLayout.colliders || []).entries()) {
+    let best = { distance: Infinity, y: 0 };
+    for (let pi = 0; pi < trackLayout.pts.length; pi++) {
+      const p = trackLayout.pts[pi];
+      let x, z;
+      if (c.t === "s") {
+        const dx = c.bx - c.ax, dz = c.bz - c.az;
+        const t = Math.max(0, Math.min(1, ((p[0] - c.ax) * dx + (p[2] - c.az) * dz) / (dx * dx + dz * dz || 1)));
+        x = c.ax + dx * t; z = c.az + dz * t;
+      } else { x = c.x; z = c.z; }
+      const distance = Math.hypot(p[0] - x, p[2] - z);
+      if (distance < best.distance) best = { distance, y: p[1] };
+    }
+    const low = c.y == null ? -Infinity : c.y - (c.h || 0);
+    const high = c.y == null ? Infinity : c.y + (c.h || 0);
+    const overlapsHeight = best.y + 1.5 >= low && best.y <= high;
+    const clearance = roadHalfWidth + Number(c.r || 0) + 1.25 - .15;
+    if (overlapsHeight && best.distance < clearance) roadIntrusions.push({ collider: ci, type: c.t, distance: Number(best.distance.toFixed(2)), required: Number(clearance.toFixed(2)), y: best.y, colliderY: c.y, colliderH: c.h });
+  }
+  if (roadIntrusions.length) errors.push("Hay proxies de colisión que invaden el volumen de circulación de la pista: " + JSON.stringify(roadIntrusions.slice(0, 12)));
   if (!Array.isArray(trackLayout.tunnel) || !Array.isArray(trackLayout.bridge)) {
     errors.push("La pista Toqui debe exportar los rangos de túnel y puente para las capturas de validación.");
   } else {
