@@ -22,8 +22,8 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 
 | Etapa | Alcance | Estado |
 |---|---|---|
-| 1 | Física y colisiones: evitar giro infinito, bloqueo y contactos persistentes entre karts; recuperación segura | EN VALIDACIÓN |
-| 2 | Materiales de pista: calzada de color estable; conservar soleras rojas/blancas; eliminar parpadeos y z-fighting | PENDIENTE |
+| 1 | Física y colisiones: evitar giro infinito, bloqueo y contactos persistentes entre karts; recuperación segura | CI APROBADO · PRUEBA EN DISPOSITIVO PENDIENTE |
+| 2 | Materiales de pista: calzada de color estable; conservar soleras rojas/blancas; eliminar parpadeos y z-fighting | EN VALIDACIÓN |
 | 3 | Terreno y objetos: anclaje real de árboles, piedras, troncos, cercas y bases | PENDIENTE |
 | 4 | Puente: geometría, apoyos, barandas, límites y relación con la calzada | PENDIENTE |
 | 5 | Túnel: bocas, malla interior/exterior, orientación, cobertura del cerro y continuidad | PENDIENTE |
@@ -60,6 +60,17 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Corrección subida en dos commits: `85d6524d012810cc0c3b5b3e379dac3c9dbba702` añade los datos de dinosaurio al fixture y conserva la distancia geométrica original; `7826e4354856197d6bd1f122cfb94b1c0c59b755` completa la corrección posicional para eliminar el solapamiento residual.
 - Estado de la etapa 1: EN VALIDACIÓN. Se espera el nuevo Actions del HEAD actualizado; no está certificada ni probada en teléfono.
 - Siguiente paso: comprobar el nuevo run exacto, inspeccionar cualquier fallo y volver a corregir antes de iniciar la etapa 2.
+
+### Avance 2 — color y materiales de la calzada — 2026-12-15
+- Estado: EN VALIDACIÓN; falta ejecutar Actions en el HEAD actualizado, regenerar GLB y revisar las capturas de la pista.
+- Archivos modificados: `art/blender/_tex.py`, `art/blender/mundo_toqui.py`, `tests/smoke.cjs`, `.github/workflows/assets.yml`.
+- Causa técnica abordada: la textura `dirt_road` contenía variación cromática amplia, surcos, bordes y huellas; además, el generador horneaba iluminación/tinte en los vertex colors de la calzada y aplicaba un multiplicador 1.22. Esa doble contribución podía producir cambios de tono visibles al combinarse con la iluminación del juego.
+- Cambio: textura de tierra ocre con variación acotada y grano fino; vertex colors neutros (blanco) solo en la malla de calzada para que el color provenga de su albedo; se conserva la asignación exclusiva de soleras rojas/blancas en las bandas 1 y 8.
+- CI: se amplió el disparador de Assets 3D para incluir esta rama; sin ello, el GLB no se regeneraría al cambiar los scripts en esta rama.
+- Pruebas añadidas: smoke comprueba la textura base uniforme, vertex colors neutros y conservación de las dos bandas de solera.
+- Regeneración GLB/capturas: pendiente de workflow Blender.
+- Validación visual: pendiente; no se declara eliminado el z-fighting ni el cambio de color hasta inspeccionar los assets generados.
+- Siguiente paso: revisar Actions del HEAD, logs del generador Blender, comparar las capturas de calzada y corregir cualquier artefacto antes de aprobar etapa 2.
 
 ### Inicio — 2026-12-15
 - Rama creada desde el último commit conocido de `main`.
