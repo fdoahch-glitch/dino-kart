@@ -50,5 +50,8 @@ Objetivo: estabilizar carga, continuidad visual, físicas y rendimiento del mund
 ### Estado
 - Tarea actual: **4/7 — Persistencia y distribución de árboles, cercos y troncos**.
 - Rama de trabajo: `toqui-3-pista-materiales-demarcaciones`.
-- PR #10 abierto, basado en la rama validada de tarea 2; sin fusionar.
+- Tareas 1–5 completadas e integradas en `main`.
+- Tarea actual: **6/7 — Puente, túnel y oclusión** (en desarrollo en `v1.0.36-toqui-puente-tunel`).
+- Hallazgo inicial: el generador del túnel emitía las caras de ambas superficies con winding invertido respecto de sus normales visibles; corregido en la rama y protegido con una aserción en `tests/smoke.cjs`.
+- Pendiente: regenerar GLB/previews con Blender, revisar visualmente las tomas de puente y túnel y completar Actions para el SHA exacto.
 - `main` sigue intacta; no fusionar sin aprobación explícita.
