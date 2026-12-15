@@ -536,9 +536,13 @@ def bake(o):
         if o.name in ('montanas', 'montanas2', 'volcan'): sh = np.ones(nv); ao = np.ones(nv)
         lam = np.clip(nr @ SUN, 0, 1); hem = .84 + .16*(nr[:, 2]*.5 + .5)
         if o.name == 'pista':
-            ao = np.ones(nv); sh = np.ones(nv); lam = np.maximum(lam, .78)
-        C = AMBC[None]*(hem*ao)[:, None] + SUNC[None]*(lam*sh)[:, None]
-    rgba = np.ones((nv, 4), np.float32); rgba[:, :3] = np.clip(C*(1.22 if o.name == 'pista' else 1.0), 0, 1.25)
+            # La calzada usa únicamente el albedo de su textura. No hornear
+            # iluminación por vértice: produciría bandas/variaciones de tono
+            # adicionales que cambian al mezclarse con la luz dinámica del juego.
+            C = np.ones((nv, 3), dtype=np.float32)
+        else:
+            C = AMBC[None]*(hem*ao)[:, None] + SUNC[None]*(lam*sh)[:, None]
+    rgba = np.ones((nv, 4), np.float32); rgba[:, :3] = np.clip(C, 0, 1)
     at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', rgba.ravel()); me.color_attributes.active_color = at
 for o in list(bpy.data.objects):
     if o.type == 'MESH' and o.name.split('.')[0] not in NOBAKE: bake(o)
