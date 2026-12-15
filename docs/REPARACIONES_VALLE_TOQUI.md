@@ -193,3 +193,14 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Pruebas: pendientes en el nuevo SHA. La desviación de 9.30 m no se considera resuelta hasta que la ejecución completa pase y se revise la nueva traza.
 - Puente: sigue sin corrección visual; no se cambian offsets a ciegas. La geometría visible de los pilares no queda explicada todavía por la separación declarada del generador y requiere aislar el origen de esas mallas antes de modificarla.
 - Siguiente paso: revisar Actions y traza del nuevo SHA; si pasa, continuar con inspección geométrica del puente y después el túnel.
+
+
+### Corrección de colisión por rocas grandes — 2026-12-15
+- Estado: corrección subida; etapa 1 pendiente de Actions y de repetir las tres trazas.
+- SHA anterior analizado: `8e760f236571de7aae8efa19a99ea25493c62887`.
+- Evidencia: artefacto de Actions `16916313341`, archivo `toqui-drive-trace.json`. En el tercer tramo, índice 244, el kart registra `spin=0.12` y la velocidad vectorial cae a `1.30 m/s`; la desviación lateral es solo 3.41 m, por lo que no fue una salida de pista.
+- Causa raíz: en `art/blender/mundo_toqui.py`, las 130 rocas podían colocarse con `keep_away(..., 12.4)`. El proxy de roca puede tener radio 3.6 m y el kart radio 1.25 m; con una calzada de semiancho 9.6 m, el margen necesario supera 14.45 m. Por tanto, un proxy podía penetrar en el carril aunque el centro de la roca estuviera fuera del borde visual.
+- Corrección: aumentar la distancia mínima de colocación de rocas a 15.2 m del eje de la pista. No se cambian el radio físico del kart, la respuesta de colisión ni los umbrales de aprobación.
+- Regresión: `tests/smoke.cjs` ahora exige que el generador mantenga ese margen mínimo para el bloque de rocas.
+- Próximo paso: esperar Actions en el nuevo HEAD, revisar que se regenere el GLB y comprobar la telemetría completa y las capturas. Si el kart vuelve a recibir `spin`, identificar el proxy exacto antes de tocar otra constante.
+- Etapa 1: ABIERTA hasta superar el ensayo completo. Etapa 2: cambios de fuente presentes, falta validar el GLB nuevo en runtime. Etapas 3–7: pendientes. Puente y túnel continúan sin aprobación visual.
