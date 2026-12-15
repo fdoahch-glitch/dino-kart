@@ -51,6 +51,9 @@ const { server } = require("../server/server.js");
   if (!/const stabilizeRoadMaterial=q=>[\s\S]*?q\.name==='tierra'[\s\S]*?q\.disableLighting=true[\s\S]*?q\.emissiveTexture=q\.diffuseTexture[\s\S]*?stabilizeRoadMaterial\(m\.material\)/.test(gameSource)) {
     errors.push("La tierra Toqui debe renderizarse desde su albedo sin iluminación dinámica; las soleras conservan sus materiales separados.");
   }
+  if (!gameSource.includes("if(!window.__dkTestMode)aiItem(k,da)") || !gameSource.includes("if(!window.__dkTestMode&&(k.tcd||0)<=0&&state=='race')")) {
+    errors.push("El ensayo físico aislado no debe recibir ataques ni coletazos aleatorios de la IA.");
+  }
   if (!gameSource.includes("q.diffuseTexture.gammaSpace=true") || !gameSource.includes("q.emissiveTexture.gammaSpace=true")) {
     errors.push("La textura albedo de la calzada Toqui debe interpretarse en espacio sRGB al reutilizarse como textura emisiva.");
   }
@@ -101,7 +104,7 @@ const { server } = require("../server/server.js");
     const subMeshCount = (roadProbe.roadMeshes || []).reduce((n, m) => n + (m.subMeshes?.length || 0), 0);
     if (missing.length || subMeshCount < 3) errors.push("La malla GLB de pista no conserva tierra + solera blanca + solera roja en submallas separadas: " + JSON.stringify({ missing, subMeshCount, materials: roadProbe.roadMeshMaterials, meshes: roadProbe.roadMeshes }));
     const dirt = roadProbe.roadMaterials.find(m => m.name === "tierra");
-    if (!dirt?.texture?.gammaSpace) errors.push("La textura de tierra no está en espacio gamma/sRGB: " + JSON.stringify(dirt?.texture));
+    if (!dirt?.texture || !(dirt.texture.gammaSpace || dirt.texture.useSRGBBuffer === true)) errors.push("La textura de tierra no tiene decodificación sRGB activa (gammaSpace o buffer sRGB): " + JSON.stringify(dirt?.texture));
   }
   if (!loadTrace || loadTrace.world !== "toqui" || loadTrace.completed !== true) errors.push("Carga Toqui incompleta o fallback: " + JSON.stringify(loadTrace));
   if (loadTrace?.phases?.worldWarmupMs > 10000) errors.push("Warmup Toqui supera 10 s: " + loadTrace.phases.worldWarmupMs + " ms.");
