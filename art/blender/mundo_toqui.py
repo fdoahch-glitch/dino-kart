@@ -250,9 +250,10 @@ def th(x, y):
     return float(H[j, i]*(1 - u)*(1 - v) + H[j, i + 1]*u*(1 - v) + H[j + 1, i]*(1 - u)*v + H[j + 1, i + 1]*u*v)
 
 # --- puente: pilares y parapetos donde la calzada va alta sobre el terreno
-# Todos los soportes quedan fuera del borde de la calzada; los pilares dejan 1 m de holgura.
-BRIDGE_RAIL_OFFSET = HALF + 0.6
-BRIDGE_PIER_OFFSET = HALF + 3.0
+# Todos los soportes quedan fuera del ancho completo de la calzada y sus soleras.
+BRIDGE_ROAD_EDGE_OFFSET = float(np.max(np.abs(OFF)))
+BRIDGE_RAIL_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 0.6
+BRIDGE_PIER_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 2.5
 br = Acc(); bridge_idx = []
 for i in range(N):
     g = S[i, 2] - th(S[i, 0], S[i, 1]) if dist_cross[i] < 130 else 0
