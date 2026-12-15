@@ -204,3 +204,11 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Regresión: `tests/smoke.cjs` ahora exige que el generador mantenga ese margen mínimo para el bloque de rocas.
 - Próximo paso: esperar Actions en el nuevo HEAD, revisar que se regenere el GLB y comprobar la telemetría completa y las capturas. Si el kart vuelve a recibir `spin`, identificar el proxy exacto antes de tocar otra constante.
 - Etapa 1: ABIERTA hasta superar el ensayo completo. Etapa 2: cambios de fuente presentes, falta validar el GLB nuevo en runtime. Etapas 3–7: pendientes. Puente y túnel continúan sin aprobación visual.
+
+ 
+### Avance — estabilizar color de calzada en Babylon — 2026-12-15
+- Estado: CAMBIO SUBIDO; pendiente Actions, regeneración GLB y validación visual en runtime.
+- Causa identificada en el motor: el material GLB `tierra` se convertía a `StandardMaterial` con textura difusa y seguía recibiendo iluminación dinámica de Babylon. Aunque Blender exportaba vertex colors blancos para la calzada, la iluminación hemisférica/direccional podía volver a modular el albedo según la orientación de la superficie. Además, el flujo GLB cambia exposición/tone mapping respecto de los mundos de geometría procedural.
+- Corrección: solo el material `tierra` de Toqui pasa a renderizado no iluminado usando su propia textura como `emissiveTexture`; las soleras mantienen sus materiales `solera_a` y `solera_b` y no se altera el render de otros mundos.
+- Prueba: smoke estático exige que el material `tierra` se estabilice tras la conversión GLB y que el ajuste se aplique al material de la malla importada. Esta prueba no sustituye captura visual.
+- Pendiente: confirmar que el GLB generado contiene el material `tierra`, que Assets 3D terminó correctamente y revisar capturas del tramo bajo sol y sombra; si se pierde legibilidad o sombras útiles, ajustar sin reintroducir cambios de tono.
