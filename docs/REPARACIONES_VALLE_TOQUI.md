@@ -276,3 +276,10 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Corrección: aumentar el margen adicional de los pilares de 0.35 m a 1.5 m y desplazar su centro a 0.8 m más allá del nuevo límite. El filtro de distancia contra toda la línea central se conserva; no se desactivan pilares ni colisiones y no se modifica el ancho de pista.
 - Regresión: el smoke ahora exige ambos valores reforzados además de la comprobación global de despeje.
 - Validación pendiente: reconstruir el GLB y JSON, ejecutar el smoke/runtime y revisar la captura del puente. No se cierra la etapa del puente hasta confirmar visualmente la separación en el artefacto nuevo.
+
+
+### Corrección visual adicional — puente y boca del túnel (2026-12-16)
+- Evidencia en el artefacto de runtime: la captura de aproximación al túnel muestra una gran superficie verde visible dentro de la boca; las capturas del puente muestran soportes demasiado próximos al corredor y elementos de obstáculo que requieren nueva inspección.
+- Túnel: la cara exterior/cúpula deja de usar el material de pasto y pasa a roca clara, conservando el revestimiento interior estratificado y las lámparas. Así no se confunde el reverso exterior verde con una pared que tapa la entrada.
+- Puente: se amplía el despeje de barandas y pilares frente a la calzada, incluyendo márgenes adicionales para el radio de los proxies y del kart. Se mantienen geometría, soportes y colisiones; no se eliminan elementos ni se cambia el ancho de pista.
+- Regresiones: smoke exige los nuevos márgenes y que el material exterior del túnel no sea pasto. Pendiente regenerar GLB/JSON, revisar capturas nuevas y medir rendimiento en un navegador con aceleración gráfica; la línea base del runner CI reporta 3–4 FPS y no se considera una validación de rendimiento real del dispositivo.
