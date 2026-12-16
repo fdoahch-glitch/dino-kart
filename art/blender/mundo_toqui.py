@@ -265,8 +265,8 @@ BRIDGE_ROAD_EDGE_OFFSET = float(np.max(np.abs(OFF)))
 # dentro de la calzada aunque la constante de offset parezca suficiente.
 BRIDGE_RAIL_CLEARANCE = HALF + .62 + 1.25 + .35
 BRIDGE_RAIL_OFFSET = BRIDGE_RAIL_CLEARANCE + .15
-BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + .35
-BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + .3
+BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + 1.5
+BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + .8
 track_xy = S[:, :2]
 br = Acc(); bridge_idx = []
 for i in range(N):
