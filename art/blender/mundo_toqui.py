@@ -263,10 +263,10 @@ BRIDGE_ROAD_EDGE_OFFSET = float(np.max(np.abs(OFF)))
 # Los offsets se expresan en metros: Nrm deriva de la tangente y no tiene
 # garantizada longitud 1. Normalizarla evita que barandas/pilares terminen
 # dentro de la calzada aunque la constante de offset parezca suficiente.
-BRIDGE_RAIL_CLEARANCE = HALF + .62 + 1.25 + .35
-BRIDGE_RAIL_OFFSET = BRIDGE_RAIL_CLEARANCE + .15
-BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + 1.5
-BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + .8
+BRIDGE_RAIL_CLEARANCE = HALF + .62 + 1.25 + 1.25
+BRIDGE_RAIL_OFFSET = BRIDGE_RAIL_CLEARANCE + .8
+BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + 2.5
+BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + 1.2
 track_xy = S[:, :2]
 br = Acc(); bridge_idx = []
 for i in range(N):
@@ -324,7 +324,7 @@ for i in range(i0 + 2, i1, 4):
     ii = i % N
     for sd in (-1, 1):
         p = S[ii, :2] + Nrm[ii]*8.6*sd; tn.add(*SPH_S, 2, LRS((p[0], p[1], S[ii, 2] + 4.2), (0, 0, 0), (.45, .45, .45)))
-tun_obj = tn.build('tunel', [MAT['pasto'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([11, 12, 4]))
+tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([11, 12, 4]))
 
 # --- costillas gigantes sobre la pista
 rb = Acc(); r0 = RIB
