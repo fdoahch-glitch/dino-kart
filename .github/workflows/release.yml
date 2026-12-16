@@ -4,10 +4,6 @@ on:
   push:
     tags:
       - "v*"
-    branches:
-      - main
-    paths:
-      - package.json
   workflow_dispatch:
 
 permissions:
@@ -26,11 +22,11 @@ jobs:
         with:
           node-version: 24
       - id: version
-        name: Validate release version
+        name: Validate release tag
         shell: bash
         run: |
           PACKAGE_VERSION="$(node -p "require('./package.json').version")"
-          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
             TAG="$GITHUB_REF_NAME"
             VERSION="${TAG#v}"
             if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -43,7 +39,7 @@ jobs:
             fi
           else
             if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
-              echo "::error::Releases must be started from main."
+              echo "::error::Manual releases must be started from main."
               exit 1
             fi
             VERSION="$PACKAGE_VERSION"
