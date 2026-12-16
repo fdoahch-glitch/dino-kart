@@ -71,7 +71,7 @@ const { server } = require("../server/server.js");
     errors.push("El winding exterior/interior del túnel Toqui no conserva las orientaciones opuestas correctas.");
   }
   if (!blenderSource.includes("BRIDGE_RAIL_OFFSET = BRIDGE_RAIL_CLEARANCE + .15") ||
-      !blenderSource.includes("BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + .8") ||
+      !blenderSource.includes("BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + 1.2") ||
       !blenderSource.includes("p = S[i, :2] + bridge_normal*BRIDGE_RAIL_OFFSET*sd") ||
       !blenderSource.includes("p = S[i, :2] + bridge_normal*BRIDGE_PIER_OFFSET*sd")) {
     errors.push("Las barandas y pilares del puente deben usar offsets métricos sobre normales unitarias.");
@@ -89,14 +89,15 @@ const { server } = require("../server/server.js");
       !blenderSource.includes("th(fx, fy) + .35")) {
     errors.push("Cada flor debe muestrear la altura del terreno en su propia posición para evitar flotar en pendientes.");
   }
-  if (!blenderSource.includes("BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + 1.5") ||
+  if (!blenderSource.includes("BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + 2.5") ||
       !blenderSource.includes("BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + .8") ||
       !blenderSource.includes("bridge_normal = Nrm[i] / max(float(np.linalg.norm(Nrm[i])), 1e-8)") ||
       !blenderSource.includes("track_xy = S[:, :2]") ||
       !blenderSource.includes("pier_distance = np.hypot(track_xy[:, 0] - p[0], track_xy[:, 1] - p[1]).min()") ||
       !blenderSource.includes("if pier_distance < BRIDGE_PIER_CLEARANCE:") ||
       !blenderSource.includes("pilar omitido: invade volumen de pista") ||
-      !blenderSource.includes("BRIDGE_RAIL_CLEARANCE = HALF + .62 + 1.25 + .35")) {
+      !blenderSource.includes("BRIDGE_RAIL_CLEARANCE = HALF + .62 + 1.25 + 1.25") ||
+       !blenderSource.includes("BRIDGE_RAIL_OFFSET = BRIDGE_RAIL_CLEARANCE + .8")) {
     errors.push("Los apoyos y barandas del puente deben usar normales unitarias y despeje contra todo el recorrido.");
   }
   const rockPlacement = blenderSource.match(/for k in range\(130\):[^\n]*# rocas[\s\S]*?not keep_away\(x, y, ([0-9.]+)\)/);
@@ -106,6 +107,9 @@ const { server } = require("../server/server.js");
   const bridgePreviewTarget = "j = (int(bridge_idx[0]) + int(bridge_idx[-1])) // 2";
   if (!blenderSource.includes(bridgePreviewTarget) || !blenderSource.includes("shot('mundo_toqui_puente'")) {
     errors.push("La captura de puente debe apuntar al punto medio del tramo elevado, no al nivel inferior del cruce.");
+  }
+  if (!blenderSource.includes("tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']]")) {
+    errors.push("La cara exterior del túnel no debe usar pasto: evita que una superficie verde invada visualmente la boca.");
   }
   const out = path.join(process.cwd(), "artifacts", "toqui");
   fs.mkdirSync(out, { recursive: true });
