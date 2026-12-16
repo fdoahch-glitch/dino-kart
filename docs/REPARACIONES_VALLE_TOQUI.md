@@ -268,3 +268,11 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Archivos: `art/blender/mundo_toqui.py`, `tests/smoke.cjs`, este documento.
 - Regresiones añadidas: el smoke falla si reaparece la referencia de cerca a la cota de pista o si las flores dejan de muestrear su altura local.
 - Pendiente: regenerar GLB y JSON de colisiones con Blender, ejecutar Actions completo y revisar las capturas de terreno/cercas. No se declara cerrada la fase 3 hasta comprobar el asset generado y su apariencia en runtime.
+
+
+### Corrección visual del puente — margen adicional de pilares — 2026-12-15
+- Estado: CAMBIO DE FUENTE SUBIDO; pendiente de regeneración GLB, ejecución Actions e inspección de captura nueva.
+- Hallazgo: aunque el filtro anterior respetaba el despeje mínimo calculado, el margen efectivo sobre el volumen de circulación era solo 0.35 m. En la captura del puente los apoyos quedaban visualmente demasiado pegados al borde de la calzada y podían parecer/invadir el corredor de conducción.
+- Corrección: aumentar el margen adicional de los pilares de 0.35 m a 1.5 m y desplazar su centro a 0.8 m más allá del nuevo límite. El filtro de distancia contra toda la línea central se conserva; no se desactivan pilares ni colisiones y no se modifica el ancho de pista.
+- Regresión: el smoke ahora exige ambos valores reforzados además de la comprobación global de despeje.
+- Validación pendiente: reconstruir el GLB y JSON, ejecutar el smoke/runtime y revisar la captura del puente. No se cierra la etapa del puente hasta confirmar visualmente la separación en el artefacto nuevo.
