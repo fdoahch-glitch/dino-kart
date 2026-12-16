@@ -27,7 +27,7 @@ const { server } = require("../server/server.js");
   const gameSource = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
   const nativeSource = fs.readFileSync(path.join(__dirname, "../android/app/src/main/java/cl/dinokart/game/MainActivity.java"), "utf8");
   // El diagnóstico visual debe cubrir la carga previa, toda la carrera y el cierre automático.
-  for (const marker of ["INICIO DE REGISTRO: botón iniciar partida","RECURSO DESCARGADO","TEXTURA CARGADA","CAMBIO VISUAL DE MALLA","MALLA RETIRADA","DG.stop('carrera completada')","Copiar informe","Descargar archivo JSON","DG.download=()=>","PUENTE / TÚNEL Y DATOS DE PISTA"]) {
+  for (const marker of ["INICIO DE REGISTRO: botón iniciar partida","RECURSO DESCARGADO","TEXTURA CARGADA","CAMBIO VISUAL DE MALLA","MALLA RETIRADA","DG.stop('carrera completada')","Copiar informe","Descargar archivo JSON","DG.download=()=>","bridge:q.bridge||null","tunnel:q.tunnel||null"]) {
     if (!gameSource.includes(marker)) errors.push("Falta instrumentación de diagnóstico visual: " + marker);
   }
   if (!nativeSource.includes("public String saveDiagnostic(String filename, String content)") ||
