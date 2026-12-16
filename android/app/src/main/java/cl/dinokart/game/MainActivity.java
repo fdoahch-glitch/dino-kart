@@ -175,6 +175,38 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public String saveDiagnosticImage(String filename, String base64) {
+            if (filename == null || !filename.matches("^DinoKart-Captura-[A-Za-z0-9_-]+-p[0-9A-Za-z_-]+-[0-9]+\\.jpg$")
+                    || base64 == null || base64.length() > 5000000) return "ERROR:imagen de diagnóstico no válida";
+            Uri uri = null;
+            try {
+                byte[] bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+                if (bytes.length == 0 || bytes.length > 3500000) throw new Exception("imagen fuera de tamaño");
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
+                    values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                    values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/DinoKart-Diagnostico");
+                    values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                    uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) throw new Exception("no se pudo crear la imagen");
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) { if (out == null) throw new Exception("no se pudo abrir la imagen"); out.write(bytes); out.flush(); }
+                    ContentValues ready = new ContentValues(); ready.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    getContentResolver().update(uri, ready, null, null);
+                    return "OK:" + uri.toString();
+                }
+                File dir = new File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "DinoKart-Diagnostico");
+                if (!dir.exists() && !dir.mkdirs()) throw new Exception("sin carpeta de destino");
+                File output = new File(dir, filename);
+                try (FileOutputStream out = new FileOutputStream(output)) { out.write(bytes); out.flush(); }
+                return "OK:" + output.getAbsolutePath();
+            } catch (Exception error) {
+                if (uri != null) { try { getContentResolver().delete(uri, null, null); } catch (Exception ignored) {} }
+                return "ERROR:" + String.valueOf(error.getMessage());
+            }
+        }
+
+        @JavascriptInterface
         public String getVersion() {
             return BuildConfig.VERSION_NAME;
         }
