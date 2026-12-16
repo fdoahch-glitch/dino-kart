@@ -70,7 +70,7 @@ const { server } = require("../server/server.js");
   if (!blenderSource.includes(tunnelOuterFace) || !blenderSource.includes(tunnelInnerFace)) {
     errors.push("El winding exterior/interior del túnel Toqui no conserva las orientaciones opuestas correctas.");
   }
-  if (!blenderSource.includes("BRIDGE_RAIL_OFFSET = BRIDGE_RAIL_CLEARANCE + .15") ||
+  if (!blenderSource.includes("BRIDGE_RAIL_OFFSET = BRIDGE_RAIL_CLEARANCE + .8") ||
       !blenderSource.includes("BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + 1.2") ||
       !blenderSource.includes("p = S[i, :2] + bridge_normal*BRIDGE_RAIL_OFFSET*sd") ||
       !blenderSource.includes("p = S[i, :2] + bridge_normal*BRIDGE_PIER_OFFSET*sd")) {
@@ -90,7 +90,7 @@ const { server } = require("../server/server.js");
     errors.push("Cada flor debe muestrear la altura del terreno en su propia posición para evitar flotar en pendientes.");
   }
   if (!blenderSource.includes("BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + 2.5") ||
-      !blenderSource.includes("BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + .8") ||
+      !blenderSource.includes("BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + 1.2") ||
       !blenderSource.includes("bridge_normal = Nrm[i] / max(float(np.linalg.norm(Nrm[i])), 1e-8)") ||
       !blenderSource.includes("track_xy = S[:, :2]") ||
       !blenderSource.includes("pier_distance = np.hypot(track_xy[:, 0] - p[0], track_xy[:, 1] - p[1]).min()") ||
