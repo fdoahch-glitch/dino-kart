@@ -89,7 +89,8 @@ const { server } = require("../server/server.js");
       !blenderSource.includes("th(fx, fy) + .35")) {
     errors.push("Cada flor debe muestrear la altura del terreno en su propia posición para evitar flotar en pendientes.");
   }
-  if (!blenderSource.includes("BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + .35") ||
+  if (!blenderSource.includes("BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + 1.5") ||
+      !blenderSource.includes("BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + .8") ||
       !blenderSource.includes("bridge_normal = Nrm[i] / max(float(np.linalg.norm(Nrm[i])), 1e-8)") ||
       !blenderSource.includes("track_xy = S[:, :2]") ||
       !blenderSource.includes("pier_distance = np.hypot(track_xy[:, 0] - p[0], track_xy[:, 1] - p[1]).min()") ||
