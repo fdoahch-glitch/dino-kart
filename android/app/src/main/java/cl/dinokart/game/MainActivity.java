@@ -1,11 +1,14 @@
 package cl.dinokart.game;
 
 import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.provider.Settings;
+import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import androidx.activity.EdgeToEdge;
 import androidx.core.content.FileProvider;
@@ -13,6 +16,7 @@ import com.getcapacitor.BridgeActivity;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
@@ -128,6 +132,48 @@ public class MainActivity extends BridgeActivity {
     }
 
     private final class UpdateBridge {
+        @JavascriptInterface
+        public String saveDiagnostic(String filename, String content) {
+            if (filename == null || !filename.matches("^DinoKart-Diagnostico-[0-9TZ_\\-]+\\.json$")
+                    || content == null || content.length() > 30000000) {
+                return "ERROR:datos de diagnóstico no válidos";
+            }
+            Uri uri = null;
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+                    values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                    values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    values.put(MediaStore.Downloads.IS_PENDING, 1);
+                    uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) throw new Exception("no se pudo crear el archivo");
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                        if (out == null) throw new Exception("no se pudo abrir el archivo");
+                        out.write(content.getBytes("UTF-8"));
+                        out.flush();
+                    }
+                    ContentValues ready = new ContentValues();
+                    ready.put(MediaStore.Downloads.IS_PENDING, 0);
+                    getContentResolver().update(uri, ready, null, null);
+                    return "OK:" + uri.toString();
+                }
+                File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                if (dir == null || (!dir.exists() && !dir.mkdirs())) throw new Exception("sin carpeta de destino");
+                File output = new File(dir, filename);
+                try (FileOutputStream out = new FileOutputStream(output)) {
+                    out.write(content.getBytes("UTF-8"));
+                    out.flush();
+                }
+                return "OK:" + output.getAbsolutePath();
+            } catch (Exception error) {
+                if (uri != null) {
+                    try { getContentResolver().delete(uri, null, null); } catch (Exception ignored) {}
+                }
+                return "ERROR:" + String.valueOf(error.getMessage());
+            }
+        }
+
         @JavascriptInterface
         public String getVersion() {
             return BuildConfig.VERSION_NAME;
