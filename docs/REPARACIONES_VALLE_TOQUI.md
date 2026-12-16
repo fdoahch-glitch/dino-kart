@@ -283,3 +283,12 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Túnel: la cara exterior/cúpula deja de usar el material de pasto y pasa a roca clara, conservando el revestimiento interior estratificado y las lámparas. Así no se confunde el reverso exterior verde con una pared que tapa la entrada.
 - Puente: se amplía el despeje de barandas y pilares frente a la calzada, incluyendo márgenes adicionales para el radio de los proxies y del kart. Se mantienen geometría, soportes y colisiones; no se eliminan elementos ni se cambia el ancho de pista.
 - Regresiones: smoke exige los nuevos márgenes y que el material exterior del túnel no sea pasto. Pendiente regenerar GLB/JSON, revisar capturas nuevas y medir rendimiento en un navegador con aceleración gráfica; la línea base del runner CI reporta 3–4 FPS y no se considera una validación de rendimiento real del dispositivo.
+
+ 
+### Etapa 6 — adaptación dinámica de carga gráfica — 2026-12-16
+- Estado: CORRECCIÓN DE RUNTIME SUBIDA; pendiente de Actions y medición posterior.
+- Hallazgo: el ajuste anterior reducía resolución solo hasta 75% y mantenía Bloom activo; las sombras se desactivaban únicamente al llegar al límite inferior. Esa respuesta era insuficiente ante caídas sostenidas de FPS.
+- Corrección en `index.html`: para Valle del Toqui, tras dos ventanas consecutivas por encima de 24 ms, desactiva sombras y Bloom, reduce la resolución interna progresivamente hasta 62%; si la lentitud supera 40 ms desactiva FXAA, y si supera 45 ms permite bajar hasta 52%. No cambia geometría, materiales ni assets.
+- Recuperación: tras 12 ventanas estables por debajo de 18 ms comienza a recuperar resolución en pasos pequeños; sombras, Bloom y FXAA se reactivan solo después de estabilidad sostenida. Evita alternancias rápidas entre calidad alta y baja.
+- Regresión: smoke comprueba la presencia de los umbrales de degradación y recuperación. La línea base de FPS en Chromium/SwiftShader se conserva como diagnóstico, no como promesa de FPS de hardware real.
+- Pendiente: revisar Actions y comparar la nueva línea base de rendimiento con la ejecución anterior. La etapa 6 no se cierra hasta revisar evidencia y descartar regresiones visuales.
