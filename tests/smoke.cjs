@@ -31,6 +31,9 @@ const { server } = require("../server/server.js");
   if (!warmSource.includes("const maxWait=5000") || warmSource.includes("alwaysSelectAsActiveMesh=true")) {
     errors.push("El warmup Toqui debe permitir frustum culling y respetar el presupuesto máximo de 12 s.");
   }
+  if (!gameSource.includes("toquiSlowFrames>=2") || !gameSource.includes("dres>.52") || !gameSource.includes("pipe.bloomEnabled=false") || !gameSource.includes("toquiFastFrames>=24")) {
+    errors.push("La etapa 6 debe reducir carga gráfica ante lentitud sostenida y recuperar calidad gradualmente.");
+  }
 
   if (!/COLLIDERS = \[\][\s\S]*?'colliders': COLLIDERS/.test(blenderSource)) {
     errors.push("El generador Blender no exporta proxies de colisión al JSON Toqui.");
