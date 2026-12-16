@@ -604,7 +604,7 @@ def chunk(o, cell=90.0):
         nw = o.copy(); nw.data = o.data.copy(); nw.name = '%s.c%d' % (base, i + 1); o.users_collection[0].objects.link(nw); keep_only(nw, k)
     keep_only(o, ks[0]); print('chunk', base, len(ks), 'celdas')
 for _o in list(bpy.data.objects):
-    if _o.type == 'MESH' and _o.name.split('.')[0] in ('hojas', 'hojas2', 'cercas', 'muro', 'troncos', 'costillas', 'rocas', 'rocas_g'): chunk(_o)
+    if _o.type == 'MESH' and _o.name.split('.')[0] in ('terreno', 'pista', 'faldon', 'puente', 'tunel', 'costillas', 'hojas', 'hojas2', 'cercas', 'muro', 'troncos', 'rocas', 'rocas_g', 'montanas', 'montanas2', 'volcan'): chunk(_o)
 
 # ------------------------------------------------------------------ exportar (antes de agregar luces y camaras)
 os.makedirs(outdir('assets', 'tracks'), exist_ok=True)
