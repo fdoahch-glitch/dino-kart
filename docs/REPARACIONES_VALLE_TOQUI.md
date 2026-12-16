@@ -292,3 +292,11 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Recuperación: tras 12 ventanas estables por debajo de 18 ms comienza a recuperar resolución en pasos pequeños; sombras, Bloom y FXAA se reactivan solo después de estabilidad sostenida. Evita alternancias rápidas entre calidad alta y baja.
 - Regresión: smoke comprueba la presencia de los umbrales de degradación y recuperación. La línea base de FPS en Chromium/SwiftShader se conserva como diagnóstico, no como promesa de FPS de hardware real.
 - Pendiente: revisar Actions y comparar la nueva línea base de rendimiento con la ejecución anterior. La etapa 6 no se cierra hasta revisar evidencia y descartar regresiones visuales.
+
+
+### Corrección de rendimiento — troceado espacial de superficies grandes (2026-12-16)
+- Diagnóstico del artefacto run 307: Toqui mantiene 702 mallas de escena y 1.175.765 vértices; en los tramos más pesados el runtime registra hasta ~900 llamadas de dibujo. La precarga agota el presupuesto y deja compilación bajo demanda durante la carrera. La política de resolución adaptativa mejora FPS, pero no reduce ese coste estructural.
+- Causa en `art/blender/mundo_toqui.py`: el troceado por celdas de 90 m solo se aplicaba a decoración (hojas, cercas, troncos, rocas y costillas). Terreno, calzada, faldón, puente, túnel, montañas y volcán permanecían como superficies extensas, impidiendo descartar sectores completos fuera del frustum.
+- Corrección: ampliar el mismo troceado geométrico por celdas a terreno, pista, faldón, puente, túnel, costillas, montañas y volcán. Cada fragmento conserva sus caras, UV, índices de material y colores de vértice; se mantiene la malla original como primera celda y se generan fragmentos adicionales sin alterar posiciones ni forma.
+- Regresión: smoke exige que los grupos de superficies grandes estén incluidos en el conjunto de troceado, además de las comprobaciones existentes de índices y eliminación de vértices sueltos.
+- Validación pendiente: ejecutar Blender/Assets 3D, comprobar GLB/JSON, revisar capturas del puente/túnel/recorrido completo y comparar draw calls, vértices activos, tiempo de importación y warmup. No se declara mejora hasta ver el artefacto del nuevo HEAD.
