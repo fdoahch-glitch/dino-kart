@@ -1108,7 +1108,7 @@ function applyQuality(){const q=S.set.q;dres=1;applyScale();dl.shadowEnabled=q>1
 ip.exposure=1.2;ip.contrast=1.15;try{ip.colorCurvesEnabled=true;ip.colorCurves=new B.ColorCurves();ip.colorCurves.globalSaturation=48}catch(e){}
 applyQuality();
 build(1);screen();$('#load').style.display='none';
-let ft=[];
+let ft=[],toquiSlowFrames=0,toquiFastFrames=0,toquiReducedFX=0;
 
 /* ---------- diagnostico (registro de carrera) ---------- */
 const DG={ev:[],sm:[],t0:0,last:0,on:0,rep:'',lvl:'',loadMs:0,glbOk:null};
@@ -1134,7 +1134,38 @@ DG.show=()=>{if(DG.on)DG.stop();if(!DG.rep){try{DG.rep=localStorage.getItem('dk_
  p.querySelector('#dgc').onclick=()=>{try{navigator.clipboard.writeText(DG.rep);p.querySelector('#dgc').textContent='¡Copiado!'}catch(e){const r=document.createRange();r.selectNodeContents(p.querySelector('pre'));getSelection().removeAllRanges();getSelection().addRange(r)}};
  p.querySelector('#dgs').onclick=()=>{try{navigator.share({title:'Diagnóstico Dino Kart',text:DG.rep})}catch(e){p.querySelector('#dgs').textContent='No disponible'}};p.querySelector('#dgx').onclick=()=>{p.style.display='none'}};
 let dgSt='';engine.runRenderLoop(()=>{const dm=engine.getDeltaTime();step(paused?0:Math.min(.06,dm/1000||.016));scene.render();ft.push(dm);if(S.set.dg){if(state!=dgSt){if(state=='race')DG.start();else if(DG.on&&state!='cd')DG.stop();dgSt=state}DG.tick()}else dgSt=state;
- if(ft.length>60){const av=ft.reduce((x,y)=>x+y)/ft.length;ft=[];if(av>27&&(dres>.75||dl.shadowEnabled)){if(dl.shadowEnabled&&dres<.8)dl.shadowEnabled=false;else dres=Math.max(.75,dres*.9);applyScale()}else if(av<17&&dres<1){dres=Math.min(1,dres*1.06);applyScale()}}});
+ if(ft.length>60){
+  const av=ft.reduce((x,y)=>x+y)/ft.length;ft=[];
+  const isToqui=!!(Lv&&Lv.glb==='toqui');
+  if(isToqui){
+   if(av>24){
+    toquiSlowFrames++;toquiFastFrames=0;
+    if(toquiSlowFrames>=2){
+     let changed=false;
+     if(dl.shadowEnabled){dl.shadowEnabled=false;changed=true}
+     if(pipe&&pipe.bloomEnabled){pipe.bloomEnabled=false;changed=true}
+     if(av>40&&pipe&&pipe.fxaaEnabled){pipe.fxaaEnabled=false;toquiReducedFX=1;changed=true}
+     if(dres>.62){dres=Math.max(.62,dres*.85);changed=true}
+     else if(av>45&&dres>.52){dres=Math.max(.52,dres-.05);changed=true}
+     if(changed)applyScale();
+    }
+   }else if(av<18){
+    toquiFastFrames++;toquiSlowFrames=0;
+    if(toquiFastFrames>=12){
+     let changed=false;
+     if(dres<1){dres=Math.min(1,dres+.04);changed=true}
+     if(toquiFastFrames>=24&&S.set.q>1&&!dl.shadowEnabled){dl.shadowEnabled=true;changed=true}
+     if(toquiFastFrames>=30&&S.set.q==2&&pipe&&!pipe.bloomEnabled){pipe.bloomEnabled=true;changed=true}
+     if(toquiFastFrames>=36&&toquiReducedFX&&pipe){pipe.fxaaEnabled=true;toquiReducedFX=0;changed=true}
+     if(changed)applyScale();
+    }
+   }else{toquiSlowFrames=0;toquiFastFrames=0}
+  }else if(av>27&&(dres>.75||dl.shadowEnabled)){
+   if(dl.shadowEnabled&&dres<.8)dl.shadowEnabled=false;
+   else dres=Math.max(.75,dres*.9);
+   applyScale();
+  }else if(av<17&&dres<1){dres=Math.min(1,dres*1.06);applyScale()}
+ }});
 }
 
 </script><script>(function(){function t(f,c,cb){var i=new Image();i.onload=function(){document.documentElement.classList.add(c);if(cb)cb()};i.src='assets/ui/'+f}
