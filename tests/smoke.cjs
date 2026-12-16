@@ -25,6 +25,14 @@ const { server } = require("../server/server.js");
   const fs = require("node:fs"); const path = require("node:path");
   const blenderSource = fs.readFileSync(path.join(__dirname, "../art/blender/mundo_toqui.py"), "utf8");
   const gameSource = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+  // El diagnóstico visual debe cubrir la carga previa, toda la carrera y el cierre automático.
+  for (const marker of ["INICIO DE REGISTRO: botón iniciar partida","RECURSO DESCARGADO","TEXTURA CARGADA","CAMBIO VISUAL DE MALLA","MALLA RETIRADA","DG.stop('carrera completada')","Copiar informe","PUENTE / TÚNEL Y DATOS DE PISTA"]) {
+    if (!gameSource.includes(marker)) errors.push("Falta instrumentación de diagnóstico visual: " + marker);
+  }
+  if (!/function go\(\)\{const l=L\[S\.lvl\];if\(S\.set\.dg\)DG\.start\(\);/.test(gameSource)) {
+    errors.push("El diagnóstico debe iniciar antes de descargar el mundo y sus texturas.");
+  }
+
   const warmStart = gameSource.indexOf("async function warmWorld(){");
   const warmEnd = gameSource.indexOf("function go(){", warmStart);
   const warmSource = warmStart >= 0 && warmEnd > warmStart ? gameSource.slice(warmStart, warmEnd) : "";
