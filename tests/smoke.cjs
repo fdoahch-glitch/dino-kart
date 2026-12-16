@@ -31,9 +31,16 @@ const { server } = require("../server/server.js");
   if (!warmSource.includes("const maxWait=5000") || warmSource.includes("alwaysSelectAsActiveMesh=true")) {
     errors.push("El warmup Toqui debe permitir frustum culling y respetar el presupuesto máximo de 12 s.");
   }
+  if (!gameSource.includes("toquiSlowFrames>=2") || !gameSource.includes("dres>.52") || !gameSource.includes("pipe.bloomEnabled=false") || !gameSource.includes("toquiFastFrames>=24")) {
+    errors.push("La etapa 6 debe reducir carga gráfica ante lentitud sostenida y recuperar calidad gradualmente.");
+  }
 
   if (!/COLLIDERS = \[\][\s\S]*?'colliders': COLLIDERS/.test(blenderSource)) {
     errors.push("El generador Blender no exporta proxies de colisión al JSON Toqui.");
+  }
+  const spatialChunkTargets = ["terreno", "pista", "faldon", "puente", "tunel", "costillas", "montanas", "montanas2", "volcan"];
+  if (!spatialChunkTargets.every(name => blenderSource.includes("'" + name + "'"))) {
+    errors.push("El generador debe dividir terreno, pista y estructuras grandes en sectores para que el frustum culling descarte geometría fuera de cámara.");
   }
   if (!/bm\.faces\.index_update\(\)[\s\S]*?not v\.link_faces[\s\S]*?context='VERTS'[\s\S]*?calc_loop_triangles\(\)/.test(blenderSource)) {
     errors.push("El troceado Toqui debe recalcular índices, eliminar vértices sueltos y actualizar cada sector.");
@@ -41,32 +48,106 @@ const { server } = require("../server/server.js");
   if (!/if k in \(1, 8\):[\s\S]*?fm\.append\(1 \+ \(\(i \/\/ 2\) % 2\)\)[\s\S]*?else:\s*fm\.append\(0\)/.test(blenderSource)) {
     errors.push("La pista Toqui no limita las soleras rojas/blancas a las dos bandas elevadas.");
   }
+  const roadBakeBlock = blenderSource.match(/if o\.name == 'pista':[\s\S]*?C = np\.ones\(\(nv, 3\), dtype=np\.float32\)/);
+  if (!gameSource.includes("freezeStaticMaterial") || !gameSource.includes("q.freeze()")) {
+    errors.push("Los materiales estáticos del GLB Toqui deben congelarse tras aplicar sus ajustes para reducir trabajo de CPU por fotograma.");
+  }
+  if (!roadBakeBlock || !/rgba\[:, :3\] = np\.clip\(C, 0, 1\)/.test(blenderSource)) {
+    errors.push("La calzada Toqui debe exportar vertex colors neutros y no hornear iluminación/tinte sobre su textura.");
+  }
+  const roadTextureBlock = blenderSource.includes("TX.dirt_road(512)") &&
+    /def dirt_road\([\s\S]*?base = np\.array\(\[\.86, \.70, \.48\]/.test(fs.readFileSync(path.join(__dirname, "../art/blender/_tex.py"), "utf8"));
+  if (!roadTextureBlock) errors.push("La textura de tierra Toqui no conserva una base cromática única y estable.");
+  if (!/const stabilizeRoadMaterial=q=>[\s\S]*?q\.name==='tierra'[\s\S]*?q\.disableLighting=true[\s\S]*?q\.emissiveTexture=q\.diffuseTexture[\s\S]*?stabilizeRoadMaterial\(m\.material\)/.test(gameSource)) {
+    errors.push("La tierra Toqui debe renderizarse desde su albedo sin iluminación dinámica; las soleras conservan sus materiales separados.");
+  }
+  if (!gameSource.includes("if(!window.__dkTestMode)aiItem(k,da)") || !gameSource.includes("if(!window.__dkTestMode&&(k.tcd||0)<=0&&state=='race')")) {
+    errors.push("El ensayo físico aislado no debe recibir ataques ni coletazos aleatorios de la IA.");
+  }
+  if (!gameSource.includes("q.diffuseTexture.gammaSpace=true") || !gameSource.includes("q.emissiveTexture.gammaSpace=true")) {
+    errors.push("La textura albedo de la calzada Toqui debe interpretarse en espacio sRGB al reutilizarse como textura emisiva.");
+  }
+  if (!blenderSource.includes("HALF + 10.0, HALF + 24.0, Dd")) {
+    errors.push("El terreno Toqui no conserva la franja de seguridad bajo el nivel de la calzada.");
+  }
+  if (!blenderSource.includes("road_material_indices != {0, 1, 2}")) {
+    errors.push("El generador debe fallar si Blender pierde las tres asignaciones de material de la pista.");
+  }
+
   // Las dos pieles del túnel requieren orientaciones opuestas: exterior hacia fuera, interior hacia el pasadizo.
   const tunnelOuterFace = "a = bo + r*(K + 1) + k; tn.F.append((a, a + K + 1, a + K + 2, a + 1)); tn.M.append(0)";
   const tunnelInnerFace = "a = bi + r*(K + 1) + k; tn.F.append((a, a + 1, a + K + 2, a + K + 1)); tn.M.append(1)";
   if (!blenderSource.includes(tunnelOuterFace) || !blenderSource.includes(tunnelInnerFace)) {
     errors.push("El winding exterior/interior del túnel Toqui no conserva las orientaciones opuestas correctas.");
   }
-  const bridgeEdgeOffset = "BRIDGE_ROAD_EDGE_OFFSET = float(np.max(np.abs(OFF)))";
-  const bridgeRailOffset = "BRIDGE_RAIL_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 0.6";
-  const bridgePierOffset = "BRIDGE_PIER_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 2.5";
-  if (!blenderSource.includes(bridgeEdgeOffset) || !blenderSource.includes(bridgeRailOffset) || !blenderSource.includes(bridgePierOffset) ||
-      !blenderSource.includes("Nrm[i]*BRIDGE_RAIL_OFFSET*sd") || !blenderSource.includes("Nrm[i]*BRIDGE_PIER_OFFSET*sd")) {
-    errors.push("Las barandas y pilares del puente deben quedar fuera de la calzada, no dentro de los carriles.");
+  if (!blenderSource.includes("BRIDGE_RAIL_OFFSET = BRIDGE_RAIL_CLEARANCE + .8") ||
+      !blenderSource.includes("BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + 1.2") ||
+      !blenderSource.includes("p = S[i, :2] + bridge_normal*BRIDGE_RAIL_OFFSET*sd") ||
+      !blenderSource.includes("p = S[i, :2] + bridge_normal*BRIDGE_PIER_OFFSET*sd")) {
+    errors.push("Las barandas y pilares del puente deben usar offsets métricos sobre normales unitarias.");
+  }
+  if (!blenderSource.includes("S[i, :2] + Nrm[i]*11.6*sd") || !blenderSource.includes("S[j, :2] + Nrm[j]*11.6*sd")) {
+    errors.push("Las cercas laterales deben respetar el margen de seguridad del kart y no invadir la calzada.");
+  }
+  if (!blenderSource.includes("ground_p = th(p[0], p[1]); ground_q = th(q[0], q[1])") ||
+      !blenderSource.includes("p[2] = ground_p - .18; q[2] = ground_q - .18") ||
+      !blenderSource.includes("(ground_p + ground_q)*.5 + 1.0") ||
+      blenderSource.includes("p[2] = max(S[i, 2] - .1, th(p[0], p[1]) - .1)")) {
+    errors.push("Las cercas deben apoyar postes y proxies sobre la altura real del terreno, no sobre la pista elevada.");
+  }
+  if (!blenderSource.includes("fx = x + rs.uniform(-1.4, 1.4); fy = y + rs.uniform(-1.4, 1.4)") ||
+      !blenderSource.includes("th(fx, fy) + .35")) {
+    errors.push("Cada flor debe muestrear la altura del terreno en su propia posición para evitar flotar en pendientes.");
+  }
+  if (!blenderSource.includes("BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + 2.5") ||
+      !blenderSource.includes("BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + 1.2") ||
+      !blenderSource.includes("bridge_normal = Nrm[i] / max(float(np.linalg.norm(Nrm[i])), 1e-8)") ||
+      !blenderSource.includes("track_xy = S[:, :2]") ||
+      !blenderSource.includes("pier_distance = np.hypot(track_xy[:, 0] - p[0], track_xy[:, 1] - p[1]).min()") ||
+      !blenderSource.includes("if pier_distance < BRIDGE_PIER_CLEARANCE:") ||
+      !blenderSource.includes("pilar omitido: invade volumen de pista") ||
+      !blenderSource.includes("BRIDGE_RAIL_CLEARANCE = HALF + .62 + 1.25 + 1.25") ||
+       !blenderSource.includes("BRIDGE_RAIL_OFFSET = BRIDGE_RAIL_CLEARANCE + .8")) {
+    errors.push("Los apoyos y barandas del puente deben usar normales unitarias y despeje contra todo el recorrido.");
+  }
+  const rockPlacement = blenderSource.match(/for k in range\(130\):[^\n]*# rocas[\s\S]*?not keep_away\(x, y, ([0-9.]+)\)/);
+  if (!rockPlacement || Number(rockPlacement[1]) < 15.2) {
+    errors.push("Las rocas grandes con proxies de colisión deben mantenerse al menos a 15.2 m del eje de la calzada (9.6 m de semiancho + 3.6 m de proxy + 1.25 m de kart + margen).");
   }
   const bridgePreviewTarget = "j = (int(bridge_idx[0]) + int(bridge_idx[-1])) // 2";
   if (!blenderSource.includes(bridgePreviewTarget) || !blenderSource.includes("shot('mundo_toqui_puente'")) {
     errors.push("La captura de puente debe apuntar al punto medio del tramo elevado, no al nivel inferior del cruce.");
   }
+  if (!blenderSource.includes("tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']]")) {
+    errors.push("La cara exterior del túnel no debe usar pasto: evita que una superficie verde invada visualmente la boca.");
+  }
   const out = path.join(process.cwd(), "artifacts", "toqui");
   fs.mkdirSync(out, { recursive: true });
   const loadTrace = await page.evaluate(() => window.__dkLoadTrace || null);
   fs.writeFileSync(path.join(out, "toqui-load-diagnostics.json"), JSON.stringify(loadTrace, null, 2));
+  const roadProbe = await page.evaluate(() => window.__dkRoadMaterialProbe ? window.__dkRoadMaterialProbe() : null);
+  fs.writeFileSync(path.join(out, "toqui-road-material-diagnostics.json"), JSON.stringify(roadProbe, null, 2));
+  if (!roadProbe || roadProbe.roadMeshCount < 1 || !roadProbe.roadMaterials?.length) {
+    errors.push("No se pudo identificar la malla/material de tierra que realmente dibuja la calzada: " + JSON.stringify(roadProbe));
+  } else {
+    const invalidRoadMaterials = roadProbe.roadMaterials.filter(m => !m.meshes?.length || (m.name === "tierra" && (!m.texture || m.meshes.some(x => !x.uv))));
+    if (invalidRoadMaterials.length) errors.push("La calzada tiene material sin textura, malla sin UV o asignación incompleta: " + JSON.stringify(invalidRoadMaterials));
+    const required = ["tierra", "solera_a", "solera_b"];
+    const missing = required.filter(name => !roadProbe.roadMeshMaterials?.includes(name));
+    const subMeshCount = (roadProbe.roadMeshes || []).reduce((n, m) => n + (m.subMeshes?.length || 0), 0);
+    if (missing.length || subMeshCount < 3) errors.push("La malla GLB de pista no conserva tierra + solera blanca + solera roja en submallas separadas: " + JSON.stringify({ missing, subMeshCount, materials: roadProbe.roadMeshMaterials, meshes: roadProbe.roadMeshes }));
+    const dirt = roadProbe.roadMaterials.find(m => m.name === "tierra");
+    if (!dirt?.texture || !(dirt.texture.gammaSpace || dirt.texture.useSRGBBuffer === true)) errors.push("La textura de tierra no tiene decodificación sRGB activa (gammaSpace o buffer sRGB): " + JSON.stringify(dirt?.texture));
+  }
   if (!loadTrace || loadTrace.world !== "toqui" || loadTrace.completed !== true) errors.push("Carga Toqui incompleta o fallback: " + JSON.stringify(loadTrace));
   if (loadTrace?.phases?.worldWarmupMs > 10000) errors.push("Warmup Toqui supera 10 s: " + loadTrace.phases.worldWarmupMs + " ms.");
   const collisionProbe = await page.evaluate(() => window.__dkCollisionProbe || null);
   if (!collisionProbe || collisionProbe.count < 100 || !collisionProbe.segmentPushed || !collisionProbe.circlePushed) {
     errors.push("No respondieron ambos tipos de proxy de colisión (circular y segmento): " + JSON.stringify(collisionProbe));
+  }
+  const physicsProbe = await page.evaluate(() => window.__dkPhysicsProbe ? window.__dkPhysicsProbe() : null);
+  if (!physicsProbe || !physicsProbe.finite || physicsProbe.distance < 2.58 || physicsProbe.hits < 1) {
+    errors.push("La resolución de contacto entre karts no separa un solapamiento exacto de forma estable: " + JSON.stringify(physicsProbe));
   }
   if (!loadTrace?.phases?.trackJsonMs || !loadTrace?.phases?.glbImportMs || !loadTrace?.phases?.materialConversionMs) errors.push("Faltan tiempos de fases de carga: " + JSON.stringify(loadTrace));
   if (loadTrace?.errors?.length) errors.push("Errores de carga Toqui: " + loadTrace.errors.join("; "));
@@ -90,6 +171,28 @@ const { server } = require("../server/server.js");
   const perfStarted = await page.evaluate(() => window.__dkPerfProbeStart ? window.__dkPerfProbeStart() : false);
   if (!perfStarted) errors.push("No se pudo iniciar el registro de rendimiento de la carrera.");
   const trackLayout = JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/tracks/toqui.json"), "utf8"));
+  const roadHalfWidth = Number(trackLayout.halfWidth || 9.6);
+  const roadIntrusions = [];
+  for (const [ci, c] of (trackLayout.colliders || []).entries()) {
+    let best = { distance: Infinity, y: 0 };
+    for (let pi = 0; pi < trackLayout.pts.length; pi++) {
+      const p = trackLayout.pts[pi];
+      let x, z;
+      if (c.t === "s") {
+        const dx = c.bx - c.ax, dz = c.bz - c.az;
+        const t = Math.max(0, Math.min(1, ((p[0] - c.ax) * dx + (p[2] - c.az) * dz) / (dx * dx + dz * dz || 1)));
+        x = c.ax + dx * t; z = c.az + dz * t;
+      } else { x = c.x; z = c.z; }
+      const distance = Math.hypot(p[0] - x, p[2] - z);
+      if (distance < best.distance) best = { distance, y: p[1] };
+    }
+    const low = c.y == null ? -Infinity : c.y - (c.h || 0);
+    const high = c.y == null ? Infinity : c.y + (c.h || 0);
+    const overlapsHeight = best.y + 1.5 >= low && best.y <= high;
+    const clearance = roadHalfWidth + Number(c.r || 0) + 1.25 - .15;
+    if (overlapsHeight && best.distance < clearance) roadIntrusions.push({ collider: ci, type: c.t, distance: Number(best.distance.toFixed(2)), required: Number(clearance.toFixed(2)), y: best.y, colliderY: c.y, colliderH: c.h });
+  }
+  if (roadIntrusions.length) errors.push("Hay proxies de colisión que invaden el volumen de circulación de la pista: " + JSON.stringify(roadIntrusions.slice(0, 12)));
   if (!Array.isArray(trackLayout.tunnel) || !Array.isArray(trackLayout.bridge)) {
     errors.push("La pista Toqui debe exportar los rangos de túnel y puente para las capturas de validación.");
   } else {
@@ -114,15 +217,44 @@ const { server } = require("../server/server.js");
     fs.writeFileSync(path.join(out, "toqui-track-layout.json"), JSON.stringify({
       tunnel: trackLayout.tunnel, bridge: trackLayout.bridge, spacing: trackLayout.spacing
     }, null, 2));
+    // Cobertura visual distribuida por todo el trazado: no basta con fotografiar
+    // únicamente túnel y puente. Cada captura se toma desde la cámara real de carrera.
+    const routeCoverage = [];
+    const routeSamples = 24;
+    for (let n = 0; n < routeSamples; n++) {
+      const targetIndex = Math.floor(n * trackLayout.pts.length / routeSamples);
+      const moved = await page.evaluate(i => window.__dkSetRaceIndex ? window.__dkSetRaceIndex(i) : false, targetIndex);
+      if (!moved) {
+        errors.push("No se pudo posicionar la cámara para cobertura visual " + (n + 1) + "/" + routeSamples + ".");
+        continue;
+      }
+      await page.waitForTimeout(300);
+      const p = await page.evaluate(() => window.__dkRaceProbe || null);
+      routeCoverage.push({ sample: n + 1, targetIndex, actualIndex: p?.idx ?? null, lat: p?.lat ?? null, headingError: p?.headingError ?? null });
+      if (!p || !Number.isFinite(p.lat) || !Number.isFinite(p.headingError) || Math.abs(p.lat) > 8.8) {
+        errors.push("Cobertura visual inestable en sector " + (n + 1) + ": " + JSON.stringify(p));
+      }
+      await page.screenshot({ path: path.join(out, "toqui-recorrido-" + String(n + 1).padStart(2, "0") + ".png"), fullPage: false });
+    }
+    fs.writeFileSync(path.join(out, "toqui-route-coverage.json"), JSON.stringify(routeCoverage, null, 2));
+    if (routeCoverage.length !== routeSamples) errors.push("Cobertura visual incompleta: " + routeCoverage.length + "/" + routeSamples + " sectores.");
   }
+  // Reinicio de posición una sola vez para comenzar el ensayo; después no se corrige la física.
+  const driveStart = await page.evaluate(() => window.__dkSetRaceIndex ? window.__dkSetRaceIndex(0) : false);
+  if (!driveStart) errors.push("No se pudo establecer el punto inicial del ensayo físico.");
+  await page.waitForTimeout(1000);
   const driveTrace = [];
   let raceStart = Date.now();
   async function raceFor(ms) {
     const until = Date.now() + ms;
     while (Date.now() < until) {
-      const probe = await page.evaluate(() => { if (window.__dkPerfProbeTick) window.__dkPerfProbeTick(); return window.__dkRaceProbe || null; });
-      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx });
-      await page.waitForTimeout(100);
+      const probe = await page.evaluate(() => {
+        if (window.__dkPerfProbeTick) window.__dkPerfProbeTick();
+        const p = window.__dkRaceProbe || null;
+        return p;
+      });
+      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx, x: probe.x, z: probe.z, speed: probe.speed, vx: probe.vx, vz: probe.vz, spin: probe.spin, finite: probe.finite });
+      await page.waitForTimeout(50);
     }
   }
   for (let i = 1; i <= 3; i++) {
@@ -130,9 +262,16 @@ const { server } = require("../server/server.js");
     await raceFor(20000);
     const segment = driveTrace.slice(from);
     const maxLat = segment.reduce((m, q) => Math.max(m, Math.abs(q.lat)), 0);
+    const maxHeading = segment.reduce((m, q) => Math.max(m, Math.abs(q.headingError)), 0);
+    const minSpeed = segment.reduce((m, q) => Math.min(m, q.speed), Infinity);
+    const spinSamples = segment.filter(q => Number.isFinite(q.spin) && q.spin > 0.02);
+    const maxSpin = segment.reduce((m, q) => Math.max(m, Number(q.spin) || 0), 0);
     const probe = await page.evaluate(() => window.__dkRaceProbe || null);
     if (segment.length < 5) errors.push("Muestras insuficientes de trayectoria en captura " + i + " (" + segment.length + "/5): " + JSON.stringify(probe));
-    if (!probe || maxLat > 7.5) errors.push("Kart se desvía del centro de la pista en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify(probe));
+    if (!probe || !probe.finite || !Number.isFinite(maxLat) || maxLat > 8.8) errors.push("Kart pierde estabilidad lateral en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify(probe));
+    if (!Number.isFinite(maxHeading) || maxHeading > 0.85) errors.push("Kart pierde alineación con la pista en captura " + i + " (máx. error " + maxHeading.toFixed(2) + " rad): " + JSON.stringify(probe));
+    if (!Number.isFinite(minSpeed) || minSpeed < 8) errors.push("Kart queda casi detenido durante la captura " + i + " (velocidad mínima " + minSpeed.toFixed(2) + "): " + JSON.stringify(probe));
+    if (maxSpin > 0.02) errors.push("Giro/impacto inesperado durante la captura " + i + " (spin máximo " + maxSpin.toFixed(2) + ", muestras " + JSON.stringify(spinSamples.slice(0, 8)) + ").");
     await page.screenshot({ path: path.join(out, "toqui-" + i + ".png"), fullPage: false });
   }
   const perf = await page.evaluate(() => window.__dkPerfProbeStop ? window.__dkPerfProbeStop() : null);

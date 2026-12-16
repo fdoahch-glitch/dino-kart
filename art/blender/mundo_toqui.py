@@ -198,6 +198,11 @@ for i in range(N):
 road.V = [np.array(verts)]; road.F = faces; road.M = fm; road.n = len(verts)
 UVR = np.array(uvs)
 road_obj = road.build('pista', [dirt, MAT['solera_a'], MAT['solera_b']], UVR)
+# El export debe conservar las tres bandas de material: tierra, solera clara y solera roja.
+road_material_indices = {int(p.material_index) for p in road_obj.data.polygons}
+if road_material_indices != {0, 1, 2}:
+    raise RuntimeError('Pista Toqui perdió asignaciones de material: %r' % sorted(road_material_indices))
+print('materiales pista', [(m.name, sum(1 for p in road_obj.data.polygons if p.material_index == i)) for i, m in enumerate(road_obj.data.materials)])
 # --- faldon bajo la calzada (da grosor al puente)
 sk = Acc()
 for side in (0, nv - 1):
@@ -217,7 +222,10 @@ D_ = H - HB
 for _ in range(3): D_ = blur(D_)
 D_ = D_*sstep(HALF + 3.5, HALF + 11.0, Dd)     # el suavizado no debe subir el terreno hasta la calzada
 H = HB + np.maximum(D_, 0)
-H = np.minimum(H, ZR - .5 + 12*sstep(HALF + 3.5, HALF + 11.0, Dd))   # tope junto a la calzada
+# Mantener el terreno bajo el nivel de la calzada también en el hombro.
+# El desnivel solo puede crecer después de dejar una franja de seguridad de 10 m
+# desde el borde de la pista; evita que lomas/pasto cubran la textura de tierra.
+H = np.minimum(H, ZR - .5 + 12*sstep(HALF + 10.0, HALF + 24.0, Dd))
 edge = np.minimum.reduce([GX - x0, x1 - GX, GY - y0, y1 - GY])
 LAG = []      # lagunas: centro, radio, nivel del agua
 _ok = (edge > 120) & (Dd > 62) & (np.hypot(GX - CX[0], GY - CX[1]) > 120)
@@ -252,20 +260,40 @@ def th(x, y):
 # --- puente: pilares y parapetos donde la calzada va alta sobre el terreno
 # Todos los soportes quedan fuera del ancho completo de la calzada y sus soleras.
 BRIDGE_ROAD_EDGE_OFFSET = float(np.max(np.abs(OFF)))
-BRIDGE_RAIL_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 0.6
-BRIDGE_PIER_OFFSET = BRIDGE_ROAD_EDGE_OFFSET + 2.5
+# Los offsets se expresan en metros: Nrm deriva de la tangente y no tiene
+# garantizada longitud 1. Normalizarla evita que barandas/pilares terminen
+# dentro de la calzada aunque la constante de offset parezca suficiente.
+BRIDGE_RAIL_CLEARANCE = HALF + .62 + 1.25 + 1.25
+BRIDGE_RAIL_OFFSET = BRIDGE_RAIL_CLEARANCE + .8
+BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + 2.5
+BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + 1.2
+track_xy = S[:, :2]
 br = Acc(); bridge_idx = []
 for i in range(N):
     g = S[i, 2] - th(S[i, 0], S[i, 1]) if dist_cross[i] < 130 else 0
     if g > 2.2: bridge_idx.append(i)
 if bridge_idx:
     for i in bridge_idx:
+        bridge_normal = Nrm[i] / max(float(np.linalg.norm(Nrm[i])), 1e-8)
         for sd in (-1, 1):
-            p = S[i, :2] + Nrm[i]*BRIDGE_RAIL_OFFSET*sd; br.add(*g_box(), 0, LRS((p[0], p[1], S[i, 2] + .7), (0, 0, math.atan2(T[i, 1], T[i, 0])), (DS + .1, .45, 1.1)))
+            p = S[i, :2] + bridge_normal*BRIDGE_RAIL_OFFSET*sd
+            rail_distance = np.hypot(track_xy[:, 0] - p[0], track_xy[:, 1] - p[1]).min()
+            if rail_distance < BRIDGE_RAIL_CLEARANCE:
+                print('baranda omitida: invade volumen de pista', i, sd, round(float(rail_distance), 2))
+                continue
+            br.add(*g_box(), 0, LRS((p[0], p[1], S[i, 2] + .7), (0, 0, math.atan2(T[i, 1], T[i, 0])), (DS + .1, .45, 1.1)))
             COLLIDERS.append({'t':'c','x':round(float(p[0]),2),'z':round(float(p[1]),2),'r':.62,'y':round(float(S[i,2]+.7),2),'h':.7})
+    # Comprobar contra TODA la línea central: excluir el tramo local ocultaba
+    # pilares colocados dentro de la propia calzada elevada.
     for i in bridge_idx[::5]:
+        bridge_normal = Nrm[i] / max(float(np.linalg.norm(Nrm[i])), 1e-8)
         for sd in (-1, 1):
-            p = S[i, :2] + Nrm[i]*BRIDGE_PIER_OFFSET*sd; hh = S[i, 2] - 1.5 - (th(p[0], p[1]) - 1.5); v, f = g_frustum(1.5, 2.0, max(hh, .5), 12); br.add(v, f, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.5)))
+            p = S[i, :2] + bridge_normal*BRIDGE_PIER_OFFSET*sd
+            pier_distance = np.hypot(track_xy[:, 0] - p[0], track_xy[:, 1] - p[1]).min()
+            if pier_distance < BRIDGE_PIER_CLEARANCE:
+                print('pilar omitido: invade volumen de pista', i, sd, round(float(pier_distance), 2))
+                continue
+            hh = S[i, 2] - 1.5 - (th(p[0], p[1]) - 1.5); v, f = g_frustum(1.5, 2.0, max(hh, .5), 12); br.add(v, f, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.5)))
             COLLIDERS.append({'t':'c','x':round(float(p[0]),2),'z':round(float(p[1]),2),'r':2.0,'y':round(float(th(p[0],p[1])-1.5+max(hh,.5)*.5),2),'h':round(float(max(hh,.5)*.5),2)})
     br_obj = br.build('puente', [MAT['piedra']], uvf=tri_uv([8]))
 print('puente', bridge_idx[:1], bridge_idx[-1:], len(bridge_idx))
@@ -296,7 +324,7 @@ for i in range(i0 + 2, i1, 4):
     ii = i % N
     for sd in (-1, 1):
         p = S[ii, :2] + Nrm[ii]*8.6*sd; tn.add(*SPH_S, 2, LRS((p[0], p[1], S[ii, 2] + 4.2), (0, 0, 0), (.45, .45, .45)))
-tun_obj = tn.build('tunel', [MAT['pasto'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([11, 12, 4]))
+tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([11, 12, 4]))
 
 # --- costillas gigantes sobre la pista
 rb = Acc(); r0 = RIB
@@ -317,12 +345,15 @@ for i in range(0, N - 1, 2):
     j = (i + 2) % N
     if i in skip or j in skip: continue
     for sd in (-1, 1):
-        p = np.r_[S[i, :2] + Nrm[i]*10.6*sd, 0]; q = np.r_[S[j, :2] + Nrm[j]*10.6*sd, 0]
-        COLLIDERS.append({'t':'s','ax':round(float(p[0]),2),'az':round(float(p[1]),2),'bx':round(float(q[0]),2),'bz':round(float(q[1]),2),'r':.44,'y':round(float(S[i,2]+1.1),2),'h':.8})
-        p[2] = max(S[i, 2] - .1, th(p[0], p[1]) - .1); q[2] = max(S[j, 2] - .1, th(q[0], q[1]) - .1)
+        p = np.r_[S[i, :2] + Nrm[i]*11.6*sd, 0]; q = np.r_[S[j, :2] + Nrm[j]*11.6*sd, 0]
+        # La cerca se apoya en el terreno muestreado, nunca en la cota de la pista:
+        # en el puente/cruce esa cota puede estar muchos metros sobre el suelo.
+        ground_p = th(p[0], p[1]); ground_q = th(q[0], q[1])
+        p[2] = ground_p - .18; q[2] = ground_q - .18
         # Postes de tronco con alturas ligeramente distintas y remate esférico.
         hp = 2.12 + .16*math.sin(i*.17 + sd*.65) + .09*math.sin(i*.053)
         hq = 2.12 + .16*math.sin(j*.17 + sd*.65) + .09*math.sin(j*.053)
+        COLLIDERS.append({'t':'s','ax':round(float(p[0]),2),'az':round(float(p[1]),2),'bx':round(float(q[0]),2),'bz':round(float(q[1]),2),'r':.44,'y':round(float((ground_p + ground_q)*.5 + 1.0),2),'h':.8})
         fn.add(*g_frustum(.64, .59, hp, 8), 0, LRS((p[0], p[1], p[2] - .18)))
         fn.add(*SPH_M, 0, LRS((p[0], p[1], p[2] + hp - .18), (0, 0, 0), (.62, .62, .58)))
         # Dos travesaños gruesos como troncos, siguiendo la pendiente entre postes.
@@ -386,7 +417,7 @@ while placed < 270 and tries < 12000:                   # arboles: la mitad cerc
     if placed % 2 == 0:
         i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(15, 58); x, y = p
     else: x = rs.uniform(-XM, XM); y = rs.uniform(-YM, YM)
-    if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 14.5) or in_lag(x, y) or not flat_ok(x, y, .93): continue
+    if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 24.0) or in_lag(x, y) or not flat_ok(x, y, .93): continue
     h = th(x, y)
     r_ = rs.rand()
     if r_ < .30: cicada(x, y, h, rs.uniform(.9, 1.4))
@@ -405,15 +436,18 @@ for k in range(130):          # rocas
     x = rs.uniform(-XM, XM); y = rs.uniform(-YM, YM)
     if rs.rand() < .5:
         i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(12.6, 45); x, y = p
-    if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 12.4) or in_lag(x, y, 1.0) or not flat_ok(x, y, .96): continue
+    if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 20.0) or in_lag(x, y, 1.0) or not flat_ok(x, y, .96): continue
     rr = rs.uniform(.8, 3.0); (rock if rs.rand() < .6 else rockg).add(*SPH_M, 0, LRS((x, y, th(x, y) + rr*.12), (0, 0, rs.rand()*3), (rr*1.2, rr, rr*.7)))
     COLLIDERS.append({'t':'c','x':round(float(x),2),'z':round(float(y),2),'r':round(float(rr*1.2),2),'y':round(float(th(x,y)+rr*.12),2),'h':round(float(rr*.7),2)})
 for k in range(900):          # flores de colores
     i = int(rs.randint(N)); p = S[i, :2] + Nrm[i]*rs.choice([-1, 1])*rs.uniform(11.6, 34); x, y = p
     if abs(x) > XM or abs(y) > YM or not keep_away(x, y, 11.4) or in_lag(x, y) or not flat_ok(x, y, .95): continue
-    h = th(x, y); q = int(rs.randint(4))
+    q = int(rs.randint(4))
     for _ in range(int(rs.randint(2, 5))):
-        fl[q].add(*SPH_T, 0, LRS((x + rs.uniform(-1.4, 1.4), y + rs.uniform(-1.4, 1.4), h + .35), (0, 0, 0), (.45, .45, .3)))
+        # Cada flor recibe la altura interpolada de su propia coordenada XY;
+        # reutilizar la altura del centro del grupo las dejaba flotando en laderas.
+        fx = x + rs.uniform(-1.4, 1.4); fy = y + rs.uniform(-1.4, 1.4)
+        fl[q].add(*SPH_T, 0, LRS((fx, fy, th(fx, fy) + .35), (0, 0, 0), (.45, .45, .3)))
 placed = 0; tries = 0
 while placed < 10 and tries < 5000:                     # huevos gigantes sobre los cerros
     tries += 1; i = int(rs.randint(N)); sd = 1 if placed % 2 else -1; p = S[i, :2] + Nrm[i]*sd*rs.uniform(34, 56)
@@ -536,9 +570,13 @@ def bake(o):
         if o.name in ('montanas', 'montanas2', 'volcan'): sh = np.ones(nv); ao = np.ones(nv)
         lam = np.clip(nr @ SUN, 0, 1); hem = .84 + .16*(nr[:, 2]*.5 + .5)
         if o.name == 'pista':
-            ao = np.ones(nv); sh = np.ones(nv); lam = np.maximum(lam, .78)
-        C = AMBC[None]*(hem*ao)[:, None] + SUNC[None]*(lam*sh)[:, None]
-    rgba = np.ones((nv, 4), np.float32); rgba[:, :3] = np.clip(C*(1.22 if o.name == 'pista' else 1.0), 0, 1.25)
+            # La calzada usa únicamente el albedo de su textura. No hornear
+            # iluminación por vértice: produciría bandas/variaciones de tono
+            # adicionales que cambian al mezclarse con la luz dinámica del juego.
+            C = np.ones((nv, 3), dtype=np.float32)
+        else:
+            C = AMBC[None]*(hem*ao)[:, None] + SUNC[None]*(lam*sh)[:, None]
+    rgba = np.ones((nv, 4), np.float32); rgba[:, :3] = np.clip(C, 0, 1)
     at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', rgba.ravel()); me.color_attributes.active_color = at
 for o in list(bpy.data.objects):
     if o.type == 'MESH' and o.name.split('.')[0] not in NOBAKE: bake(o)
@@ -566,7 +604,7 @@ def chunk(o, cell=90.0):
         nw = o.copy(); nw.data = o.data.copy(); nw.name = '%s.c%d' % (base, i + 1); o.users_collection[0].objects.link(nw); keep_only(nw, k)
     keep_only(o, ks[0]); print('chunk', base, len(ks), 'celdas')
 for _o in list(bpy.data.objects):
-    if _o.type == 'MESH' and _o.name.split('.')[0] in ('hojas', 'hojas2', 'cercas', 'muro', 'troncos', 'costillas', 'rocas', 'rocas_g'): chunk(_o)
+    if _o.type == 'MESH' and _o.name.split('.')[0] in ('terreno', 'pista', 'faldon', 'puente', 'tunel', 'costillas', 'hojas', 'hojas2', 'cercas', 'muro', 'troncos', 'rocas', 'rocas_g', 'montanas', 'montanas2', 'volcan'): chunk(_o)
 
 # ------------------------------------------------------------------ exportar (antes de agregar luces y camaras)
 os.makedirs(outdir('assets', 'tracks'), exist_ok=True)

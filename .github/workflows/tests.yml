@@ -1,7 +1,7 @@
 name: Pruebas
 on:
   push:
-    branches: [main, 'toqui-paso-*', 'toqui-*']
+    branches: [main, 'toqui-paso-*', 'toqui-*', 'fix/toqui-reparaciones-integrales']
   pull_request:
 permissions:
   contents: read
