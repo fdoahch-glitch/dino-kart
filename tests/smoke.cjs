@@ -25,9 +25,19 @@ const { server } = require("../server/server.js");
   const fs = require("node:fs"); const path = require("node:path");
   const blenderSource = fs.readFileSync(path.join(__dirname, "../art/blender/mundo_toqui.py"), "utf8");
   const gameSource = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+  const nativeSource = fs.readFileSync(path.join(__dirname, "../android/app/src/main/java/cl/dinokart/game/MainActivity.java"), "utf8");
   // El diagnóstico visual debe cubrir la carga previa, toda la carrera y el cierre automático.
-  for (const marker of ["INICIO DE REGISTRO: botón iniciar partida","RECURSO DESCARGADO","TEXTURA CARGADA","CAMBIO VISUAL DE MALLA","MALLA RETIRADA","DG.stop('carrera completada')","Copiar informe","PUENTE / TÚNEL Y DATOS DE PISTA"]) {
+  for (const marker of ["INICIO DE REGISTRO: botón iniciar partida","RECURSO DESCARGADO","TEXTURA CARGADA","CAMBIO VISUAL DE MALLA","MALLA RETIRADA","DG.stop('carrera completada')","Copiar informe","Descargar archivo JSON","DG.download=()=>","bridge:q.bridge||null","tunnel:q.tunnel||null"]) {
     if (!gameSource.includes(marker)) errors.push("Falta instrumentación de diagnóstico visual: " + marker);
+  }
+  if (!nativeSource.includes("public String saveDiagnostic(String filename, String content)") ||
+      !nativeSource.includes("MediaStore.Downloads.EXTERNAL_CONTENT_URI") ||
+      !nativeSource.includes("Environment.DIRECTORY_DOWNLOADS")) {
+    errors.push("Android debe guardar el JSON del diagnóstico directamente en la carpeta Descargas.");
+  }
+  if (!gameSource.includes("DinoKart-Diagnostico-") || !gameSource.includes("application/json;charset=utf-8") ||
+      !gameSource.includes("DG.download();DG.show()")) {
+    errors.push("El informe final debe descargarse automáticamente como archivo JSON al terminar la carrera.");
   }
   if (!/function go\(\)\{const l=L\[S\.lvl\];if\(S\.set\.dg\)DG\.start\(\);/.test(gameSource)) {
     errors.push("El diagnóstico debe iniciar antes de descargar el mundo y sus texturas.");
@@ -289,6 +299,23 @@ const { server } = require("../server/server.js");
   fs.writeFileSync(path.join(out, "toqui-performance-baseline.json"), JSON.stringify(perf, null, 2));
   if (!perf?.events?.some(x => x.includes("Precarga:"))) errors.push("Falta el resultado de precarga en el registro de rendimiento: " + JSON.stringify(perf?.events));
   fs.writeFileSync(path.join(out, "toqui-drive-trace.json"), JSON.stringify(driveTrace, null, 2));
+  const [diagnosticDownload] = await Promise.all([
+    page.waitForEvent("download", { timeout: 15000 }),
+    page.evaluate(() => window.__dkDiagTestDownload ? window.__dkDiagTestDownload() : false)
+  ]);
+  const diagnosticPath = path.join(out, diagnosticDownload.suggestedFilename());
+  await diagnosticDownload.saveAs(diagnosticPath);
+  const diagnosticJson = JSON.parse(fs.readFileSync(diagnosticPath, "utf8"));
+  if (diagnosticJson.format !== "dino-kart-visual-diagnostic" ||
+      !Array.isArray(diagnosticJson.events) || !Array.isArray(diagnosticJson.meshes) ||
+      !Array.isArray(diagnosticJson.textures) || !diagnosticJson.load) {
+    errors.push("El archivo JSON descargado no contiene el diagnóstico completo: " + JSON.stringify({
+      format: diagnosticJson.format, keys: Object.keys(diagnosticJson)
+    }));
+  }
+  if (!diagnosticDownload.suggestedFilename().endsWith(".json")) {
+    errors.push("El diagnóstico debe descargarse con extensión .json: " + diagnosticDownload.suggestedFilename());
+  }
   await browser.close(); server.close();
   const real = errors.filter((e) => !/WebGPU/i.test(e));
   if (real.length) { console.error("FALLÓ la prueba de humo:\n" + real.join("\n")); process.exit(1); }
