@@ -38,6 +38,10 @@ const { server } = require("../server/server.js");
   if (!/COLLIDERS = \[\][\s\S]*?'colliders': COLLIDERS/.test(blenderSource)) {
     errors.push("El generador Blender no exporta proxies de colisión al JSON Toqui.");
   }
+  const spatialChunkTargets = ["terreno", "pista", "faldon", "puente", "tunel", "costillas", "montanas", "montanas2", "volcan"];
+  if (!spatialChunkTargets.every(name => blenderSource.includes("'" + name + "'"))) {
+    errors.push("El generador debe dividir terreno, pista y estructuras grandes en sectores para que el frustum culling descarte geometría fuera de cámara.");
+  }
   if (!/bm\.faces\.index_update\(\)[\s\S]*?not v\.link_faces[\s\S]*?context='VERTS'[\s\S]*?calc_loop_triangles\(\)/.test(blenderSource)) {
     errors.push("El troceado Toqui debe recalcular índices, eliminar vértices sueltos y actualizar cada sector.");
   }
