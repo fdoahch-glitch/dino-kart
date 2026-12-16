@@ -71,7 +71,7 @@ const { server } = require("../server/server.js");
     errors.push("El winding exterior/interior del túnel Toqui no conserva las orientaciones opuestas correctas.");
   }
   if (!blenderSource.includes("BRIDGE_RAIL_OFFSET = BRIDGE_RAIL_CLEARANCE + .15") ||
-      !blenderSource.includes("BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + .3") ||
+      !blenderSource.includes("BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + .8") ||
       !blenderSource.includes("p = S[i, :2] + bridge_normal*BRIDGE_RAIL_OFFSET*sd") ||
       !blenderSource.includes("p = S[i, :2] + bridge_normal*BRIDGE_PIER_OFFSET*sd")) {
     errors.push("Las barandas y pilares del puente deben usar offsets métricos sobre normales unitarias.");
