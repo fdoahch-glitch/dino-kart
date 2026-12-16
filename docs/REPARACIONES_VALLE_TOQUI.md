@@ -300,3 +300,9 @@ Corregir los defectos reportados en las capturas reales del juego: karts que cho
 - Corrección: ampliar el mismo troceado geométrico por celdas a terreno, pista, faldón, puente, túnel, costillas, montañas y volcán. Cada fragmento conserva sus caras, UV, índices de material y colores de vértice; se mantiene la malla original como primera celda y se generan fragmentos adicionales sin alterar posiciones ni forma.
 - Regresión: smoke exige que los grupos de superficies grandes estén incluidos en el conjunto de troceado, además de las comprobaciones existentes de índices y eliminación de vértices sueltos.
 - Validación pendiente: ejecutar Blender/Assets 3D, comprobar GLB/JSON, revisar capturas del puente/túnel/recorrido completo y comparar draw calls, vértices activos, tiempo de importación y warmup. No se declara mejora hasta ver el artefacto del nuevo HEAD.
+
+### Optimización adicional — materiales estáticos del GLB (2026-12-16)
+- Hallazgo: las mallas del mundo ya congelaban sus matrices, pero los materiales convertidos desde glTF seguían sin congelarse después de aplicar los ajustes de color y la corrección específica de la calzada.
+- Corrección: se congelan recursivamente los materiales estáticos (incluidos submateriales) después de ajustar la apariencia y antes de renderizar el mundo. No se modifican texturas, geometría, UV, colores ni asignaciones de material.
+- Regresión: el smoke exige la presencia de la congelación de materiales.
+- Validación pendiente: Actions y medición comparativa de CPU/FPS en el mismo dispositivo. Esta optimización reduce trabajo de estado de materiales en CPU, pero no se declara mejora de FPS hasta medirla.
