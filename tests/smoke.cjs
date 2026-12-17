@@ -340,10 +340,28 @@ const { server } = require("../server/server.js");
   const diagnosticJson = JSON.parse(fs.readFileSync(diagnosticPath, "utf8"));
   if (diagnosticJson.format !== "dino-kart-visual-diagnostic" ||
       !Array.isArray(diagnosticJson.events) || !Array.isArray(diagnosticJson.meshes) ||
-      !Array.isArray(diagnosticJson.textures) || !diagnosticJson.load) {
+      !Array.isArray(diagnosticJson.textures) || !diagnosticJson.load || !diagnosticJson.trackReview) {
     errors.push("El archivo JSON descargado no contiene el diagnóstico completo: " + JSON.stringify({
       format: diagnosticJson.format, keys: Object.keys(diagnosticJson)
     }));
+  }
+  const trackReview = diagnosticJson.trackReview;
+  fs.writeFileSync(path.join(out, "toqui-track-review.json"), JSON.stringify(trackReview, null, 2));
+  const reviewSummary = {
+    kind: trackReview?.kind,
+    points: trackReview?.actualPoints,
+    badBounds: trackReview?.badBoundsCount,
+    roadCenterMissing: trackReview?.roadAlignment?.centerMissingCount,
+    edgeMissing: trackReview?.roadEdges?.missingCount,
+    terrainAboveRoad: trackReview?.terrainAboveRoad?.count,
+    fenceIntrusions: trackReview?.fences?.intrusionCount,
+    fenceGaps: trackReview?.fences?.gapCount,
+    bridgeMissing: trackReview?.bridge?.missingPointCount,
+    tunnelMissing: trackReview?.tunnel?.coverage?.missingPointCount
+  };
+  console.log("TOQUI_TRACK_REVIEW", JSON.stringify(reviewSummary));
+  if (!trackReview.available || trackReview.kind !== "glb" || trackReview.actualPoints !== 575) {
+    errors.push("La auditoría geométrica real del Toqui no está disponible o no cubre los 575 puntos: " + JSON.stringify(reviewSummary));
   }
   if (!diagnosticDownload.suggestedFilename().endsWith(".json")) {
     errors.push("El diagnóstico debe descargarse con extensión .json: " + diagnosticDownload.suggestedFilename());
