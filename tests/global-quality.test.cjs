@@ -115,3 +115,12 @@ test("se conserva la auditoría profunda de puente, túnel y color de calzada To
   assert.ok(html.includes("bridge:{range:bridgeRange"));
   assert.ok(html.includes("tunnel:{range:tunnelRange"));
 });
+
+test("el cambio de mundo limpia proyectiles, efectos, cajas, pads y colisionadores anteriores", () => {
+  const start = html.indexOf("function build(forMenu){");
+  const end = html.indexOf("function grid()", start);
+  const build = html.slice(start, end);
+  for (const marker of ["projs=[]", "fxm=[]", "ambers=[]", "boxes=[]", "pads=[]", "WCOL_GRID.clear()"]) {
+    assert.ok(build.includes(marker), "falta limpieza " + marker);
+  }
+});
