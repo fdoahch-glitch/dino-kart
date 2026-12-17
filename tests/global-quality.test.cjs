@@ -170,3 +170,11 @@ test("la auditoría de superficie no serializa referencias circulares de Babylon
   assert.ok(html.includes("scene.meshes.find(m=>m.uniqueId===h.meshUniqueId)"));
   assert.ok(!html.includes("mesh:h.pickedMesh"));
 });
+
+test("los contadores de histéresis de calidad están declarados antes del bucle de render", () => {
+  assert.match(html, /let ft=\[\],qualitySlow=0,qualityFast=0/);
+  assert.match(html, /if\(qualitySlow>=2&&dres>\.62\)/);
+  assert.match(html, /if\(qualityFast>=12&&dres<1\)/);
+  assert.ok(html.includes("dres=Math.max(.62,dres*.92)"));
+  assert.ok(html.includes("dres=Math.min(1,dres+.025)"));
+});
