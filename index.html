@@ -569,7 +569,7 @@ const L=[
 let S={coins:0,dino:0,lvl:0,own:[1,0,0,0,0],bp:[9,9,9],bt:[0,0,0],tut:0,set:{q:2,fx:1,assist:0}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('dinokart2')||'{}'))}catch(e){}
 if(!S.set||S.set.v!==3){S.set={q:2,fx:1,assist:0,v:3}}
-S.own=[1,1,1,1,1];
+S.own=Array.from({length:5},(_,i)=>i===0||!!(Array.isArray(S.own)&&S.own[i]));
 S.bp=Array.from({length:L.length},(_,i)=>S.bp&&Number.isFinite(S.bp[i])?S.bp[i]:9);
 S.bt=Array.from({length:L.length},(_,i)=>S.bt&&Number.isFinite(S.bt[i])?S.bt[i]:0);
 const save=()=>{try{localStorage.setItem('dinokart2',JSON.stringify(S))}catch(e){}};
@@ -587,8 +587,8 @@ async function loadWorldAssets(l){const id=l.glb;if(TRK[id]&&WAC[id])return;
  __trace.phases.glbImportMs=Math.round(performance.now()-__phase);__trace.glbMeshes=ac.meshes.length;__trace.glbMaterials=ac.materials.length;__trace.glbTextures=ac.textures.length;__trace.glbVertices=ac.meshes.reduce((n,m)=>n+m.getTotalVertices(),0);__phase=performance.now();
  ldProg(.8,'Preparando materiales…');
  const cc=new Map(),cv0=m=>{if(!m)return m;if(m.subMaterials){const mm=new B.MultiMaterial(m.name,scene);mm.subMaterials=m.subMaterials.map(cv);return mm}
-  const q=new B.StandardMaterial(m.name,scene);q.diffuseColor=(m.albedoColor?m.albedoColor.clone():new B.Color3(1,1,1)).scale(1.9);if(m.albedoTexture)q.diffuseTexture=m.albedoTexture;if(m.emissiveColor&&m.emissiveColor.r+m.emissiveColor.g+m.emissiveColor.b>.01)q.emissiveColor=m.emissiveColor.clone();q.specularColor=new B.Color3(.22,.22,.22);q.specularPower=48;q.backFaceCulling=true;q.sideOrientation=m.sideOrientation;if(m.alpha<1||m.transparencyMode===2){q.alpha=Math.min(m.alpha,.78);q.transparencyMode=2;q.backFaceCulling=false;q.specularColor=new B.Color3(.7,.7,.7);q.specularPower=96}if(q.diffuseTexture)q.diffuseTexture.anisotropicFilteringLevel=4;q.backFaceCulling=true;return q},cv=m=>{if(!m)return m;if(!cc.has(m))cc.set(m,cv0(m));return cc.get(m)};
- ac.meshes.forEach(m=>{if(m.material)m.material=cv(m.material);m.receiveShadows=false;m.isPickable=false;m.doNotSyncBoundingInfo=true});cc.forEach((v,k)=>{if(k!==v)try{k.dispose()}catch(e){}});
+  const q=new B.StandardMaterial(m.name,scene);q.diffuseColor=(m.albedoColor?m.albedoColor.clone():new B.Color3(1,1,1)).scale(1.9);if(m.albedoTexture)q.diffuseTexture=m.albedoTexture;if(m.emissiveColor&&m.emissiveColor.r+m.emissiveColor.g+m.emissiveColor.b>.01)q.emissiveColor=m.emissiveColor.clone();q.specularColor=new B.Color3(.22,.22,.22);q.specularPower=48;q.backFaceCulling=true;q.sideOrientation=m.sideOrientation;if(m.alpha<1||m.transparencyMode===2){q.alpha=Math.min(m.alpha,.78);q.transparencyMode=2;q.backFaceCulling=false;q.specularColor=new B.Color3(.7,.7,.7);q.specularPower=96}if(q.diffuseTexture)q.diffuseTexture.anisotropicFilteringLevel=4;q.backFaceCulling=!(m.alpha<1||m.transparencyMode===2);return q},cv=m=>{if(!m)return m;if(!cc.has(m))cc.set(m,cv0(m));return cc.get(m)};
+ ac.meshes.forEach(m=>{if(m.material)m.material=cv(m.material);m.receiveShadows=false;m.isPickable=false;m.doNotSyncBoundingInfo=false});cc.forEach((v,k)=>{if(k!==v)try{k.dispose()}catch(e){}});
  WAC[id]=ac;__trace.phases.materialConversionMs=Math.round(performance.now()-__phase);__trace.phases.assetContainerTotalMs=Math.round(performance.now()-__trace.startedAt);__trace.resources.push('assets/tracks/'+id+'.json','assets/models/mundo_'+id+'.glb');ldProg(.9,'Compilando efectos…')}
 function near(x,z,h){let b=1e12,bi=0;const t=i=>{const d=(C[i].x-x)**2+(C[i].z-z)**2;if(d<b){b=d;bi=i}};
  if(h==null)for(let i=0;i<NP;i++)t(i);else for(let k=-12;k<=12;k++)t((h+k+NP)%NP);return bi}
@@ -1158,38 +1158,14 @@ DG.show=()=>{if(DG.on)DG.stop('informe solicitado manualmente');if(!DG.rep){try{
  p.querySelector('#dgd').onclick=()=>{const ok=DG.download();p.querySelector('#dgsaved').textContent=DG.saved|| (ok?'Descarga iniciada.':'No se pudo descargar.');};
  p.querySelector('#dgc').onclick=async()=>{const b=p.querySelector('#dgc');try{await navigator.clipboard.writeText(DG.rep);b.textContent='¡Copiado!'}catch(e){const ta=document.createElement('textarea');ta.value=DG.rep;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');b.textContent='¡Copiado!'}catch(x){b.textContent='Selecciona el informe'}ta.remove()}};
  p.querySelector('#dgs').onclick=()=>{try{if(navigator.share)navigator.share({title:'Diagnóstico visual Dino Kart',text:DG.rep}).catch(()=>{});else p.querySelector('#dgs').textContent='Compartir no disponible'}catch(e){p.querySelector('#dgs').textContent='Compartir no disponible'}};p.querySelector('#dgx').onclick=()=>{p.style.display='none'}};
-let dgSt='';engine.runRenderLoop(()=>{const dm=engine.getDeltaTime();step(paused?0:Math.min(.06,dm/1000||.016));scene.render();ft.push(dm);if(S.set.dg){DG.tick()}else if(DG.on&&!window.__dkTestMode)DG.stop('registro desactivado');
+let dgSt='',qualitySlow=0,qualityFast=0;engine.runRenderLoop(()=>{const dm=engine.getDeltaTime();step(paused?0:Math.min(.06,dm/1000||.016));scene.render();ft.push(dm);if(S.set.dg){DG.tick()}else if(DG.on&&!window.__dkTestMode)DG.stop('registro desactivado');
  if(ft.length>60){
   const av=ft.reduce((x,y)=>x+y)/ft.length;ft=[];
-  const isToqui=!!(Lv&&Lv.glb==='toqui');
-  if(isToqui){
-   if(av>24){
-    toquiSlowFrames++;toquiFastFrames=0;
-    if(toquiSlowFrames>=2){
-     let changed=false;
-     if(dl.shadowEnabled){dl.shadowEnabled=false;changed=true}
-     if(pipe&&pipe.bloomEnabled){pipe.bloomEnabled=false;changed=true}
-     if(av>40&&pipe&&pipe.fxaaEnabled){pipe.fxaaEnabled=false;toquiReducedFX=1;changed=true}
-     if(dres>.62){dres=Math.max(.62,dres*.85);changed=true}
-     else if(av>45&&dres>.52){dres=Math.max(.52,dres-.05);changed=true}
-     if(changed)applyScale();
-    }
-   }else if(av<18){
-    toquiFastFrames++;toquiSlowFrames=0;
-    if(toquiFastFrames>=12){
-     let changed=false;
-     if(dres<1){dres=Math.min(1,dres+.04);changed=true}
-     if(toquiFastFrames>=24&&S.set.q>1&&!dl.shadowEnabled){dl.shadowEnabled=true;changed=true}
-     if(toquiFastFrames>=30&&S.set.q==2&&pipe&&!pipe.bloomEnabled){pipe.bloomEnabled=true;changed=true}
-     if(toquiFastFrames>=36&&toquiReducedFX&&pipe){pipe.fxaaEnabled=true;toquiReducedFX=0;changed=true}
-     if(changed)applyScale();
-    }
-   }else{toquiSlowFrames=0;toquiFastFrames=0}
-  }else if(av>27&&(dres>.75||dl.shadowEnabled)){
-   if(dl.shadowEnabled&&dres<.8)dl.shadowEnabled=false;
-   else dres=Math.max(.75,dres*.9);
-   applyScale();
-  }else if(av<17&&dres<1){dres=Math.min(1,dres*1.06);applyScale()}
+  // Calidad visual estable en los seis mundos: nunca apagar sombras, bloom o FXAA
+  // durante la carrera. Solo se ajusta la resolución interna, con histéresis.
+  if(av>27){qualitySlow++;qualityFast=0;if(qualitySlow>=2&&dres>.62){dres=Math.max(.62,dres*.92);applyScale()}}
+  else if(av<18){qualityFast++;qualitySlow=0;if(qualityFast>=12&&dres<1){dres=Math.min(1,dres+.025);applyScale()}}
+  else{qualitySlow=0;qualityFast=0}
  }});
 }
 
