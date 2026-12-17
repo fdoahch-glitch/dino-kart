@@ -71,3 +71,8 @@ test("el diagnóstico detecta mallas retiradas y cambios de límites", () => {
   assert.ok(html.includes("LÍMITES DE MALLA CAMBIARON"));
   assert.ok(html.includes("boundsChanged=JSON.stringify(old.bounds)!==JSON.stringify(n.bounds)"));
 });
+
+test("el diagnóstico inventaría todas las mallas estáticas del mundo y no solo nombres conocidos", () => {
+  assert.ok(html.includes("m.parent===world||/(cerc|fenc|rail|barand|pista|road|puente|bridge|tunel|tunnel|obst|roca|rock|arbol|tree|helecho|fern|pilar|pillar)/i"));
+  assert.ok(html.includes("m.getTotalVertices()>0"));
+});
