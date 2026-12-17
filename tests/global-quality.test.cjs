@@ -363,3 +363,8 @@ test("la auditoría incluye taludes, paredes rocosas y montañas de los mundos p
   assert.ok(html.includes("m.name='terrain_mountain_'+k"));
   assert.ok(html.includes("/(terreno|terrain|ground)/i.test(nm(m))"));
 });
+
+
+test("la auditoría obtiene el material desde el mesh impactado por raycast y no pierde sus etiquetas", () => {
+  assert.ok(html.includes("const materialAt=h=>{const mesh=h&&(h.pickedMesh||scene.meshes.find(m=>m.uniqueId===h.meshUniqueId));"));
+});
