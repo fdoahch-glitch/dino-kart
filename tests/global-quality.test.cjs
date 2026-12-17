@@ -52,7 +52,7 @@ test("la calidad dinámica no apaga efectos visuales durante la carrera", () => 
 
 test("el diagnóstico puede seguir el recorrido de mundos procedurales y GLB", () => {
   assert.ok(html.includes("C&&C.length?Array.from(C,p=>[p.x,p.y,p.z]):null"));
-  assert.ok(html.includes("kind:'procedural'"));
+  assert.ok(html.includes("kind:q?'glb':'procedural'"));
   assert.ok(html.includes("segmentLength:{min:"));
   assert.ok(html.includes("DG.review=DG.reviewTrack()"));
 });
@@ -108,8 +108,8 @@ test("todos los mundos comparten el mismo pipeline de exposición y tone mapping
 });
 
 test("se conserva la auditoría profunda de puente, túnel y color de calzada Toqui", () => {
-  assert.ok(html.includes("bridgeRange=[504,550]"));
-  assert.ok(html.includes("tunnelRange=[361,397]"));
+  assert.ok(html.includes("bridgeRange=q?[504,550]:null"));
+  assert.ok(html.includes("tunnelRange=q?[361,397]:null"));
   assert.ok(html.includes("roadSurfaceSamples=[]"));
   assert.ok(html.includes("roadSurface:{sampleCount:roadSurfaceSamples.length"));
   assert.ok(html.includes("bridge:{range:bridgeRange"));
