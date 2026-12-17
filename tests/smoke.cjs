@@ -381,7 +381,7 @@ const { server } = require("../server/server.js");
   console.log("TOQUI_TRACK_REVIEW", JSON.stringify(reviewSummary));
   const allWorldAudit = await page.evaluate(() => window.__dkAuditAllWorlds());
   fs.writeFileSync(path.join(out, "all-world-geometry-audit.json"), JSON.stringify(allWorldAudit, null, 2));
-  console.log("ALL_WORLD_GEOMETRY_AUDIT", JSON.stringify(allWorldAudit));
+  console.log("ALL_WORLD_GEOMETRY_AUDIT", JSON.stringify(allWorldAudit.map(w=>({...w,terrainAboveRoad:w.terrainAboveRoad&&w.terrainAboveRoad.firstSamples}))));
   if (allWorldAudit.length !== 6) errors.push("La auditoría no cubrió los seis mundos: " + allWorldAudit.length);
   for (const w of allWorldAudit) {
     const m = w.metrics || {};
