@@ -280,3 +280,12 @@ test("los dinosaurios GLB se normalizan al volumen del modelo base para no tapar
   assert.ok(swap.includes("w.position.y=targetBottomLocal.y-(sourceBottomLocal.y-w.position.y)*scale"));
   assert.ok(swap.includes("window.__dkDinoScaleAudit"));
 });
+
+
+test("el inicio de mundo devuelve promesa y permite auditar los seis mundos en modo de prueba", () => {
+  assert.ok(html.includes("if(!l.glb){go2();return Promise.resolve(true)}"));
+  assert.ok(html.includes("return loadWorldAssets(l).then("));
+  assert.ok(html.includes("window.__dkAuditAllWorlds=async()=>"));
+  assert.ok(html.includes("for(let i=0;i<L.length;i++)"));
+  assert.ok(html.includes("DG.reviewTrack()"));
+});
