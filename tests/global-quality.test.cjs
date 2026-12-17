@@ -178,3 +178,24 @@ test("los contadores de histéresis de calidad están declarados antes del bucle
   assert.ok(html.includes("dres=Math.max(.62,dres*.92)"));
   assert.ok(html.includes("dres=Math.min(1,dres+.025)"));
 });
+
+
+test("el diagnóstico profundo también audita la geometría de los mundos procedurales", () => {
+  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const end = html.indexOf("DG.tick=", start);
+  const review = html.slice(start, end);
+  assert.ok(review.includes("pts=q&&q.pts&&q.pts.length?q.pts:(C&&C.length?Array.from(C,p=>[p.x,p.y,p.z]):[])"));
+  assert.ok(review.includes("kind:q?'glb':'procedural'"));
+  assert.ok(review.includes("roadCenterMissing"));
+  assert.ok(review.includes("terrainAboveRoad"));
+  assert.ok(review.includes("fenceIntrusions"));
+  assert.ok(!review.includes("if(!q||!q.pts||!q.pts.length){"));
+});
+
+test("la auditoría de huecos de cercas mide donde realmente se construye la cerca", () => {
+  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const end = html.indexOf("DG.tick=", start);
+  const review = html.slice(start, end);
+  assert.ok(review.includes("p[2]+nz*side*12.0"));
+  assert.ok(!review.includes("p[2]+nz*side*10.7"));
+});
