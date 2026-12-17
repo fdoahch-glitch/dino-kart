@@ -394,7 +394,7 @@ const { server } = require("../server/server.js");
   }
   const dinoScaleAudit = await page.evaluate(() => window.__dkDinoScaleAudit || []);
   fs.writeFileSync(path.join(out, "dino-scale-audit.json"), JSON.stringify(dinoScaleAudit, null, 2));
-  if (dinoScaleAudit.length < 4 || dinoScaleAudit.some(x => Math.abs(x.finalHeight - x.targetHeight) > .08 || x.centerOffset > .08)) {
+  if (new Set(dinoScaleAudit.map(x => x.species)).size < 5 || dinoScaleAudit.some(x => x.targetHeight > 2.71 || Math.abs(x.finalHeight - x.targetHeight) > .08 || x.centerOffset > .08)) {
     errors.push("Los dinosaurios GLB no quedaron normalizados al tamaño y centro del modelo base: " + JSON.stringify(dinoScaleAudit));
   }
   if (trackReview.badBoundsCount !== 0) errors.push("Mallas con límites inválidos: " + trackReview.badBoundsCount);
