@@ -12,7 +12,7 @@ test("los seis mundos están definidos y tienen configuración cromática y semi
   const end = html.indexOf("];", start);
   assert.ok(start >= 0 && end > start, "catálogo L completo");
   const catalog = html.slice(start, end);
-  const names = [...catalog.matchAll(/^\\{n:'([^']+)'/gm)].map(x => x[1]);
+  const names = [...catalog.matchAll(/^\{n:'([^']+)'/gm)].map(x => x[1]);
   assert.equal(names.length, 6, "deben existir los seis mundos");
   assert.equal(new Set(names).size, 6, "nombres únicos");
   const seeds = [...catalog.matchAll(/seed:(\d+)/g)].map(x => Number(x[1]));
