@@ -1109,7 +1109,7 @@ function applyQuality(){applyScale();dl.shadowEnabled=true;if(pipe){pipe.bloomEn
 ip.exposure=1.2;ip.contrast=1.15;try{ip.colorCurvesEnabled=true;ip.colorCurves=new B.ColorCurves();ip.colorCurves.globalSaturation=48}catch(e){}
 applyQuality();
 build(1);screen();$('#load').style.display='none';
-let ft=[],toquiSlowFrames=0,toquiFastFrames=0,toquiReducedFX=0;
+let ft=[],qualitySlow=0,qualityFast=0,toquiSlowFrames=0,toquiFastFrames=0,toquiReducedFX=0;
 
 /* ---------- diagnostico visual ampliado de carrera ---------- */
 const DG={ev:[],sm:[],t0:0,last:0,on:0,rep:'',lvl:'',loadMs:0,glbOk:null,meshState:new Map(),textureState:new Map(),resourceSeen:new Set(),observer:null,visualLast:0};
