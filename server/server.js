@@ -163,7 +163,7 @@ io.on("connection", (socket) => {
   safe(socket, bucket, "player-score", (data) => {
     const room = roomOf(data);
     const score = num(data.score, 0, 1e6);
-    if (!room || score === null) return;
+    if (!room || !room.started || room.finished || score === null) return;
     const p = room.players.get(socket.id);
     if (score < p.score || score - p.score > 500) return; // evita retrocesos y saltos imposibles de puntuación
     p.score = score;
