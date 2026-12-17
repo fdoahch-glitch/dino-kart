@@ -221,3 +221,9 @@ test("el túnel se valida por cobertura de su bóveda, no por el centro de su bo
   assert.ok(review.includes("missingPointCount:tunnelMissing.length"));
   assert.ok(review.includes("boundsCenterOffset:tunnelOffset"));
 });
+
+
+test("la calzada procedural tiene un nombre detectable por la auditoría geométrica", () => {
+  assert.ok(html.includes("road.name='road_surface';road.id='road_surface'"));
+  assert.ok(html.includes("/(pista|road|calzada)/i.test(nm(m))"));
+});
