@@ -569,7 +569,7 @@ const L=[
 let S={coins:0,dino:0,lvl:0,own:[1,0,0,0,0],bp:[9,9,9],bt:[0,0,0],tut:0,set:{q:2,fx:1,assist:0}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('dinokart2')||'{}'))}catch(e){}
 if(!S.set||S.set.v!==3){S.set={q:2,fx:1,assist:0,v:3}}
-S.own=Array.from({length:5},(_,i)=>i===0||!!(Array.isArray(S.own)&&S.own[i]));
+S.coins=Math.max(0,Math.floor(Number.isFinite(S.coins)?S.coins:0));S.dino=Math.min(D.length-1,Math.max(0,Number.isInteger(S.dino)?S.dino:0));S.lvl=Math.min(L.length-1,Math.max(0,Number.isInteger(S.lvl)?S.lvl:0));S.tut=Number.isFinite(S.tut)?Math.max(0,S.tut):0;S.own=Array.from({length:5},(_,i)=>i===0||!!(Array.isArray(S.own)&&(S.own[i]===1||S.own[i]===true)));
 S.bp=Array.from({length:L.length},(_,i)=>S.bp&&Number.isFinite(S.bp[i])?S.bp[i]:9);
 S.bt=Array.from({length:L.length},(_,i)=>S.bt&&Number.isFinite(S.bt[i])?S.bt[i]:0);
 const save=()=>{try{localStorage.setItem('dinokart2',JSON.stringify(S))}catch(e){}};
