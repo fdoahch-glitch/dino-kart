@@ -68,12 +68,15 @@ test("el servidor rechaza salas multijugador ya iniciadas o finalizadas", () => 
 
 test("el diagnóstico detecta mallas retiradas y cambios de límites", () => {
   assert.ok(html.includes("MALLA ELIMINADA O RETIRADA DE ESCENA"));
-  assert.ok(html.includes("LÍMITES DE MALLA CAMBIARON"));
+  assert.ok(html.includes("GEOMETRÍA ESTRUCTURAL CAMBIÓ"));
+  assert.ok(html.includes("ELEMENTO ESTRUCTURAL REUBICADO"));
   assert.ok(html.includes("boundsChanged=JSON.stringify(old.bounds)!==JSON.stringify(n.bounds)"));
 });
 
 test("el diagnóstico inventaría todas las mallas estáticas del mundo y no solo nombres conocidos", () => {
-  assert.ok(html.includes("m.parent===world||/(cerc|fenc|rail|barand|pista|road|puente|bridge|tunel|tunnel|obst|roca|rock|arbol|tree|helecho|fern|pilar|pillar)/i"));
+  assert.ok(html.includes("DG.relevant=m=>"));
+  assert.ok(html.includes("obst|item|huevo|egg|caja|box"));
+  assert.ok(!html.includes("m.parent===world||"));
   assert.ok(html.includes("m.getTotalVertices()>0"));
 });
 
@@ -133,7 +136,7 @@ test("el diagnóstico detecta cambios de gamma, UV, tamaño y wrapping de textur
 
 test("el diagnóstico detecta cambios de color, emissive y textura por material", () => {
   assert.ok(html.includes("materialState=mats.filter(Boolean).map"));
-  assert.ok(html.includes("MATERIAL CAMBIÓ COLOR O CONFIGURACIÓN"));
+  assert.ok(html.includes("MATERIAL ESTRUCTURAL CAMBIÓ"));
   assert.ok(html.includes("useVertexColors:!!m.useVertexColors"));
 });
 
