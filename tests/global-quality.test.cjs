@@ -199,7 +199,9 @@ test("la auditoría de huecos usa el offset real según el tipo de mundo", () =>
   const start = html.indexOf("DG.reviewTrack=()=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
-  assert.ok(review.includes("fenceProbeOffset=q?11.6:10.7"));
+  assert.ok(review.includes("fenceProbeOffsets=q?[11.6]:[10.7,12.0]"));
+  assert.ok(html.includes("MB.CreateBox('fence_post'"));
+  assert.ok(html.includes("MB.CreateBox('fence_rail'"));
   assert.ok(review.includes("ribsRange=q&&Array.isArray(q.ribs)?q.ribs:null"));
   assert.ok(review.includes("const fenceSkip=!!q&&"));
   assert.ok(review.includes("tunnelRange[0]-4"));
