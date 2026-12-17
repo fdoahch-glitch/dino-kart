@@ -152,3 +152,7 @@ test("la migración sanea valores corruptos sin reiniciar monedas, mundo ni dino
   assert.ok(html.includes("S.lvl=Math.min(L.length-1,Math.max(0,Number.isInteger(S.lvl)?S.lvl:0))"));
   assert.ok(html.includes("S.own[i]===1||S.own[i]===true"));
 });
+
+test("la cuadrícula no falla si todavía no existe una lista de karts", () => {
+  assert.ok(html.includes("function grid(){if(!Array.isArray(K)||!K.length)return;K.forEach"));
+});
