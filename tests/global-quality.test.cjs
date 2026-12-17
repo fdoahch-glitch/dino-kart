@@ -273,6 +273,8 @@ test("los dinosaurios GLB se normalizan al volumen del modelo base para no tapar
   assert.ok(swap.includes("targetBounds=d.getHierarchyBoundingVectors(true)"));
   assert.ok(swap.includes("sourceBounds=root.getHierarchyBoundingVectors(true)"));
   assert.ok(swap.includes("w.scaling.setAll(scale)"));
-  assert.ok(swap.includes("w.position.y=targetBounds.min.y-sourceMinY*scale"));
+  assert.ok(swap.includes("const invParent=parent.getWorldMatrix().clone();invParent.invert()"));
+  assert.ok(swap.includes("B.Vector3.TransformCoordinates(new V3(x,y,z),invParent)"));
+  assert.ok(swap.includes("w.position.y=targetBottomLocal.y-(sourceBottomLocal.y-w.position.y)*scale"));
   assert.ok(swap.includes("window.__dkDinoScaleAudit"));
 });
