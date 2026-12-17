@@ -130,3 +130,9 @@ test("el diagnóstico detecta cambios de gamma, UV, tamaño y wrapping de textur
     assert.ok(html.includes(marker), "falta telemetría de textura " + marker);
   }
 });
+
+test("el diagnóstico detecta cambios de color, emissive y textura por material", () => {
+  assert.ok(html.includes("materialState=mats.filter(Boolean).map"));
+  assert.ok(html.includes("MATERIAL CAMBIÓ COLOR O CONFIGURACIÓN"));
+  assert.ok(html.includes("useVertexColors:!!m.useVertexColors"));
+});
