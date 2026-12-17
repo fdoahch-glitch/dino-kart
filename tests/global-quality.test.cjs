@@ -196,6 +196,6 @@ test("la auditoría de huecos de cercas mide donde realmente se construye la cer
   const start = html.indexOf("DG.reviewTrack=()=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
-  assert.ok(review.includes("p[2]+nz*side*12.0"));
+  assert.ok(review.includes("p[0]+nx*side*12.0,p[1],p[2]+nz*side*12.0"));
   assert.ok(!review.includes("p[2]+nz*side*10.7"));
 });
