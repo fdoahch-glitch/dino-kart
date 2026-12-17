@@ -379,6 +379,19 @@ const { server } = require("../server/server.js");
     tunnelMissing: trackReview?.tunnel?.coverage?.missingPointCount
   };
   console.log("TOQUI_TRACK_REVIEW", JSON.stringify(reviewSummary));
+  const allWorldAudit = await page.evaluate(() => window.__dkAuditAllWorlds());
+  fs.writeFileSync(path.join(out, "all-world-geometry-audit.json"), JSON.stringify(allWorldAudit, null, 2));
+  console.log("ALL_WORLD_GEOMETRY_AUDIT", JSON.stringify(allWorldAudit));
+  if (allWorldAudit.length !== 6) errors.push("La auditoría no cubrió los seis mundos: " + allWorldAudit.length);
+  for (const w of allWorldAudit) {
+    const m = w.metrics || {};
+    if (!w.loadOk || !w.available || w.actualPoints < 3 || (w.expectedGLB && w.kind !== "glb") || (!w.expectedGLB && w.kind !== "procedural") ||
+        m.roads < 1 || m.fences < 1 || m.badBounds !== 0 || m.centerMissing !== 0 || m.edgeMissing !== 0 ||
+        m.sideCoverageMissing !== 0 || m.terrainAbove !== 0 || m.overlaps !== 0 || m.fenceIntrusions !== 0 ||
+        m.fenceGaps !== 0 || m.bridgeMissing !== 0 || m.tunnelMissing !== 0) {
+      errors.push("Auditoría geométrica fallida en " + w.world + ": " + JSON.stringify(w));
+    }
+  }
   const dinoScaleAudit = await page.evaluate(() => window.__dkDinoScaleAudit || []);
   fs.writeFileSync(path.join(out, "dino-scale-audit.json"), JSON.stringify(dinoScaleAudit, null, 2));
   if (dinoScaleAudit.length < 4 || dinoScaleAudit.some(x => Math.abs(x.finalHeight - x.targetHeight) > .08 || x.centerOffset > .08)) {
