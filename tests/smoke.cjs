@@ -248,6 +248,20 @@ const { server } = require("../server/server.js");
     if (overlapsHeight && best.distance < clearance) roadIntrusions.push({ collider: ci, type: c.t, distance: Number(best.distance.toFixed(2)), required: Number(clearance.toFixed(2)), y: best.y, colliderY: c.y, colliderH: c.h });
   }
   if (roadIntrusions.length) errors.push("Hay proxies de colisión que invaden el volumen de circulación de la pista: " + JSON.stringify(roadIntrusions.slice(0, 12)));
+  if (Array.isArray(trackLayout.bridge)) {
+    let bridgeRailPostProxies = 0;
+    for (const c of (trackLayout.colliders || [])) {
+      if (c.t !== "c" || Math.abs(Number(c.r || 0) - .62) > .05) continue;
+      let best = { distance: Infinity, y: 0 };
+      for (let pi = trackLayout.bridge[0]; pi <= trackLayout.bridge[1]; pi++) {
+        const p = trackLayout.pts[pi];
+        const distance = Math.hypot(p[0] - c.x, p[2] - c.z);
+        if (distance < best.distance) best = { distance, y: p[1] };
+      }
+      if (best.distance >= 12.8 && best.distance <= 14.2 && Math.abs(Number(c.y || 0) - (best.y + .7)) < .3) bridgeRailPostProxies++;
+    }
+    if (bridgeRailPostProxies < 90) errors.push("El puente no exportó sus dos líneas completas de postes de baranda: " + bridgeRailPostProxies + "/94.");
+  }
   if (!Array.isArray(trackLayout.tunnel) || !Array.isArray(trackLayout.bridge)) {
     errors.push("La pista Toqui debe exportar los rangos de túnel y puente para las capturas de validación.");
   } else {
