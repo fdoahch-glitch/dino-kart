@@ -172,7 +172,7 @@ test("la auditoría de superficie no serializa referencias circulares de Babylon
 });
 
 test("los contadores de histéresis de calidad están declarados antes del bucle de render", () => {
-  assert.match(html, /let ft=\[\],qualitySlow=0,qualityFast=0/);
+  assert.match(html, /let dgSt=\x27\x27,qualitySlow=0,qualityFast=0/);
   assert.match(html, /if\(qualitySlow>=2&&dres>\.62\)/);
   assert.match(html, /if\(qualityFast>=12&&dres<1\)/);
   assert.ok(html.includes("dres=Math.max(.62,dres*.92)"));
