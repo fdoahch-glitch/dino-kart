@@ -84,7 +84,7 @@ test("las capturas diagnósticas conservan la proporción real de pantalla", () 
 
 test("la decoración y los props mantienen posiciones reproducibles por mundo", () => {
   const decorStart = html.indexOf("function decor(){");
-  const decorEnd = html.indexOf("\nfunction build(forMenu)", decorStart);
+  const decorEnd = html.indexOf("\nfunction mkKarts()", decorStart);
   const propsStart = html.indexOf("async function blenderProps(){");
   const propsEnd = html.indexOf("\nfunction mkKarts()", propsStart);
   assert.ok(decorStart >= 0 && decorEnd > decorStart);
