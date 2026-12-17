@@ -145,3 +145,10 @@ test("la semilla de props no depende de variables fuera de alcance", () => {
   assert.ok(!props.includes("n.length"));
   assert.ok(!props.includes("Math.random()"));
 });
+
+test("la migración sanea valores corruptos sin reiniciar monedas, mundo ni dinosaurio válidos", () => {
+  assert.ok(html.includes("S.coins=Math.max(0,Math.floor(Number.isFinite(S.coins)?S.coins:0))"));
+  assert.ok(html.includes("S.dino=Math.min(D.length-1,Math.max(0,Number.isInteger(S.dino)?S.dino:0))"));
+  assert.ok(html.includes("S.lvl=Math.min(L.length-1,Math.max(0,Number.isInteger(S.lvl)?S.lvl:0))"));
+  assert.ok(html.includes("S.own[i]===1||S.own[i]===true"));
+});
