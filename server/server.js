@@ -129,7 +129,7 @@ io.on("connection", (socket) => {
       room = { id: roomId, players: new Map(), started: false, finished: false, lapCount: 3 };
       rooms.set(roomId, room);
     }
-    if (room.players.size >= MAX_PLAYERS_PER_ROOM || room.started) {
+    if (room.players.size >= MAX_PLAYERS_PER_ROOM || room.started || room.finished) {
       socket.emit("joined-race", { success: false, error: "sala llena o ya iniciada" });
       return;
     }
