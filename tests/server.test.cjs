@@ -94,6 +94,10 @@ test("la puntuación multijugador no admite retrocesos ni saltos imposibles", as
   assert.equal(joined.playerData.color, "#ffffff");
   b.emit("join-race", { playerName: "B", roomId: "r-score" });
   await once(b, "joined-race");
+  const started = once(b, "race-started");
+  a.emit("ready-start", { roomId: "r-score" });
+  b.emit("ready-start", { roomId: "r-score" });
+  await started;
   a.emit("player-score", { roomId: "r-score", score: 100 });
   assert.equal((await once(b, "score-update")).score, 100);
   a.emit("player-score", { roomId: "r-score", score: 50 });
