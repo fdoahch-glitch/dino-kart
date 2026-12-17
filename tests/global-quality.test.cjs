@@ -24,7 +24,7 @@ test("los seis mundos están definidos y tienen configuración cromática y semi
 });
 
 test("la carga conserva los desbloqueos guardados y no fuerza todos los dinosaurios", () => {
-  assert.ok(html.includes("S.own=Array.from({length:5},(_,i)=>i===0||!!(Array.isArray(S.own)&&S.own[i]))"));
+  assert.ok(html.includes("S.own=Array.from({length:5},(_,i)=>i===0||!!(Array.isArray(S.own)&&(S.own[i]===1||S.own[i]===true)))"));
   assert.ok(!html.includes("S.own=[1,1,1,1,1]"));
 });
 
