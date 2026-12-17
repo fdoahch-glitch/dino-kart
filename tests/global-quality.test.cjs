@@ -189,6 +189,9 @@ test("el diagnóstico profundo también audita la geometría de los mundos proce
   assert.ok(review.includes("roadCenterMissing"));
   assert.ok(review.includes("terrainAboveRoad"));
   assert.ok(review.includes("fenceIntrusions"));
+  assert.ok(review.includes("segmentLength:{min:"));
+  assert.ok(review.includes("invalidPointCount:invalid.length"));
+  assert.ok(review.includes("duplicatePointCount:duplicates.length"));
   assert.ok(!review.includes("if(!q||!q.pts||!q.pts.length){"));
 });
 
