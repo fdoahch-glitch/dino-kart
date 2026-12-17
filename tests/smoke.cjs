@@ -23,7 +23,10 @@ const { server } = require("../server/server.js");
     playExists: !!document.querySelector("#playbtn")
   }))));
   await page.waitForFunction(() => document.querySelector("#menu")?.textContent.includes("Un jugador"), null, { timeout: 15000 });
-  await page.locator('[data-a="m1"]').click({ force: true });
+  console.log("SMOKE_M1_COUNT", await page.locator('[data-a="m1"]').count());
+  await page.locator('[data-a="m1"]').evaluate(el => el.click());
+  await page.waitForTimeout(700);
+  console.log("SMOKE_PICK_STATE", JSON.stringify(await page.evaluate(() => document.querySelector("#menu")?.textContent || "")));
   await page.waitForSelector('[data-a="ds"]', { timeout: 15000 });
   await page.locator('[data-a="ds"][data-i="0"]').click({ force: true });
   await page.locator('[data-a="df"]').click({ force: true }); await page.waitForTimeout(800);
