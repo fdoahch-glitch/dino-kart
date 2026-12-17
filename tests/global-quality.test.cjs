@@ -287,5 +287,7 @@ test("el inicio de mundo devuelve promesa y permite auditar los seis mundos en m
   assert.ok(html.includes("return loadWorldAssets(l).then("));
   assert.ok(html.includes("window.__dkAuditAllWorlds=async()=>"));
   assert.ok(html.includes("for(let i=0;i<L.length;i++)"));
+  assert.ok(html.includes("paused=1;cdHold=1"));
+  assert.ok(html.includes("paused=0;cdHold=0;await go()"));
   assert.ok(html.includes("DG.reviewTrack()"));
 });
