@@ -70,7 +70,8 @@ test("el diagnóstico detecta mallas retiradas y cambios de límites", () => {
   assert.ok(html.includes("MALLA ELIMINADA O RETIRADA DE ESCENA"));
   assert.ok(html.includes("GEOMETRÍA ESTRUCTURAL CAMBIÓ"));
   assert.ok(html.includes("ELEMENTO ESTRUCTURAL REUBICADO"));
-  assert.ok(html.includes("boundsChanged=JSON.stringify(old.bounds)!==JSON.stringify(n.bounds)"));
+  assert.ok(html.includes("JSON.stringify(old.localBounds)!==JSON.stringify(n.localBounds)"));
+  assert.ok(!html.includes("boundsChanged=JSON.stringify(old.bounds)!==JSON.stringify(n.bounds)"));
 });
 
 test("el diagnóstico inventaría todas las mallas estáticas del mundo y no solo nombres conocidos", () => {
