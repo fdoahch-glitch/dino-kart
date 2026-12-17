@@ -377,6 +377,6 @@ test("la auditoría detecta terreno que invade ambos bordes de la calzada", () =
   assert.ok(review.includes("terrainEdgeIntrusions=[]"));
   assert.ok(review.includes("const inTunnel=!!(q&&tunnelRange&&i>=tunnelRange[0]&&i<=tunnelRange[1]);if(!inTunnel)"));
   assert.ok(review.includes("for(const offset of [8.8,9.8])"));
-  assert.ok(review.includes("h.pickedPoint.y>p[1]-.15"));
+  assert.ok(review.includes("h.pickedPoint.y>p[1]-.02"));
   assert.ok(review.includes("terrainEdgeIntrusions:{count:terrainEdgeIntrusions.length"));
 });
