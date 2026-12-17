@@ -159,7 +159,7 @@ test("la cuadrícula no falla si todavía no existe una lista de karts", () => {
 
 test("el RNG determinista de decoración no contamina la inicialización de karts", () => {
   const start = html.indexOf("function mkKarts(){");
-  const end = html.indexOf("\\nfunction props2()", start);
+  const end = html.indexOf("\nfunction props2()", start);
   const kartFactory = html.slice(start, end);
   assert.ok(kartFactory.includes("Math.random()"));
   assert.ok(!kartFactory.includes("rnd()"));
