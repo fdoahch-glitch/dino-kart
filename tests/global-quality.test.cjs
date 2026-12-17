@@ -264,3 +264,15 @@ test("la auditoría no confunde costuras entre chunks de una misma superficie co
   assert.ok(review.includes("surfaceGroup=n=>/(pista|road|calzada)/i.test(n)?'road'"));
   assert.ok(review.includes("surfaceGroup(sorted[j].name)!==surfaceGroup(sorted[j+1].name)"));
 });
+
+
+test("los dinosaurios GLB se normalizan al volumen del modelo base para no tapar el kart", () => {
+  const start = html.indexOf("async function swapDino");
+  const end = html.indexOf("function animGK", start);
+  const swap = html.slice(start, end);
+  assert.ok(swap.includes("targetBounds=d.getHierarchyBoundingVectors(true)"));
+  assert.ok(swap.includes("sourceBounds=root.getHierarchyBoundingVectors(true)"));
+  assert.ok(swap.includes("w.scaling.setAll(scale)"));
+  assert.ok(swap.includes("w.position.y=targetBounds.min.y-sourceMinY*scale"));
+  assert.ok(swap.includes("window.__dkDinoScaleAudit"));
+});
