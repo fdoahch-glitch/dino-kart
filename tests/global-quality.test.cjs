@@ -368,3 +368,14 @@ test("la auditoría incluye taludes, paredes rocosas y montañas de los mundos p
 test("la auditoría obtiene el material desde el mesh impactado por raycast y no pierde sus etiquetas", () => {
   assert.ok(html.includes("const materialAt=h=>{const mesh=h&&(h.pickedMesh||scene.meshes.find(m=>m.uniqueId===h.meshUniqueId));"));
 });
+
+
+test("la auditoría detecta terreno que invade ambos bordes de la calzada", () => {
+  const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
+  const end = html.indexOf("DG.tick=", start);
+  const review = html.slice(start, end);
+  assert.ok(review.includes("terrainEdgeIntrusions=[]"));
+  assert.ok(review.includes("for(const offset of [8.8,9.8])"));
+  assert.ok(review.includes("h.pickedPoint.y>p[1]-.15"));
+  assert.ok(review.includes("terrainEdgeIntrusions:{count:terrainEdgeIntrusions.length"));
+});
