@@ -210,7 +210,7 @@ test("la auditoría de huecos usa el offset real según el tipo de mundo", () =>
   assert.ok(review.includes("ribsRange=q&&Array.isArray(q.ribs)?q.ribs:null"));
   assert.ok(html.includes("m.thinInstanceEnablePicking=true"));
   assert.ok(review.includes("proceduralFenceExpected=!q&&proceduralFenceBase>=18"));
-  assert.ok(review.includes("const fenceSkip=!proceduralFenceExpected"));
+  assert.ok(review.includes("fenceSkip=!proceduralFenceExpected"));
   assert.ok(review.includes("firstSamples:heightChecks.slice(0,8)"));
   assert.ok(review.includes("tunnelRange[0]-4"));
   assert.ok(review.includes("ribsRange[1]+2"));
