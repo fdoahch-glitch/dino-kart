@@ -349,3 +349,9 @@ test("la auditoría transforma los puntos procedurales a coordenadas mundiales a
   assert.ok(review.includes("const p=rayPts[i]"));
   assert.ok(review.includes("sourceCoordinateSpace:q?'world':'world-parent-transformed'"));
 });
+
+
+test("la auditoría procedural usa la altura real del trazado antes de transformar a coordenadas mundiales", () => {
+  assert.ok(html.includes("Array.from(C,(p,i)=>[p.x,HT[i],p.z])"));
+  assert.ok(html.includes("B.Vector3.TransformCoordinates(new V3(p[0],p[1],p[2]),wm)"));
+});
