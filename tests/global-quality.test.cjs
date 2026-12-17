@@ -330,3 +330,14 @@ test("la auditoría global usa muestreo completo en GLB y muestreo espacial unif
   assert.ok(review.includes("raySampleStep:sampleStep"));
   assert.ok(html.includes("DG.reviewTrack(expectedGLB?1:4)"));
 });
+
+
+test("la auditoría transforma los puntos procedurales a coordenadas mundiales antes de raycast", () => {
+  const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
+  const end = html.indexOf("DG.tick=", start);
+  const review = html.slice(start, end);
+  assert.ok(review.includes("world.computeWorldMatrix(true)"));
+  assert.ok(review.includes("B.Vector3.TransformCoordinates(new V3(p[0],p[1],p[2]),wm)"));
+  assert.ok(review.includes("const p=rayPts[i]"));
+  assert.ok(review.includes("sourceCoordinateSpace:q?'world':'world-parent-transformed'"));
+});
