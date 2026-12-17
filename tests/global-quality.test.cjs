@@ -305,6 +305,9 @@ test("el diagnóstico no registra movimiento normal de mallas y conserva cambios
   assert.ok(scan.includes("positionDelta>1.25"));
   assert.ok(scan.includes("GEOMETRÍA ESTRUCTURAL CAMBIÓ"));
   assert.ok(scan.includes("ELEMENTO ESTRUCTURAL REUBICADO"));
+  assert.ok(scan.indexOf("DG.scanVisual()") < scan.indexOf("DG.record('FIN DEL REGISTRO'"));
+  assert.ok(scan.indexOf("DG.record('FIN DEL REGISTRO'") < scan.indexOf("DG.stopAt=performance.now()"));
+  assert.ok(scan.indexOf("DG.stopAt=performance.now()") < scan.indexOf("DG.review=DG.reviewTrack()"));
 });
 
 test("el diagnóstico conserva toda la carrera y mide duración desde el cierre real", () => {
