@@ -255,3 +255,12 @@ test("la auditoría restringe cada raycast a las familias de malla que necesita"
   assert.ok(review.includes("p[0]+nx*side*fenceProbeOffset,p[1],p[2]+nz*side*fenceProbeOffset,fences"));
   assert.ok(review.includes("p[0]+nx*side*8.5,p[1],p[2]+nz*side*8.5,[...roads,...fences]"));
 });
+
+
+test("la auditoría no confunde costuras entre chunks de una misma superficie con solapamientos", () => {
+  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const end = html.indexOf("DG.tick=", start);
+  const review = html.slice(start, end);
+  assert.ok(review.includes("surfaceGroup=n=>/(pista|road|calzada)/i.test(n)?'road'"));
+  assert.ok(review.includes("surfaceGroup(sorted[j].name)!==surfaceGroup(sorted[j+1].name)"));
+});
