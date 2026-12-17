@@ -47,8 +47,9 @@ const { server } = require("../server/server.js");
       !gameSource.includes("DG.download();DG.show()")) {
     errors.push("El informe final debe descargarse automáticamente como archivo JSON al terminar la carrera.");
   }
-  if (!/function go\(\)\{const l=L\[S\.lvl\];if\(S\.set\.dg\)DG\.start\(\);/.test(gameSource)) {
-    errors.push("El diagnóstico debe iniciar antes de descargar el mundo y sus texturas.");
+  if (!/function go\(\)\{const l=L\[S\.lvl\];if\(S\.set\.dg\)\{try\{DG\.start\(\)\}catch\(e\)\{DG\.on=0;console\.warn\(/.test(gameSource) ||
+      !gameSource.includes("DG.lastCaptureBucket=0;DG.captureBusy=false;")) {
+    errors.push("El diagnóstico debe quedar aislado y no interrumpir el inicio de la carrera.");
   }
 
   const warmStart = gameSource.indexOf("async function warmWorld(){");
