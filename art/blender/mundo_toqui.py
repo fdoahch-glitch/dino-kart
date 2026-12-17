@@ -264,6 +264,7 @@ BRIDGE_ROAD_EDGE_OFFSET = float(np.max(np.abs(OFF)))
 # garantizada longitud 1. Normalizarla evita que barandas/pilares terminen
 # dentro de la calzada aunque la constante de offset parezca suficiente.
 BRIDGE_RAIL_CLEARANCE = HALF + .62 + 1.25 + 1.25
+BRIDGE_RAIL_VERTICAL_CLEARANCE = 3.0  # solo compara recorridos que pueden colisionar en altura
 BRIDGE_RAIL_OFFSET = BRIDGE_RAIL_CLEARANCE + .8
 BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + 2.5
 BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + 1.2
@@ -277,7 +278,8 @@ if bridge_idx:
         bridge_normal = Nrm[i] / max(float(np.linalg.norm(Nrm[i])), 1e-8)
         for sd in (-1, 1):
             p = S[i, :2] + bridge_normal*BRIDGE_RAIL_OFFSET*sd
-            rail_distance = np.hypot(track_xy[:, 0] - p[0], track_xy[:, 1] - p[1]).min()
+            rail_level = np.abs(S[:, 2] - (S[i, 2] + .7)) < BRIDGE_RAIL_VERTICAL_CLEARANCE
+            rail_distance = np.hypot(track_xy[rail_level, 0] - p[0], track_xy[rail_level, 1] - p[1]).min() if np.any(rail_level) else float('inf')
             if rail_distance < BRIDGE_RAIL_CLEARANCE:
                 print('baranda omitida: invade volumen de pista', i, sd, round(float(rail_distance), 2))
                 continue
@@ -289,7 +291,10 @@ if bridge_idx:
         bridge_normal = Nrm[i] / max(float(np.linalg.norm(Nrm[i])), 1e-8)
         for sd in (-1, 1):
             p = S[i, :2] + bridge_normal*BRIDGE_PIER_OFFSET*sd
-            pier_distance = np.hypot(track_xy[:, 0] - p[0], track_xy[:, 1] - p[1]).min()
+            pier_bottom = th(p[0], p[1]) - 1.5
+            pier_top = S[i, 2] - 1.5
+            pier_overlap = (S[:, 2] + 1.5 >= pier_bottom) & (S[:, 2] <= pier_top)
+            pier_distance = np.hypot(track_xy[pier_overlap, 0] - p[0], track_xy[pier_overlap, 1] - p[1]).min() if np.any(pier_overlap) else float('inf')
             if pier_distance < BRIDGE_PIER_CLEARANCE:
                 print('pilar omitido: invade volumen de pista', i, sd, round(float(pier_distance), 2))
                 continue
