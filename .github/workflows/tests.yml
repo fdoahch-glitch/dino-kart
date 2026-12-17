@@ -1,7 +1,7 @@
 name: Pruebas
 on:
   push:
-    branches: [main, 'toqui-paso-*', 'toqui-*', 'fix/toqui-reparaciones-integrales']
+    branches: [main, 'toqui-paso-*', 'toqui-*', 'fix/toqui-reparaciones-integrales', 'fix/global-valle-toqui-visual-physics-2026-12']
   pull_request:
 permissions:
   contents: read

@@ -82,6 +82,9 @@ const { server } = require("../server/server.js");
     errors.push("El diagnóstico debe detectar retiradas, cambios de límites y recorridos de todos los mundos.");
   }
 
+  if (!gameSource.includes("const o=12.0*s")) {
+    errors.push("Las cercas procedurales del runtime deben mantener 12 m de despeje lateral desde el eje de pista.");
+  }
   if (!/COLLIDERS = \[\][\s\S]*?'colliders': COLLIDERS/.test(blenderSource)) {
     errors.push("El generador Blender no exporta proxies de colisión al JSON Toqui.");
   }
