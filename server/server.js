@@ -66,7 +66,7 @@ const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const num = (v, min = -1e6, max = 1e6) =>
   typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? v : null;
 const str = (v, max, fallback) =>
-  typeof v === "string" && v.trim() ? v.replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, max) : fallback;
+  typeof v === "string" && v.trim() ? v.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : fallback;
 const vec = (v) => {
   if (!isObj(v)) return null;
   const x = num(v.x), y = num(v.y), z = num(v.z);
