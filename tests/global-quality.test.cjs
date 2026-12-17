@@ -124,3 +124,9 @@ test("el cambio de mundo limpia proyectiles, efectos, cajas, pads y colisionador
     assert.ok(build.includes(marker), "falta limpieza " + marker);
   }
 });
+
+test("el diagnóstico detecta cambios de gamma, UV, tamaño y wrapping de texturas", () => {
+  for (const marker of ["gammaSpace:t.gammaSpace", "coordinatesIndex:t.coordinatesIndex", "uScale:t.uScale", "wrapU:t.wrapU", "TEXTURA CAMBIÓ CONFIGURACIÓN"]) {
+    assert.ok(html.includes(marker), "falta telemetría de textura " + marker);
+  }
+});
