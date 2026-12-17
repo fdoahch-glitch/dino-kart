@@ -65,3 +65,9 @@ test("el diagnóstico registra límites inválidos de mallas", () => {
 test("el servidor rechaza salas multijugador ya iniciadas o finalizadas", () => {
   assert.ok(server.includes("room.started || room.finished"));
 });
+
+test("el diagnóstico detecta mallas retiradas y cambios de límites", () => {
+  assert.ok(html.includes("MALLA ELIMINADA O RETIRADA DE ESCENA"));
+  assert.ok(html.includes("LÍMITES DE MALLA CAMBIARON"));
+  assert.ok(html.includes("boundsChanged=JSON.stringify(old.bounds)!==JSON.stringify(n.bounds)"));
+});
