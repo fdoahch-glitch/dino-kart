@@ -206,7 +206,7 @@ test("la auditoría de huecos usa el offset real según el tipo de mundo", () =>
   assert.ok(review.includes("const fenceSkip=!!q&&"));
   assert.ok(review.includes("tunnelRange[0]-4"));
   assert.ok(review.includes("ribsRange[1]+2"));
-  assert.ok(review.includes("p[0]+nx*side*fenceProbeOffset,p[1],p[2]+nz*side*fenceProbeOffset"));
+  assert.ok(review.includes("fenceProbeOffsets.some(offset=>rayHits(p[0]+nx*side*offset,p[1],p[2]+nz*side*offset,fences)"));
 });
 
 test("el puente se valida en sus barandas laterales y no sobre el centro de la calzada", () => {
@@ -254,7 +254,7 @@ test("la auditoría restringe cada raycast a las familias de malla que necesita"
   assert.ok(review.includes("rayHits=(x,y,z,targets=surfaceMeshes)=>"));
   assert.ok(review.includes("p[0]+nx*side*9.2,p[1],p[2]+nz*side*9.2,roads"));
   assert.ok(review.includes("p[0]+nx*side*bridgeRailProbeOffset,p[1],p[2]+nz*side*bridgeRailProbeOffset,bridges"));
-  assert.ok(review.includes("p[0]+nx*side*fenceProbeOffset,p[1],p[2]+nz*side*fenceProbeOffset,fences"));
+  assert.ok(review.includes("fenceProbeOffsets.some(offset=>rayHits(p[0]+nx*side*offset,p[1],p[2]+nz*side*offset,fences)"));
   assert.ok(review.includes("p[0]+nx*side*8.5,p[1],p[2]+nz*side*8.5,[...roads,...fences]"));
 });
 
