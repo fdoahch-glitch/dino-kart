@@ -834,6 +834,7 @@ function props2(){const wood=mat([.62,.4,.2],.08),par=m=>{m.parent=world;return 
   for(let q=0;q<3;q++){const i=Math.floor((q*.33+.1)*NP)%NP,s=q%2?1:-1,o=14.5*s,g2=new B.TransformNode('wsg',scene);g2.parent=world;g2.position.set(C[i].x+Nr[i].x*o,HT[i],C[i].z+Nr[i].z*o);g2.rotation.y=Math.atan2(Tg[i].x,Tg[i].z)+(s>0?Math.PI*.5:-Math.PI*.5)*.55+(s>0?0:Math.PI);
    const bd=MB.CreateBox('wsb',{width:6,height:3,depth:.25});bd.material=sm;bd.parent=g2;bd.position.y=4;for(const sx of [-2.4,2.4]){const p=MB.CreateCylinder('wsp',{diameter:.3,height:4,tessellation:8});p.material=wood;p.parent=g2;p.position.set(sx,2,-.1)}}}}
 function build(forMenu){
+ try{projs.forEach(p=>{if(p.m)p.m.dispose();if(p.mk)p.mk.dispose()});fxm.forEach(f=>{if(f.m)f.m.dispose();if(f.mt)f.mt.dispose()})}catch(e){}projs=[];fxm=[];ambers=[];boxes=[];pads=[];WCOL_GRID.clear();
  if(curAC){curAC.rootNodes.forEach(n=>n.parent=null);curAC.removeAllFromScene();curAC=null}
  if(world){if(sg)sg.getShadowMap().renderList.length=0;K.forEach(k=>{if(k.dust)k.dust.dispose()});K=[];blobMat=null;world.dispose(false,true)}
  fxs.forEach(f=>f.dispose());fxs=[];specs=[];ramps=[];flyers=[];
