@@ -273,6 +273,9 @@ test("los dinosaurios GLB se normalizan al volumen del modelo base para no tapar
   const end = html.indexOf("function animGK", start);
   const swap = html.slice(start, end);
   assert.ok(swap.includes("targetBounds=d.getHierarchyBoundingVectors(true)"));
+  assert.ok(swap.includes("targetHeight=Math.min(2.7,baseTargetHeight)"));
+  assert.ok(html.includes("targetHeight=Math.min(2.7,sourceHeight)"));
+  assert.ok(html.includes("dg.scaling.setAll(scale)"));
   assert.ok(swap.includes("sourceBounds=root.getHierarchyBoundingVectors(true)"));
   assert.ok(swap.includes("w.scaling.setAll(scale)"));
   assert.ok(swap.includes("const invParent=parent.getWorldMatrix().clone();invParent.invert()"));
