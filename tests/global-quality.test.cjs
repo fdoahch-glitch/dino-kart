@@ -203,18 +203,18 @@ test("la auditoría de huecos usa el offset real según el tipo de mundo", () =>
   const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
-  assert.ok(review.includes("fenceProbeOffsets=q?[11.6]:[10.7,12.0]"));
+  assert.ok(review.includes("fenceProbeOffsets=q?[11.6]:[10.7,12.0]") && review.includes("fenceOffsets=q?[11.6]:(proceduralFenceExpected?[10.7,12.0]:[10.7])"));
   assert.ok(html.includes("MB.CreateBox('fence_post'"));
   assert.ok(html.includes("MB.CreateBox('fence_rail'"));
   assert.ok(html.includes("MB.CreateGround('terrain_ground',{width:2400,height:2400})"));
   assert.ok(review.includes("ribsRange=q&&Array.isArray(q.ribs)?q.ribs:null"));
   assert.ok(html.includes("m.thinInstanceEnablePicking=true"));
   assert.ok(review.includes("proceduralFenceExpected=!q&&proceduralFenceBase>=18"));
-  assert.ok(review.includes("fenceSkip=!proceduralFenceExpected"));
+  assert.ok(review.includes("fenceSkip=!!q&&"));
   assert.ok(review.includes("firstSamples:heightChecks.slice(0,8)"));
   assert.ok(review.includes("tunnelRange[0]-4"));
   assert.ok(review.includes("ribsRange[1]+2"));
-  assert.ok(review.includes("fenceProbeOffsets.some(offset=>rayHits(p[0]+nx*side*offset,p[1],p[2]+nz*side*offset,fences)"));
+  assert.ok(review.includes("fenceOffsets.some(offset=>rayHits(p[0]+nx*side*offset,p[1],p[2]+nz*side*offset,fences)"));
 });
 
 test("el puente se valida en sus barandas laterales y no sobre el centro de la calzada", () => {
