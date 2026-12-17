@@ -380,3 +380,54 @@ test("la auditoría detecta terreno que invade ambos bordes de la calzada", () =
   assert.ok(review.includes("h.pickedPoint.y>p[1]-.02"));
   assert.ok(review.includes("terrainEdgeIntrusions:{count:terrainEdgeIntrusions.length"));
 });
+
+
+test("el progreso por mundo sanea posiciones inválidas y conserva valores válidos", () => {
+  assert.ok(html.includes("Number.isInteger(S.bp&&S.bp[i])&&S.bp[i]>=1&&S.bp[i]<=9?S.bp[i]:9"));
+  assert.ok(html.includes("Number.isFinite(S.bt&&S.bt[i])&&S.bt[i]>=0?S.bt[i]:0"));
+});
+
+test("existe un único limpiador para todos los controles de carrera", () => {
+  assert.ok(html.includes("function clearRaceControls(){"));
+  for (const key of ["q.l=q.r=q.d=q.it=q.ax=q.gd=q.gi=q._it=q.gt=q._tn=0", "inp=PI[0]", "tiltSt=0", "step.pd=0"]) assert.ok(html.includes(key));
+});
+
+test("al perder el foco se liberan inmediatamente los controles físicos", () => {
+  assert.ok(html.includes("addEventListener('blur',clearRaceControls)"));
+});
+
+test("al ocultar la aplicación la carrera queda pausada y ofrece reanudar o salir", () => {
+  const start = html.indexOf("document.addEventListener('visibilitychange',()=>{");
+  const end = html.indexOf("addEventListener('resize'", start);
+  const handler = html.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(handler.includes("document.hidden&&(state==='race'||state==='cd')"));
+  assert.ok(handler.includes("clearRaceControls();paused=1"));
+  assert.ok(handler.includes("data-a=resume"));
+  assert.ok(handler.includes("data-a=quit"));
+});
+
+test("la finalización de carrera es idempotente y no duplica recompensas", () => {
+  assert.ok(html.includes("function endRace(){if(state!=='race')return;clearRaceControls();"));
+});
+
+test("el inicio de una nueva carrera elimina entradas residuales", () => {
+  assert.ok(html.includes("function go2(){clearRaceControls();rev=0;"));
+});
+
+test("el botón de pausa libera los controles antes de mostrar el menú", () => {
+  assert.ok(html.includes("if(state!='race'&&state!='cd')return;clearRaceControls();paused=1;"));
+});
+
+test("reanudar no hereda teclas o botones que estaban pulsados antes de la pausa", () => {
+  assert.ok(html.includes("else if(a=='resume'){clearRaceControls();paused=0;"));
+});
+
+test("salir de una carrera pausada también limpia las entradas de todos los jugadores", () => {
+  assert.ok(html.includes("else if(a=='quit'){clearRaceControls();paused=0;"));
+});
+
+test("los cambios de progreso inválidos no pueden crear tiempos negativos ni puestos fraccionarios", () => {
+  assert.ok(html.includes("S.bp[i]>=1&&S.bp[i]<=9"));
+  assert.ok(html.includes("S.bt[i]>=0?S.bt[i]:0"));
+});
