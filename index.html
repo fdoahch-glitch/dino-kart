@@ -692,7 +692,7 @@ const mkLavaRock=()=>{const m=mkRock(Lv.rock,Lv.top);return col(m,(x,y,z,nx,ny)=
 const softTex=()=>{if(!dustTex){const t=new B.DynamicTexture('dt',64,scene,true),g=t.getContext(),gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);t.hasAlpha=true;t.update();dustTex=t}return dustTex};
 const PRP={helecho:[1,3,4],hueso_gigante:[0,2,5],costilla_gigante:[0,2,3],volcan:[2]};let propTok=0;
 async function loadGLB(n){const r=await B.SceneLoader.ImportMeshAsync('','assets/models/',n+'.glb',scene),ms=r.meshes.filter(m=>m.getTotalVertices()>0);if(!ms.length)return null;ms.forEach(m=>m.setParent(null));const m=ms.length>1?B.Mesh.MergeMeshes(ms,true,true,undefined,false,true):ms[0];m.parent=world;m.isVisible=false;r.meshes.forEach(x=>{if(x!==m&&!x.getTotalVertices())x.dispose()});return m}
-async function blenderProps(){const tok=++propTok;let seed=((Lv.seed||1)*2654435761+n.length*97)>>>0;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+async function blenderProps(){const tok=++propTok;let seed=((Lv.seed||1)*2654435761)>>>0;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  for(const n in PRP){if(!PRP[n].includes(Lv.dec))continue;
   try{const src=await loadGLB(n);if(!src||tok!==propTok)continue;
    const big=n=='volcan',cnt=big?5:n=='helecho'?46:n=='hueso_gigante'?14:8;
