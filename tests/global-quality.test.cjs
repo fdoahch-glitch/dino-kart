@@ -1,0 +1,67 @@
+// Controles globales de calidad: todos los mundos, persistencia y estabilidad visual.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.resolve(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const server = fs.readFileSync(path.join(root, "server/server.js"), "utf8");
+
+test("los seis mundos están definidos y tienen configuración cromática y semilla propia", () => {
+  const start = html.indexOf("const L=[");
+  const end = html.indexOf("];", start);
+  assert.ok(start >= 0 && end > start, "catálogo L completo");
+  const catalog = html.slice(start, end);
+  const names = [...catalog.matchAll(/n:'([^']+)'/g)].map(x => x[1]);
+  assert.equal(names.length, 6, "deben existir los seis mundos");
+  assert.equal(new Set(names).size, 6, "nombres únicos");
+  const seeds = [...catalog.matchAll(/seed:(\d+)/g)].map(x => Number(x[1]));
+  assert.equal(seeds.length, 6, "cada mundo debe declarar semilla");
+  assert.equal(new Set(seeds).size, 6, "semillas únicas por mundo");
+  for (const field of ["road:", "rock:", "deep:", "top:", "sky:", "fog:", "dec:"]) {
+    assert.ok((catalog.match(new RegExp(field, "g")) || []).length >= 6, "falta " + field);
+  }
+});
+
+test("la carga conserva los desbloqueos guardados y no fuerza todos los dinosaurios", () => {
+  assert.ok(html.includes("S.own=Array.from({length:5},(_,i)=>i===0||!!(Array.isArray(S.own)&&S.own[i]))"));
+  assert.ok(!html.includes("S.own=[1,1,1,1,1]"));
+});
+
+test("los materiales transparentes conservan doble cara y los opacos conservan culling", () => {
+  assert.ok(html.includes("q.backFaceCulling=!(m.alpha<1||m.transparencyMode===2);return q"));
+  assert.ok(!html.includes("q.backFaceCulling=false;") || html.includes("q.backFaceCulling=!(m.alpha<1||m.transparencyMode===2)"));
+});
+
+test("las mallas GLB sincronizan sus límites mundiales para frustum culling", () => {
+  assert.ok(html.includes("m.doNotSyncBoundingInfo=false"));
+  assert.ok(!html.includes("m.doNotSyncBoundingInfo=true"));
+});
+
+test("la calidad dinámica no apaga efectos visuales durante la carrera", () => {
+  const start = html.indexOf("let dgSt='',qualitySlow=0,qualityFast=0;engine.runRenderLoop");
+  const end = html.indexOf("</script>", start);
+  assert.ok(start >= 0 && end > start);
+  const loop = html.slice(start, end);
+  assert.ok(loop.includes("dres=Math.max(.62,dres*.92)"));
+  assert.ok(loop.includes("dres=Math.min(1,dres+.025)"));
+  assert.ok(!loop.includes("dl.shadowEnabled=false"));
+  assert.ok(!loop.includes("pipe.bloomEnabled=false"));
+  assert.ok(!loop.includes("pipe.fxaaEnabled=false"));
+});
+
+test("el diagnóstico puede seguir el recorrido de mundos procedurales y GLB", () => {
+  assert.ok(html.includes("C&&C.length?Array.from(C,p=>[p.x,p.y,p.z]):null"));
+  assert.ok(html.includes("kind:'procedural'"));
+  assert.ok(html.includes("segmentLength:{min:"));
+  assert.ok(html.includes("DG.review=DG.reviewTrack()"));
+});
+
+test("el diagnóstico registra límites inválidos de mallas", () => {
+  assert.ok(html.includes("badBoundsCount:badBounds.length"));
+  assert.ok(html.includes("m.getBoundingInfo().boundingBox"));
+});
+
+test("el servidor rechaza salas multijugador ya iniciadas o finalizadas", () => {
+  assert.ok(server.includes("room.started || room.finished"));
+});
