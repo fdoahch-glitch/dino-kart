@@ -81,3 +81,16 @@ test("las capturas diagnósticas conservan la proporción real de pantalla", () 
   assert.ok(html.includes("cv.height=Math.max(1,Math.round(640*src.height/src.width))"));
   assert.ok(html.includes("cx.drawImage(src,0,0,cv.width,cv.height)"));
 });
+
+test("la decoración y los props mantienen posiciones reproducibles por mundo", () => {
+  const decorStart = html.indexOf("function decor(){");
+  const decorEnd = html.indexOf("\\nfunction build(forMenu)", decorStart);
+  const propsStart = html.indexOf("async function blenderProps(){");
+  const propsEnd = html.indexOf("\\nasync function eggBoxes", propsStart);
+  assert.ok(decorStart >= 0 && decorEnd > decorStart);
+  assert.ok(propsStart >= 0 && propsEnd > propsStart);
+  assert.ok(html.slice(decorStart, decorEnd).includes("let seed=((Lv.seed||1)*2246822519)"));
+  assert.ok(html.slice(decorStart, decorEnd).includes("rnd()"));
+  assert.ok(!html.slice(decorStart, decorEnd).includes("Math.random()"));
+  assert.ok(!html.slice(propsStart, propsEnd).includes("Math.random()"));
+});
