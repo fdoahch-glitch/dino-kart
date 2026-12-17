@@ -319,3 +319,14 @@ test("el diagnóstico conserva toda la carrera y mide duración desde el cierre 
   assert.ok(html.includes("events:DG.ev.slice(),samples:DG.sm.slice()"));
   assert.ok(html.includes("DG.ev.push({ms,type,data:data||null})"));
 });
+
+
+test("la auditoría global usa muestreo completo en GLB y muestreo espacial uniforme en mundos procedurales", () => {
+  const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
+  const end = html.indexOf("DG.tick=", start);
+  const review = html.slice(start, end);
+  assert.ok(review.includes("sampleStep=Math.max(1,Math.floor(rayStep)||1)"));
+  assert.ok(review.includes("for(let i=0;i<count;i+=sampleStep)"));
+  assert.ok(review.includes("raySampleStep:sampleStep"));
+  assert.ok(html.includes("DG.reviewTrack(expectedGLB?1:4)"));
+});
