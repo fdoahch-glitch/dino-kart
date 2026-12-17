@@ -86,3 +86,18 @@ test("health responde ok", async () => {
   const r = await fetch(url + "/health");
   assert.equal((await r.json()).status, "ok");
 });
+
+test("la puntuación multijugador no admite retrocesos ni saltos imposibles", async () => {
+  const a = await connect(), b = await connect();
+  a.emit("join-race", { playerName: "A", roomId: "r-score", carColor: "red;position:fixed" });
+  const joined = await once(a, "joined-race");
+  assert.equal(joined.playerData.color, "#ffffff");
+  b.emit("join-race", { playerName: "B", roomId: "r-score" });
+  await once(b, "joined-race");
+  a.emit("player-score", { roomId: "r-score", score: 100 });
+  assert.equal((await once(b, "score-update")).score, 100);
+  a.emit("player-score", { roomId: "r-score", score: 50 });
+  assert.ok(await silent(b, "score-update"));
+  a.emit("player-score", { roomId: "r-score", score: 900 });
+  assert.ok(await silent(b, "score-update"));
+});
