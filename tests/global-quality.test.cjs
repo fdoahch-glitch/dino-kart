@@ -208,7 +208,10 @@ test("la auditoría de huecos usa el offset real según el tipo de mundo", () =>
   assert.ok(html.includes("MB.CreateBox('fence_rail'"));
   assert.ok(html.includes("MB.CreateGround('terrain_ground',{width:2400,height:2400})"));
   assert.ok(review.includes("ribsRange=q&&Array.isArray(q.ribs)?q.ribs:null"));
-  assert.ok(review.includes("const fenceSkip=!!q&&"));
+  assert.ok(html.includes("m.thinInstanceEnablePicking=true"));
+  assert.ok(review.includes("proceduralFenceExpected=!q&&proceduralFenceBase>=18"));
+  assert.ok(review.includes("const fenceSkip=!proceduralFenceExpected"));
+  assert.ok(review.includes("firstSamples:heightChecks.slice(0,8)"));
   assert.ok(review.includes("tunnelRange[0]-4"));
   assert.ok(review.includes("ribsRange[1]+2"));
   assert.ok(review.includes("fenceProbeOffsets.some(offset=>rayHits(p[0]+nx*side*offset,p[1],p[2]+nz*side*offset,fences)"));
