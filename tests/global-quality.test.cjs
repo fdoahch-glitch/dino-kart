@@ -76,3 +76,8 @@ test("el diagnóstico inventaría todas las mallas estáticas del mundo y no sol
   assert.ok(html.includes("m.parent===world||/(cerc|fenc|rail|barand|pista|road|puente|bridge|tunel|tunnel|obst|roca|rock|arbol|tree|helecho|fern|pilar|pillar)/i"));
   assert.ok(html.includes("m.getTotalVertices()>0"));
 });
+
+test("las capturas diagnósticas conservan la proporción real de pantalla", () => {
+  assert.ok(html.includes("cv.height=Math.max(1,Math.round(640*src.height/src.width))"));
+  assert.ok(html.includes("cx.drawImage(src,0,0,cv.width,cv.height)"));
+});
