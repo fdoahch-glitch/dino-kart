@@ -386,7 +386,7 @@ const { server } = require("../server/server.js");
   for (const w of allWorldAudit) {
     const m = w.metrics || {};
     if (!w.loadOk || !w.available || w.actualPoints < 3 || w.raySampleStep !== 1 || w.raySampleCount !== w.actualPoints || (w.expectedGLB && w.kind !== "glb") || (!w.expectedGLB && w.kind !== "procedural") ||
-        m.roads < 1 || m.fences < 1 || m.badBounds !== 0 || m.centerMissing !== 0 || m.edgeMissing !== 0 ||
+        m.roads < 1 || m.terrain < 1 || m.fences < 1 || m.badBounds !== 0 || m.centerMissing !== 0 || m.edgeMissing !== 0 ||
         m.sideCoverageMissing !== 0 || m.terrainAbove !== 0 || m.overlaps !== 0 || m.fenceIntrusions !== 0 ||
         m.fenceGaps !== 0 || m.bridgeMissing !== 0 || m.tunnelMissing !== 0) {
       errors.push("Auditoría geométrica fallida en " + w.world + ": " + JSON.stringify(w));
