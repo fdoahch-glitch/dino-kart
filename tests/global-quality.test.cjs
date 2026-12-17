@@ -108,8 +108,8 @@ test("todos los mundos comparten el mismo pipeline de exposición y tone mapping
 });
 
 test("se conserva la auditoría profunda de puente, túnel y color de calzada Toqui", () => {
-  assert.ok(html.includes("bridgeRange=q?[504,550]:null"));
-  assert.ok(html.includes("tunnelRange=q?[361,397]:null"));
+  assert.ok(html.includes("bridgeRange=q&&Array.isArray(q.bridge)?q.bridge:null"));
+  assert.ok(html.includes("tunnelRange=q&&Array.isArray(q.tunnel)?q.tunnel:null"));
   assert.ok(html.includes("roadSurfaceSamples=[]"));
   assert.ok(html.includes("roadSurface:{sampleCount:roadSurfaceSamples.length"));
   assert.ok(html.includes("bridge:{range:bridgeRange"));
