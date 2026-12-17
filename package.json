@@ -14,7 +14,7 @@
     "desktop:dir": "electron-builder --dir",
     "desktop:windows": "electron-builder --win nsis --x64 --publish never",
     "lint": "node scripts/lint.cjs",
-    "test": "node --test tests/server.test.cjs",
+    "test": "node --test tests/*.test.cjs",
     "smoke": "node tests/smoke.cjs"
   },
   "dependencies": {
