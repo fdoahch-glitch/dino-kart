@@ -66,7 +66,7 @@ const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const num = (v, min = -1e6, max = 1e6) =>
   typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? v : null;
 const str = (v, max, fallback) =>
-  typeof v === "string" && v.trim() ? v.trim().slice(0, max) : fallback;
+  typeof v === "string" && v.trim() ? v.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : fallback;
 const vec = (v) => {
   if (!isObj(v)) return null;
   const x = num(v.x), y = num(v.y), z = num(v.z);
@@ -109,7 +109,8 @@ io.on("connection", (socket) => {
 
   safe(socket, bucket, "join-race", (data) => {
     const playerName = str(data.playerName, 24, "Jugador");
-    const carColor = str(data.carColor, 16, "#ffffff");
+    const requestedColor = str(data.carColor, 16, "#ffffff");
+    const carColor = /^#[0-9a-fA-F]{6}$/.test(requestedColor) ? requestedColor : "#ffffff";
     let roomId = typeof data.roomId === "string" && data.roomId ? data.roomId : null;
     if (roomId !== null && !ROOM_RE.test(roomId)) {
       socket.emit("joined-race", { success: false, error: "roomId inválido" });
@@ -129,7 +130,7 @@ io.on("connection", (socket) => {
       room = { id: roomId, players: new Map(), started: false, finished: false, lapCount: 3 };
       rooms.set(roomId, room);
     }
-    if (room.players.size >= MAX_PLAYERS_PER_ROOM || room.started) {
+    if (room.players.size >= MAX_PLAYERS_PER_ROOM || room.started || room.finished) {
       socket.emit("joined-race", { success: false, error: "sala llena o ya iniciada" });
       return;
     }
@@ -162,8 +163,10 @@ io.on("connection", (socket) => {
   safe(socket, bucket, "player-score", (data) => {
     const room = roomOf(data);
     const score = num(data.score, 0, 1e6);
-    if (!room || score === null) return;
-    room.players.get(socket.id).score = score;
+    if (!room || !room.started || room.finished || score === null) return;
+    const p = room.players.get(socket.id);
+    if (score < p.score || score - p.score > 500) return; // evita retrocesos y saltos imposibles de puntuación
+    p.score = score;
     socket.to(room.id).emit("score-update", { playerId: socket.id, score });
   });
 

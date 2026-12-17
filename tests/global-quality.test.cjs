@@ -1,0 +1,180 @@
+// Controles globales de calidad: todos los mundos, persistencia y estabilidad visual.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.resolve(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const server = fs.readFileSync(path.join(root, "server/server.js"), "utf8");
+
+test("los seis mundos están definidos y tienen configuración cromática y semilla propia", () => {
+  const start = html.indexOf("const L=[");
+  const end = html.indexOf("];", start);
+  assert.ok(start >= 0 && end > start, "catálogo L completo");
+  const catalog = html.slice(start, end);
+  const names = [...catalog.matchAll(/^\{n:'([^']+)'/gm)].map(x => x[1]);
+  assert.equal(names.length, 6, "deben existir los seis mundos");
+  assert.equal(new Set(names).size, 6, "nombres únicos");
+  const seeds = [...catalog.matchAll(/seed:(\d+)/g)].map(x => Number(x[1]));
+  assert.equal(seeds.length, 6, "cada mundo debe declarar semilla");
+  assert.equal(new Set(seeds).size, 6, "semillas únicas por mundo");
+  for (const field of ["road:", "rock:", "deep:", "top:", "sky:", "fog:", "dec:"]) {
+    assert.ok((catalog.match(new RegExp(field, "g")) || []).length >= 6, "falta " + field);
+  }
+});
+
+test("la carga conserva los desbloqueos guardados y no fuerza todos los dinosaurios", () => {
+  assert.ok(html.includes("S.own=Array.from({length:5},(_,i)=>i===0||!!(Array.isArray(S.own)&&(S.own[i]===1||S.own[i]===true)))"));
+  assert.ok(!html.includes("S.own=[1,1,1,1,1]"));
+});
+
+test("los materiales transparentes conservan doble cara y los opacos conservan culling", () => {
+  assert.ok(html.includes("q.backFaceCulling=!(m.alpha<1||m.transparencyMode===2);return q"));
+  assert.ok(!html.includes("q.backFaceCulling=false;") || html.includes("q.backFaceCulling=!(m.alpha<1||m.transparencyMode===2)"));
+});
+
+test("las mallas GLB sincronizan sus límites mundiales para frustum culling", () => {
+  assert.ok(html.includes("m.doNotSyncBoundingInfo=false"));
+  assert.ok(!html.includes("m.doNotSyncBoundingInfo=true"));
+});
+
+test("la calidad dinámica no apaga efectos visuales durante la carrera", () => {
+  const start = html.indexOf("let dgSt='',qualitySlow=0,qualityFast=0;engine.runRenderLoop");
+  const end = html.indexOf("</script>", start);
+  assert.ok(start >= 0 && end > start);
+  const loop = html.slice(start, end);
+  assert.ok(loop.includes("dres=Math.max(.62,dres*.92)"));
+  assert.ok(loop.includes("dres=Math.min(1,dres+.025)"));
+  assert.ok(!loop.includes("dl.shadowEnabled=false"));
+  assert.ok(!loop.includes("pipe.bloomEnabled=false"));
+  assert.ok(!loop.includes("pipe.fxaaEnabled=false"));
+});
+
+test("el diagnóstico puede seguir el recorrido de mundos procedurales y GLB", () => {
+  assert.ok(html.includes("C&&C.length?Array.from(C,p=>[p.x,p.y,p.z]):null"));
+  assert.ok(html.includes("kind:'procedural'"));
+  assert.ok(html.includes("segmentLength:{min:"));
+  assert.ok(html.includes("DG.review=DG.reviewTrack()"));
+});
+
+test("el diagnóstico registra límites inválidos de mallas", () => {
+  assert.ok(html.includes("badBoundsCount:badBounds.length"));
+  assert.ok(html.includes("m.getBoundingInfo().boundingBox"));
+});
+
+test("el servidor rechaza salas multijugador ya iniciadas o finalizadas", () => {
+  assert.ok(server.includes("room.started || room.finished"));
+});
+
+test("el diagnóstico detecta mallas retiradas y cambios de límites", () => {
+  assert.ok(html.includes("MALLA ELIMINADA O RETIRADA DE ESCENA"));
+  assert.ok(html.includes("LÍMITES DE MALLA CAMBIARON"));
+  assert.ok(html.includes("boundsChanged=JSON.stringify(old.bounds)!==JSON.stringify(n.bounds)"));
+});
+
+test("el diagnóstico inventaría todas las mallas estáticas del mundo y no solo nombres conocidos", () => {
+  assert.ok(html.includes("m.parent===world||/(cerc|fenc|rail|barand|pista|road|puente|bridge|tunel|tunnel|obst|roca|rock|arbol|tree|helecho|fern|pilar|pillar)/i"));
+  assert.ok(html.includes("m.getTotalVertices()>0"));
+});
+
+test("las capturas diagnósticas conservan la proporción real de pantalla", () => {
+  assert.ok(html.includes("cv.height=Math.max(1,Math.round(640*src.height/src.width))"));
+  assert.ok(html.includes("cx.drawImage(src,0,0,cv.width,cv.height)"));
+});
+
+test("la decoración y los props mantienen posiciones reproducibles por mundo", () => {
+  const decorStart = html.indexOf("function decor(){");
+  const decorEnd = html.indexOf("\nfunction mkKarts()", decorStart);
+  const propsStart = html.indexOf("async function blenderProps(){");
+  const propsEnd = html.indexOf("\nfunction mkKarts()", propsStart);
+  assert.ok(decorStart >= 0 && decorEnd > decorStart);
+  assert.ok(propsStart >= 0 && propsEnd > propsStart);
+  assert.ok(html.slice(decorStart, decorEnd).includes("let seed=((Lv.seed||1)*2246822519)"));
+  assert.ok(html.slice(decorStart, decorEnd).includes("rnd()"));
+  assert.ok(!html.slice(decorStart, decorEnd).includes("Math.random()"));
+  assert.ok(!html.slice(propsStart, propsEnd).includes("Math.random()"));
+});
+
+test("todos los mundos comparten el mismo pipeline de exposición y tone mapping", () => {
+  assert.ok(html.includes("ip.toneMappingEnabled=true;ip.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=1.3;ip.contrast=1.12"));
+  const buildStart = html.indexOf("function build(forMenu)");
+  const buildEnd = html.indexOf("function grid()", buildStart);
+  const build = html.slice(buildStart, buildEnd);
+  assert.ok(build.includes("if(Lv.glb&&WAC[Lv.glb])"));
+  assert.ok(!build.includes("ip.toneMappingEnabled=false"));
+  assert.ok(!build.includes("globalSaturation=48"));
+  assert.ok(!build.includes("globalSaturation=0"));
+  assert.ok(!build.includes("hemi.intensity=1;"));
+});
+
+test("se conserva la auditoría profunda de puente, túnel y color de calzada Toqui", () => {
+  assert.ok(html.includes("bridgeRange=[504,550]"));
+  assert.ok(html.includes("tunnelRange=[361,397]"));
+  assert.ok(html.includes("roadSurfaceSamples=[]"));
+  assert.ok(html.includes("roadSurface:{sampleCount:roadSurfaceSamples.length"));
+  assert.ok(html.includes("bridge:{range:bridgeRange"));
+  assert.ok(html.includes("tunnel:{range:tunnelRange"));
+});
+
+test("el cambio de mundo limpia proyectiles, efectos, cajas, pads y colisionadores anteriores", () => {
+  const start = html.indexOf("function build(forMenu){");
+  const end = html.indexOf("function grid()", start);
+  const build = html.slice(start, end);
+  for (const marker of ["projs=[]", "fxm=[]", "ambers=[]", "boxes=[]", "pads=[]", "WCOL_GRID.clear()"]) {
+    assert.ok(build.includes(marker), "falta limpieza " + marker);
+  }
+});
+
+test("el diagnóstico detecta cambios de gamma, UV, tamaño y wrapping de texturas", () => {
+  for (const marker of ["gammaSpace:t.gammaSpace", "coordinatesIndex:t.coordinatesIndex", "uScale:t.uScale", "wrapU:t.wrapU", "TEXTURA CAMBIÓ CONFIGURACIÓN"]) {
+    assert.ok(html.includes(marker), "falta telemetría de textura " + marker);
+  }
+});
+
+test("el diagnóstico detecta cambios de color, emissive y textura por material", () => {
+  assert.ok(html.includes("materialState=mats.filter(Boolean).map"));
+  assert.ok(html.includes("MATERIAL CAMBIÓ COLOR O CONFIGURACIÓN"));
+  assert.ok(html.includes("useVertexColors:!!m.useVertexColors"));
+});
+
+test("la semilla de props no depende de variables fuera de alcance", () => {
+  const start = html.indexOf("async function blenderProps(){");
+  const end = html.indexOf("\nasync function eggBoxes", start);
+  const props = html.slice(start, end);
+  assert.ok(props.includes("let seed=((Lv.seed||1)*2654435761)"));
+  assert.ok(!props.includes("n.length"));
+  assert.ok(!props.includes("Math.random()"));
+});
+
+test("la migración sanea valores corruptos sin reiniciar monedas, mundo ni dinosaurio válidos", () => {
+  assert.ok(html.includes("S.coins=Math.max(0,Math.floor(Number.isFinite(S.coins)?S.coins:0))"));
+  assert.ok(html.includes("S.dino=Math.min(D.length-1,Math.max(0,Number.isInteger(S.dino)?S.dino:0))"));
+  assert.ok(html.includes("S.lvl=Math.min(L.length-1,Math.max(0,Number.isInteger(S.lvl)?S.lvl:0))"));
+  assert.ok(html.includes("S.own[i]===1||S.own[i]===true"));
+});
+
+test("la cuadrícula no falla si todavía no existe una lista de karts", () => {
+  assert.ok(html.includes("function grid(){if(!Array.isArray(K)||!K.length)return;K.forEach"));
+});
+
+test("el RNG determinista de decoración no contamina la inicialización de karts", () => {
+  const start = html.indexOf("function mkKarts(){");
+  const end = html.indexOf("\nfunction props2()", start);
+  const kartFactory = html.slice(start, end);
+  assert.ok(kartFactory.includes("Math.random()"));
+  assert.ok(!kartFactory.includes("rnd()"));
+});
+
+test("la auditoría de superficie no serializa referencias circulares de Babylon", () => {
+  assert.ok(html.includes("meshUniqueId:h.pickedMesh&&h.pickedMesh.uniqueId"));
+  assert.ok(html.includes("scene.meshes.find(m=>m.uniqueId===h.meshUniqueId)"));
+  assert.ok(!html.includes("mesh:h.pickedMesh"));
+});
+
+test("los contadores de histéresis de calidad están declarados antes del bucle de render", () => {
+  assert.match(html, /let dgSt=\x27\x27,qualitySlow=0,qualityFast=0/);
+  assert.match(html, /if\(qualitySlow>=2&&dres>\.62\)/);
+  assert.match(html, /if\(qualityFast>=12&&dres<1\)/);
+  assert.ok(html.includes("dres=Math.max(.62,dres*.92)"));
+  assert.ok(html.includes("dres=Math.min(1,dres+.025)"));
+});
