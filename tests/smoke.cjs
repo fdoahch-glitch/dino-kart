@@ -373,6 +373,7 @@ const { server } = require("../server/server.js");
     roadCenterMissing: trackReview?.roadAlignment?.centerMissingCount,
     edgeMissing: trackReview?.roadEdges?.missingCount,
     terrainAboveRoad: trackReview?.terrainAboveRoad?.count,
+    terrainEdgeIntrusions: trackReview?.terrainEdgeIntrusions?.count,
     fenceIntrusions: trackReview?.fences?.intrusionCount,
     fenceGaps: trackReview?.fences?.gapCount,
     bridgeMissing: trackReview?.bridge?.missingPointCount,
@@ -381,13 +382,13 @@ const { server } = require("../server/server.js");
   console.log("TOQUI_TRACK_REVIEW", JSON.stringify(reviewSummary));
   const allWorldAudit = await page.evaluate(() => window.__dkAuditAllWorlds());
   fs.writeFileSync(path.join(out, "all-world-geometry-audit.json"), JSON.stringify(allWorldAudit, null, 2));
-  console.log("ALL_WORLD_GEOMETRY_AUDIT", JSON.stringify(allWorldAudit.map(w=>({...w,terrainAboveRoad:w.terrainAboveSamples}))));
+  console.log("ALL_WORLD_GEOMETRY_AUDIT", JSON.stringify(allWorldAudit.map(w=>({...w,terrainAboveRoad:w.terrainAboveSamples,terrainEdgeIntrusions:w.terrainEdgeSamples}))));
   if (allWorldAudit.length !== 6) errors.push("La auditoría no cubrió los seis mundos: " + allWorldAudit.length);
   for (const w of allWorldAudit) {
     const m = w.metrics || {};
     if (!w.loadOk || !w.available || w.actualPoints < 3 || w.invalidPoints !== 0 || w.duplicatePoints !== 0 || w.maxSegment > 12 || w.sharpTurns !== 0 || w.raySampleStep !== 1 || w.raySampleCount !== w.actualPoints || (w.expectedGLB && w.kind !== "glb") || (!w.expectedGLB && w.kind !== "procedural") ||
         m.roads < 1 || m.terrain < (w.expectedGLB ? 1 : 17) || m.fences < 1 || m.badBounds !== 0 || m.centerMissing !== 0 || m.edgeMissing !== 0 ||
-        m.sideCoverageMissing !== 0 || m.terrainAbove !== 0 || m.overlaps !== 0 || m.fenceIntrusions !== 0 ||
+        m.sideCoverageMissing !== 0 || m.terrainAbove !== 0 || m.terrainEdgeIntrusions !== 0 || m.overlaps !== 0 || m.fenceIntrusions !== 0 ||
         m.fenceGaps !== 0 || m.bridgeMissing !== 0 || m.tunnelMissing !== 0) {
       errors.push("Auditoría geométrica fallida en " + w.world + ": " + JSON.stringify(w));
     }
@@ -400,6 +401,7 @@ const { server } = require("../server/server.js");
   if (trackReview.badBoundsCount !== 0) errors.push("Mallas con límites inválidos: " + trackReview.badBoundsCount);
   if (trackReview.roadAlignment?.centerMissingCount !== 0 || trackReview.roadAlignment?.leftOrRightEdgeMissingCount !== 0 || trackReview.roadEdges?.missingCount !== 0) errors.push("La calzada tiene huecos en centro o bordes: " + JSON.stringify(trackReview.roadAlignment) + " / " + JSON.stringify(trackReview.roadEdges));
   if (trackReview.terrainAboveRoad?.count !== 0) errors.push("Terreno por encima de la pista: " + JSON.stringify(trackReview.terrainAboveRoad));
+  if (trackReview.terrainEdgeIntrusions?.count !== 0) errors.push("Terreno invade los bordes de la calzada: " + JSON.stringify(trackReview.terrainEdgeIntrusions));
   if (trackReview.overlappingSurfaces?.count !== 0) errors.push("Superficies realmente superpuestas: " + JSON.stringify(trackReview.overlappingSurfaces));
   if (trackReview.fences?.intrusionCount !== 0 || trackReview.fences?.gapCount !== 0) errors.push("Cercas con invasiones o huecos no intencionales: " + JSON.stringify(trackReview.fences));
   if (trackReview.bridge?.missingPointCount !== 0) errors.push("Barandas del puente ausentes: " + JSON.stringify(trackReview.bridge));
