@@ -852,7 +852,7 @@ if(window.__dkTestMode)window.__dkRoadMaterialProbe=()=>{
  const shortNamedSceneMeshes=scene.meshes.filter(x=>['s','road','track'].includes((x.name||'').toLowerCase())).map(x=>x.name);
  return {glbMeshCount:ac.meshes.length,roadMeshCount:roadMeshes.length,roadMeshes:roadMeshes.map(x=>({name:x.name,vertices:x.getTotalVertices(),enabled:x.isEnabled(),visible:x.isVisible,subMeshes:x.subMeshes?.map(s=>({materialIndex:s.materialIndex,verticesCount:s.verticesCount,indexCount:s.indexCount}))||[]})),roadMeshMaterials:roadMeshMaterials.map(m=>m.name),roadMaterials:roadMaterials.map(describe),sceneMeshCount:scene.meshes.length,shortNamedSceneMeshes};
 };
-hemi.groundColor=hemi.diffuse.clone();hemi.intensity=1;ip.toneMappingEnabled=false;ip.exposure=1;ip.contrast=1;if(ip.colorCurves)ip.colorCurves.globalSaturation=0}else{dl.excludedMeshes=[];hemi.groundColor=new B.Color3(.72,.7,.82);hemi.intensity=.85;ip.toneMappingEnabled=true;ip.exposure=1.2;ip.contrast=1.15;if(ip.colorCurves)ip.colorCurves.globalSaturation=48;decor();props2();blenderProps()}
+}else{dl.excludedMeshes=[];decor();props2();blenderProps()}
  /* cajas de ámbar y proyectiles */
  const am=mat([1,.72,.2],.9,.5,48);am.alpha=.82;am.emissiveColor=new B.Color3(.5,.28,.04);
  const orb=par(MB.CreateSphere('orb',{diameter:1.3,segments:20}));orb.material=am;orb.isVisible=false;
