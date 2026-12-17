@@ -30,6 +30,9 @@ const { server } = require("../server/server.js");
   for (const marker of ["INICIO DE REGISTRO: botón iniciar partida","RECURSO DESCARGADO","TEXTURA CARGADA","ELEMENTO DE PISTA DEJA DE DIBUJARSE","ELEMENTO DE PISTA REAPARECE","DG.stop('carrera completada')","Copiar informe","Descargar archivo JSON","DG.download=()=>","bridge:q.bridge||null","tunnel:q.tunnel||null","DG.capture('automatico'","DG.markError=()=>","trackReview:DG.review||null","roadEdges:","bridgeRange=[504,550]","tunnelRange=[361,397]"]) {
     if (!gameSource.includes(marker)) errors.push("Falta instrumentación de diagnóstico visual: " + marker);
   }
+  if (gameSource.includes("CreateScreenshotUsingRenderTarget") || !gameSource.includes("const src=engine.getRenderingCanvas(),cv=document.createElement('canvas')") || !gameSource.includes("const startPoint=DG.trackContext().point;DG.lastCaptureBucket=startPoint==null?0:Math.floor(startPoint/10)")) {
+    errors.push("Las capturas del diagnóstico no deben lanzar un segundo renderizado ni bloquear la salida de la cuenta regresiva; la primera captura debe esperar al siguiente bloque de 10 puntos.");
+  }
   if (gameSource.includes("DESPLAZAMIENTO DE MALLA") || gameSource.includes("DG.ev.length>2600") || gameSource.includes("DG.sm.length>1200")) {
     errors.push("El diagnóstico no debe recortar la partida ni registrar desplazamientos normales de mallas.");
   }
