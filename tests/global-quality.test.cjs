@@ -221,6 +221,9 @@ test("el túnel se valida por cobertura de su bóveda, no por el centro de su bo
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
   assert.ok(review.includes("tunnelMissing=[]"));
+  assert.ok(review.includes("i>tunnelRange[0]&&i<tunnelRange[1]"));
+  assert.ok(review.includes("bridgeRange[0]-1"));
+  assert.ok(review.includes("ribsRange[0]-4"));
   assert.ok(review.includes("h.y>p[1]+3"));
   assert.ok(review.includes("missingPointCount:tunnelMissing.length"));
   assert.ok(review.includes("boundsCenterOffset:tunnelOffset"));
