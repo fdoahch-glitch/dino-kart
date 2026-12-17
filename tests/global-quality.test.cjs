@@ -203,7 +203,7 @@ test("la auditoría de huecos usa el offset real según el tipo de mundo", () =>
   const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
-  assert.ok(review.includes("fenceProbeOffsets=q?[11.6]:[10.7,12.0]") && review.includes("fenceOffsets=q?[11.6]:(proceduralFenceExpected?[10.7,12.0]:[10.7])"));
+  assert.ok(review.includes("fenceOffsets=q?[11.6]:(proceduralFenceExpected?[10.7,12.0]:[10.7])"));
   assert.ok(html.includes("MB.CreateBox('fence_post'"));
   assert.ok(html.includes("MB.CreateBox('fence_rail'"));
   assert.ok(html.includes("MB.CreateGround('terrain_ground',{width:2400,height:2400})"));
@@ -262,7 +262,7 @@ test("la auditoría restringe cada raycast a las familias de malla que necesita"
   assert.ok(review.includes("rayHits=(x,y,z,targets=surfaceMeshes)=>"));
   assert.ok(review.includes("p[0]+nx*side*9.2,p[1],p[2]+nz*side*9.2,roads"));
   assert.ok(review.includes("p[0]+nx*side*bridgeRailProbeOffset,p[1],p[2]+nz*side*bridgeRailProbeOffset,bridges"));
-  assert.ok(review.includes("fenceProbeOffsets.some(offset=>rayHits(p[0]+nx*side*offset,p[1],p[2]+nz*side*offset,fences)"));
+  assert.ok(review.includes("fenceOffsets.some(offset=>rayHits(p[0]+nx*side*offset,p[1],p[2]+nz*side*offset,fences)"));
   assert.ok(review.includes("p[0]+nx*side*8.5,p[1],p[2]+nz*side*8.5,[...roads,...fences]"));
 });
 
