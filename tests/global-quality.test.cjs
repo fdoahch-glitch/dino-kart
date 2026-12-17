@@ -94,3 +94,15 @@ test("la decoración y los props mantienen posiciones reproducibles por mundo", 
   assert.ok(!html.slice(decorStart, decorEnd).includes("Math.random()"));
   assert.ok(!html.slice(propsStart, propsEnd).includes("Math.random()"));
 });
+
+test("todos los mundos comparten el mismo pipeline de exposición y tone mapping", () => {
+  assert.ok(html.includes("ip.toneMappingEnabled=true;ip.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=1.3;ip.contrast=1.12"));
+  const buildStart = html.indexOf("function build(forMenu)");
+  const buildEnd = html.indexOf("function grid()", buildStart);
+  const build = html.slice(buildStart, buildEnd);
+  assert.ok(build.includes("if(Lv.glb&&WAC[Lv.glb])"));
+  assert.ok(!build.includes("ip.toneMappingEnabled=false"));
+  assert.ok(!build.includes("globalSaturation=48"));
+  assert.ok(!build.includes("globalSaturation=0"));
+  assert.ok(!build.includes("hemi.intensity=1;"));
+});
