@@ -164,3 +164,9 @@ test("el RNG determinista de decoración no contamina la inicialización de kart
   assert.ok(kartFactory.includes("Math.random()"));
   assert.ok(!kartFactory.includes("rnd()"));
 });
+
+test("la auditoría de superficie no serializa referencias circulares de Babylon", () => {
+  assert.ok(html.includes("meshUniqueId:h.pickedMesh&&h.pickedMesh.uniqueId"));
+  assert.ok(html.includes("scene.meshes.find(m=>m.uniqueId===h.meshUniqueId)"));
+  assert.ok(!html.includes("mesh:h.pickedMesh"));
+});
