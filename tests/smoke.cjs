@@ -58,8 +58,15 @@ const { server } = require("../server/server.js");
   if (!warmSource.includes("const maxWait=5000") || warmSource.includes("alwaysSelectAsActiveMesh=true")) {
     errors.push("El warmup Toqui debe permitir frustum culling y respetar el presupuesto máximo de 12 s.");
   }
-  if (!gameSource.includes("toquiSlowFrames>=2") || !gameSource.includes("dres>.52") || !gameSource.includes("pipe.bloomEnabled=false") || !gameSource.includes("toquiFastFrames>=24")) {
-    errors.push("La etapa 6 debe reducir carga gráfica ante lentitud sostenida y recuperar calidad gradualmente.");
+  if (!gameSource.includes("qualitySlow>=2") || !gameSource.includes("qualityFast>=12") ||
+      !gameSource.includes("dres=Math.max(.62,dres*.92)") || gameSource.includes("pipe.bloomEnabled=false") ||
+      gameSource.includes("dl.shadowEnabled=false") || gameSource.includes("pipe.fxaaEnabled=false")) {
+    errors.push("La calidad debe adaptarse globalmente sin apagar efectos ni provocar cambios visuales durante la carrera.");
+  }
+  if (!gameSource.includes("MALLA ELIMINADA O RETIRADA DE ESCENA") ||
+      !gameSource.includes("LÍMITES DE MALLA CAMBIARON") ||
+      !gameSource.includes("kind:'procedural'")) {
+    errors.push("El diagnóstico debe detectar retiradas, cambios de límites y recorridos de todos los mundos.");
   }
 
   if (!/COLLIDERS = \[\][\s\S]*?'colliders': COLLIDERS/.test(blenderSource)) {
