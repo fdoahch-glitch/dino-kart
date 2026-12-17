@@ -294,3 +294,22 @@ test("el inicio de mundo devuelve promesa y permite auditar los seis mundos en m
   assert.ok(html.includes("paused=0;cdHold=0;await go()"));
   assert.ok(html.includes("DG.reviewTrack()"));
 });
+
+
+test("el diagnóstico no registra movimiento normal de mallas y conserva cambios estructurales locales", () => {
+  const start = html.indexOf("DG.scanVisual=");
+  const end = html.indexOf("DG.capture=", start);
+  const scan = html.slice(start, end);
+  assert.ok(!scan.includes("JSON.stringify(old.bounds)!==JSON.stringify(n.bounds)"));
+  assert.ok(scan.includes("DG.structural(m)"));
+  assert.ok(scan.includes("positionDelta>1.25"));
+  assert.ok(scan.includes("GEOMETRÍA ESTRUCTURAL CAMBIÓ"));
+  assert.ok(scan.includes("ELEMENTO ESTRUCTURAL REUBICADO"));
+});
+
+test("el diagnóstico conserva toda la carrera y mide duración desde el cierre real", () => {
+  assert.ok(html.includes("DG.stopAt=performance.now()"));
+  assert.ok(html.includes("durationMs:Math.round((DG.stopAt||performance.now())-DG.t0)"));
+  assert.ok(html.includes("events:DG.ev.slice(),samples:DG.sm.slice()"));
+  assert.ok(html.includes("DG.ev.push({ms,type,data:data||null})"));
+});
