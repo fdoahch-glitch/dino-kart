@@ -202,6 +202,8 @@ test("la auditoría de huecos usa el offset real según el tipo de mundo", () =>
   assert.ok(review.includes("fenceProbeOffset=q?11.6:10.7"));
   assert.ok(review.includes("ribsRange=q&&Array.isArray(q.ribs)?q.ribs:null"));
   assert.ok(review.includes("const fenceSkip=!!q&&"));
+  assert.ok(review.includes("tunnelRange[0]-4"));
+  assert.ok(review.includes("ribsRange[1]+2"));
   assert.ok(review.includes("p[0]+nx*side*fenceProbeOffset,p[1],p[2]+nz*side*fenceProbeOffset"));
 });
 
