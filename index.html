@@ -651,7 +651,7 @@ function mkTrack(){
  const strip=(offs,yf,cf,mt,ts,tv)=>{const m=par(MB.CreateRibbon('s',{pathArray:offs.map((o,k)=>C.map((c,i)=>new V3(c.x+Nr[i].x*o,yf(o,i,k)+HT[i],c.z+Nr[i].z*o))),closePath:true}));col(m,cf);if(mt.diffuseTexture){mt.diffuseTexture.uScale=cum[NP-1]/ts;mt.diffuseTexture.vScale=tv}m.material=mt;return m};
  if(!J){const tm=(k,c)=>{const m=mat([1,1,1],.05);m.diffuseTexture=tex(k);return m};
  const road=strip([-9.5,-8.4,-7.3,-7.2,-3.5,0,3.5,7.2,7.3,8.4,9.5],o=>Math.abs(o)>7.25?.1+.05*Math.cos((Math.abs(o)-7.25)/2.25*1.5):.02,(x,y,z)=>{const i=near(x,z),o=(x-C[i].x)*Nr[i].x+(z-C[i].z)*Nr[i].z,s=cum[i];if(Math.abs(o)>7.22)return Math.floor(s/3)%2?Lv.cb[0]:Lv.cb[1];const rut=Math.abs(Math.abs(o)-2.5)<.75?.74:Math.abs(o)<1.1?1.07:1,edge=Math.abs(o)>6.4?.9:1;return sc(Lv.road,(.92+.14*nz(x*.12,0,z*.12))*rut*edge)},tm(Lv.rt),6,3.2);
- road.receiveShadows=true;road.freezeWorldMatrix();
+ road.name='road_surface';road.id='road_surface';road.receiveShadows=true;road.freezeWorldMatrix();
  for(const s of [-1,1]){
   const sh=strip([9.5,12,14.5,17,19.5].map(o=>o*s),(o,i)=>-.05-.1*Math.abs(o)/24,(x,y,z)=>{const n=nz(x*.08,0,z*.08);return sc(mix(Lv.sh,Lv.top,ss(-.2,.8,n)),.9+.1*nz(x*.5,0,z*.5))},tm(Lv.gt),9,2);sh.receiveShadows=true;
   const fr=[0,.1,.38,.68,.92,1,1,.9,.15],GR=[[.5,.76,.3],[.3,.66,.3],null,[.46,.76,.28],[.52,.76,.36],[.55,.74,.4]][S.lvl]||Lv.top;strip([17,19,22,26,30,34,48,58,66].map(o=>o*s),(o,i,k)=>-.2+CH[i]*fr[k]*(1+.1*nz(i*.1,k,s)),(x,y,z)=>{const hh=y-HT[near(x,z)]+.2,t=clamp(hh/CH[near(x,z)],0,1),band=.86+.14*Math.sin(hh*1.7+nz(x*.05,hh*.2,z*.05)*3);return mix(sc(mix(sc(Lv.rock,.7),Lv.rock,ss(0,.5,t)),band),GR,ss(.86,.97,t))},tm('rockwall'),10,2)}
