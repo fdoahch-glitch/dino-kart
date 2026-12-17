@@ -188,7 +188,7 @@ test("el diagnóstico profundo también audita la geometría de los mundos proce
   const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
-  assert.ok(review.includes("pts=q&&q.pts&&q.pts.length?q.pts:(C&&C.length?Array.from(C,p=>[p.x,p.y,p.z]):[])"));
+  assert.ok(review.includes("pts=q&&q.pts&&q.pts.length?q.pts:(C&&C.length?Array.from(C,(p,i)=>[p.x,HT[i],p.z]):[])"));
   assert.ok(review.includes("kind:q?'glb':'procedural'"));
   assert.ok(review.includes("roadCenterMissing"));
   assert.ok(review.includes("terrainAboveRoad"));
