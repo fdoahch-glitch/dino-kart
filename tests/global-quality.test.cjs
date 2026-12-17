@@ -192,10 +192,29 @@ test("el diagnóstico profundo también audita la geometría de los mundos proce
   assert.ok(!review.includes("if(!q||!q.pts||!q.pts.length){"));
 });
 
-test("la auditoría de huecos de cercas mide donde realmente se construye la cerca", () => {
+test("la auditoría de huecos usa el offset real según el tipo de mundo", () => {
   const start = html.indexOf("DG.reviewTrack=()=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
-  assert.ok(review.includes("p[0]+nx*side*12.0,p[1],p[2]+nz*side*12.0"));
-  assert.ok(!review.includes("p[2]+nz*side*10.7"));
+  assert.ok(review.includes("fenceProbeOffset=q?12.0:10.7"));
+  assert.ok(review.includes("p[0]+nx*side*fenceProbeOffset,p[1],p[2]+nz*side*fenceProbeOffset"));
+});
+
+test("el puente se valida en sus barandas laterales y no sobre el centro de la calzada", () => {
+  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const end = html.indexOf("DG.tick=", start);
+  const review = html.slice(start, end);
+  assert.ok(review.includes("bridgeRailProbeOffset=13.52"));
+  assert.ok(review.includes("rayHits(p[0]+nx*side*bridgeRailProbeOffset"));
+  assert.ok(review.includes("bridgeMissing.push(i)"));
+});
+
+test("el túnel se valida por cobertura de su bóveda, no por el centro de su bounding box", () => {
+  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const end = html.indexOf("DG.tick=", start);
+  const review = html.slice(start, end);
+  assert.ok(review.includes("tunnelMissing=[]"));
+  assert.ok(review.includes("h.y>p[1]+3"));
+  assert.ok(review.includes("missingPointCount:tunnelMissing.length"));
+  assert.ok(review.includes("boundsCenterOffset:tunnelOffset"));
 });
