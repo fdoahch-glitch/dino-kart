@@ -231,3 +231,12 @@ test("la calzada procedural tiene un nombre detectable por la auditoría geomét
   assert.ok(html.includes("road.name='road_surface';road.id='road_surface'"));
   assert.ok(html.includes("/(pista|road|calzada)/i.test(nm(m))"));
 });
+
+
+test("la auditoría geométrica lanza rayos en coordenadas mundiales para mallas GLB transformadas", () => {
+  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const end = html.indexOf("DG.tick=", start);
+  const review = html.slice(start, end);
+  assert.ok(review.includes("const h=ray.intersectsMesh(m,true)"));
+  assert.ok(!review.includes("m.intersects(ray,true)"));
+});
