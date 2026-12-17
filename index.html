@@ -820,7 +820,7 @@ function mkKarts(){
  grid();if(sg){const rl=sg.getShadowMap().renderList;rl.length=0;K[0].n.getChildMeshes(false).forEach(m=>{rl.push(m);sg.addShadowCaster(m)})}}
 function props2(){const wood=mat([.62,.4,.2],.08),par=m=>{m.parent=world;return m};
  if(Lv.dec!=2){const post=par(MB.CreateBox('fp',{width:.34,height:1.5,depth:.34})),rail=par(MB.CreateBox('fr',{width:.12,height:.17,depth:1}));post.material=rail.material=wood;const PM=[],RM=[];
-  for(let i=18;i<NP-14;i+=3){if(Math.floor(i/45)%2)continue;const j=Math.min(NP-1,i+3);for(const s of [-1,1]){const o=10.9*s,ax=C[i].x+Nr[i].x*o,az=C[i].z+Nr[i].z*o,bx=C[j].x+Nr[j].x*o,bz=C[j].z+Nr[j].z*o,ay=HT[i],by=HT[j],L=hp(bx-ax,bz-az),yw=Math.atan2(bx-ax,bz-az);
+  for(let i=18;i<NP-14;i+=3){if(Math.floor(i/45)%2)continue;const j=Math.min(NP-1,i+3);for(const s of [-1,1]){const o=12.0*s,ax=C[i].x+Nr[i].x*o,az=C[i].z+Nr[i].z*o,bx=C[j].x+Nr[j].x*o,bz=C[j].z+Nr[j].z*o,ay=HT[i],by=HT[j],L=hp(bx-ax,bz-az),yw=Math.atan2(bx-ax,bz-az);
    PM.push(B.Matrix.Compose(new V3(1,1,1),B.Quaternion.Identity(),new V3(ax,ay+.7,az)));
    for(const h of [.55,1.15]){const q=B.Quaternion.FromEulerAngles(Math.atan2(ay-by,L)*.9,yw,0);RM.push(B.Matrix.Compose(new V3(1,1,L),q,new V3((ax+bx)/2,(ay+by)/2+h,(az+bz)/2)))}}}
   const fl=a=>{const f=new Float32Array(a.length*16);a.forEach((m,k)=>m.copyToArray(f,k*16));return f};
