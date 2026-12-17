@@ -27,13 +27,18 @@ const { server } = require("../server/server.js");
   const gameSource = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
   const nativeSource = fs.readFileSync(path.join(__dirname, "../android/app/src/main/java/cl/dinokart/game/MainActivity.java"), "utf8");
   // El diagnóstico visual debe cubrir la carga previa, toda la carrera y el cierre automático.
-  for (const marker of ["INICIO DE REGISTRO: botón iniciar partida","RECURSO DESCARGADO","TEXTURA CARGADA","CAMBIO VISUAL DE MALLA","MALLA RETIRADA","DG.stop('carrera completada')","Copiar informe","Descargar archivo JSON","DG.download=()=>","bridge:q.bridge||null","tunnel:q.tunnel||null"]) {
+  for (const marker of ["INICIO DE REGISTRO: botón iniciar partida","RECURSO DESCARGADO","TEXTURA CARGADA","ELEMENTO DE PISTA DEJA DE DIBUJARSE","ELEMENTO DE PISTA REAPARECE","DG.stop('carrera completada')","Copiar informe","Descargar archivo JSON","DG.download=()=>","bridge:q.bridge||null","tunnel:q.tunnel||null","DG.capture('automatico'","DG.markError=()=>","trackReview:DG.review||null","roadEdges:","bridgeRange=[504,550]","tunnelRange=[361,397]"]) {
     if (!gameSource.includes(marker)) errors.push("Falta instrumentación de diagnóstico visual: " + marker);
+  }
+  if (gameSource.includes("DESPLAZAMIENTO DE MALLA") || gameSource.includes("DG.ev.length>2600") || gameSource.includes("DG.sm.length>1200")) {
+    errors.push("El diagnóstico no debe recortar la partida ni registrar desplazamientos normales de mallas.");
   }
   if (!nativeSource.includes("public String saveDiagnostic(String filename, String content)") ||
       !nativeSource.includes("MediaStore.Downloads.EXTERNAL_CONTENT_URI") ||
-      !nativeSource.includes("Environment.DIRECTORY_DOWNLOADS")) {
-    errors.push("Android debe guardar el JSON del diagnóstico directamente en la carpeta Descargas.");
+      !nativeSource.includes("Environment.DIRECTORY_DOWNLOADS") ||
+      !nativeSource.includes("public String saveDiagnosticImage(String filename, String base64)") ||
+      !nativeSource.includes("MediaStore.Images.Media.EXTERNAL_CONTENT_URI")) {
+    errors.push("Android debe guardar el JSON y las capturas JPG del diagnóstico en Descargas.");
   }
   if (!gameSource.includes("DinoKart-Diagnostico-") || !gameSource.includes("application/json;charset=utf-8") ||
       !gameSource.includes("DG.download();DG.show()")) {

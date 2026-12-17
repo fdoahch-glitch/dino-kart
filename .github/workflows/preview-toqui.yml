@@ -5,6 +5,7 @@ on:
       - main
       - fix/despliegue-preview-toqui
       - 'toqui-paso-*'
+      - feature/full-race-visual-diagnostics
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build-preview:
-    name: Compilar juego web para Android
+    name: Compilar juego web y APK de diagnóstico
     runs-on: ubuntu-latest
     steps:
       - name: Descargar código
@@ -23,6 +24,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
       - name: Instalar dependencias
         run: npm ci
       - name: Construir versión web
@@ -34,9 +40,18 @@ jobs:
           path: www/
           if-no-files-found: error
           retention-days: 14
+      - name: Construir APK Android de diagnóstico
+        run: npm run android:apk
+      - name: Guardar APK Android de diagnóstico
+        uses: actions/upload-artifact@v4
+        with:
+          name: dino-kart-diagnostico-1.0.40-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
       - name: Resumen
         run: |
           echo "## Vista previa - Valle del Toqui" >> "$GITHUB_STEP_SUMMARY"
-          echo "La versión web está compilada y guardada como artefacto **dino-kart-valle-toqui-preview**." >> "$GITHUB_STEP_SUMMARY"
+          echo "La versión web y el APK Android de diagnóstico están guardados como artefactos de esta ejecución." >> "$GITHUB_STEP_SUMMARY"
           echo "Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           echo "Esta ejecución no publica ni modifica el sitio público ni crea un release." >> "$GITHUB_STEP_SUMMARY"
