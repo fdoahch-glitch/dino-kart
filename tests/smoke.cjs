@@ -379,6 +379,13 @@ const { server } = require("../server/server.js");
     tunnelMissing: trackReview?.tunnel?.coverage?.missingPointCount
   };
   console.log("TOQUI_TRACK_REVIEW", JSON.stringify(reviewSummary));
+  if (trackReview.badBoundsCount !== 0) errors.push("Mallas con límites inválidos: " + trackReview.badBoundsCount);
+  if (trackReview.roadAlignment?.centerMissingCount !== 0 || trackReview.roadAlignment?.leftOrRightEdgeMissingCount !== 0 || trackReview.roadEdges?.missingCount !== 0) errors.push("La calzada tiene huecos en centro o bordes: " + JSON.stringify(trackReview.roadAlignment) + " / " + JSON.stringify(trackReview.roadEdges));
+  if (trackReview.terrainAboveRoad?.count !== 0) errors.push("Terreno por encima de la pista: " + JSON.stringify(trackReview.terrainAboveRoad));
+  if (trackReview.overlappingSurfaces?.count !== 0) errors.push("Superficies realmente superpuestas: " + JSON.stringify(trackReview.overlappingSurfaces));
+  if (trackReview.fences?.intrusionCount !== 0 || trackReview.fences?.gapCount !== 0) errors.push("Cercas con invasiones o huecos no intencionales: " + JSON.stringify(trackReview.fences));
+  if (trackReview.bridge?.missingPointCount !== 0) errors.push("Barandas del puente ausentes: " + JSON.stringify(trackReview.bridge));
+  if (trackReview.tunnel?.coverage?.missingPointCount !== 0 || trackReview.tunnel?.offCenter) errors.push("Cobertura de bóveda del túnel incompleta: " + JSON.stringify(trackReview.tunnel));
   if (!trackReview.available || trackReview.kind !== "glb" || trackReview.actualPoints !== 575) {
     errors.push("La auditoría geométrica real del Toqui no está disponible o no cubre los 575 puntos: " + JSON.stringify(reviewSummary));
   }
