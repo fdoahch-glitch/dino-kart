@@ -8,13 +8,20 @@ const { server } = require("../server/server.js");
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const page = await browser.newPage({ viewport: { width: 900, height: 500 } });
   const errors = [];
-  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  page.on("pageerror", (e) => { errors.push("pageerror: " + e.message); console.error("PAGEERROR", e.stack || e.message); });
   page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) errors.push("CSP: " + m.text()); });
   page.on("response", (r) => { if (r.status() >= 400) errors.push("HTTP " + r.status() + " " + r.url()); });
   await page.goto("http://localhost:" + port + "/?dkTest=1");
   await page.waitForSelector("canvas", { timeout: 90000 });
   await page.waitForTimeout(5000);
-  await page.locator("#playbtn").click({ force: true });
+  await page.locator("#playbtn").evaluate(el => el.click());
+  await page.waitForTimeout(1000);
+  console.log("SMOKE_MENU_STATE", JSON.stringify(await page.evaluate(() => ({
+    menu: document.querySelector("#menu")?.textContent || "",
+    menuDisplay: document.querySelector("#menu")?.style.display || "",
+    titleDisplay: document.querySelector("#title")?.style.display || "",
+    playExists: !!document.querySelector("#playbtn")
+  }))));
   await page.waitForFunction(() => document.querySelector("#menu")?.textContent.includes("Un jugador"), null, { timeout: 15000 });
   await page.getByText("Un jugador", { exact: true }).first().click({ force: true }); await page.waitForTimeout(800);
   await page.getByText("Siguiente").first().click({ force: true }); await page.waitForTimeout(800);
