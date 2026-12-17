@@ -355,3 +355,11 @@ test("la auditoría procedural usa la altura real del trazado antes de transform
   assert.ok(html.includes("Array.from(C,(p,i)=>[p.x,HT[i],p.z])"));
   assert.ok(html.includes("B.Vector3.TransformCoordinates(new V3(p[0],p[1],p[2]),wm)"));
 });
+
+
+test("la auditoría incluye taludes, paredes rocosas y montañas de los mundos procedurales", () => {
+  assert.ok(html.includes("sh.name='terrain_shelf_'"));
+  assert.ok(html.includes("cliff.name='terrain_cliff_'"));
+  assert.ok(html.includes("m.name='terrain_mountain_'+k"));
+  assert.ok(html.includes("/(terreno|terrain|ground)/i.test(nm(m))"));
+});
