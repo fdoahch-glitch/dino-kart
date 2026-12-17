@@ -181,7 +181,7 @@ test("los contadores de histéresis de calidad están declarados antes del bucle
 
 
 test("el diagnóstico profundo también audita la geometría de los mundos procedurales", () => {
-  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
   assert.ok(review.includes("pts=q&&q.pts&&q.pts.length?q.pts:(C&&C.length?Array.from(C,p=>[p.x,p.y,p.z]):[])"));
@@ -196,7 +196,7 @@ test("el diagnóstico profundo también audita la geometría de los mundos proce
 });
 
 test("la auditoría de huecos usa el offset real según el tipo de mundo", () => {
-  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
   assert.ok(review.includes("fenceProbeOffsets=q?[11.6]:[10.7,12.0]"));
@@ -210,7 +210,7 @@ test("la auditoría de huecos usa el offset real según el tipo de mundo", () =>
 });
 
 test("el puente se valida en sus barandas laterales y no sobre el centro de la calzada", () => {
-  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
   assert.ok(review.includes("bridgeRailProbeOffset=13.52"));
@@ -219,7 +219,7 @@ test("el puente se valida en sus barandas laterales y no sobre el centro de la c
 });
 
 test("el túnel se valida por cobertura de su bóveda, no por el centro de su bounding box", () => {
-  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
   assert.ok(review.includes("tunnelMissing=[]"));
@@ -239,7 +239,7 @@ test("la calzada procedural tiene un nombre detectable por la auditoría geomét
 
 
 test("la auditoría geométrica lanza rayos en coordenadas mundiales para mallas GLB transformadas", () => {
-  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
   assert.ok(review.includes("const h=ray.intersectsMesh(m,true)"));
@@ -248,7 +248,7 @@ test("la auditoría geométrica lanza rayos en coordenadas mundiales para mallas
 
 
 test("la auditoría restringe cada raycast a las familias de malla que necesita", () => {
-  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
   assert.ok(review.includes("rayHits=(x,y,z,targets=surfaceMeshes)=>"));
@@ -260,7 +260,7 @@ test("la auditoría restringe cada raycast a las familias de malla que necesita"
 
 
 test("la auditoría no confunde costuras entre chunks de una misma superficie con solapamientos", () => {
-  const start = html.indexOf("DG.reviewTrack=()=>{");
+  const start = html.indexOf("DG.reviewTrack=(rayStep=1)=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
   assert.ok(review.includes("surfaceGroup=n=>/(pista|road|calzada|track|tramo|segmento|borde|edge)/i.test(n)?'road'"));
