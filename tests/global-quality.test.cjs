@@ -136,3 +136,12 @@ test("el diagnóstico detecta cambios de color, emissive y textura por material"
   assert.ok(html.includes("MATERIAL CAMBIÓ COLOR O CONFIGURACIÓN"));
   assert.ok(html.includes("useVertexColors:!!m.useVertexColors"));
 });
+
+test("la semilla de props no depende de variables fuera de alcance", () => {
+  const start = html.indexOf("async function blenderProps(){");
+  const end = html.indexOf("\nasync function eggBoxes", start);
+  const props = html.slice(start, end);
+  assert.ok(props.includes("let seed=((Lv.seed||1)*2654435761)"));
+  assert.ok(!props.includes("n.length"));
+  assert.ok(!props.includes("Math.random()"));
+});
