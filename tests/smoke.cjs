@@ -379,6 +379,11 @@ const { server } = require("../server/server.js");
     tunnelMissing: trackReview?.tunnel?.coverage?.missingPointCount
   };
   console.log("TOQUI_TRACK_REVIEW", JSON.stringify(reviewSummary));
+  const dinoScaleAudit = await page.evaluate(() => window.__dkDinoScaleAudit || []);
+  fs.writeFileSync(path.join(out, "dino-scale-audit.json"), JSON.stringify(dinoScaleAudit, null, 2));
+  if (dinoScaleAudit.length < 4 || dinoScaleAudit.some(x => Math.abs(x.finalHeight - x.targetHeight) > .08 || x.centerOffset > .08)) {
+    errors.push("Los dinosaurios GLB no quedaron normalizados al tamaño y centro del modelo base: " + JSON.stringify(dinoScaleAudit));
+  }
   if (trackReview.badBoundsCount !== 0) errors.push("Mallas con límites inválidos: " + trackReview.badBoundsCount);
   if (trackReview.roadAlignment?.centerMissingCount !== 0 || trackReview.roadAlignment?.leftOrRightEdgeMissingCount !== 0 || trackReview.roadEdges?.missingCount !== 0) errors.push("La calzada tiene huecos en centro o bordes: " + JSON.stringify(trackReview.roadAlignment) + " / " + JSON.stringify(trackReview.roadEdges));
   if (trackReview.terrainAboveRoad?.count !== 0) errors.push("Terreno por encima de la pista: " + JSON.stringify(trackReview.terrainAboveRoad));
