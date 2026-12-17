@@ -234,7 +234,7 @@ test("el túnel se valida por cobertura de su bóveda, no por el centro de su bo
 
 test("la calzada procedural tiene un nombre detectable por la auditoría geométrica", () => {
   assert.ok(html.includes("road.name='road_surface';road.id='road_surface'"));
-  assert.ok(html.includes("/(pista|road|calzada)/i.test(nm(m))"));
+  assert.ok(html.includes("/(pista|road|calzada|track|tramo|segmento|borde|edge)/i.test(nm(m))"));
 });
 
 
@@ -263,7 +263,7 @@ test("la auditoría no confunde costuras entre chunks de una misma superficie co
   const start = html.indexOf("DG.reviewTrack=()=>{");
   const end = html.indexOf("DG.tick=", start);
   const review = html.slice(start, end);
-  assert.ok(review.includes("surfaceGroup=n=>/(pista|road|calzada)/i.test(n)?'road'"));
+  assert.ok(review.includes("surfaceGroup=n=>/(pista|road|calzada|track|tramo|segmento|borde|edge)/i.test(n)?'road'"));
   assert.ok(review.includes("surfaceGroup(sorted[j].name)!==surfaceGroup(sorted[j+1].name)"));
 });
 
@@ -305,9 +305,12 @@ test("el diagnóstico no registra movimiento normal de mallas y conserva cambios
   assert.ok(scan.includes("positionDelta>1.25"));
   assert.ok(scan.includes("GEOMETRÍA ESTRUCTURAL CAMBIÓ"));
   assert.ok(scan.includes("ELEMENTO ESTRUCTURAL REUBICADO"));
-  assert.ok(scan.indexOf("DG.scanVisual()") < scan.indexOf("DG.record('FIN DEL REGISTRO'"));
-  assert.ok(scan.indexOf("DG.record('FIN DEL REGISTRO'") < scan.indexOf("DG.stopAt=performance.now()"));
-  assert.ok(scan.indexOf("DG.stopAt=performance.now()") < scan.indexOf("DG.review=DG.reviewTrack()"));
+  const stopStart = html.indexOf("DG.stop=reason=>");
+  const stopEnd = html.indexOf("DG.build=", stopStart);
+  const stop = html.slice(stopStart, stopEnd);
+  assert.ok(stop.indexOf("DG.scanVisual()") < stop.indexOf("DG.record('FIN DEL REGISTRO'"));
+  assert.ok(stop.indexOf("DG.record('FIN DEL REGISTRO'") < stop.indexOf("DG.stopAt=performance.now()"));
+  assert.ok(stop.indexOf("DG.stopAt=performance.now()") < stop.indexOf("DG.review=DG.reviewTrack()"));
 });
 
 test("el diagnóstico conserva toda la carrera y mide duración desde el cierre real", () => {
