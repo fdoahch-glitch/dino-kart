@@ -13,6 +13,15 @@ const { server } = require("../server/server.js");
   page.on("response", (r) => { if (r.status() >= 400) errors.push("HTTP " + r.status() + " " + r.url()); });
   await page.goto("http://localhost:" + port + "/?dkTest=1");
   await page.waitForSelector("canvas", { timeout: 90000 });
+  // Babylon 9.38 construye por defecto una URL versionada para el validador glTF.
+  // El CDN publica este recurso en la ruta estable raíz; fijarla evita que el Worker falle.
+  const validatorConfig = await page.evaluate(() => {
+    const validation = window.BABYLON?.GLTFValidation;
+    if (!validation?.Configuration) throw new Error("Babylon GLTFValidation.Configuration no está disponible.");
+    validation.Configuration.url = "https://cdn.babylonjs.com/gltf_validator.js";
+    return validation.Configuration.url;
+  });
+  console.log("GLTF_VALIDATOR_URL", validatorConfig);
   await page.waitForTimeout(5000);
   await page.locator("#playbtn").evaluate(el => el.click());
   await page.waitForTimeout(1000);
