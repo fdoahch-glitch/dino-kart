@@ -238,8 +238,7 @@ app.get("/__test__/gltf_validator.js", (_req, res) => res.type("application/java
       !blenderSource.includes("tun_obj.data.polygons[r*K + k].material_index = 3")) {
     errors.push("El túnel debe conservar roca en laterales y portales, y pasto únicamente en la bóveda superior.");
   }
-  const out = path.join(process.cwd(), "artifacts", "toqui");
-  fs.mkdirSync(out, { recursive: true });
+
   const loadTrace = await page.evaluate(() => window.__dkLoadTrace || null);
   fs.writeFileSync(path.join(out, "toqui-load-diagnostics.json"), JSON.stringify(loadTrace, null, 2));
   const roadProbe = await page.evaluate(() => window.__dkRoadMaterialProbe ? window.__dkRoadMaterialProbe() : null);
