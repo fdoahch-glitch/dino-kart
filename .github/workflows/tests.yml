@@ -23,7 +23,9 @@ jobs:
         run: npm test
       - name: Navegador (Playwright)
         run: npx playwright install chromium
-      - name: Prueba de humo (carrera Valle del Toqui y capturas)
+      - name: Instalar herramientas de inspección (solo CI, sin modificar dependencias del juego)
+        run: npm install --no-save --no-package-lock babylonjs-inspector@9.38.0 spectorjs@0.9.33
+      - name: Prueba de humo (carrera Toqui + Inspector + Spector + seis mundos)
         run: npm run smoke
       - name: Configurar JDK para APK de prueba
         if: github.event_name == 'push' && (github.ref == 'refs/heads/fix/30-mejoras-globales-dino-kart-2026-12' || github.ref == 'refs/heads/fix/toqui-tareas-1-9-2026-12-18')
@@ -52,6 +54,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: capturas-playwright-toqui
-          path: artifacts/toqui/*
+          path: artifacts/toqui/**
           if-no-files-found: warn
           retention-days: 14
