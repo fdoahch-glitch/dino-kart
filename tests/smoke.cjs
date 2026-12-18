@@ -384,8 +384,7 @@ const { server } = require("../server/server.js");
   console.log("TOQUI_TRACK_REVIEW", JSON.stringify(reviewSummary));
   // Etapa 1: Babylon.js Inspector (solo CI; no se incluye en el juego ni en el APK).
   const path = require("node:path");
-  const inspectorEntry = require.resolve("babylonjs-inspector");
-  const inspectorBundle = path.join(path.dirname(inspectorEntry), "babylon.inspector-v2.bundle.js");
+  const inspectorBundle = require.resolve("babylonjs-inspector");
   await page.addScriptTag({ path: inspectorBundle });
   const inspectorResult = await page.evaluate(async () => {
     const scene = window.__dkScene;
@@ -402,7 +401,7 @@ const { server } = require("../server/server.js");
   if (!inspectorResult.loaded || !inspectorResult.visible || inspectorResult.scene.meshes < 1) errors.push("Babylon.js Inspector no mostró la escena activa: " + JSON.stringify(inspectorResult));
 
   // Etapa 2: Spector.js captura comandos WebGL reales del canvas del juego.
-  const spectorBundle = path.join(path.dirname(require.resolve("spectorjs")), "dist", "spector.bundle.js");
+  const spectorBundle = require.resolve("spectorjs");
   await page.addScriptTag({ path: spectorBundle });
   const spectorResult = await page.evaluate(() => new Promise((resolve, reject) => {
     try {
