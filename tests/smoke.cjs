@@ -106,7 +106,7 @@ const { server } = require("../server/server.js");
     errors.push("La calzada Toqui debe exportar vertex colors neutros y no hornear iluminación/tinte sobre su textura.");
   }
   const roadTextureBlock = blenderSource.includes("TX.dirt_road(512)") &&
-    /def dirt_road\([\s\S]*?base = np\.array\(\[\.86, \.70, \.48\]/.test(fs.readFileSync(path.join(__dirname, "../art/blender/_tex.py"), "utf8"));
+    /def dirt_road\([\s\S]*?base = np\.array\(\[\.90, \.76, \.55\]/.test(fs.readFileSync(path.join(__dirname, "../art/blender/_tex.py"), "utf8"));
   if (!roadTextureBlock) errors.push("La textura de tierra Toqui no conserva una base cromática única y estable.");
   if (!/const stabilizeRoadMaterial=q=>[\s\S]*?q\.name==='tierra'[\s\S]*?q\.disableLighting=true[\s\S]*?q\.emissiveTexture=q\.diffuseTexture[\s\S]*?stabilizeRoadMaterial\(m\.material\)/.test(gameSource)) {
     errors.push("La tierra Toqui debe renderizarse desde su albedo sin iluminación dinámica; las soleras conservan sus materiales separados.");
@@ -173,8 +173,10 @@ const { server } = require("../server/server.js");
   if (!blenderSource.includes(bridgePreviewTarget) || !blenderSource.includes("shot('mundo_toqui_puente'")) {
     errors.push("La captura de puente debe apuntar al punto medio del tramo elevado, no al nivel inferior del cruce.");
   }
-  if (!blenderSource.includes("tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']]")) {
-    errors.push("La cara exterior del túnel no debe usar pasto: evita que una superficie verde invada visualmente la boca.");
+  if (!blenderSource.includes("tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']]") ||
+      !blenderSource.includes("tun_obj.data.materials.append(MAT['monte_b'])") ||
+      !blenderSource.includes("tun_obj.data.polygons[r*K + k].material_index = 3")) {
+    errors.push("El túnel debe conservar roca en laterales y portales, y pasto únicamente en la bóveda superior.");
   }
   const out = path.join(process.cwd(), "artifacts", "toqui");
   fs.mkdirSync(out, { recursive: true });
