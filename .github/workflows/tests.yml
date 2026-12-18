@@ -22,7 +22,7 @@ jobs:
       - name: Servidor multijugador
         run: npm test
       - name: Instalar herramientas de inspección (solo CI, sin modificar dependencias del juego)
-        run: npm install --no-save --no-package-lock babylonjs-inspector@9.38.0 spectorjs@0.9.33
+        run: npm install --no-save --no-package-lock babylonjs-inspector@9.38.0 spectorjs@0.9.33 gltf-validator@2.0.0-dev.3.10
       - name: Navegador (Playwright)
         run: npx playwright install chromium
       - name: Prueba de humo (carrera Toqui + Inspector + Spector + seis mundos)
