@@ -6,6 +6,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const server = fs.readFileSync(path.join(root, "server/server.js"), "utf8");
+const toquiTrack = JSON.parse(fs.readFileSync(path.join(root, "assets/tracks/toqui.json"), "utf8"));
 
 test("los seis mundos están definidos y tienen configuración cromática y semilla propia", () => {
   const start = html.indexOf("const L=[");
@@ -518,8 +519,11 @@ test("la descarga del JSON de pista tiene timeout y libera el temporizador", () 
 });
 
 test("el JSON de pista valida estructura y limita el tamaño antes de almacenarse", () => {
-  assert.ok(html.includes("Array.isArray(__trackData.points)"));
-  assert.ok(html.includes("__trackData.points.length>20000"));
+  assert.ok(html.includes("Array.isArray(__trackData.pts)"));
+  assert.ok(html.includes("__trackData.pts.length>20000"));
+  assert.ok(html.includes("p.every(Number.isFinite)"));
+  assert.equal(toquiTrack.pts.length, 575);
+  assert.ok(toquiTrack.pts.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)));
   assert.ok(html.includes("Array.isArray(__trackData.colliders)"));
   assert.ok(html.includes("__trackData.colliders.length>20000"));
 });
