@@ -356,13 +356,15 @@ for i in range(0, N - 1, 2):
         # La cerca se apoya en el terreno muestreado, nunca en la cota de la pista:
         # en el puente/cruce esa cota puede estar muchos metros sobre el suelo.
         ground_p = th(p[0], p[1]); ground_q = th(q[0], q[1])
-        p[2] = ground_p - .18; q[2] = ground_q - .18
+        # Apoyar los postes casi a ras del suelo: el doble offset anterior
+        # enterraba 36 cm de cada base y debilitaba visualmente la continuidad.
+        p[2] = ground_p - .02; q[2] = ground_q - .02
         # Postes de tronco con alturas ligeramente distintas y remate esférico.
         hp = 2.12 + .16*math.sin(i*.17 + sd*.65) + .09*math.sin(i*.053)
         hq = 2.12 + .16*math.sin(j*.17 + sd*.65) + .09*math.sin(j*.053)
         COLLIDERS.append({'t':'s','ax':round(float(p[0]),2),'az':round(float(p[1]),2),'bx':round(float(q[0]),2),'bz':round(float(q[1]),2),'r':.44,'y':round(float((ground_p + ground_q)*.5 + 1.0),2),'h':.8})
-        fn.add(*g_frustum(.64, .59, hp, 8), 0, LRS((p[0], p[1], p[2] - .18)))
-        fn.add(*SPH_M, 0, LRS((p[0], p[1], p[2] + hp - .18), (0, 0, 0), (.62, .62, .58)))
+        fn.add(*g_frustum(.64, .59, hp, 8), 0, LRS((p[0], p[1], p[2])))
+        fn.add(*SPH_M, 0, LRS((p[0], p[1], p[2] + hp), (0, 0, 0), (.62, .62, .58)))
         # Dos travesaños gruesos como troncos, siguiendo la pendiente entre postes.
         lo_p = .72 + .035*math.sin(i*.21 + sd); lo_q = .72 + .035*math.sin(j*.21 + sd)
         hi_p = 1.48 + .075*math.sin(i*.13 + sd*.7); hi_q = 1.48 + .075*math.sin(j*.13 + sd*.7)
