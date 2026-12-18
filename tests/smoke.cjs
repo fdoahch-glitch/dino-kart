@@ -7,8 +7,17 @@ const gltfValidator = require("gltf-validator");
 const { app, server } = require("../server/server.js");
 const validatorScript = path.join(path.dirname(require.resolve("gltf-validator")), "gltf_validator.dart.js");
 if (!fs.existsSync(validatorScript)) throw new Error("No se encontró el motor local Khronos glTF Validator: " + validatorScript);
-// Endpoint exclusivo del proceso de pruebas: sirve el validador local al Worker de Babylon.
-app.get("/__test__/gltf_validator.js", (_req, res) => res.type("application/javascript").sendFile(validatorScript));
+// Endpoint exclusivo de CI: sirve el paquete completo del validador, no solo el glue JS.
+// gltf_validator.dart.js carga gltf_validator.wasm en tiempo de ejecución; si falta,
+// el Worker falla dentro del runtime Dart y GLTFValidator nunca llega a exponerse.
+const validatorAssetsDir = path.dirname(validatorScript);
+app.use("/__test__", require("express").static(validatorAssetsDir, {
+  fallthrough: false,
+  setHeaders(res, filePath) {
+    if (filePath.endsWith(".wasm")) res.setHeader("Content-Type", "application/wasm");
+    if (filePath.endsWith(".js")) res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+  }
+}));
 (async () => {
   await new Promise((r) => (server.listening ? r() : server.once("listening", r)));
   const port = server.address().port;
