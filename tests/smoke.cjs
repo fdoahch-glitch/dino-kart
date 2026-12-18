@@ -6,16 +6,21 @@ const { server } = require("../server/server.js");
   await new Promise((r) => (server.listening ? r() : server.once("listening", r)));
   const port = server.address().port;
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-  const page = await browser.newPage({ viewport: { width: 900, height: 500 } });
+  // Interceptar a nivel de BrowserContext también cubre importScripts() de Workers dedicados.
+  const context = await browser.newContext({ viewport: { width: 900, height: 500 } });
+  await context.route("**/gltf_validator.js*", async route => {
+    const requestUrl = route.request().url();
+    if (/\/v\d+\.\d+\.\d+\/gltf_validator\.js(?:\?.*)?$/.test(requestUrl)) {
+      await route.continue({ url: "https://cdn.babylonjs.com/gltf_validator.js" });
+    } else {
+      await route.continue();
+    }
+  });
+  const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => { errors.push("pageerror: " + e.message); console.error("PAGEERROR", e.stack || e.message); });
   page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) errors.push("CSP: " + m.text()); });
   page.on("response", (r) => { if (r.status() >= 400) errors.push("HTTP " + r.status() + " " + r.url()); });
-  // El loader glTF crea su Worker durante el arranque, antes de que exista el canvas.
-  // Reescribir la URL en la capa de red evita que el Worker use la ruta versionada rota.
-  await page.route("https://cdn.babylonjs.com/v9.38.0/gltf_validator.js", route =>
-    route.continue({ url: "https://cdn.babylonjs.com/gltf_validator.js" })
-  );
   await page.goto("http://localhost:" + port + "/?dkTest=1");
   await page.waitForSelector("canvas", { timeout: 90000 });
   await page.waitForTimeout(5000);
