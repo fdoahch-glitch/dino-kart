@@ -498,3 +498,60 @@ test("el escalado de resolución protege DPR y resolución interna de valores in
   assert.ok(html.includes("Number.isFinite(raw)&&raw>0?clamp(raw,.75,3):1"));
   assert.ok(html.includes("Number.isFinite(dres)?clamp(dres,.62,1):1"));
 });
+
+
+test("el cargador rechaza identificadores de mundo no válidos antes de formar rutas", () => {
+  assert.ok(html.includes("!/^[a-z0-9_-]{1,48}$/i.test(l.glb)"));
+});
+
+test("las solicitudes simultáneas del mismo mundo comparten una única carga", () => {
+  assert.ok(html.includes("const WLOAD=new Map()"));
+  assert.ok(html.includes("if(WLOAD.has(id))return WLOAD.get(id)"));
+  assert.ok(html.includes("WLOAD.set(id,task)"));
+  assert.ok(html.includes("WLOAD.delete(id)"));
+});
+
+test("la descarga del JSON de pista tiene timeout y libera el temporizador", () => {
+  assert.ok(html.includes("new AbortController()"));
+  assert.ok(html.includes("setTimeout(()=>__controller.abort(),20000)"));
+  assert.ok(html.includes("finally{clearTimeout(__timeout)}"));
+});
+
+test("el JSON de pista valida estructura y limita el tamaño antes de almacenarse", () => {
+  assert.ok(html.includes("Array.isArray(__trackData.points)"));
+  assert.ok(html.includes("__trackData.points.length>20000"));
+  assert.ok(html.includes("Array.isArray(__trackData.colliders)"));
+  assert.ok(html.includes("__trackData.colliders.length>20000"));
+});
+
+test("los colliders del mundo validan tipo, radio y coordenadas finitas", () => {
+  assert.ok(html.includes("!['c','s'].includes(c.t)"));
+  assert.ok(html.includes("!Number.isFinite(c.r)||c.r<0||c.r>1000"));
+  assert.ok(html.includes("!keys.every(k=>Number.isFinite(c[k]))"));
+});
+
+test("el progreso de importación GLB no divide por cero ni acepta bytes inválidos", () => {
+  assert.ok(html.includes("Number.isFinite(e.loaded)&&Number.isFinite(e.total)&&e.total>0"));
+  assert.ok(html.includes("clamp(e.loaded/e.total,0,1)"));
+});
+
+test("la importación GLB rechaza contenedores sin mallas renderizables", () => {
+  assert.ok(html.includes("!Array.isArray(ac.meshes)||!ac.meshes.length||!ac.meshes.some(m=>m&&m.getTotalVertices&&m.getTotalVertices()>0)"));
+  assert.ok(html.includes("ac.dispose();delete TRK[id]"));
+});
+
+test("el contenedor de assets se publica en caché solo después de convertir materiales", () => {
+  const start=html.indexOf("async function loadWorldAssetsCore(l){"),end=html.indexOf("\\nfunction ",start);
+  const src=html.slice(start,end);
+  assert.ok(src.indexOf("ac.meshes.forEach")>=0);
+  assert.ok(src.indexOf("WAC[id]=ac")>src.indexOf("ac.meshes.forEach"));
+});
+
+test("el guardado calcula JSON una sola vez y limita el tamaño de datos persistidos", () => {
+  assert.ok(html.includes("const data=JSON.stringify(S)"));
+  assert.ok(html.includes("data.length<=2_000_000"));
+});
+
+test("el guardado informa correctamente si la persistencia local falla", () => {
+  assert.ok(html.includes("return true}catch(e){return false}}"));
+});
