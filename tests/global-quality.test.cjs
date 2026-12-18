@@ -431,3 +431,70 @@ test("los cambios de progreso inválidos no pueden crear tiempos negativos ni pu
   assert.ok(html.includes("S.bp[i]>=1&&S.bp[i]<=9"));
   assert.ok(html.includes("S.bt[i]>=0?S.bt[i]:0"));
 });
+
+
+test("los gamepads desconectados liberan todos sus controles sin dejar entradas pegadas", () => {
+  const start=html.indexOf("function pollPads(){"),end=html.indexOf("\\nfunction respawn",start),src=html.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.ok(src.includes("const g=navigator.getGamepads?navigator.getGamepads():[]"));
+  assert.ok(src.includes("q.ax=0;q.gd=q.gi=q.gt=0;if(!p)continue"));
+});
+
+test("el eje analógico del gamepad se valida y limita antes de entrar a la física", () => {
+  const start=html.indexOf("function pollPads(){"),end=html.indexOf("\\nfunction respawn",start),src=html.slice(start,end);
+  assert.ok(src.includes("Number(p.axes&&p.axes[0])"));
+  assert.ok(src.includes("Number.isFinite(raw)?clamp(raw,-1,1):0"));
+  assert.ok(src.includes("Math.abs(x)>.15?x:0"));
+});
+
+test("las colisiones consultan las nueve celdas vecinas y no pierden obstáculos en los bordes de la cuadrícula", () => {
+  const start=html.indexOf("function worldCollision(k){"),end=html.indexOf("\\nfunction resolveKartPair",start),src=html.slice(start,end);
+  assert.ok(src.includes("for(let x=gx-1;x<=gx+1;x++)for(let z=gz-1;z<=gz+1;z++)"));
+  assert.ok(src.includes("near.add(c)"));
+});
+
+test("la consulta de colisiones elimina duplicados cuando un collider ocupa varias celdas", () => {
+  const start=html.indexOf("function worldCollision(k){"),end=html.indexOf("\\nfunction resolveKartPair",start),src=html.slice(start,end);
+  assert.ok(src.includes("const gx=Math.floor(k.x/24),gz=Math.floor(k.z/24),near=new Set()"));
+  assert.ok(src.includes("for(const c of near)"));
+});
+
+test("la física de obstáculos rechaza posiciones y velocidades no finitas", () => {
+  const start=html.indexOf("function worldCollision(k){"),end=html.indexOf("\\nfunction resolveKartPair",start),src=html.slice(start,end);
+  assert.ok(src.includes("!Number.isFinite(k.x)||!Number.isFinite(k.z)||!Number.isFinite(k.vx)||!Number.isFinite(k.vz)"));
+});
+
+test("las colisiones entre karts ignoran estados vectoriales corruptos", () => {
+  const start=html.indexOf("function resolveKartPair(A,Q){"),end=html.indexOf("\\nfunction mkTrack",start),src=html.slice(start,end);
+  assert.ok(src.includes("![A.x,A.z,Q.x,Q.z,A.vx,A.vz,Q.vx,Q.vz].every(Number.isFinite)"));
+});
+
+test("la masa usada al resolver choques entre karts siempre es positiva y finita", () => {
+  assert.ok(html.includes("ma=Math.max(.1,Number.isFinite(KW(A))?KW(A):1)"));
+  assert.ok(html.includes("mb=Math.max(.1,Number.isFinite(KW(Q))?KW(Q):1)"));
+});
+
+test("el respawn valida la pista y normaliza índices fuera de rango", () => {
+  const start=html.indexOf("function respawn(k){"),end=html.indexOf("\\nfunction rank",start),src=html.slice(start,end);
+  assert.ok(src.includes("!Array.isArray(C)||!Array.isArray(Tg)||!C.length||C.length!==Tg.length"));
+  assert.ok(src.includes("((raw%C.length)+C.length)%C.length"));
+  assert.ok(src.includes("return true}"));
+});
+
+test("el paso de simulación neutraliza deltas temporales inválidos o excesivos", () => {
+  const start=html.indexOf("function step(dt){");
+  assert.ok(start>=0&&html.slice(start,start+100).includes("dt=Number.isFinite(dt)?clamp(dt,0,.06):0"));
+});
+
+test("la conducción limita el delta y el giro antes de aplicar fuerzas", () => {
+  const start=html.indexOf("function drive(k,dt,st,dr){");
+  const src=html.slice(start,start+240);
+  assert.ok(src.includes("!Number.isFinite(dt)"));
+  assert.ok(src.includes("dt=clamp(dt,0,.06)"));
+  assert.ok(src.includes("st=Number.isFinite(st)?clamp(st,-1,1):0"));
+});
+
+test("el escalado de resolución protege DPR y resolución interna de valores inválidos", () => {
+  assert.ok(html.includes("Number.isFinite(raw)&&raw>0?clamp(raw,.75,3):1"));
+  assert.ok(html.includes("Number.isFinite(dres)?clamp(dres,.62,1):1"));
+});
