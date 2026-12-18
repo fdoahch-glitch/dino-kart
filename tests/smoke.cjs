@@ -11,17 +11,13 @@ const { server } = require("../server/server.js");
   page.on("pageerror", (e) => { errors.push("pageerror: " + e.message); console.error("PAGEERROR", e.stack || e.message); });
   page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) errors.push("CSP: " + m.text()); });
   page.on("response", (r) => { if (r.status() >= 400) errors.push("HTTP " + r.status() + " " + r.url()); });
+  // El loader glTF crea su Worker durante el arranque, antes de que exista el canvas.
+  // Reescribir la URL en la capa de red evita que el Worker use la ruta versionada rota.
+  await page.route("https://cdn.babylonjs.com/v9.38.0/gltf_validator.js", route =>
+    route.continue({ url: "https://cdn.babylonjs.com/gltf_validator.js" })
+  );
   await page.goto("http://localhost:" + port + "/?dkTest=1");
   await page.waitForSelector("canvas", { timeout: 90000 });
-  // Babylon 9.38 construye por defecto una URL versionada para el validador glTF.
-  // El CDN publica este recurso en la ruta estable raíz; fijarla evita que el Worker falle.
-  const validatorConfig = await page.evaluate(() => {
-    const validation = window.BABYLON?.GLTFValidation;
-    if (!validation?.Configuration) throw new Error("Babylon GLTFValidation.Configuration no está disponible.");
-    validation.Configuration.url = "https://cdn.babylonjs.com/gltf_validator.js";
-    return validation.Configuration.url;
-  });
-  console.log("GLTF_VALIDATOR_URL", validatorConfig);
   await page.waitForTimeout(5000);
   await page.locator("#playbtn").evaluate(el => el.click());
   await page.waitForTimeout(1000);
