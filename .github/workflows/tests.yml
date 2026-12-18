@@ -21,10 +21,10 @@ jobs:
         run: npm run lint
       - name: Servidor multijugador
         run: npm test
-      - name: Navegador (Playwright)
-        run: npx playwright install chromium
       - name: Instalar herramientas de inspección (solo CI, sin modificar dependencias del juego)
         run: npm install --no-save --no-package-lock babylonjs-inspector@9.38.0 spectorjs@0.9.33
+      - name: Navegador (Playwright)
+        run: npx playwright install chromium
       - name: Prueba de humo (carrera Toqui + Inspector + Spector + seis mundos)
         run: npm run smoke
       - name: Configurar JDK para APK de prueba
