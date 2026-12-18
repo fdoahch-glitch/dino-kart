@@ -276,7 +276,7 @@ const { server } = require("../server/server.js");
     for (const [name, targetIndex] of sections) {
       const moved = await page.evaluate((i) => window.__dkSetRaceIndex ? window.__dkSetRaceIndex(i) : false, targetIndex);
       if (!moved) errors.push("No se pudo posicionar la cámara de prueba en " + name + ".");
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(50);
       const sectionProbe = await page.evaluate(() => window.__dkRaceProbe || null);
       if (!sectionProbe || Math.abs(sectionProbe.idx - targetIndex) > 6) {
         errors.push("La cámara no alcanzó el tramo " + name + ": " + JSON.stringify(sectionProbe));
@@ -297,7 +297,7 @@ const { server } = require("../server/server.js");
         errors.push("No se pudo posicionar la cámara para cobertura visual " + (n + 1) + "/" + routeSamples + ".");
         continue;
       }
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(50);
       const p = await page.evaluate(() => window.__dkRaceProbe || null);
       routeCoverage.push({ sample: n + 1, targetIndex, actualIndex: p?.idx ?? null, lat: p?.lat ?? null, headingError: p?.headingError ?? null });
       if (!p || !Number.isFinite(p.lat) || !Number.isFinite(p.headingError) || Math.abs(p.lat) > 8.8) {
