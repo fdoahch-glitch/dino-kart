@@ -54,7 +54,7 @@ def dirt_road(W=512, seed=2):
     t = fbm(W, rs, 5, 3)
     # Una sola familia cromática: la variación máxima queda limitada al 2.5%.
     grain = (.987 + .025*pn(W, 36, 36, rs)) * (.992 + .016*(t - .5))
-    base = np.array([.86, .70, .48], dtype=np.float32)
+    base = np.array([.90, .76, .55], dtype=np.float32)
     img = base[None, None, :] * grain[..., None]
     # Grano mineral pequeño, cercano al color base y sin manchas grandes.
     for _ in range(420):
