@@ -1,7 +1,7 @@
 name: Pruebas
 on:
   push:
-    branches: [main, 'toqui-paso-*', 'toqui-*', 'fix/toqui-reparaciones-integrales', 'fix/global-valle-toqui-visual-physics-2026-12', 'fix/30-mejoras-globales-dino-kart-2026-12']
+    branches: [main, 'toqui-paso-*', 'toqui-*', 'fix/toqui-reparaciones-integrales', 'fix/global-valle-toqui-visual-physics-2026-12', 'fix/30-mejoras-globales-dino-kart-2026-12', 'fix/toqui-tareas-1-9-2026-12-18']
   pull_request:
 permissions:
   contents: read
