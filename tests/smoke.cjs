@@ -431,7 +431,6 @@ const { server } = require("../server/server.js");
   const allWorldAudit = await page.evaluate(() => window.__dkAuditAllWorlds());
   fs.writeFileSync(path.join(out, "all-world-geometry-audit.json"), JSON.stringify(allWorldAudit, null, 2));
   const worldVisualCaptures = await page.evaluate(() => window.__dkWorldVisualCaptures || []);
-  const crypto = require("node:crypto");
   const visualSummary = worldVisualCaptures.filter(x => !x.error);
   fs.writeFileSync(path.join(out, "world-visual-review.json"), JSON.stringify(visualSummary, null, 2));
   for (const capture of worldVisualCaptures) if (capture.error) errors.push("Captura visual fallida: " + JSON.stringify(capture));
