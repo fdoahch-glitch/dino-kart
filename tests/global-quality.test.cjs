@@ -541,7 +541,7 @@ test("la importación GLB rechaza contenedores sin mallas renderizables", () => 
 });
 
 test("el contenedor de assets se publica en caché solo después de convertir materiales", () => {
-  const start=html.indexOf("async function loadWorldAssetsCore(l){"),end=html.indexOf("\\nfunction ",start);
+  const start=html.indexOf("async function loadWorldAssetsCore(l){"),end=html.indexOf("\nfunction ",start);
   const src=html.slice(start,end);
   assert.ok(src.indexOf("ac.meshes.forEach")>=0);
   assert.ok(src.indexOf("WAC[id]=ac")>src.indexOf("ac.meshes.forEach"));
