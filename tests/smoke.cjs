@@ -382,8 +382,66 @@ const { server } = require("../server/server.js");
     tunnelMissing: trackReview?.tunnel?.coverage?.missingPointCount
   };
   console.log("TOQUI_TRACK_REVIEW", JSON.stringify(reviewSummary));
+  // Etapa 1: Babylon.js Inspector (solo CI; no se incluye en el juego ni en el APK).
+  const path = require("node:path");
+  const inspectorEntry = require.resolve("babylonjs-inspector");
+  const inspectorBundle = path.join(path.dirname(inspectorEntry), "babylon.inspector-v2.bundle.js");
+  await page.addScriptTag({ path: inspectorBundle });
+  const inspectorResult = await page.evaluate(async () => {
+    const scene = window.__dkScene;
+    if (!scene || !window.INSPECTOR?.ShowInspector) throw new Error("Babylon Inspector no pudo enlazarse con la escena activa.");
+    const before = { meshes: scene.meshes.length, materials: scene.materials.length, textures: scene.textures.length, cameras: scene.cameras.length, lights: scene.lights.length };
+    window.INSPECTOR.ShowInspector(scene);
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    const visible = !!document.querySelector('[class*="inspector"], [id*="inspector"], [class*="Inspector"]');
+    const result = { loaded: true, api: typeof window.INSPECTOR.ShowInspector, visible, scene: before };
+    try { window.INSPECTOR.Inspector?.Hide?.(); } catch (_) {}
+    return result;
+  });
+  fs.writeFileSync(path.join(out, "babylon-inspector-review.json"), JSON.stringify(inspectorResult, null, 2));
+  if (!inspectorResult.loaded || !inspectorResult.visible || inspectorResult.scene.meshes < 1) errors.push("Babylon.js Inspector no mostró la escena activa: " + JSON.stringify(inspectorResult));
+
+  // Etapa 2: Spector.js captura comandos WebGL reales del canvas del juego.
+  const spectorBundle = path.join(path.dirname(require.resolve("spectorjs")), "dist", "spector.bundle.js");
+  await page.addScriptTag({ path: spectorBundle });
+  const spectorResult = await page.evaluate(() => new Promise((resolve, reject) => {
+    try {
+      if (!window.SPECTOR?.Spector) throw new Error("Spector.js no expuso SPECTOR.Spector.");
+      const spector = new window.SPECTOR.Spector();
+      const timer = setTimeout(() => reject(new Error("Spector.js no terminó la captura WebGL en 15 s.")), 15000);
+      spector.onCapture.add(capture => {
+        clearTimeout(timer);
+        const commands = capture?.commands || [];
+        resolve({ captured: true, commandCount: commands.length, canvas: { width: document.querySelector("canvas")?.width || 0, height: document.querySelector("canvas")?.height || 0 }, commandNames: [...new Set(commands.map(x => x.name).filter(Boolean))].slice(0, 80), shaderFailures: commands.filter(x => /shader|compile|link/i.test(x.name || "") && /fail|error/i.test(JSON.stringify(x.result || x.status || ""))).length, contextVersion: capture?.context?.version || null });
+      });
+      spector.captureCanvas(document.querySelector("canvas"), 10000, true, true);
+    } catch (error) { reject(error); }
+  }));
+  fs.writeFileSync(path.join(out, "spector-webgl-capture.json"), JSON.stringify(spectorResult, null, 2));
+  if (!spectorResult.captured || spectorResult.commandCount < 1 || spectorResult.canvas.width < 1 || spectorResult.canvas.height < 1) errors.push("Spector.js no capturó comandos WebGL válidos: " + JSON.stringify(spectorResult));
+
   const allWorldAudit = await page.evaluate(() => window.__dkAuditAllWorlds());
   fs.writeFileSync(path.join(out, "all-world-geometry-audit.json"), JSON.stringify(allWorldAudit, null, 2));
+  const worldVisualCaptures = await page.evaluate(() => window.__dkWorldVisualCaptures || []);
+  const visualDir = path.join(out, "worlds");
+  fs.mkdirSync(visualDir, { recursive: true });
+  const crypto = require("node:crypto");
+  const visualSummary = [];
+  for (const capture of worldVisualCaptures) {
+    if (!capture.dataUrl || !/^data:image\/png;base64,/.test(capture.dataUrl)) {
+      errors.push("Captura visual inválida para mundo " + capture.world + ": " + JSON.stringify(capture));
+      continue;
+    }
+    const png = Buffer.from(capture.dataUrl.split(",")[1], "base64");
+    const filename = "mundo-" + String(capture.index + 1).padStart(2, "0") + ".png";
+    fs.writeFileSync(path.join(visualDir, filename), png);
+    visualSummary.push({ index: capture.index, world: capture.world, file: filename, bytes: png.length, width: png.readUInt32BE(16), height: png.readUInt32BE(20), sha256: crypto.createHash("sha256").update(png).digest("hex") });
+    if (png.length < 5000 || png.readUInt32BE(16) < 320 || png.readUInt32BE(20) < 200) errors.push("Captura visual vacía o demasiado pequeña: " + capture.world);
+  }
+  fs.writeFileSync(path.join(out, "world-visual-review.json"), JSON.stringify(visualSummary, null, 2));
+  if (visualSummary.length !== 6) errors.push("La inspección visual no produjo seis capturas: " + visualSummary.length + "/6.");
+  if (new Set(visualSummary.map(x => x.sha256)).size !== visualSummary.length) errors.push("Dos o más mundos produjeron capturas visuales idénticas.");
+
   console.log("ALL_WORLD_GEOMETRY_AUDIT", JSON.stringify(allWorldAudit.map(w=>({...w,terrainAboveRoad:w.terrainAboveSamples,terrainEdgeIntrusions:w.terrainEdgeSamples}))));
   if (allWorldAudit.length !== 6) errors.push("La auditoría no cubrió los seis mundos: " + allWorldAudit.length);
   for (const w of allWorldAudit) {
