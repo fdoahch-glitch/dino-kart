@@ -23,7 +23,7 @@ jobs:
       - name: Instalar Blender y gltf-transform
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y blender python3-numpy
+          sudo apt-get install -y blender python3-numpy python3-trimesh
           npm install -g @gltf-transform/cli
       - name: Ejecutar scripts de Blender
         run: |
@@ -49,6 +49,24 @@ jobs:
             process.exitCode = 1;
           });
           NODE
+      - name: Inspeccionar geometría GLB con Trimesh
+        run: |
+          python3 - <<'PY'
+          import numpy as np
+          import trimesh
+          scene = trimesh.load('assets/models/mundo_toqui.glb', force='scene', process=False)
+          geometries = [g for g in scene.geometry.values() if isinstance(g, trimesh.Trimesh)]
+          if not geometries:
+              raise SystemExit('El GLB no contiene mallas triangulares inspeccionables')
+          vertices = sum(len(g.vertices) for g in geometries)
+          faces = sum(len(g.faces) for g in geometries)
+          degenerate = sum(int(np.count_nonzero(g.area_faces <= 1e-10)) for g in geometries)
+          non_finite = sum(int(not np.isfinite(g.vertices).all()) for g in geometries)
+          print(f'Trimesh: {len(geometries)} mallas, {vertices} vértices, {faces} caras')
+          print(f'Caras degeneradas: {degenerate}; mallas con vértices no finitos: {non_finite}')
+          if degenerate or non_finite:
+              raise SystemExit('La geometría GLB contiene defectos')
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: modelos-y-previews
