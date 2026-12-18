@@ -1,28 +1,74 @@
-// Prueba de humo: arranca el servidor, abre el juego, corre una carrera y exige 0 errores en consola/CSP.
+// Prueba integral: juego, GLB reales, Inspector, Spector y seis mundos.
 process.env.PORT = process.env.PORT || "8123";
+const fs = require("node:fs");
+const path = require("node:path");
 const { chromium } = require("playwright");
-const { server } = require("../server/server.js");
+const gltfValidator = require("gltf-validator");
+const { app, server } = require("../server/server.js");
+const validatorScript = path.join(path.dirname(require.resolve("gltf-validator")), "gltf_validator.dart.js");
+if (!fs.existsSync(validatorScript)) throw new Error("No se encontró el motor local Khronos glTF Validator: " + validatorScript);
+// Endpoint exclusivo del proceso de pruebas: sirve el validador local al Worker de Babylon.
+app.get("/__test__/gltf_validator.js", (_req, res) => res.type("application/javascript").sendFile(validatorScript));
 (async () => {
   await new Promise((r) => (server.listening ? r() : server.once("listening", r)));
   const port = server.address().port;
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-  // Interceptar a nivel de BrowserContext también cubre importScripts() de Workers dedicados.
-  const context = await browser.newContext({ viewport: { width: 900, height: 500 } });
-  await context.route("**/gltf_validator.js*", async route => {
-    const requestUrl = route.request().url();
-    if (/\/v\d+\.\d+\.\d+\/gltf_validator\.js(?:\?.*)?$/.test(requestUrl)) {
-      await route.continue({ url: "https://cdn.babylonjs.com/gltf_validator.js" });
-    } else {
-      await route.continue();
-    }
-  });
-  const page = await context.newPage();
   const errors = [];
+
+  // Validación Khronos independiente de todos los GLB activos y sus fuentes originales.
+  const expectedGlbs = ["costilla_gigante.glb", "dino_arackar.glb", "dino_atacamatitan.glb", "dino_chilesaurus.glb", "dino_stegouros.glb", "helecho.glb", "hueso_gigante.glb", "huevo_item.glb", "mundo_toqui.glb", "volcan.glb"];
+  const gltfAssetAudit = [];
+  for (const folder of ["assets/models", "assets/models/raw"]) {
+    const dir = path.join(process.cwd(), folder);
+    const names = fs.readdirSync(dir).filter(name => name.toLowerCase().endsWith(".glb")).sort();
+    if (names.length !== expectedGlbs.length || expectedGlbs.some(name => !names.includes(name))) {
+      errors.push("Inventario GLB incompleto en " + folder + ": " + names.length + "/" + expectedGlbs.length);
+    }
+    for (const name of names) {
+      const file = path.join(dir, name);
+      try {
+        const bytes = fs.readFileSync(file);
+        const report = await gltfValidator.validateBytes(new Uint8Array(bytes), { uri: folder + "/" + name, maxIssues: 200 });
+        const issues = report.issues || {};
+        const entry = { file: folder + "/" + name, bytes: bytes.length, version: gltfValidator.version(), numErrors: issues.numErrors ?? null, numWarnings: issues.numWarnings ?? null, numInfos: issues.numInfos ?? null, numHints: issues.numHints ?? null, messages: (issues.messages || []).slice(0, 40) };
+        gltfAssetAudit.push(entry);
+        if (entry.numErrors === null) errors.push("Khronos Validator no entregó contador de errores para " + entry.file);
+        else if (entry.numErrors > 0) errors.push("Khronos Validator detectó " + entry.numErrors + " errores en " + entry.file + ": " + JSON.stringify(entry.messages));
+      } catch (error) {
+        errors.push("No se pudo validar " + folder + "/" + name + ": " + (error && error.message || error));
+      }
+    }
+  }
+  fs.writeFileSync(path.join(out, "gltf-validator-assets.json"), JSON.stringify(gltfAssetAudit, null, 2));
+  console.log("GLTF_VALIDATOR_ASSETS", JSON.stringify({ version: gltfValidator.version(), count: gltfAssetAudit.length, errors: gltfAssetAudit.reduce((n, x) => n + (x.numErrors || 0), 0), warnings: gltfAssetAudit.reduce((n, x) => n + (x.numWarnings || 0), 0) }));
+
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const page = await browser.newPage({ viewport: { width: 900, height: 500 } });
   page.on("pageerror", (e) => { errors.push("pageerror: " + e.message); console.error("PAGEERROR", e.stack || e.message); });
   page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) errors.push("CSP: " + m.text()); });
   page.on("response", (r) => { if (r.status() >= 400) errors.push("HTTP " + r.status() + " " + r.url()); });
   await page.goto("http://localhost:" + port + "/?dkTest=1");
   await page.waitForSelector("canvas", { timeout: 90000 });
+  const validatorUrl = "http://localhost:" + port + "/__test__/gltf_validator.js";
+  const validatorWorkerProbe = await page.evaluate(url => new Promise(resolve => {
+    const source = "try { importScripts(" + JSON.stringify(url) + "); postMessage({ ok: typeof GLTFValidator !== 'undefined' && typeof GLTFValidator.validateBytes === 'function', api: typeof GLTFValidator, validateBytes: typeof GLTFValidator !== 'undefined' ? typeof GLTFValidator.validateBytes : 'missing' }); } catch (error) { postMessage({ ok: false, error: String(error && error.message || error) }); }";
+    const blob = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+    const worker = new Worker(blob);
+    const timer = setTimeout(() => { worker.terminate(); resolve({ ok: false, error: "timeout al cargar el validador local en Worker" }); }, 15000);
+    worker.onmessage = event => { clearTimeout(timer); worker.terminate(); resolve(event.data); };
+    worker.onerror = event => { clearTimeout(timer); worker.terminate(); resolve({ ok: false, error: event.message || "error de Worker" }); };
+  }), validatorUrl);
+  console.log("GLTF_VALIDATOR_WORKER", JSON.stringify(validatorWorkerProbe));
+  if (!validatorWorkerProbe.ok) errors.push("El Worker no pudo cargar el Khronos Validator local: " + JSON.stringify(validatorWorkerProbe));
+  const validatorConfig = await page.evaluate(url => {
+    const config = window.BABYLON?.GLTFValidation?.Configuration;
+    if (!config) return { configured: false, reason: "BABYLON.GLTFValidation.Configuration no está disponible" };
+    config.url = url;
+    return { configured: config.url === url, url: config.url };
+  }, validatorUrl);
+  if (!validatorConfig.configured) errors.push("No se pudo fijar la URL local del validador antes de Inspector: " + JSON.stringify(validatorConfig));
+  const validatorResponse = await page.request.get(validatorUrl);
+  if (!validatorResponse.ok()) errors.push("El endpoint local del validador respondió HTTP " + validatorResponse.status());
+  console.log("GLTF_VALIDATOR_CONFIG", JSON.stringify(validatorConfig));
   await page.waitForTimeout(5000);
   await page.locator("#playbtn").evaluate(el => el.click());
   await page.waitForTimeout(1000);
@@ -45,7 +91,6 @@ const { server } = require("../server/server.js");
   await page.getByText("A correr").first().click({ force: true });
   // La carga real incluye importación GLB y warmup de Babylon; no usar una espera fija corta.
   await page.waitForFunction(() => { const t=window.__dkLoadTrace; return !!t && (t.completed===true || t.completed===false); }, null, { timeout: 120000 });
-  const fs = require("node:fs"); const path = require("node:path");
   const blenderSource = fs.readFileSync(path.join(__dirname, "../art/blender/mundo_toqui.py"), "utf8");
   const gameSource = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
   const nativeSource = fs.readFileSync(path.join(__dirname, "../android/app/src/main/java/cl/dinokart/game/MainActivity.java"), "utf8");
