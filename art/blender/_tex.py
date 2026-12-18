@@ -121,10 +121,21 @@ def leaf(W=256, seed=7, a=(.12, .58, .18), b=(.40, .82, .24)):
     return np.clip(img*(.94 + .12*pn(W, 32, 32, rs))[..., None], 0, 1)
 
 def egg(W=256, seed=8):
+    """Cáscara marfil con manchas grandes verde y ámbar, visibles también a distancia."""
     rs = np.random.RandomState(seed)
     img = mix((.97, .93, .80), (1, .98, .90), fbm(W, rs, 3, 3)).astype(np.float32)
-    for _ in range(150): disk(img, rs.randint(W), rs.randint(W), rs.randint(1, 3), (.66, .48, .30), .5)
-    return np.clip(img, 0, 1)
+    # Motas pequeñas de la cáscara: contraste bajo para no ensuciar el color base.
+    for _ in range(150):
+        disk(img, rs.randint(W), rs.randint(W), rs.randint(1, 3), (.66, .48, .30), .35)
+    # Manchas principales: el tamaño se expresa en píxeles de textura y se repite
+    # de forma tileable; al estar en albedo no añade polígonos ni draw calls.
+    palettes = ((.30, .67, .20), (.43, .76, .25), (.96, .72, .20), (.88, .57, .14))
+    for _ in range(34):
+        cx, cy = rs.randint(W), rs.randint(W)
+        rx = rs.randint(max(3, W//90), max(5, W//35))
+        ry = max(2, int(rx*rs.uniform(.65, 1.25)))
+        ellipse(img, cx, cy, rx, ry, palettes[rs.randint(len(palettes))], rs.uniform(.62, .86))
+    return np.clip(img, 0, 1).astype(np.float32)
 
 def bone(W=256, seed=9):
     rs = np.random.RandomState(seed)
