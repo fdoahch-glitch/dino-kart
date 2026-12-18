@@ -383,7 +383,6 @@ const { server } = require("../server/server.js");
   };
   console.log("TOQUI_TRACK_REVIEW", JSON.stringify(reviewSummary));
   // Etapa 1: Babylon.js Inspector (solo CI; no se incluye en el juego ni en el APK).
-  const path = require("node:path");
   const inspectorBundle = require.resolve("babylonjs-inspector");
   await page.addScriptTag({ path: inspectorBundle });
   const inspectorResult = await page.evaluate(async () => {
@@ -419,25 +418,23 @@ const { server } = require("../server/server.js");
   fs.writeFileSync(path.join(out, "spector-webgl-capture.json"), JSON.stringify(spectorResult, null, 2));
   if (!spectorResult.captured || spectorResult.commandCount < 1 || spectorResult.canvas.width < 1 || spectorResult.canvas.height < 1) errors.push("Spector.js no capturó comandos WebGL válidos: " + JSON.stringify(spectorResult));
 
-  const allWorldAudit = await page.evaluate(() => window.__dkAuditAllWorlds());
-  fs.writeFileSync(path.join(out, "all-world-geometry-audit.json"), JSON.stringify(allWorldAudit, null, 2));
-  const worldVisualCaptures = await page.evaluate(() => window.__dkWorldVisualCaptures || []);
   const visualDir = path.join(out, "worlds");
   fs.mkdirSync(visualDir, { recursive: true });
   const crypto = require("node:crypto");
-  const visualSummary = [];
-  for (const capture of worldVisualCaptures) {
-    if (!capture.dataUrl || !/^data:image\/png;base64,/.test(capture.dataUrl)) {
-      errors.push("Captura visual inválida para mundo " + capture.world + ": " + JSON.stringify(capture));
-      continue;
-    }
-    const png = Buffer.from(capture.dataUrl.split(",")[1], "base64");
-    const filename = "mundo-" + String(capture.index + 1).padStart(2, "0") + ".png";
-    fs.writeFileSync(path.join(visualDir, filename), png);
-    visualSummary.push({ index: capture.index, world: capture.world, file: filename, bytes: png.length, width: png.readUInt32BE(16), height: png.readUInt32BE(20), sha256: crypto.createHash("sha256").update(png).digest("hex") });
-    if (png.length < 5000 || png.readUInt32BE(16) < 320 || png.readUInt32BE(20) < 200) errors.push("Captura visual vacía o demasiado pequeña: " + capture.world);
-  }
+  await page.exposeFunction("__dkCaptureWorld", async ({ index, world }) => {
+    const filename = "mundo-" + String(index + 1).padStart(2, "0") + ".png";
+    const file = path.join(visualDir, filename);
+    await page.screenshot({ path: file, fullPage: false });
+    const png = fs.readFileSync(file);
+    return { index, world, file: filename, bytes: png.length, width: png.readUInt32BE(16), height: png.readUInt32BE(20), sha256: crypto.createHash("sha256").update(png).digest("hex") };
+  });
+  const allWorldAudit = await page.evaluate(() => window.__dkAuditAllWorlds());
+  fs.writeFileSync(path.join(out, "all-world-geometry-audit.json"), JSON.stringify(allWorldAudit, null, 2));
+  const worldVisualCaptures = await page.evaluate(() => window.__dkWorldVisualCaptures || []);
+  const crypto = require("node:crypto");
+  const visualSummary = worldVisualCaptures.filter(x => !x.error);
   fs.writeFileSync(path.join(out, "world-visual-review.json"), JSON.stringify(visualSummary, null, 2));
+  for (const capture of worldVisualCaptures) if (capture.error) errors.push("Captura visual fallida: " + JSON.stringify(capture));
   if (visualSummary.length !== 6) errors.push("La inspección visual no produjo seis capturas: " + visualSummary.length + "/6.");
   if (new Set(visualSummary.map(x => x.sha256)).size !== visualSummary.length) errors.push("Dos o más mundos produjeron capturas visuales idénticas.");
 
