@@ -331,7 +331,7 @@ for i in range(i0 + 2, i1, 4):
         p = S[ii, :2] + Nrm[ii]*8.6*sd; tn.add(*SPH_S, 2, LRS((p[0], p[1], S[ii, 2] + 4.2), (0, 0, 0), (.45, .45, .45)))
 # La cubierta exterior forma parte del cerro: pasto continuo arriba y en los laterales.
 # El material interior sigue siendo roca cálida; las bocas conservan el borde vegetal.
-tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([11, 12, 4]))
+tun_obj = tn.build('tunel', [MAT['monte_b'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([11, 12, 4]))
 
 # --- costillas gigantes sobre la pista
 rb = Acc(); r0 = RIB
