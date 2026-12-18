@@ -40,7 +40,7 @@ const { server } = require("../server/server.js");
   const gameSource = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
   const nativeSource = fs.readFileSync(path.join(__dirname, "../android/app/src/main/java/cl/dinokart/game/MainActivity.java"), "utf8");
   // El diagnóstico visual debe cubrir la carga previa, toda la carrera y el cierre automático.
-  for (const marker of ["INICIO DE REGISTRO: botón iniciar partida","RECURSO DESCARGADO","TEXTURA CARGADA","ELEMENTO DE PISTA DEJA DE DIBUJARSE","ELEMENTO DE PISTA REAPARECE","DG.stop('carrera completada')","Copiar informe","Descargar archivo JSON","DG.download=()=>","bridge:q.bridge||null","tunnel:q.tunnel||null","DG.capture('automatico'","DG.markError=()=>","trackReview:DG.review||null","roadEdges:","bridgeRange=[504,550]","tunnelRange=[361,397]"]) {
+  for (const marker of ["INICIO DE REGISTRO: botón iniciar partida","RECURSO DESCARGADO","TEXTURA CARGADA","ELEMENTO DE PISTA DEJA DE DIBUJARSE","ELEMENTO DE PISTA REAPARECE","DG.stop('carrera completada')","Copiar informe","Descargar archivo JSON","DG.download=()=>","bridge:q.bridge||null","tunnel:q.tunnel||null","DG.capture('automatico'","DG.markError=()=>","trackReview:DG.review||null","roadEdges:","bridgeRange=q&&Array.isArray(q.bridge)?q.bridge:null","tunnelRange=q&&Array.isArray(q.tunnel)?q.tunnel:null"]) {
     if (!gameSource.includes(marker)) errors.push("Falta instrumentación de diagnóstico visual: " + marker);
   }
   if (gameSource.includes("CreateScreenshotUsingRenderTarget") || !gameSource.includes("const src=engine.getRenderingCanvas(),cv=document.createElement('canvas')") || !gameSource.includes("DG.lastCaptureBucket=0;DG.captureBusy=false;") || !/function go\(\)\{const l=L\[S\.lvl\];if\(S\.set\.dg\)\{try\{DG\.start\(\)\}catch\(e\)\{DG\.on=0;console\.warn\(/.test(gameSource)) {
@@ -77,8 +77,8 @@ const { server } = require("../server/server.js");
     errors.push("La calidad debe adaptarse globalmente sin apagar efectos ni provocar cambios visuales durante la carrera.");
   }
   if (!gameSource.includes("MALLA ELIMINADA O RETIRADA DE ESCENA") ||
-      !gameSource.includes("LÍMITES DE MALLA CAMBIARON") ||
-      !gameSource.includes("kind:'procedural'")) {
+      !gameSource.includes("GEOMETRÍA ESTRUCTURAL CAMBIÓ") ||
+      !gameSource.includes("kind:q?'glb':'procedural'")) {
     errors.push("El diagnóstico debe detectar retiradas, cambios de límites y recorridos de todos los mundos.");
   }
 
@@ -149,11 +149,16 @@ const { server } = require("../server/server.js");
       !blenderSource.includes("th(fx, fy) + .35")) {
     errors.push("Cada flor debe muestrear la altura del terreno en su propia posición para evitar flotar en pendientes.");
   }
+  if (!blenderSource.includes("BRIDGE_RAIL_VERTICAL_CLEARANCE = 3.0") ||
+      !blenderSource.includes("rail_level = np.abs(S[:, 2] - (S[i, 2] + .7)) < BRIDGE_RAIL_VERTICAL_CLEARANCE") ||
+      !blenderSource.includes("rail_distance = np.hypot(track_xy[rail_level, 0] - p[0], track_xy[rail_level, 1] - p[1]).min() if np.any(rail_level) else float('inf')")) {
+    errors.push("Las barandas del puente no deben omitirse por la proximidad horizontal de una pista que pasa a otra altura.");
+  }
   if (!blenderSource.includes("BRIDGE_PIER_CLEARANCE = HALF + 2.0 + 1.25 + 2.5") ||
       !blenderSource.includes("BRIDGE_PIER_OFFSET = BRIDGE_PIER_CLEARANCE + 1.2") ||
       !blenderSource.includes("bridge_normal = Nrm[i] / max(float(np.linalg.norm(Nrm[i])), 1e-8)") ||
       !blenderSource.includes("track_xy = S[:, :2]") ||
-      !blenderSource.includes("pier_distance = np.hypot(track_xy[:, 0] - p[0], track_xy[:, 1] - p[1]).min()") ||
+      !blenderSource.includes("pier_overlap = (S[:, 2] + 1.5 >= pier_bottom) & (S[:, 2] <= pier_top)") ||
       !blenderSource.includes("if pier_distance < BRIDGE_PIER_CLEARANCE:") ||
       !blenderSource.includes("pilar omitido: invade volumen de pista") ||
       !blenderSource.includes("BRIDGE_RAIL_CLEARANCE = HALF + .62 + 1.25 + 1.25") ||
@@ -243,6 +248,20 @@ const { server } = require("../server/server.js");
     if (overlapsHeight && best.distance < clearance) roadIntrusions.push({ collider: ci, type: c.t, distance: Number(best.distance.toFixed(2)), required: Number(clearance.toFixed(2)), y: best.y, colliderY: c.y, colliderH: c.h });
   }
   if (roadIntrusions.length) errors.push("Hay proxies de colisión que invaden el volumen de circulación de la pista: " + JSON.stringify(roadIntrusions.slice(0, 12)));
+  if (Array.isArray(trackLayout.bridge)) {
+    let bridgeRailPostProxies = 0;
+    for (const c of (trackLayout.colliders || [])) {
+      if (c.t !== "c" || Math.abs(Number(c.r || 0) - .62) > .05) continue;
+      let best = { distance: Infinity, y: 0 };
+      for (let pi = trackLayout.bridge[0]; pi <= trackLayout.bridge[1]; pi++) {
+        const p = trackLayout.pts[pi];
+        const distance = Math.hypot(p[0] - c.x, p[2] - c.z);
+        if (distance < best.distance) best = { distance, y: p[1] };
+      }
+      if (best.distance >= 12.8 && best.distance <= 14.2 && Math.abs(Number(c.y || 0) - (best.y + .7)) < .3) bridgeRailPostProxies++;
+    }
+    if (bridgeRailPostProxies < 90) errors.push("El puente no exportó sus dos líneas completas de postes de baranda: " + bridgeRailPostProxies + "/94.");
+  }
   if (!Array.isArray(trackLayout.tunnel) || !Array.isArray(trackLayout.bridge)) {
     errors.push("La pista Toqui debe exportar los rangos de túnel y puente para las capturas de validación.");
   } else {
@@ -340,10 +359,55 @@ const { server } = require("../server/server.js");
   const diagnosticJson = JSON.parse(fs.readFileSync(diagnosticPath, "utf8"));
   if (diagnosticJson.format !== "dino-kart-visual-diagnostic" ||
       !Array.isArray(diagnosticJson.events) || !Array.isArray(diagnosticJson.meshes) ||
-      !Array.isArray(diagnosticJson.textures) || !diagnosticJson.load) {
+      !Array.isArray(diagnosticJson.textures) || !diagnosticJson.load || !diagnosticJson.trackReview) {
     errors.push("El archivo JSON descargado no contiene el diagnóstico completo: " + JSON.stringify({
       format: diagnosticJson.format, keys: Object.keys(diagnosticJson)
     }));
+  }
+  const trackReview = diagnosticJson.trackReview;
+  fs.writeFileSync(path.join(out, "toqui-track-review.json"), JSON.stringify(trackReview, null, 2));
+  const reviewSummary = {
+    kind: trackReview?.kind,
+    points: trackReview?.actualPoints,
+    badBounds: trackReview?.badBoundsCount,
+    roadCenterMissing: trackReview?.roadAlignment?.centerMissingCount,
+    edgeMissing: trackReview?.roadEdges?.missingCount,
+    terrainAboveRoad: trackReview?.terrainAboveRoad?.count,
+    terrainEdgeIntrusions: trackReview?.terrainEdgeIntrusions?.count,
+    fenceIntrusions: trackReview?.fences?.intrusionCount,
+    fenceGaps: trackReview?.fences?.gapCount,
+    bridgeMissing: trackReview?.bridge?.missingPointCount,
+    tunnelMissing: trackReview?.tunnel?.coverage?.missingPointCount
+  };
+  console.log("TOQUI_TRACK_REVIEW", JSON.stringify(reviewSummary));
+  const allWorldAudit = await page.evaluate(() => window.__dkAuditAllWorlds());
+  fs.writeFileSync(path.join(out, "all-world-geometry-audit.json"), JSON.stringify(allWorldAudit, null, 2));
+  console.log("ALL_WORLD_GEOMETRY_AUDIT", JSON.stringify(allWorldAudit.map(w=>({...w,terrainAboveRoad:w.terrainAboveSamples,terrainEdgeIntrusions:w.terrainEdgeSamples}))));
+  if (allWorldAudit.length !== 6) errors.push("La auditoría no cubrió los seis mundos: " + allWorldAudit.length);
+  for (const w of allWorldAudit) {
+    const m = w.metrics || {};
+    if (!w.loadOk || !w.available || w.actualPoints < 3 || w.invalidPoints !== 0 || w.duplicatePoints !== 0 || w.maxSegment > 12 || w.sharpTurns !== 0 || w.raySampleStep !== 1 || w.raySampleCount !== w.actualPoints || (w.expectedGLB && w.kind !== "glb") || (!w.expectedGLB && w.kind !== "procedural") ||
+        m.roads < 1 || m.terrain < (w.expectedGLB ? 1 : 17) || m.fences < 1 || m.badBounds !== 0 || m.centerMissing !== 0 || m.edgeMissing !== 0 ||
+        m.sideCoverageMissing !== 0 || m.terrainAbove !== 0 || m.terrainEdgeIntrusions !== 0 || m.overlaps !== 0 || m.fenceIntrusions !== 0 ||
+        m.fenceGaps !== 0 || m.bridgeMissing !== 0 || m.tunnelMissing !== 0) {
+      errors.push("Auditoría geométrica fallida en " + w.world + ": " + JSON.stringify(w));
+    }
+  }
+  const dinoScaleAudit = await page.evaluate(() => window.__dkDinoScaleAudit || []);
+  fs.writeFileSync(path.join(out, "dino-scale-audit.json"), JSON.stringify(dinoScaleAudit, null, 2));
+  if (new Set(dinoScaleAudit.map(x => x.species)).size < 5 || dinoScaleAudit.some(x => x.targetHeight > 2.71 || Math.abs(x.finalHeight - x.targetHeight) > .08 || x.centerOffset > .08)) {
+    errors.push("Los dinosaurios GLB no quedaron normalizados al tamaño y centro del modelo base: " + JSON.stringify(dinoScaleAudit));
+  }
+  if (trackReview.badBoundsCount !== 0) errors.push("Mallas con límites inválidos: " + trackReview.badBoundsCount);
+  if (trackReview.roadAlignment?.centerMissingCount !== 0 || trackReview.roadAlignment?.leftOrRightEdgeMissingCount !== 0 || trackReview.roadEdges?.missingCount !== 0) errors.push("La calzada tiene huecos en centro o bordes: " + JSON.stringify(trackReview.roadAlignment) + " / " + JSON.stringify(trackReview.roadEdges));
+  if (trackReview.terrainAboveRoad?.count !== 0) errors.push("Terreno por encima de la pista: " + JSON.stringify(trackReview.terrainAboveRoad));
+  if (trackReview.terrainEdgeIntrusions?.count !== 0) errors.push("Terreno invade los bordes de la calzada: " + JSON.stringify(trackReview.terrainEdgeIntrusions));
+  if (trackReview.overlappingSurfaces?.count !== 0) errors.push("Superficies realmente superpuestas: " + JSON.stringify(trackReview.overlappingSurfaces));
+  if (trackReview.fences?.intrusionCount !== 0 || trackReview.fences?.gapCount !== 0) errors.push("Cercas con invasiones o huecos no intencionales: " + JSON.stringify(trackReview.fences));
+  if (trackReview.bridge?.missingPointCount !== 0) errors.push("Barandas del puente ausentes: " + JSON.stringify(trackReview.bridge));
+  if (trackReview.tunnel?.coverage?.missingPointCount !== 0 || trackReview.tunnel?.offCenter) errors.push("Cobertura de bóveda del túnel incompleta: " + JSON.stringify(trackReview.tunnel));
+  if (!trackReview.available || trackReview.kind !== "glb" || trackReview.actualPoints !== 575) {
+    errors.push("La auditoría geométrica real del Toqui no está disponible o no cubre los 575 puntos: " + JSON.stringify(reviewSummary));
   }
   if (!diagnosticDownload.suggestedFilename().endsWith(".json")) {
     errors.push("El diagnóstico debe descargarse con extensión .json: " + diagnosticDownload.suggestedFilename());
