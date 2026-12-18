@@ -35,7 +35,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/fix/30-mejoras-globales-dino-kart-2026-12'
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-37'
+          packages: 'platform-tools platforms;android-36'
       - name: Compilar APK de prueba (sin publicar release)
         if: github.event_name == 'push' && github.ref == 'refs/heads/fix/30-mejoras-globales-dino-kart-2026-12'
         run: npm run android:apk
