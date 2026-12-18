@@ -13,6 +13,8 @@ app.get("/__test__/gltf_validator.js", (_req, res) => res.type("application/java
   await new Promise((r) => (server.listening ? r() : server.once("listening", r)));
   const port = server.address().port;
   const errors = [];
+  const out = path.join(process.cwd(), "artifacts", "toqui");
+  fs.mkdirSync(out, { recursive: true });
 
   // Validación Khronos independiente de todos los GLB activos y sus fuentes originales.
   const expectedGlbs = ["costilla_gigante.glb", "dino_arackar.glb", "dino_atacamatitan.glb", "dino_chilesaurus.glb", "dino_stegouros.glb", "helecho.glb", "hueso_gigante.glb", "huevo_item.glb", "mundo_toqui.glb", "volcan.glb"];
@@ -66,8 +68,11 @@ app.get("/__test__/gltf_validator.js", (_req, res) => res.type("application/java
     return { configured: config.url === url, url: config.url };
   }, validatorUrl);
   if (!validatorConfig.configured) errors.push("No se pudo fijar la URL local del validador antes de Inspector: " + JSON.stringify(validatorConfig));
-  const validatorResponse = await page.request.get(validatorUrl);
-  if (!validatorResponse.ok()) errors.push("El endpoint local del validador respondió HTTP " + validatorResponse.status());
+  const validatorResponse = await page.evaluate(async url => {
+    const response = await fetch(url);
+    return { ok: response.ok, status: response.status };
+  }, validatorUrl);
+  if (!validatorResponse.ok) errors.push("El endpoint local del validador respondió HTTP " + validatorResponse.status);
   console.log("GLTF_VALIDATOR_CONFIG", JSON.stringify(validatorConfig));
   await page.waitForTimeout(5000);
   await page.locator("#playbtn").evaluate(el => el.click());
