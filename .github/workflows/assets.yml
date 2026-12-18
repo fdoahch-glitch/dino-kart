@@ -32,6 +32,23 @@ jobs:
       - name: Optimizar GLB
         run: |
           gltf-transform optimize assets/models/raw/mundo_toqui.glb assets/models/mundo_toqui.glb --compress false --texture-compress webp --simplify false --palette false --join false
+      - name: Validar GLB (Khronos glTF-Validator)
+        run: |
+          npm install --no-save --package-lock=false gltf-validator
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const validator = require('gltf-validator');
+          const bytes = new Uint8Array(fs.readFileSync('assets/models/mundo_toqui.glb'));
+          validator.validateBytes(bytes, { uri: 'mundo_toqui.glb' }).then((report) => {
+            const issues = report.issues || {};
+            console.log(JSON.stringify(issues, null, 2));
+            console.log(`GLB stats: ${JSON.stringify(report.info || {})}`);
+            if ((issues.numErrors || 0) > 0) process.exitCode = 1;
+          }).catch((error) => {
+            console.error('Falló la validación glTF:', error);
+            process.exitCode = 1;
+          });
+          NODE
       - uses: actions/upload-artifact@v4
         with:
           name: modelos-y-previews
