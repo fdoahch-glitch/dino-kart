@@ -331,7 +331,7 @@ for i in range(i0 + 2, i1, 4):
         p = S[ii, :2] + Nrm[ii]*8.6*sd; tn.add(*SPH_S, 2, LRS((p[0], p[1], S[ii, 2] + 4.2), (0, 0, 0), (.45, .45, .45)))
 # La cubierta exterior forma parte del cerro: pasto continuo arriba y en los laterales.
 # El material interior sigue siendo roca cálida; las bocas conservan el borde vegetal.
-tun_obj = tn.build('tunel', [MAT['monte_b'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([11, 12, 4]))
+tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([11, 12, 4]))
 
 # --- costillas gigantes sobre la pista
 rb = Acc(); r0 = RIB
@@ -356,9 +356,9 @@ for i in range(0, N - 1, 2):
         # La cerca se apoya en el terreno muestreado, nunca en la cota de la pista:
         # en el puente/cruce esa cota puede estar muchos metros sobre el suelo.
         ground_p = th(p[0], p[1]); ground_q = th(q[0], q[1])
-        # Apoyar los postes casi a ras del suelo: el doble offset anterior
-        # enterraba 36 cm de cada base y debilitaba visualmente la continuidad.
-        p[2] = ground_p - .02; q[2] = ground_q - .02
+        # Enterrar 18 cm la base de cada poste para que apoye firme en el terreno.
+        # No aplicar un segundo desplazamiento al objeto después de construirlo.
+        p[2] = ground_p - .18; q[2] = ground_q - .18
         # Postes de tronco con alturas ligeramente distintas y remate esférico.
         hp = 2.12 + .16*math.sin(i*.17 + sd*.65) + .09*math.sin(i*.053)
         hq = 2.12 + .16*math.sin(j*.17 + sd*.65) + .09*math.sin(j*.053)
