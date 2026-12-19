@@ -47,21 +47,31 @@ def grass(W=512, seed=1):
     return np.clip(img, 0, 1)
 
 def dirt_road(W=512, seed=2):
-    """Calzada Toqui: tierra ocre uniforme, tileable y sin bandas de color.
-    Se conserva grano fino de baja amplitud; no se hornean surcos ni huellas
-    contrastadas que puedan parecer cambios de material al recorrerla."""
+    """Calzada Toqui: arena clara, variacion mineral fina y huellas longitudinales muy suaves.
+    El patron es tileable y mantiene bajo contraste para no crear bandas oscuras bajo ACES."""
     rs = np.random.RandomState(seed)
     t = fbm(W, rs, 5, 3)
-    # Una sola familia cromática: la variación máxima queda limitada al 2.5%.
-    grain = (.987 + .025*pn(W, 36, 36, rs)) * (.992 + .016*(t - .5))
-    base = np.array([.90, .76, .55], dtype=np.float32)
+    # Arena calida y luminosa: el relieve visual procede del grano, no de manchas.
+    grain = (.992 + .016*pn(W, 36, 36, rs)) * (.996 + .008*(t - .5))
+    base = np.array([.94, .82, .64], dtype=np.float32)
     img = base[None, None, :] * grain[..., None]
-    # Grano mineral pequeño, cercano al color base y sin manchas grandes.
+
+    # Dos rodadas anchas y difusas, casi del mismo tono que la arena.
+    # El eje X representa el ancho de la pista; Y repite a lo largo del recorrido.
+    u = np.arange(W, dtype=np.float32)[None, :] / W
+    wheel_profile = np.zeros((1, W), dtype=np.float32)
+    for center in (.34, .66):
+        d = np.minimum(np.abs(u - center), 1.0 - np.abs(u - center))
+        wheel_profile += np.exp(-0.5*(d/.035)**2)
+    img *= (1.0 - .012*np.clip(wheel_profile, 0, 1.0))[..., None]
+
+    # Grano mineral fino, sin puntos negros ni manchas de alto contraste.
     for _ in range(420):
-        cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 3)
-        delta = .018 if rs.rand() < .5 else -.018
+        cx, cy = rs.randint(W), rs.randint(W)
+        r = rs.randint(1, 3)
+        delta = .012 if rs.rand() < .5 else -.012
         col = np.clip(base + delta, 0, 1)
-        ellipse(img, cx, cy, r, max(1, r-1), col, .28)
+        ellipse(img, cx, cy, r, max(1, r-1), col, .22)
     return np.clip(img, 0, 1).astype(np.float32)
 
 def verge_dirt(W=512, seed=3):
