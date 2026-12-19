@@ -52,14 +52,14 @@ def dirt_road(W=512, seed=2):
     contrastadas que puedan parecer cambios de material al recorrerla."""
     rs = np.random.RandomState(seed)
     t = fbm(W, rs, 5, 3)
-    # Una sola familia cromática: la variación máxima queda limitada al 2.5%.
-    grain = (.987 + .025*pn(W, 36, 36, rs)) * (.992 + .016*(t - .5))
-    base = np.array([.86, .70, .48], dtype=np.float32)
+    # Una sola familia cromática: la variación máxima queda limitada al ~8%, tonos de una sola familia.
+    grain = (.95 + .10*pn(W, 36, 36, rs)) * (.96 + .08*(t - .5))
+    base = np.array([.95, .85, .66], dtype=np.float32)
     img = base[None, None, :] * grain[..., None]
     # Grano mineral pequeño, cercano al color base y sin manchas grandes.
     for _ in range(420):
         cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 3)
-        delta = .018 if rs.rand() < .5 else -.018
+        delta = .05 if rs.rand() < .5 else -.06
         col = np.clip(base + delta, 0, 1)
         ellipse(img, cx, cy, r, max(1, r-1), col, .28)
     return np.clip(img, 0, 1).astype(np.float32)
@@ -67,7 +67,7 @@ def dirt_road(W=512, seed=2):
 def verge_dirt(W=512, seed=3):
     rs = np.random.RandomState(seed)
     t = fbm(W, rs, 4, 4)
-    img = mix((.80, .66, .46), (.93, .82, .60), np.clip((t - .3)*2.2, 0, 1)).astype(np.float32)
+    img = mix((.88, .76, .56), (.97, .90, .70), np.clip((t - .3)*2.2, 0, 1)).astype(np.float32)
     img *= (.92 + .16*pn(W, 40, 40, rs))[..., None]
     for _ in range(700):
         cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 4)
@@ -122,8 +122,10 @@ def leaf(W=256, seed=7, a=(.12, .58, .18), b=(.40, .82, .24)):
 
 def egg(W=256, seed=8):
     rs = np.random.RandomState(seed)
-    img = mix((.97, .93, .80), (1, .98, .90), fbm(W, rs, 3, 3)).astype(np.float32)
-    for _ in range(150): disk(img, rs.randint(W), rs.randint(W), rs.randint(1, 3), (.66, .48, .30), .5)
+    img = mix((1, .97, .86), (1, 1, .94), fbm(W, rs, 3, 3)).astype(np.float32)
+    cols = [(.22, .72, .32), (.2, .6, .9), (.98, .55, .18), (.7, .35, .85)]
+    for _ in range(26): disk(img, rs.randint(W), rs.randint(W), rs.randint(7, 15), cols[rs.randint(4)], 1.0)
+    for _ in range(60): disk(img, rs.randint(W), rs.randint(W), rs.randint(2, 5), cols[rs.randint(4)], 1.0)
     return np.clip(img, 0, 1)
 
 def bone(W=256, seed=9):
@@ -170,9 +172,9 @@ def grass2(W=512, seed=1):
     """pasto de dibujo animado: verde vivo y parejo, franjas de corte muy suaves, matitas claras y florecitas"""
     rs = np.random.RandomState(seed)
     t = fbm(W, rs, 2, 2); m = np.clip((t - .5)*2.2 + .5, 0, 1)
-    img = mix((.37, .79, .16), (.41, .82, .18), m).astype(np.float32)
+    img = mix((.30, .72, .13), (.46, .88, .20), m).astype(np.float32)
     gu = (np.arange(W)//(W//2))[None, :]; gv = (np.arange(W)//(W//2))[:, None]; img *= (1 + .0*(((gu + gv) % 2)*2 - 1))[..., None]
-    for _ in range(260):
+    for _ in range(520):
         cx, cy = rs.randint(W), rs.randint(W)
         for a in (-.55, 0, .55):
             for k in range(7):

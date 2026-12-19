@@ -96,7 +96,7 @@ def g_box():
     v = [(x, y, z) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)]
     f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
     return v, f
-SPH = g_sphere(18, 11); SPH_M = g_sphere(10, 6); SPH_L = g_sphere(12, 7); SPH_S = g_sphere(7, 4); SPH_T = g_sphere(6, 3); BOX = g_box()
+SPH = g_sphere(18, 11); SPH_M = g_sphere(16, 9); SPH_L = g_sphere(12, 7); SPH_S = g_sphere(7, 4); SPH_T = g_sphere(6, 3); BOX = g_box()
 def LRS(loc, rot=(0, 0, 0), sc=(1, 1, 1)): return np.array(Matrix.LocRotScale(Vector(loc), Euler(rot, 'XYZ'), Vector(sc)))
 def between(acc, p, q, r0, r1, mi, seg=6):
     p = Vector(p); q = Vector(q); d = q - p; h = d.length
@@ -137,7 +137,7 @@ MAT = {
     'pasto': tmat('pasto', TX.grass2(512), .42), 'roca': tmat('roca', TX.soft(256, 5, (.74, .74, .72), (.94, .92, .88), 0), .5), 'arena': tmat('arena', TX.verge_dirt(256, 31)*np.array([1.1, 1.08, 1.0]), .6),
     'tronco': tmat('tronco', TX.soft(256, 3, (.66, .44, .26), (.84, .62, .38), 0), .5), 'tronco_c': tmat('tronco_c', TX.soft(256, 16, (.80, .58, .34), (.95, .76, .48), 0), .5), 'hoja': tmat('hoja', TX.soft(256, 7, (.14, .62, .17), (.36, .82, .24), 0), .38), 'hoja2': tmat('hoja2', TX.soft(256, 13, (.38, .78, .18), (.68, .95, .32), 0), .38),
     'huevo': tmat('huevo', TX.egg(256), .3), 'mancha': pm('mancha', (.3, .6, .92), .3), 'madera': tmat('madera', TX.planks(256), .55),
-    'piedra': tmat('piedra', TX.blocks(512), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
+    'piedra': tmat('piedra', np.clip(TX.blocks(512)*1.18 + .04, 0, 1), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
     'roca_g': tmat('roca_g', TX.soft(256, 6, (.78, .76, .72), (.96, .93, .88), 0), .55),
     'muro_piedra': tmat('muro_piedra', TX.soft(256, 18, (.70, .71, .70), (.90, .90, .87), 0), .58),
     'tunel_in': tmat('tunel_in', TX.strata(512, 14, [(.62, .46, .36), (.54, .40, .32), (.70, .54, .42)], 5), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
@@ -210,7 +210,21 @@ for side in (0, nv - 1):
     base = sk.n; sk.add(np.vstack([top, bot]), [], 0)
     for i in range(N):
         j = (i + 1) % N; sk.F.append((base + i, base + N + i, base + N + j, base + j) if side == 0 else (base + i, base + j, base + N + j, base + N + i)); sk.M.append(0)
-sk_obj = sk.build('faldon', [MAT['faldon']], uvf=tri_uv([9]))
+sk_obj = sk.build('faldon', [MAT['piedra']], uvf=tri_uv([5]))
+
+# --- arcen: franja de tierra continua pegada a la calzada (borde suave, sin dientes de la grilla del terreno)
+AOFF = np.array([-14.0, -11.5, -9.6, 9.6, 11.5, 14.0]); ADZ = np.array([-1.3, -.5, -.03, -.03, -.5, -1.3])
+av = []; auv = []
+for i in range(N + 1):
+    ii = i % N
+    for k in range(len(AOFF)):
+        av.append((S[ii, 0] + Nrm[ii, 0]*AOFF[k], S[ii, 1] + Nrm[ii, 1]*AOFF[k], S[ii, 2] + ADZ[k])); auv.append((AOFF[k]/9.0, cum[i]/9.0))
+af = []; am = []
+for i in range(N):
+    for k in (0, 1, 3, 4):
+        a = i*len(AOFF) + k; af.append((a, a + 1, a + len(AOFF) + 1, a + len(AOFF))); am.append(0)
+arc = Acc(); arc.V = [np.array(av)]; arc.F = af; arc.M = am; arc.n = len(av)
+arc_obj = arc.build('arcen', [MAT['tierra_borde']], np.array(auv))
 
 # --- terreno
 gs = 3.5; x0, x1, y0, y1 = -364, 364, -252, 252
@@ -219,7 +233,7 @@ H, Dd, ZR, HB = terrain(GX, GY)
 def blur(a):
     p = np.pad(a, 1, mode='edge'); return (p[:-2, :-2] + 2*p[:-2, 1:-1] + p[:-2, 2:] + 2*p[1:-1, :-2] + 4*a + 2*p[1:-1, 2:] + p[2:, :-2] + 2*p[2:, 1:-1] + p[2:, 2:])/16
 D_ = H - HB
-for _ in range(3): D_ = blur(D_)
+for _ in range(6): D_ = blur(D_)
 D_ = D_*sstep(HALF + 3.5, HALF + 11.0, Dd)     # el suavizado no debe subir el terreno hasta la calzada
 H = HB + np.maximum(D_, 0)
 # Mantener el terreno bajo el nivel de la calzada también en el hombro.
@@ -248,7 +262,7 @@ for j in range(ny - 1):
         cxq = GX[j, i]; cyq = GY[j, i]
         if any(math.hypot(cxq - l[0], cyq - l[1]) < l[2]*1.18 and zc < l[3] + 3.0 for l in LAG): mi = 3                  # arena de la laguna
         elif False: mi = 2                                       # roca en capas
-        elif dc < 11.2 and nzc > .985: mi = 0                                                                       # tierra del borde
+        elif False: mi = 0                                                                                            # la tierra del borde ahora es la malla 'arcen'
         else: mi = 1                                                                                 # pasto
         tf.append((a, b, c, d)); tm.append(mi)
 ter = Acc(); ter.V = [tv]; ter.F = tf; ter.M = tm; ter.n = len(tv)
@@ -329,7 +343,7 @@ for i in range(i0 + 2, i1, 4):
     ii = i % N
     for sd in (-1, 1):
         p = S[ii, :2] + Nrm[ii]*8.6*sd; tn.add(*SPH_S, 2, LRS((p[0], p[1], S[ii, 2] + 4.2), (0, 0, 0), (.45, .45, .45)))
-tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([11, 12, 4]))
+tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([9, 5, 4]))
 
 # --- costillas gigantes sobre la pista
 rb = Acc(); r0 = RIB
@@ -457,7 +471,7 @@ placed = 0; tries = 0
 while placed < 10 and tries < 5000:                     # huevos gigantes sobre los cerros
     tries += 1; i = int(rs.randint(N)); sd = 1 if placed % 2 else -1; p = S[i, :2] + Nrm[i]*sd*rs.uniform(34, 56)
     if not keep_away(p[0], p[1], 30) or in_lag(p[0], p[1]) or th(p[0], p[1]) - S[i, 2] < 10 or not flat_ok(p[0], p[1], .975): continue
-    sz = rs.uniform(6, 10); h = th(p[0], p[1]); egg.add(*g_sphere(20, 12), 0, LRS((p[0], p[1], h + sz*.4), (0, 0, 0), (sz*.8, sz*.8, sz*1.05)))
+    sz = rs.uniform(6, 10); h = th(p[0], p[1]); egg.add(*g_sphere(20, 12), 0, LRS((p[0], p[1], h + sz*.62), (0, 0, 0), (sz*.8, sz*.8, sz*1.05)))
     placed += 1
 # femures gigantes tirados junto a la pista
 placed = 0; tries = 0
@@ -533,7 +547,7 @@ for k in range(16):
     a = 2*math.pi*k/16 + .12; s_ = rs.uniform(120, 170); hz = rs.uniform(230, 340); x, y = math.cos(a)*RX, math.sin(a)*RY
     if k == vk: volcano(x, y, 150, 34, 230, zfloor - 6); continue
     peak(x, y, s_, hz, zfloor - 20)
-    if k % 4 == 0: sn.add(*g_frustum(s_*.07, .3, hz*.10, 10), 0, LRS((x + s_*.04, y, zfloor - 20 + hz*.92)))
+    if k % 4 == 0: sn.add(*g_sphere(24, 12), 0, LRS((x, y, zfloor - 20 + hz*.30), (0, 0, 0), (.62*s_, .62*s_, .20*hz)))
 for k in range(10):    # segunda fila de cerros lejanos
     a = 2*math.pi*k/10 + .5; s_ = rs.uniform(160, 230); hz = rs.uniform(220, 320); x, y = math.cos(a)*RX*1.5, math.sin(a)*RY*1.5
     peak(x, y, s_, hz, zfloor - 30)
@@ -569,8 +583,8 @@ def bake(o):
     else:
         nr = np.zeros(nv*3); me.vertex_normals.foreach_get('vector', nr); nr = nr.reshape(-1, 3)
         sh = .5 + .5*bil(SHG, P[:, 0], P[:, 1]); ao = bil(AOG, P[:, 0], P[:, 1])
-        if o.name in ('pista', 'faldon', 'puente'): ao = np.ones(nv); sh = .85 + .15*sh
-        if o.name not in ('terreno', 'pista', 'faldon', 'montanas', 'montanas2', 'volcan'):
+        if o.name in ('pista', 'arcen', 'faldon', 'puente'): ao = np.ones(nv); sh = .85 + .15*sh
+        if o.name not in ('terreno', 'pista', 'arcen', 'faldon', 'montanas', 'montanas2', 'volcan'):
             ao = ao*(.72 + .28*np.clip((P[:, 2] - bil(H, P[:, 0], P[:, 1]))/4.0, 0, 1))
         if o.name in ('montanas', 'montanas2', 'volcan'): sh = np.ones(nv); ao = np.ones(nv)
         lam = np.clip(nr @ SUN, 0, 1); hem = .84 + .16*(nr[:, 2]*.5 + .5)
@@ -609,7 +623,7 @@ def chunk(o, cell=90.0):
         nw = o.copy(); nw.data = o.data.copy(); nw.name = '%s.c%d' % (base, i + 1); o.users_collection[0].objects.link(nw); keep_only(nw, k)
     keep_only(o, ks[0]); print('chunk', base, len(ks), 'celdas')
 for _o in list(bpy.data.objects):
-    if _o.type == 'MESH' and _o.name.split('.')[0] in ('terreno', 'pista', 'faldon', 'puente', 'tunel', 'costillas', 'hojas', 'hojas2', 'cercas', 'muro', 'troncos', 'rocas', 'rocas_g', 'montanas', 'montanas2', 'volcan'): chunk(_o)
+    if _o.type == 'MESH' and _o.name.split('.')[0] in ('terreno', 'pista', 'arcen', 'faldon', 'puente', 'tunel', 'costillas', 'hojas', 'hojas2', 'cercas', 'muro', 'troncos', 'rocas', 'rocas_g', 'montanas', 'montanas2', 'volcan'): chunk(_o)
 
 # ------------------------------------------------------------------ exportar (antes de agregar luces y camaras)
 os.makedirs(outdir('assets', 'tracks'), exist_ok=True)

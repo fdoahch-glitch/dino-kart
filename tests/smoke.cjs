@@ -106,16 +106,16 @@ const { server } = require("../server/server.js");
     errors.push("La calzada Toqui debe exportar vertex colors neutros y no hornear iluminación/tinte sobre su textura.");
   }
   const roadTextureBlock = blenderSource.includes("TX.dirt_road(512)") &&
-    /def dirt_road\([\s\S]*?base = np\.array\(\[\.86, \.70, \.48\]/.test(fs.readFileSync(path.join(__dirname, "../art/blender/_tex.py"), "utf8"));
+    /def dirt_road\([\s\S]*?base = np\.array\(\[\.95, \.85, \.66\]/.test(fs.readFileSync(path.join(__dirname, "../art/blender/_tex.py"), "utf8"));
   if (!roadTextureBlock) errors.push("La textura de tierra Toqui no conserva una base cromática única y estable.");
-  if (!/const stabilizeRoadMaterial=q=>[\s\S]*?q\.name==='tierra'[\s\S]*?q\.disableLighting=true[\s\S]*?q\.emissiveTexture=q\.diffuseTexture[\s\S]*?stabilizeRoadMaterial\(m\.material\)/.test(gameSource)) {
+  if (!/const stabilizeRoadMaterial=q=>[\s\S]*?q\.name==='tierra'[\s\S]*?q\.disableLighting=true[\s\S]*?q\.emissiveTexture=null[\s\S]*?stabilizeRoadMaterial\(m\.material\)/.test(gameSource)) {
     errors.push("La tierra Toqui debe renderizarse desde su albedo sin iluminación dinámica; las soleras conservan sus materiales separados.");
   }
   if (!gameSource.includes("if(!window.__dkTestMode)aiItem(k,da)") || !gameSource.includes("if(!window.__dkTestMode&&(k.tcd||0)<=0&&state=='race')")) {
     errors.push("El ensayo físico aislado no debe recibir ataques ni coletazos aleatorios de la IA.");
   }
-  if (!gameSource.includes("q.diffuseTexture.gammaSpace=true") || !gameSource.includes("q.emissiveTexture.gammaSpace=true")) {
-    errors.push("La textura albedo de la calzada Toqui debe interpretarse en espacio sRGB al reutilizarse como textura emisiva.");
+  if (!gameSource.includes("q.diffuseTexture.gammaSpace=true")) {
+    errors.push("La textura albedo de la calzada Toqui debe interpretarse en espacio sRGB.");
   }
   if (!blenderSource.includes("HALF + 10.0, HALF + 24.0, Dd")) {
     errors.push("El terreno Toqui no conserva la franja de seguridad bajo el nivel de la calzada.");
