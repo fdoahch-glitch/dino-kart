@@ -274,7 +274,7 @@ def th(x, y):
 # --- expansion nueva: la pista original permanece intacta; este tramo se agrega
 # como un bucle conectado tangencialmente en un solo punto, fuera del volumen de la ruta antigua.
 EXT_INSERT_AFTER = 427
-EXT_RADIUS = 55.0
+EXT_RADIUS = 68.0
 EXT_ASYMMETRY = 8.0
 _ext_p = S[EXT_INSERT_AFTER].copy(); _ext_t = T[EXT_INSERT_AFTER].copy()
 _ext_n = np.array([-_ext_t[1], _ext_t[0]])  # lado exterior del circuito, opuesto a Nrm
