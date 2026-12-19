@@ -15,13 +15,13 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 
 | Tarea | Alcance | Estado |
 |---|---|---|
-| Conservar circuito original | Mantener los 575 puntos originales, sus mallas y sus elementos en las mismas posiciones. | Verificado: checksum `fa143730`; la captura de salida permanece prácticamente idéntica. |
-| Añadir tramo nuevo | Extensión independiente conectada tangencialmente al circuito actual. | Generado: +346,49 m y 139 puntos; falta validar carrera. |
-| Subidas y bajadas | Desnivel real en la nueva calzada, sin alterar las alturas del trazado original. | Generado: 13,95 m de rango; pendiente de prueba física. |
-| Curvas nuevas | Curvas amplias en el tramo agregado, sin modificar las curvas existentes. | Generado: curva continua de 356,7°; pendiente de prueba de conducción. |
-| Salto | Rampa modelada en Blender y activación de la física de salto solo en el tramo nuevo. | Rampa y activador en el punto 456; pendiente de validación física. |
-| Seguridad y continuidad | Cercas, soportes, colisiones y unión continua con la pista actual. | Cercas y soportes generados; colisiones en validación. |
-| Verificación | Pruebas integrales, capturas de la carrera y vista previa móvil. | En curso |
+| Conservar circuito original | Mantener los 575 puntos originales, sus mallas y sus elementos en las mismas posiciones. | Verificado: checksum `fa143730`; los 575 puntos originales se conservan. |
+| Añadir tramo nuevo | Extensión independiente conectada al circuito actual. | Generado: +346,49 m y 139 puntos; recorrido total de 714 puntos. |
+| Subidas y bajadas | Desnivel real en la nueva calzada, sin alterar las alturas del trazado original. | Generado: 19,50 m de rango; tramo elevado 6 m sobre el terreno; pendiente máxima 0,53. |
+| Curvas nuevas | Curvas amplias en el tramo agregado, sin modificar las curvas existentes. | Generado: curva de radio 55 m y giro acumulado de 356,7°. |
+| Saltos | Rampas visibles y activación de la física de salto solo en el tramo nuevo. | Dos rampas y activadores en los puntos 473 y 508. |
+| Seguridad y continuidad | Cercas, soportes, colisiones y unión continua con la pista actual. | Soportes alejados de la pista original; 0 proxies de colisión invasores en la comprobación del JSON. Pendiente auditoría integral. |
+| Verificación | Pruebas integrales, capturas de la carrera y vista previa móvil. | Pruebas Windows y vista previa Android en validación final. |
 
 ### Hecho
 - [x] Valle del Toqui modelado por Blender (pista en 8, puente, túnel, costillas, calavera, volcán, lagunas) y cargado como GLB (v1.0.19–v1.0.25)
