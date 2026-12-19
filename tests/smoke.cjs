@@ -2,28 +2,40 @@
 process.env.PORT = process.env.PORT || "8123";
 const fs = require("node:fs");
 const path = require("node:path");
+const os = require("node:os");
 const { chromium } = require("playwright");
 const gltfValidator = require("gltf-validator");
-const { app, server } = require("../server/server.js");
-const validatorScript = path.join(path.dirname(require.resolve("gltf-validator")), "gltf_validator.dart.js");
-if (!fs.existsSync(validatorScript)) throw new Error("No se encontró el motor local Khronos glTF Validator: " + validatorScript);
-// Endpoint exclusivo de CI: sirve el paquete completo del validador, no solo el glue JS.
-// gltf_validator.dart.js carga gltf_validator.wasm en tiempo de ejecución; si falta,
-// el Worker falla dentro del runtime Dart y GLTFValidator nunca llega a exponerse.
-const validatorAssetsDir = path.dirname(validatorScript);
-app.use("/__test__", require("express").static(validatorAssetsDir, {
-  fallthrough: false,
-  setHeaders(res, filePath) {
-    if (filePath.endsWith(".wasm")) res.setHeader("Content-Type", "application/wasm");
-    if (filePath.endsWith(".js")) res.setHeader("Content-Type", "application/javascript; charset=utf-8");
-  }
-}));
+const { app, server, io } = require("../server/server.js");
+let browser = null;
+const smokeTimeoutMs = Number(process.env.SMOKE_TIMEOUT_MS || 25 * 60 * 1000);
+const smokeWatchdog = setTimeout(() => {
+  console.error("SMOKE_FATAL_TIMEOUT: la prueba superó " + smokeTimeoutMs + " ms; se fuerza la salida para no dejar el runner bloqueado.");
+  process.exit(124);
+}, smokeTimeoutMs);
+smokeWatchdog.unref();
 (async () => {
   await new Promise((r) => (server.listening ? r() : server.once("listening", r)));
   const port = server.address().port;
   const errors = [];
   const out = path.join(process.cwd(), "artifacts", "toqui");
   fs.mkdirSync(out, { recursive: true });
+  // Babylon necesita su bundle de navegador oficial; el paquete npm gltf-validator
+  // solo se usa para la auditoría Node y no es compatible con importScripts().
+  const validatorScript = path.join(os.tmpdir(), "dino-kart-gltf_validator.js");
+  const validatorDownload = await fetch("https://cdn.babylonjs.com/gltf_validator.js", {
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!validatorDownload.ok) throw new Error("No se pudo descargar el validador oficial de Babylon: HTTP " + validatorDownload.status);
+  const validatorSource = await validatorDownload.text();
+  if (validatorSource.length < 10000 || !validatorSource.includes("GLTFValidator")) {
+    throw new Error("El bundle oficial gltf_validator.js está vacío, incompleto o no expone GLTFValidator.");
+  }
+  fs.writeFileSync(validatorScript, validatorSource);
+  app.get("/__test__/gltf_validator.js", (_req, res) => {
+    res.type("application/javascript").sendFile(validatorScript);
+  });
+  console.log("GLTF_VALIDATOR_BROWSER_BUNDLE", JSON.stringify({ bytes: Buffer.byteLength(validatorSource), source: "cdn.babylonjs.com" }));
+
 
   // Validación Khronos independiente de todos los GLB activos y sus fuentes originales.
   const expectedGlbs = ["costilla_gigante.glb", "dino_arackar.glb", "dino_atacamatitan.glb", "dino_chilesaurus.glb", "dino_stegouros.glb", "helecho.glb", "hueso_gigante.glb", "huevo_item.glb", "mundo_toqui.glb", "volcan.glb"];
@@ -52,7 +64,7 @@ app.use("/__test__", require("express").static(validatorAssetsDir, {
   fs.writeFileSync(path.join(out, "gltf-validator-assets.json"), JSON.stringify(gltfAssetAudit, null, 2));
   console.log("GLTF_VALIDATOR_ASSETS", JSON.stringify({ version: gltfValidator.version(), count: gltfAssetAudit.length, errors: gltfAssetAudit.reduce((n, x) => n + (x.numErrors || 0), 0), warnings: gltfAssetAudit.reduce((n, x) => n + (x.numWarnings || 0), 0) }));
 
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const page = await browser.newPage({ viewport: { width: 900, height: 500 } });
   page.on("pageerror", (e) => { errors.push("pageerror: " + e.message); console.error("PAGEERROR", e.stack || e.message); });
   page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) errors.push("CSP: " + m.text()); });
@@ -535,9 +547,23 @@ app.use("/__test__", require("express").static(validatorAssetsDir, {
   if (!diagnosticDownload.suggestedFilename().endsWith(".json")) {
     errors.push("El diagnóstico debe descargarse con extensión .json: " + diagnosticDownload.suggestedFilename());
   }
-  await browser.close(); server.close();
+  await browser.close();
+  browser = null;
+  clearTimeout(smokeWatchdog);
+  await new Promise(resolve => io.close(resolve));
   const real = errors.filter((e) => !/WebGPU/i.test(e));
   if (real.length) { console.error("FALLÓ la prueba de humo:\n" + real.join("\n")); process.exit(1); }
   console.log("Prueba de humo OK: carrera sin errores.");
   process.exit(0);
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch(async (e) => {
+  console.error("SMOKE_FATAL_ERROR", e && e.stack || e);
+  clearTimeout(smokeWatchdog);
+  if (browser) {
+    try { await browser.close(); } catch (_) {}
+    browser = null;
+  }
+  try { await new Promise(resolve => io.close(resolve)); } catch (_) {
+    try { server.closeAllConnections?.(); } catch (_) {}
+  }
+  process.exit(1);
+});
