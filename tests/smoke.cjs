@@ -348,10 +348,11 @@ const { server } = require("../server/server.js");
     fs.writeFileSync(path.join(out, "toqui-route-coverage.json"), JSON.stringify(routeCoverage, null, 2));
     if (routeCoverage.length !== routeSamples) errors.push("Cobertura visual incompleta: " + routeCoverage.length + "/" + routeSamples + " sectores.");
   }
-  // Reinicio de posición una sola vez para comenzar el ensayo; después no se corrige la física.
-  const driveStart = await page.evaluate(() => window.__dkSetRaceIndex ? window.__dkSetRaceIndex(0) : false);
-  if (!driveStart) errors.push("No se pudo establecer el punto inicial del ensayo físico.");
-  await page.waitForTimeout(1000);
+  // Tres pruebas físicas deterministas: pista original y cada una de las dos rampas nuevas.
+  // Cada captura empieza en un índice y velocidad fijos; dentro de ella no se teletransporta ni altera la física.
+  const driveJumps = Array.isArray(extension?.jumpIndices) ? extension.jumpIndices : [];
+  const driveStarts = [0, Math.max(0, (driveJumps[0] || 0) - 12), Math.max(0, (driveJumps[1] || 0) - 12)];
+  const driveSpeeds = [48, 56, 56];
   const driveTrace = [];
   let raceStart = Date.now();
   async function raceFor(ms) {
@@ -367,18 +368,22 @@ const { server } = require("../server/server.js");
     }
   }
   for (let i = 1; i <= 3; i++) {
+    const moved = await page.evaluate(({ index, speed }) => window.__dkSetRaceIndex ? window.__dkSetRaceIndex(index, speed) : false, { index: driveStarts[i - 1], speed: driveSpeeds[i - 1] });
+    if (!moved) errors.push("No se pudo establecer el punto de control físico " + i + ".");
+    await page.waitForTimeout(500);
     const from = driveTrace.length;
     await raceFor(20000);
     const segment = driveTrace.slice(from);
     const maxLat = segment.reduce((m, q) => Math.max(m, Math.abs(q.lat)), 0);
+    const maxLatSample = segment.reduce((best, q) => !best || Math.abs(q.lat) > Math.abs(best.lat) ? q : best, null);
     const maxHeading = segment.reduce((m, q) => Math.max(m, Math.abs(q.headingError)), 0);
     const minSpeed = segment.reduce((m, q) => Math.min(m, q.speed), Infinity);
     const spinSamples = segment.filter(q => Number.isFinite(q.spin) && q.spin > 0.02);
     const maxSpin = segment.reduce((m, q) => Math.max(m, Number(q.spin) || 0), 0);
     const probe = await page.evaluate(() => window.__dkRaceProbe || null);
     if (segment.length < 5) errors.push("Muestras insuficientes de trayectoria en captura " + i + " (" + segment.length + "/5): " + JSON.stringify(probe));
-    if (!probe || !probe.finite || !Number.isFinite(maxLat) || maxLat > 8.8) errors.push("Kart pierde estabilidad lateral en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify(probe));
-    if (!Number.isFinite(maxHeading) || maxHeading > 0.85) errors.push("Kart pierde alineación con la pista en captura " + i + " (máx. error " + maxHeading.toFixed(2) + " rad): " + JSON.stringify(probe));
+    if (!probe || !probe.finite || !Number.isFinite(maxLat) || maxLat > 8.8) errors.push("Kart pierde estabilidad lateral en captura " + i + " (máx. lateral " + maxLat.toFixed(2) + "): " + JSON.stringify({ probe, maxLatSample }));
+    if (!Number.isFinite(maxHeading) || maxHeading > 0.85) errors.push("Kart pierde alineación con la pista en captura " + i + " (máx. error " + maxHeading.toFixed(2) + " rad): " + JSON.stringify({ probe, maxLatSample }));
     if (!Number.isFinite(minSpeed) || minSpeed < 8) errors.push("Kart queda casi detenido durante la captura " + i + " (velocidad mínima " + minSpeed.toFixed(2) + "): " + JSON.stringify(probe));
     if (maxSpin > 0.02) errors.push("Giro/impacto inesperado durante la captura " + i + " (spin máximo " + maxSpin.toFixed(2) + ", muestras " + JSON.stringify(spinSamples.slice(0, 8)) + ").");
     await page.screenshot({ path: path.join(out, "toqui-" + i + ".png"), fullPage: false });
