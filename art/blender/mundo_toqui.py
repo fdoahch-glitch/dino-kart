@@ -349,7 +349,7 @@ for i in range(i0 + 2, i1, 4):
     ii = i % N
     for sd in (-1, 1):
         p = S[ii, :2] + Nrm[ii]*8.6*sd; tn.add(*SPH_M, 2, LRS((p[0], p[1], S[ii, 2] + 4.2), (0, 0, 0), (.4, .4, .4)))
-tun_obj = tn.build('tunel', [MAT['monte_b'], MAT['tunel_in'], MAT['lampara'], MAT['roca']], uvf=tri_uv([14, 5, 4, 4]))
+tun_obj = tn.build('tunel', [MAT['monte_b'], MAT['tunel_in'], MAT['lampara'], MAT['monte_a']], uvf=tri_uv([14, 5, 4, 5]))
 
 # --- costillas gigantes sobre la pista
 rb = Acc(); r0 = RIB
