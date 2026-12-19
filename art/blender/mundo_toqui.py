@@ -140,7 +140,7 @@ MAT = {
     'piedra': tmat('piedra', np.clip(TX.blocks(512)*1.18 + .04, 0, 1), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
     'roca_g': tmat('roca_g', TX.soft(256, 6, (.78, .76, .72), (.96, .93, .88), 0), .55),
     'muro_piedra': tmat('muro_piedra', TX.soft(256, 18, (.70, .71, .70), (.90, .90, .87), 0), .58),
-    'tunel_in': tmat('tunel_in', TX.strata(512, 14, [(.62, .46, .36), (.54, .40, .32), (.70, .54, .42)], 5), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
+    'tunel_in': tmat('tunel_in', TX.strata(512, 14, [(.78, .60, .46), (.70, .52, .40), (.86, .68, .52)], 5), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
     'monte_a': tmat('monte_a', TX.soft(256, 11, (.62, .48, .34), (.82, .66, .46), 7), .5), 'monte_b': tmat('monte_b', TX.grass2(512, 7), .5),
     'volcan': tmat('volcan', TX.soft(256, 15, (.36, .22, .20), (.55, .34, .26), 9), .6), 'lava': tmat('lava', TX.lava(256), .3),
     'humo': pm('humo', (.96, .94, .96), .8), 'nieve': pm('nieve', (.98, .97, 1), .35), 'suelo': pm('suelo', (.34, .6, .3), .7),
@@ -210,7 +210,7 @@ for side in (0, nv - 1):
     base = sk.n; sk.add(np.vstack([top, bot]), [], 0)
     for i in range(N):
         j = (i + 1) % N; sk.F.append((base + i, base + N + i, base + N + j, base + j) if side == 0 else (base + i, base + j, base + N + j, base + N + i)); sk.M.append(0)
-sk_obj = sk.build('faldon', [MAT['piedra']], uvf=tri_uv([5]))
+sk_obj = sk.build('faldon', [MAT['muro_piedra']], uvf=tri_uv([6]))
 
 # --- arcen: franja de tierra continua pegada a la calzada (borde suave, sin dientes de la grilla del terreno)
 AOFF = np.array([-14.0, -11.5, -9.6, 9.6, 11.5, 14.0]); ADZ = np.array([-1.3, -.5, -.03, -.03, -.5, -1.3])
@@ -297,7 +297,7 @@ if bridge_idx:
             if rail_distance < BRIDGE_RAIL_CLEARANCE:
                 print('baranda omitida: invade volumen de pista', i, sd, round(float(rail_distance), 2))
                 continue
-            br.add(*g_box(), 0, LRS((p[0], p[1], S[i, 2] + .7), (0, 0, math.atan2(T[i, 1], T[i, 0])), (DS + .1, .45, 1.1)))
+            br.add(*SPH_M, 0, LRS((p[0], p[1], S[i, 2] + .7), (0, 0, math.atan2(T[i, 1], T[i, 0])), (DS*.58 + .15, .66, .66)))
             COLLIDERS.append({'t':'c','x':round(float(p[0]),2),'z':round(float(p[1]),2),'r':.62,'y':round(float(S[i,2]+.7),2),'h':.7})
     # Comprobar contra TODA la línea central: excluir el tramo local ocultaba
     # pilares colocados dentro de la propia calzada elevada.
@@ -312,9 +312,10 @@ if bridge_idx:
             if pier_distance < BRIDGE_PIER_CLEARANCE:
                 print('pilar omitido: invade volumen de pista', i, sd, round(float(pier_distance), 2))
                 continue
-            hh = S[i, 2] - 1.5 - (th(p[0], p[1]) - 1.5); v, f = g_frustum(1.5, 2.0, max(hh, .5), 12); br.add(v, f, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.5)))
+            hh = S[i, 2] - 1.5 - (th(p[0], p[1]) - 1.5); v, f = g_frustum(1.5, 2.0, max(hh, .5), 16); br.add(v, f, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.5)))
+            br.add(*SPH_M, 0, LRS((p[0], p[1], S[i, 2] - 1.4), (0, 0, 0), (2.5, 2.5, 1.0))); br.add(*SPH_M, 0, LRS((p[0], p[1], th(p[0], p[1]) - 1.2), (0, 0, 0), (2.6, 2.6, .9)))
             COLLIDERS.append({'t':'c','x':round(float(p[0]),2),'z':round(float(p[1]),2),'r':2.0,'y':round(float(th(p[0],p[1])-1.5+max(hh,.5)*.5),2),'h':round(float(max(hh,.5)*.5),2)})
-    br_obj = br.build('puente', [MAT['piedra']], uvf=tri_uv([8]))
+    br_obj = br.build('puente', [MAT['muro_piedra']], uvf=tri_uv([5]))
 print('puente', bridge_idx[:1], bridge_idx[-1:], len(bridge_idx))
 
 # --- tunel de roca con cupula de pasto
@@ -337,7 +338,7 @@ for r in range(nrg - 1):
 for r in (0, nrg - 1):          # portales
     for k in range(K):
         ao = bo + r*(K + 1) + k; ai = bi + r*(K + 1) + k
-        q = (ao, ai, ai + 1, ao + 1) if r == 0 else (ao, ao + 1, ai + 1, ai); tn.F.append(q); tn.M.append(0)
+        q = (ao, ao + 1, ai + 1, ai) if r == 0 else (ao, ai, ai + 1, ao + 1); tn.F.append(q); tn.M.append(0)
 lamps = Acc()
 for i in range(i0 + 2, i1, 4):
     ii = i % N
@@ -595,6 +596,11 @@ def bake(o):
             C = np.ones((nv, 3), dtype=np.float32)
         else:
             C = AMBC[None]*(hem*ao)[:, None] + SUNC[None]*(lam*sh)[:, None]
+            if o.name.split('.')[0] not in ('terreno', 'arcen', 'montanas', 'montanas2', 'volcan', 'pista', 'faldon', 'tunel'):
+                Hh = SUN + np.array([0., -.35, 1.]); Hh /= np.linalg.norm(Hh)
+                spec = np.clip(nr @ Hh, 0, 1)**20*sh
+                rim = np.clip(1 - nr[:, 2], 0, 1)**2*.10
+                C = C*1.06 + (.34*spec + rim)[:, None]*np.array([1., .98, .92])[None]
     rgba = np.ones((nv, 4), np.float32); rgba[:, :3] = np.clip(C, 0, 1)
     at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', rgba.ravel()); me.color_attributes.active_color = at
 for o in list(bpy.data.objects):
