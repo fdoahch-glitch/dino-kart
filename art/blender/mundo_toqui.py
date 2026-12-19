@@ -212,6 +212,20 @@ for side in (0, nv - 1):
         j = (i + 1) % N; sk.F.append((base + i, base + N + i, base + N + j, base + j) if side == 0 else (base + i, base + j, base + N + j, base + N + i)); sk.M.append(0)
 sk_obj = sk.build('faldon', [MAT['faldon']], uvf=tri_uv([9]))
 
+# --- arcen: franja de tierra continua pegada a la calzada (borde suave, sin dientes de la grilla del terreno)
+AOFF = np.array([-14.0, -11.5, -9.6, 9.6, 11.5, 14.0]); ADZ = np.array([-1.3, -.5, -.03, -.03, -.5, -1.3])
+av = []; auv = []
+for i in range(N + 1):
+    ii = i % N
+    for k in range(len(AOFF)):
+        av.append((S[ii, 0] + Nrm[ii, 0]*AOFF[k], S[ii, 1] + Nrm[ii, 1]*AOFF[k], S[ii, 2] + ADZ[k])); auv.append((AOFF[k]/9.0, cum[i]/9.0))
+af = []; am = []
+for i in range(N):
+    for k in (0, 1, 3, 4):
+        a = i*len(AOFF) + k; af.append((a, a + 1, a + len(AOFF) + 1, a + len(AOFF))); am.append(0)
+arc = Acc(); arc.V = [np.array(av)]; arc.F = af; arc.M = am; arc.n = len(av)
+arc_obj = arc.build('arcen', [MAT['tierra_borde']], np.array(auv))
+
 # --- terreno
 gs = 3.5; x0, x1, y0, y1 = -364, 364, -252, 252
 xs = np.arange(x0, x1 + gs, gs); ys = np.arange(y0, y1 + gs, gs); GX, GY = np.meshgrid(xs, ys, indexing='xy')
@@ -248,7 +262,7 @@ for j in range(ny - 1):
         cxq = GX[j, i]; cyq = GY[j, i]
         if any(math.hypot(cxq - l[0], cyq - l[1]) < l[2]*1.18 and zc < l[3] + 3.0 for l in LAG): mi = 3                  # arena de la laguna
         elif False: mi = 2                                       # roca en capas
-        elif dc < 11.2 and nzc > .985: mi = 0                                                                       # tierra del borde
+        elif False: mi = 0                                                                                            # la tierra del borde ahora es la malla 'arcen'
         else: mi = 1                                                                                 # pasto
         tf.append((a, b, c, d)); tm.append(mi)
 ter = Acc(); ter.V = [tv]; ter.F = tf; ter.M = tm; ter.n = len(tv)
@@ -569,8 +583,8 @@ def bake(o):
     else:
         nr = np.zeros(nv*3); me.vertex_normals.foreach_get('vector', nr); nr = nr.reshape(-1, 3)
         sh = .5 + .5*bil(SHG, P[:, 0], P[:, 1]); ao = bil(AOG, P[:, 0], P[:, 1])
-        if o.name in ('pista', 'faldon', 'puente'): ao = np.ones(nv); sh = .85 + .15*sh
-        if o.name not in ('terreno', 'pista', 'faldon', 'montanas', 'montanas2', 'volcan'):
+        if o.name in ('pista', 'arcen', 'faldon', 'puente'): ao = np.ones(nv); sh = .85 + .15*sh
+        if o.name not in ('terreno', 'pista', 'arcen', 'faldon', 'montanas', 'montanas2', 'volcan'):
             ao = ao*(.72 + .28*np.clip((P[:, 2] - bil(H, P[:, 0], P[:, 1]))/4.0, 0, 1))
         if o.name in ('montanas', 'montanas2', 'volcan'): sh = np.ones(nv); ao = np.ones(nv)
         lam = np.clip(nr @ SUN, 0, 1); hem = .84 + .16*(nr[:, 2]*.5 + .5)
@@ -609,7 +623,7 @@ def chunk(o, cell=90.0):
         nw = o.copy(); nw.data = o.data.copy(); nw.name = '%s.c%d' % (base, i + 1); o.users_collection[0].objects.link(nw); keep_only(nw, k)
     keep_only(o, ks[0]); print('chunk', base, len(ks), 'celdas')
 for _o in list(bpy.data.objects):
-    if _o.type == 'MESH' and _o.name.split('.')[0] in ('terreno', 'pista', 'faldon', 'puente', 'tunel', 'costillas', 'hojas', 'hojas2', 'cercas', 'muro', 'troncos', 'rocas', 'rocas_g', 'montanas', 'montanas2', 'volcan'): chunk(_o)
+    if _o.type == 'MESH' and _o.name.split('.')[0] in ('terreno', 'pista', 'arcen', 'faldon', 'puente', 'tunel', 'costillas', 'hojas', 'hojas2', 'cercas', 'muro', 'troncos', 'rocas', 'rocas_g', 'montanas', 'montanas2', 'volcan'): chunk(_o)
 
 # ------------------------------------------------------------------ exportar (antes de agregar luces y camaras)
 os.makedirs(outdir('assets', 'tracks'), exist_ok=True)

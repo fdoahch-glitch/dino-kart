@@ -52,14 +52,14 @@ def dirt_road(W=512, seed=2):
     contrastadas que puedan parecer cambios de material al recorrerla."""
     rs = np.random.RandomState(seed)
     t = fbm(W, rs, 5, 3)
-    # Una sola familia cromática: la variación máxima queda limitada al 2.5%.
-    grain = (.987 + .025*pn(W, 36, 36, rs)) * (.992 + .016*(t - .5))
+    # Una sola familia cromática: la variación máxima queda limitada al ~8%, tonos de una sola familia.
+    grain = (.95 + .10*pn(W, 36, 36, rs)) * (.96 + .08*(t - .5))
     base = np.array([.86, .70, .48], dtype=np.float32)
     img = base[None, None, :] * grain[..., None]
     # Grano mineral pequeño, cercano al color base y sin manchas grandes.
     for _ in range(420):
         cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 3)
-        delta = .018 if rs.rand() < .5 else -.018
+        delta = .05 if rs.rand() < .5 else -.06
         col = np.clip(base + delta, 0, 1)
         ellipse(img, cx, cy, r, max(1, r-1), col, .28)
     return np.clip(img, 0, 1).astype(np.float32)
