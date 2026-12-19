@@ -99,6 +99,9 @@ const { server } = require("../server/server.js");
     errors.push("La pista Toqui no limita las soleras rojas/blancas a las dos bandas elevadas.");
   }
   const roadBakeBlock = blenderSource.match(/if o\.name == 'pista':[\s\S]*?C = np\.ones\(\(nv, 3\), dtype=np\.float32\)/);
+  if (!gameSource.includes("m.useVertexColors=true;m.hasVertexAlpha=false")) {
+    errors.push("Las mallas GLB del mundo deben desactivar hasVertexAlpha; si no, Babylon las dibuja como transparentes (sin profundidad) y la pista desaparece bajo el pasto.");
+  }
   if (!gameSource.includes("freezeStaticMaterial") || !gameSource.includes("q.freeze()")) {
     errors.push("Los materiales estáticos del GLB Toqui deben congelarse tras aplicar sus ajustes para reducir trabajo de CPU por fotograma.");
   }
