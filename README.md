@@ -9,6 +9,20 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 > Lista viva: quien termine una tarea la marca con `[x]` y anota la versión. Así se puede continuar desde cualquier herramienta (Claude, ChatGPT, etc.). Última actualización: v1.0.25 (13-dic-2026).
 > **Imagen objetivo (manda sobre todo lo demás):** [docs/referencia/objetivo-toqui.jpg](docs/referencia/objetivo-toqui.jpg). Guía completa para asistentes: [docs/PROMPT_CHATGPT.md](docs/PROMPT_CHATGPT.md) y [CLAUDE.md](CLAUDE.md).
 
+### Expansión de pista del Valle del Toqui (prioridad actual)
+
+**Regla inalterable:** conservar el circuito original y todos sus elementos; la ampliación se construye como geometría nueva, conectada al recorrido existente. No se rediseña ni se reemplaza la pista original.
+
+| Tarea | Alcance | Estado |
+|---|---|---|
+| Conservar circuito original | Mantener los 575 puntos originales, sus mallas y sus elementos en las mismas posiciones. | En validación |
+| Añadir tramo nuevo | Extensión independiente conectada tangencialmente al circuito actual. | En desarrollo |
+| Subidas y bajadas | Desnivel real en la nueva calzada, sin alterar las alturas del trazado original. | En desarrollo |
+| Curvas nuevas | Curvas amplias en el tramo agregado, sin modificar las curvas existentes. | En desarrollo |
+| Salto | Rampa modelada en Blender y activación de la física de salto solo en el tramo nuevo. | En desarrollo |
+| Seguridad y continuidad | Cercas, soportes, colisiones y unión continua con la pista actual. | En desarrollo |
+| Verificación | Pruebas integrales, capturas de la carrera y vista previa móvil. | Pendiente |
+
 ### Hecho
 - [x] Valle del Toqui modelado por Blender (pista en 8, puente, túnel, costillas, calavera, volcán, lagunas) y cargado como GLB (v1.0.19–v1.0.25)
 - [x] Física alineada con el modelo (el GLB se cargaba espejado en X) (v1.0.20)
