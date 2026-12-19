@@ -291,6 +291,9 @@ _ext_profile = _ext_p[2] + 8.0*(1-np.cos(EXT_THETA))*.5 + 2.2*np.sin(2*EXT_THETA
 EXT_JUMP_START = 62.0
 _ext_kick = 2.6*sstep(0, 14, EXT_S-EXT_JUMP_START)*(1-sstep(22, 36, EXT_S-EXT_JUMP_START))
 _ext_profile += _ext_kick
+# El tramo nuevo pasa por encima de la pista/obstáculos existentes; la rampa de acceso y salida conserva pendiente limitada.
+EXT_OVERPASS_HEIGHT = 6.0
+_ext_profile += np.minimum(EXT_OVERPASS_HEIGHT, .48*np.minimum(EXT_S, EXT_LENGTH-EXT_S))
 EXT_NORMAL = np.c_[np.gradient(EXT_XY[:, 1]), -np.gradient(EXT_XY[:, 0])]
 _ext_nlen = np.maximum(np.linalg.norm(EXT_NORMAL, axis=1), 1e-8); EXT_NORMAL /= _ext_nlen[:, None]
 EXT_NORMAL[0] = Nrm[EXT_INSERT_AFTER]; EXT_NORMAL[-1] = Nrm[EXT_INSERT_AFTER]
@@ -311,7 +314,7 @@ EXT_JUMP_LOCAL = int(np.argmin(np.abs(EXT_S - (EXT_JUMP_START + 11.0))))
 EXT_JUMP_INDEX = EXT_INSERT_AFTER + EXT_JUMP_LOCAL
 EXT_META = {'insertAfter': EXT_INSERT_AFTER, 'pointCount': EXT_COUNT, 'start': EXT_INSERT_AFTER+1, 'end': EXT_INSERT_AFTER+EXT_COUNT,
             'jumpIndex': EXT_JUMP_INDEX, 'length': round(EXT_LENGTH, 2), 'radius': EXT_RADIUS,
-            'minHeight': round(float(EXT_Z.min()), 2), 'maxHeight': round(float(EXT_Z.max()), 2), 'maxSlope': round(EXT_MAX_GRADE_ACTUAL, 3)}
+            'minHeight': round(float(EXT_Z.min()), 2), 'maxHeight': round(float(EXT_Z.max()), 2), 'maxSlope': round(EXT_MAX_GRADE_ACTUAL, 3), 'overpassHeight': EXT_OVERPASS_HEIGHT}
 print('extension Toqui', EXT_META, 'puntos totales', len(EXT_ROUTE_POINTS))
 
 # Calzada independiente: no se reconstruye ni se desplaza la malla original 'pista'.
@@ -355,7 +358,7 @@ faldon_extension_obj = _ext_sk.build('faldon_extension', [MAT['muro_piedra']], u
 
 # Cercas y soportes nuevos, separados de las cercas y apoyos que ya existían.
 _ext_fence = Acc(); _ext_support = Acc()
-for i in range(0, EXT_COUNT-1, 2):
+for i in range(4, EXT_COUNT-5, 2):
     j = min(i+2, EXT_COUNT)
     for sd in (-1, 1):
         p = np.r_[EXT_POINTS[i, :2] + EXT_NORMAL[i]*11.6*sd, EXT_POINTS[i, 2]-.18]
