@@ -271,6 +271,102 @@ def th(x, y):
     fx = (x - x0)/gs; fy = (y - y0)/gs; i = int(np.clip(math.floor(fx), 0, nx - 2)); j = int(np.clip(math.floor(fy), 0, ny - 2)); u = min(max(fx - i, 0), 1); v = min(max(fy - j, 0), 1)
     return float(H[j, i]*(1 - u)*(1 - v) + H[j, i + 1]*u*(1 - v) + H[j + 1, i]*(1 - u)*v + H[j + 1, i + 1]*u*v)
 
+# --- expansion nueva: la pista original permanece intacta; este tramo se agrega
+# como un bucle conectado tangencialmente en un solo punto, fuera del volumen de la ruta antigua.
+EXT_INSERT_AFTER = 427
+EXT_RADIUS = 55.0
+EXT_ASYMMETRY = 8.0
+_ext_p = S[EXT_INSERT_AFTER].copy(); _ext_t = T[EXT_INSERT_AFTER].copy()
+_ext_n = np.array([-_ext_t[1], _ext_t[0]])  # lado exterior del circuito, opuesto a Nrm
+_ext_theta = np.linspace(0, 2*math.pi, 12001)
+_ext_xy = np.c_[_ext_p[0] + EXT_RADIUS*np.sin(_ext_theta)*_ext_t[0] + (EXT_RADIUS*(1-np.cos(_ext_theta)) + EXT_ASYMMETRY*np.sin(_ext_theta)**2)*_ext_n[0],
+                _ext_p[1] + EXT_RADIUS*np.sin(_ext_theta)*_ext_t[1] + (EXT_RADIUS*(1-np.cos(_ext_theta)) + EXT_ASYMMETRY*np.sin(_ext_theta)**2)*_ext_n[1]]
+_ext_dist = np.r_[0, np.cumsum(np.linalg.norm(np.diff(_ext_xy, axis=0), axis=1))]
+EXT_LENGTH = float(_ext_dist[-1]); EXT_COUNT = max(80, int(round(EXT_LENGTH/DS)))
+EXT_S = np.linspace(0, EXT_LENGTH, EXT_COUNT + 1); EXT_THETA = np.interp(EXT_S, _ext_dist, _ext_theta)
+EXT_XY = np.c_[np.interp(EXT_S, _ext_dist, _ext_xy[:, 0]), np.interp(EXT_S, _ext_dist, _ext_xy[:, 1])]
+# Una loma larga con subida y bajada, más una rampa corta de lanzamiento.
+_ext_profile = _ext_p[2] + 8.0*(1-np.cos(EXT_THETA))*.5 + 2.2*np.sin(2*EXT_THETA)*np.sin(EXT_THETA*.5)**2
+EXT_JUMP_START = 62.0
+_ext_kick = 2.8*sstep(0, 7, EXT_S-EXT_JUMP_START)*(1-sstep(14, 21, EXT_S-EXT_JUMP_START))
+_ext_profile += _ext_kick
+EXT_NORMAL = np.c_[np.gradient(EXT_XY[:, 1]), -np.gradient(EXT_XY[:, 0])]
+_ext_nlen = np.maximum(np.linalg.norm(EXT_NORMAL, axis=1), 1e-8); EXT_NORMAL /= _ext_nlen[:, None]
+EXT_NORMAL[0] = Nrm[EXT_INSERT_AFTER]; EXT_NORMAL[-1] = Nrm[EXT_INSERT_AFTER]
+_ext_ground = np.array([max(th(x, y), th(x + n[0]*9.8, y + n[1]*9.8), th(x - n[0]*9.8, y - n[1]*9.8)) for (x, y), n in zip(EXT_XY, EXT_NORMAL)])
+_ext_clearance = .4 + 2.2*sstep(0, 20, np.minimum(EXT_S, EXT_LENGTH-EXT_S))
+EXT_Z = np.maximum(_ext_profile, _ext_ground + _ext_clearance)
+EXT_Z[0] = _ext_p[2]; EXT_Z[-1] = _ext_p[2]
+EXT_POINTS = np.c_[EXT_XY, EXT_Z]
+EXT_ROUTE_POINTS = np.vstack([S[:EXT_INSERT_AFTER+1], EXT_POINTS[1:], S[EXT_INSERT_AFTER+1:]])
+EXT_JUMP_LOCAL = int(np.argmin(np.abs(EXT_S - (EXT_JUMP_START + 3.0))))
+EXT_JUMP_INDEX = EXT_INSERT_AFTER + EXT_JUMP_LOCAL
+EXT_META = {'insertAfter': EXT_INSERT_AFTER, 'pointCount': EXT_COUNT, 'start': EXT_INSERT_AFTER+1, 'end': EXT_INSERT_AFTER+EXT_COUNT,
+            'jumpIndex': EXT_JUMP_INDEX, 'length': round(EXT_LENGTH, 2), 'radius': EXT_RADIUS,
+            'minHeight': round(float(EXT_Z.min()), 2), 'maxHeight': round(float(EXT_Z.max()), 2)}
+print('extension Toqui', EXT_META, 'puntos totales', len(EXT_ROUTE_POINTS))
+
+# Calzada independiente: no se reconstruye ni se desplaza la malla original 'pista'.
+EXT_TANGENT = np.zeros_like(EXT_XY); EXT_TANGENT[1:-1] = EXT_XY[2:] - EXT_XY[:-2]
+EXT_TANGENT[0] = _ext_t; EXT_TANGENT[-1] = _ext_t
+EXT_TANGENT /= np.maximum(np.linalg.norm(EXT_TANGENT, axis=1), 1e-8)[:, None]
+EXT_NORMAL = np.c_[EXT_TANGENT[:, 1], -EXT_TANGENT[:, 0]]
+_ext_rv = np.zeros((EXT_COUNT+1, len(OFF), 3)); _ext_rv[..., 0] = EXT_POINTS[:, None, 0] + EXT_NORMAL[:, None, 0]*OFF[None]
+_ext_rv[..., 1] = EXT_POINTS[:, None, 1] + EXT_NORMAL[:, None, 1]*OFF[None]; _ext_rv[..., 2] = EXT_POINTS[:, None, 2] + DZ[None]
+_ext_cum = np.r_[0, np.cumsum(np.linalg.norm(np.diff(EXT_POINTS[:, :2], axis=0), axis=1))]
+_ext_v = []; _ext_faces = []; _ext_mats = []; _ext_uv = []
+for i in range(EXT_COUNT+1):
+    for k in range(len(OFF)):
+        _ext_v.append(_ext_rv[i, k]); _ext_uv.append(((OFF[k]+7.2)/14.4, _ext_cum[i]/9.0))
+for i in range(EXT_COUNT):
+    for k in range(len(OFF)-1):
+        a = i*len(OFF)+k; _ext_faces.append((a, a+1, a+len(OFF)+1, a+len(OFF)))
+        _ext_mats.append(1 + (int(_ext_cum[i]//5)%2) if k in (1, 8) else 0)
+_ext_road = Acc(); _ext_road.V = [np.asarray(_ext_v)]; _ext_road.F = _ext_faces; _ext_road.M = _ext_mats; _ext_road.n = len(_ext_v)
+road_extension_obj = _ext_road.build('pista_extension', [dirt, MAT['solera_a'], MAT['solera_b']], np.asarray(_ext_uv))
+if {int(p.material_index) for p in road_extension_obj.data.polygons} != {0, 1, 2}:
+    raise RuntimeError('La expansión perdió tierra o las dos soleras')
+
+# Hombros y faldón propios del tramo nuevo; no se editan los objetos originales.
+_ext_arc_v = []; _ext_arc_uv = []; _ext_arc_f = []
+for i in range(EXT_COUNT+1):
+    for k, off in enumerate(AOFF):
+        _ext_arc_v.append((EXT_POINTS[i, 0]+EXT_NORMAL[i, 0]*off, EXT_POINTS[i, 1]+EXT_NORMAL[i, 1]*off, EXT_POINTS[i, 2]+ADZ[k]))
+        _ext_arc_uv.append((off/9.0, _ext_cum[i]/9.0))
+for i in range(EXT_COUNT):
+    for k in (0, 1, 3, 4):
+        a = i*len(AOFF)+k; _ext_arc_f.append((a, a+1, a+len(AOFF)+1, a+len(AOFF)))
+_ext_arc = Acc(); _ext_arc.V = [np.asarray(_ext_arc_v)]; _ext_arc.F = _ext_arc_f; _ext_arc.M = [0]*len(_ext_arc_f); _ext_arc.n = len(_ext_arc_v)
+arc_extension_obj = _ext_arc.build('arcen_extension', [MAT['tierra_borde']], np.asarray(_ext_arc_uv))
+_ext_sk = Acc()
+for side in (0, len(OFF)-1):
+    top = _ext_rv[:, side, :].copy(); bot = top.copy(); bot[:, 2] -= 1.5; base = _ext_sk.n; _ext_sk.add(np.vstack([top, bot]), [], 0)
+    for i in range(EXT_COUNT):
+        j = i+1; _ext_sk.F.append((base+i, base+EXT_COUNT+1+i, base+EXT_COUNT+1+j, base+j) if side == 0 else (base+i, base+j, base+EXT_COUNT+1+j, base+EXT_COUNT+1+i)); _ext_sk.M.append(0)
+faldon_extension_obj = _ext_sk.build('faldon_extension', [MAT['muro_piedra']], uvf=tri_uv([6]))
+
+# Cercas y soportes nuevos, separados de las cercas y apoyos que ya existían.
+_ext_fence = Acc(); _ext_support = Acc()
+for i in range(0, EXT_COUNT-1, 2):
+    j = min(i+2, EXT_COUNT)
+    for sd in (-1, 1):
+        p = np.r_[EXT_POINTS[i, :2] + EXT_NORMAL[i]*11.6*sd, EXT_POINTS[i, 2]-.18]
+        q = np.r_[EXT_POINTS[j, :2] + EXT_NORMAL[j]*11.6*sd, EXT_POINTS[j, 2]-.18]
+        hp = 2.12 + .16*math.sin(i*.17 + sd*.65); hq = 2.12 + .16*math.sin(j*.17 + sd*.65)
+        COLLIDERS.append({'t':'s','ax':round(float(p[0]),2),'az':round(float(p[1]),2),'bx':round(float(q[0]),2),'bz':round(float(q[1]),2),'r':.44,'y':round(float((p[2]+q[2])*.5+1.0),2),'h':.8})
+        _ext_fence.add(*g_frustum(.64, .59, hp, 8), 0, LRS((p[0], p[1], p[2]-.18)))
+        _ext_fence.add(*SPH_M, 0, LRS((p[0], p[1], p[2]+hp-.18), (0,0,0), (.62,.62,.58)))
+        between(_ext_fence, p+[0,0,.72], q+[0,0,.72], .40, .40, 0, 6)
+        between(_ext_fence, p+[0,0,1.48], q+[0,0,1.48], .40, .40, 0, 6)
+    if i % 8 == 0:
+        for sd in (-1, 1):
+            sp = EXT_POINTS[i, :2] + EXT_NORMAL[i]*12.8*sd; ground = th(sp[0], sp[1]); top = EXT_POINTS[i, 2]-1.2; hh = top-ground
+            if hh > 2.2:
+                vv, ff = g_frustum(1.05, 1.28, hh, 12); _ext_support.add(vv, ff, 0, LRS((sp[0], sp[1], ground)))
+                _ext_support.add(*SPH_M, 0, LRS((sp[0], sp[1], top), (0,0,0), (1.28,1.28,.72)))
+fence_extension_obj = _ext_fence.build('cercas_extension', [MAT['tronco_c']], uvf=tri_uv([2.2]))
+if _ext_support.n: support_extension_obj = _ext_support.build('soportes_extension', [MAT['muro_piedra']], uvf=tri_uv([5]))
+
 # --- puente: pilares y parapetos donde la calzada va alta sobre el terreno
 # Todos los soportes quedan fuera del ancho completo de la calzada y sus soleras.
 BRIDGE_ROAD_EDGE_OFFSET = float(np.max(np.abs(OFF)))
@@ -599,12 +695,12 @@ def bake(o):
     else:
         nr = np.zeros(nv*3); me.vertex_normals.foreach_get('vector', nr); nr = nr.reshape(-1, 3)
         sh = .5 + .5*bil(SHG, P[:, 0], P[:, 1]); ao = bil(AOG, P[:, 0], P[:, 1])
-        if o.name in ('pista', 'arcen', 'faldon', 'puente'): ao = np.ones(nv); sh = .85 + .15*sh
-        if o.name not in ('terreno', 'pista', 'arcen', 'faldon', 'montanas', 'montanas2', 'volcan'):
+        if o.name in ('pista', 'pista_extension', 'arcen', 'arcen_extension', 'faldon', 'faldon_extension', 'puente'): ao = np.ones(nv); sh = .85 + .15*sh
+        if o.name not in ('terreno', 'pista', 'pista_extension', 'arcen', 'arcen_extension', 'faldon', 'faldon_extension', 'montanas', 'montanas2', 'volcan'):
             ao = ao*(.72 + .28*np.clip((P[:, 2] - bil(H, P[:, 0], P[:, 1]))/4.0, 0, 1))
         if o.name in ('montanas', 'montanas2', 'volcan'): sh = np.ones(nv); ao = np.ones(nv)
         lam = np.clip(nr @ SUN, 0, 1); hem = .84 + .16*(nr[:, 2]*.5 + .5)
-        if o.name == 'pista':
+        if o.name in ('pista', 'pista_extension'):
             # La calzada usa únicamente el albedo de su textura. No hornear
             # iluminación por vértice: produciría bandas/variaciones de tono
             # adicionales que cambian al mezclarse con la luz dinámica del juego.
@@ -645,14 +741,23 @@ def chunk(o, cell=90.0):
         nw = o.copy(); nw.data = o.data.copy(); nw.name = '%s.c%d' % (base, i + 1); o.users_collection[0].objects.link(nw); keep_only(nw, k)
     keep_only(o, ks[0]); print('chunk', base, len(ks), 'celdas')
 for _o in list(bpy.data.objects):
-    if _o.type == 'MESH' and _o.name.split('.')[0] in ('terreno', 'pista', 'arcen', 'faldon', 'puente', 'tunel', 'costillas', 'hojas', 'hojas2', 'cercas', 'muro', 'troncos', 'rocas', 'rocas_g', 'montanas', 'montanas2', 'volcan'): chunk(_o)
+    if _o.type == 'MESH' and _o.name.split('.')[0] in ('terreno', 'pista', 'pista_extension', 'arcen', 'arcen_extension', 'faldon', 'faldon_extension', 'puente', 'tunel', 'costillas', 'hojas', 'hojas2', 'cercas', 'cercas_extension', 'soportes_extension', 'muro', 'troncos', 'rocas', 'rocas_g', 'montanas', 'montanas2', 'volcan'): chunk(_o)
 
 # ------------------------------------------------------------------ exportar (antes de agregar luces y camaras)
 os.makedirs(outdir('assets', 'tracks'), exist_ok=True)
 export_glb('mundo_' + ID)
 def bab(p): return [round(float(p[0]), 2), round(float(p[2]), 2), round(float(p[1]), 2)]   # Blender (x,y,z) -> Babylon (x,z,y)
-data = {'id': ID, 'halfWidth': HALF, 'spacing': DS, 'pts': [bab(p) for p in S], 'colliders': COLLIDERS, 'tunnel': [TUN, TUN + 36], 'ribs': [RIB, RIB + 24],
-        'bridge': [int(bridge_idx[0]), int(bridge_idx[-1])] if bridge_idx else None, 'cross': [round(float(CX[0]), 1), round(float(CX[1]), 1)]}
+def base_points_checksum(points):
+    payload = ';'.join(','.join('%.2f' % float(v) for v in bab(p)) for p in points)
+    h = 2166136261
+    for b in payload.encode('utf-8'): h = ((h ^ b) * 16777619) & 0xffffffff
+    return '%08x' % h
+
+def route_index(i): return int(i if i <= EXT_INSERT_AFTER else i + EXT_COUNT)
+data = {'id': ID, 'halfWidth': HALF, 'spacing': DS, 'pts': [bab(p) for p in EXT_ROUTE_POINTS], 'originalPoints': N,
+        'expectedPoints': len(EXT_ROUTE_POINTS), 'basePointsChecksum': base_points_checksum(S), 'extension': EXT_META,
+        'colliders': COLLIDERS, 'tunnel': [route_index(TUN), route_index(TUN + 36)], 'ribs': [route_index(RIB), route_index(RIB + 24)],
+        'bridge': [route_index(int(bridge_idx[0])), route_index(int(bridge_idx[-1]))] if bridge_idx else None, 'cross': [round(float(CX[0]), 1), round(float(CX[1]), 1)]}
 with open(os.path.join(outdir('assets', 'tracks'), ID + '.json'), 'w') as f: json.dump(data, f, separators=(',', ':'))
 
 # ------------------------------------------------------------------ vistas previas
