@@ -98,7 +98,7 @@ const { server } = require("../server/server.js");
   if (!/if k in \(1, 8\):[\s\S]*?fm\.append\(1 \+ \(\(i \/\/ 2\) % 2\)\)[\s\S]*?else:\s*fm\.append\(0\)/.test(blenderSource)) {
     errors.push("La pista Toqui no limita las soleras rojas/blancas a las dos bandas elevadas.");
   }
-  const roadBakeBlock = blenderSource.match(/if o\.name == 'pista':[\s\S]*?C = np\.ones\(\(nv, 3\), dtype=np\.float32\)/);
+  const roadBakeBlock = blenderSource.match(/if o\.name (?:== 'pista'|in \('pista', 'pista_extension'\)):[\s\S]*?C = np\.ones\(\(nv, 3\), dtype=np\.float32\)/);
   if (!gameSource.includes("m.useVertexColors=true;m.hasVertexAlpha=false")) {
     errors.push("Las mallas GLB del mundo deben desactivar hasVertexAlpha; si no, Babylon las dibuja como transparentes (sin profundidad) y la pista desaparece bajo el pasto.");
   }
