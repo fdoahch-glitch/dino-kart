@@ -240,7 +240,7 @@ const { server } = require("../server/server.js");
       trackLayout.pts.length !== trackLayout.originalPoints + extension.pointCount || basePoints.length !== 575 ||
       baseHash !== "fa143730" || trackLayout.basePointsChecksum !== baseHash ||
       extension.start !== extension.insertAfter + 1 || extension.end !== extension.insertAfter + extension.pointCount ||
-      !Number.isInteger(extension.jumpIndex) || extension.jumpIndex < extension.start || extension.jumpIndex > extension.end) {
+      !Number.isInteger(extension.jumpIndex) || !Array.isArray(extension.jumpIndices) || extension.jumpIndices.length < 2 || !extension.jumpIndices.every(i => Number.isInteger(i) && i >= extension.start && i <= extension.end)) {
     errors.push("La expansión debe conservar íntegros los 575 puntos originales y añadir un tramo nuevo con rampa de salto: " + JSON.stringify({
       originalPoints: trackLayout.originalPoints, totalPoints: trackLayout.pts?.length, extension, baseHash, storedBaseHash: trackLayout.basePointsChecksum
     }));
