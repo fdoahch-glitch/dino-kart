@@ -109,7 +109,7 @@ const { server } = require("../server/server.js");
     errors.push("La calzada Toqui debe exportar vertex colors neutros y no hornear iluminación/tinte sobre su textura.");
   }
   const roadTextureBlock = blenderSource.includes("TX.dirt_road(512)") &&
-    /def dirt_road\([\s\S]*?base = np\.array\(\[\.95, \.85, \.66\]/.test(fs.readFileSync(path.join(__dirname, "../art/blender/_tex.py"), "utf8"));
+    /def dirt_road\([\s\S]*?base = np\.array\(\[\.98, \.84, \.58\]/.test(fs.readFileSync(path.join(__dirname, "../art/blender/_tex.py"), "utf8"));
   if (!roadTextureBlock) errors.push("La textura de tierra Toqui no conserva una base cromática única y estable.");
   if (!/const stabilizeRoadMaterial=q=>[\s\S]*?q\.name==='tierra'[\s\S]*?q\.disableLighting=true[\s\S]*?q\.emissiveTexture=null[\s\S]*?stabilizeRoadMaterial\(m\.material\)/.test(gameSource)) {
     errors.push("La tierra Toqui debe renderizarse desde su albedo sin iluminación dinámica; las soleras conservan sus materiales separados.");
