@@ -140,7 +140,7 @@ MAT = {
     'piedra': tmat('piedra', np.clip(TX.blocks(512)*1.18 + .04, 0, 1), .5), 'hueso': tmat('hueso', TX.bone(256), .3), 'hueco': pm('hueco', (.1, .07, .08), .8),
     'roca_g': tmat('roca_g', TX.soft(256, 6, (.78, .76, .72), (.96, .93, .88), 0), .55),
     'muro_piedra': tmat('muro_piedra', TX.soft(256, 18, (.70, .71, .70), (.90, .90, .87), 0), .58),
-    'tunel_in': tmat('tunel_in', TX.strata(512, 14, [(.78, .60, .46), (.70, .52, .40), (.86, .68, .52)], 5), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
+    'tunel_in': tmat('tunel_in', TX.strata(512, 14, [(.92, .66, .42), (.84, .56, .36), (.98, .78, .52), (.76, .48, .34)], 5), .7), 'lampara': pm('lampara', (1, .8, .3), .3, emit=(1, .62, .12), emit_s=4),
     'monte_a': tmat('monte_a', TX.soft(256, 11, (.62, .48, .34), (.82, .66, .46), 7), .5), 'monte_b': tmat('monte_b', TX.grass2(512, 7), .5),
     'volcan': tmat('volcan', TX.soft(256, 15, (.36, .22, .20), (.55, .34, .26), 9), .6), 'lava': tmat('lava', TX.lava(256), .3),
     'humo': pm('humo', (.96, .94, .96), .8), 'nieve': pm('nieve', (.98, .97, 1), .35), 'suelo': pm('suelo', (.34, .6, .3), .7),
@@ -325,8 +325,9 @@ rings_o = []; rings_i = []
 for i in range(i0, i1 + 1):
     ii = i % N; row_o = []; row_i = []
     for k in range(K + 1):
-        a = math.pi*k/K
-        for (wx, wz, arr) in ((25, 18.5, row_o), (10.8, 8.6, row_i)):
+        a = -.38 + (math.pi + .76)*k/K
+        bump = 1 + .07*math.sin(i*.43 + k*1.7) + .05*math.sin(i*.97 - k*.9) + .03*math.sin(i*2.1 + k*3.3)
+        for (wx, wz, arr) in ((25*bump, 18.5*bump, row_o), (10.8, 8.6, row_i)):
             px, pz = prof(a, wx, wz); p = S[ii, :2] + Nrm[ii]*px; arr.append((p[0], p[1], S[ii, 2] - .3 + pz))
     rings_o.append(row_o); rings_i.append(row_i)
 nrg = len(rings_o)
@@ -338,13 +339,17 @@ for r in range(nrg - 1):
 for r in (0, nrg - 1):          # portales
     for k in range(K):
         ao = bo + r*(K + 1) + k; ai = bi + r*(K + 1) + k
-        q = (ao, ao + 1, ai + 1, ai) if r == 0 else (ao, ai, ai + 1, ao + 1); tn.F.append(q); tn.M.append(0)
+        q = (ao, ao + 1, ai + 1, ai) if r == 0 else (ao, ai, ai + 1, ao + 1); tn.F.append(q); tn.M.append(3)
+    ii = (i0 if r == 0 else i1) % N
+    for k in range(K + 1):                    # arco de piedras redondeadas alrededor de cada boca
+        a = math.pi*k/K; px, pz = prof(a, 13.2, 10.6); p = S[ii, :2] + Nrm[ii]*px
+        tn.add(*SPH_M, 3, LRS((p[0], p[1], S[ii, 2] - .3 + pz), (0, 0, 0), (2.5, 2.5, 2.2)))
 lamps = Acc()
 for i in range(i0 + 2, i1, 4):
     ii = i % N
     for sd in (-1, 1):
         p = S[ii, :2] + Nrm[ii]*8.6*sd; tn.add(*SPH_M, 2, LRS((p[0], p[1], S[ii, 2] + 4.2), (0, 0, 0), (.4, .4, .4)))
-tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([9, 5, 4]))
+tun_obj = tn.build('tunel', [MAT['monte_b'], MAT['tunel_in'], MAT['lampara'], MAT['monte_a']], uvf=tri_uv([14, 5, 4, 5]))
 
 # --- costillas gigantes sobre la pista
 rb = Acc(); r0 = RIB
@@ -356,6 +361,15 @@ for i in range(r0, r0 + 24, 3):
         prev = p
     for sd in (-1, 1): rb.add(*SPH, 0, LRS((*(S[ii, :2] + Nrm[ii]*12.5*sd), S[ii, 2] + .2), (0, 0, 0), (1.1, 1.1, 1.3)))
     rb.add(*SPH, 0, LRS((S[ii, 0], S[ii, 1], S[ii, 2] + 11.9), (0, 0, 0), (1.5, 1.5, 1.2)))
+    if i + 3 < r0 + 24:
+        jj = (i + 3) % N
+        between(rb, np.r_[S[ii, 0], S[ii, 1], S[ii, 2] + 11.9], np.r_[S[jj, 0], S[jj, 1], S[jj, 2] + 11.9], .55, .55, 0, 8)      # columna vertebral
+        for f_ in (.3, .55, .8):
+            for sd in (-1, 1):
+                a_ = math.pi*(.5 + sd*f_*.5)
+                pa = np.r_[S[ii, :2] + Nrm[ii]*12.5*math.cos(a_), S[ii, 2] + 12.5*math.sin(a_)*.95]
+                pb = np.r_[S[jj, :2] + Nrm[jj]*12.5*math.cos(a_), S[jj, 2] + 12.5*math.sin(a_)*.95]
+                between(rb, pa, pb, .26, .26, 0, 6)
 rib_obj = rb.build('costillas', [MAT['hueso']], uvf=tri_uv([3.5]))
 
 # --- cercas de troncos junto a la pista (postes redondeados y travesaños)
@@ -515,6 +529,7 @@ for i in range(8, 200, 2):
 if best:
     _, i, sd, p = best; yaw = math.atan2(-sd*Nrm[i][1], -sd*Nrm[i][0]); skull((p[0], p[1], th(p[0], p[1]) + 6.2), yaw + .25, 1.35)
     print('calavera en muestra', best[1], 'altura relativa', round(best[0], 1))
+_ir = (RIB + 27) % N; _pr = S[_ir, :2] + Nrm[_ir]*27; skull((_pr[0], _pr[1], th(_pr[0], _pr[1]) + 5.0), math.atan2(-T[_ir, 1], -T[_ir, 0]) + .35, 1.05)
 # carteles de curva
 sc2 = np.zeros(N)
 for i in range(N):
@@ -566,7 +581,7 @@ fl_obj = fl_.build('suelo', [MAT['suelo']])
 
 # ------------------------------------------------------------------ luz y sombras COCINADAS en colores de vertice (el juego no calcula nada)
 SUN = np.array([-.35, -.45, 1.0]); SUN /= np.linalg.norm(SUN)
-AMBC = np.array([.68, .76, .95]); SUNC = np.array([.58, .52, .36])
+AMBC = np.array([.80, .84, .97]); SUNC = np.array([.62, .54, .34])
 def bil(A, x, y):
     fx = np.clip((x - x0)/gs, 0, nx - 1.001); fy = np.clip((y - y0)/gs, 0, ny - 1.001); i = fx.astype(int); j = fy.astype(int); u = fx - i; v = fy - j
     return A[j, i]*(1 - u)*(1 - v) + A[j, i + 1]*u*(1 - v) + A[j + 1, i]*(1 - u)*v + A[j + 1, i + 1]*u*v
@@ -601,6 +616,7 @@ def bake(o):
                 spec = np.clip(nr @ Hh, 0, 1)**20*sh
                 rim = np.clip(1 - nr[:, 2], 0, 1)**2*.10
                 C = C*1.06 + (.34*spec + rim)[:, None]*np.array([1., .98, .92])[None]
+            _lum = C.mean(1, keepdims=True); C = _lum + (C - _lum)*1.28
     rgba = np.ones((nv, 4), np.float32); rgba[:, :3] = np.clip(C, 0, 1)
     at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', rgba.ravel()); me.color_attributes.active_color = at
 for o in list(bpy.data.objects):
