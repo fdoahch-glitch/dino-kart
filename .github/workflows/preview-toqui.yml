@@ -5,6 +5,7 @@ on:
       - main
       - fix/despliegue-preview-toqui
       - 'toqui-paso-*'
+      - 'toqui-expansion-*'
       - feature/full-race-visual-diagnostics
       - fix/global-valle-toqui-visual-physics-2026-12
   workflow_dispatch:
