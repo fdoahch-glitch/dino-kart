@@ -15,13 +15,13 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 
 | Tarea | Alcance | Estado |
 |---|---|---|
-| Conservar circuito original | Mantener los 575 puntos originales, sus mallas y sus elementos en las mismas posiciones. | En validación |
-| Añadir tramo nuevo | Extensión independiente conectada tangencialmente al circuito actual. | En desarrollo |
-| Subidas y bajadas | Desnivel real en la nueva calzada, sin alterar las alturas del trazado original. | En desarrollo |
-| Curvas nuevas | Curvas amplias en el tramo agregado, sin modificar las curvas existentes. | En desarrollo |
-| Salto | Rampa modelada en Blender y activación de la física de salto solo en el tramo nuevo. | En desarrollo |
-| Seguridad y continuidad | Cercas, soportes, colisiones y unión continua con la pista actual. | En desarrollo |
-| Verificación | Pruebas integrales, capturas de la carrera y vista previa móvil. | Pendiente |
+| Conservar circuito original | Mantener los 575 puntos originales, sus mallas y sus elementos en las mismas posiciones. | Verificado: checksum `fa143730`; la captura de salida permanece prácticamente idéntica. |
+| Añadir tramo nuevo | Extensión independiente conectada tangencialmente al circuito actual. | Generado: +346,49 m y 139 puntos; falta validar carrera. |
+| Subidas y bajadas | Desnivel real en la nueva calzada, sin alterar las alturas del trazado original. | Generado: 13,95 m de rango; pendiente de prueba física. |
+| Curvas nuevas | Curvas amplias en el tramo agregado, sin modificar las curvas existentes. | Generado: curva continua de 356,7°; pendiente de prueba de conducción. |
+| Salto | Rampa modelada en Blender y activación de la física de salto solo en el tramo nuevo. | Rampa y activador en el punto 456; pendiente de validación física. |
+| Seguridad y continuidad | Cercas, soportes, colisiones y unión continua con la pista actual. | Cercas y soportes generados; colisiones en validación. |
+| Verificación | Pruebas integrales, capturas de la carrera y vista previa móvil. | En curso |
 
 ### Hecho
 - [x] Valle del Toqui modelado por Blender (pista en 8, puente, túnel, costillas, calavera, volcán, lagunas) y cargado como GLB (v1.0.19–v1.0.25)
