@@ -358,11 +358,21 @@ smokeWatchdog.unref();
     for (const [name, targetIndex] of sections) {
       const moved = await page.evaluate((i) => window.__dkSetRaceIndex ? window.__dkSetRaceIndex(i) : false, targetIndex);
       if (!moved) errors.push("No se pudo posicionar la cámara de prueba en " + name + ".");
-      await page.waitForTimeout(50);
+      // Esperar a que el siguiente frame de Babylon actualice el probe real.
+      // Una pausa fija de 50 ms era intermitente bajo carga de los runners Windows.
+      try {
+        await page.waitForFunction((target) => {
+          const probe = window.__dkRaceProbe;
+          return !!probe && Number.isFinite(probe.idx) && Math.abs(probe.idx - target) <= 6;
+        }, targetIndex, { timeout: 5000 });
+      } catch (_) {
+        errors.push("La cámara no actualizó su posición al tramo " + name + " dentro de 5 s.");
+      }
       const sectionProbe = await page.evaluate(() => window.__dkRaceProbe || null);
       if (!sectionProbe || Math.abs(sectionProbe.idx - targetIndex) > 6) {
-        errors.push("La cámara no alcanzó el tramo " + name + ": " + JSON.stringify(sectionProbe));
+        errors.push("La cámara no alcanzó el tramo " + name + ": " + JSON.stringify({ targetIndex, probe: sectionProbe }));
       }
+      console.log("TOQUI_SECTION_POSITION", JSON.stringify({ name, targetIndex, actualIndex: sectionProbe?.idx ?? null }));
       await page.screenshot({ path: path.join(out, "toqui-" + name + ".png"), fullPage: false });
     }
     fs.writeFileSync(path.join(out, "toqui-track-layout.json"), JSON.stringify({
@@ -379,9 +389,17 @@ smokeWatchdog.unref();
         errors.push("No se pudo posicionar la cámara para cobertura visual " + (n + 1) + "/" + routeSamples + ".");
         continue;
       }
-      await page.waitForTimeout(50);
+      try {
+        await page.waitForFunction((target) => {
+          const probe = window.__dkRaceProbe;
+          return !!probe && Number.isFinite(probe.idx) && Math.abs(probe.idx - target) <= 6;
+        }, targetIndex, { timeout: 5000 });
+      } catch (_) {
+        errors.push("La cámara no actualizó el sector visual " + (n + 1) + "/" + routeSamples + " dentro de 5 s.");
+      }
       const p = await page.evaluate(() => window.__dkRaceProbe || null);
       routeCoverage.push({ sample: n + 1, targetIndex, actualIndex: p?.idx ?? null, lat: p?.lat ?? null, headingError: p?.headingError ?? null });
+      console.log("TOQUI_ROUTE_POSITION", JSON.stringify({ sample: n + 1, targetIndex, actualIndex: p?.idx ?? null }));
       if (!p || !Number.isFinite(p.lat) || !Number.isFinite(p.headingError) || Math.abs(p.lat) > 8.8) {
         errors.push("Cobertura visual inestable en sector " + (n + 1) + ": " + JSON.stringify(p));
       }
