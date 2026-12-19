@@ -343,7 +343,7 @@ lamps = Acc()
 for i in range(i0 + 2, i1, 4):
     ii = i % N
     for sd in (-1, 1):
-        p = S[ii, :2] + Nrm[ii]*8.6*sd; tn.add(*SPH_S, 2, LRS((p[0], p[1], S[ii, 2] + 4.2), (0, 0, 0), (.45, .45, .45)))
+        p = S[ii, :2] + Nrm[ii]*8.6*sd; tn.add(*SPH_M, 2, LRS((p[0], p[1], S[ii, 2] + 4.2), (0, 0, 0), (.4, .4, .4)))
 tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']], uvf=tri_uv([9, 5, 4]))
 
 # --- costillas gigantes sobre la pista
