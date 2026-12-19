@@ -531,9 +531,13 @@ for i in range(0, N, 2):
 trunk = Acc(); leaf = Acc(); leaf2 = Acc(); rock = Acc(); rockg = Acc(); egg = Acc(); spot = Acc(); bones = Acc(); hole = Acc(); wat = Acc(); lavA = Acc(); humo = Acc()
 fl = [Acc() for _ in range(4)]; cart = Acc(); flec = Acc()
 def keep_away(x, y, dmin):
+    # La expansion se construye sobre una zona que ya tenia vegetacion. Mantener
+    # libres sus hombros antes de colocar arboles/rocas para que ningun proxy
+    # invada el nuevo volumen de circulacion. La pista original no se modifica.
     d = np.hypot(S[:, 0] - x, S[:, 1] - y).min()
+    dext = np.hypot(EXT_XY[:, 0] - x, EXT_XY[:, 1] - y).min()
     tun = np.hypot(S[(TUN + 18) % N, 0] - x, S[(TUN + 18) % N, 1] - y)
-    return d >= dmin and tun > 60 and np.hypot(x - CX[0], y - CX[1]) > 70
+    return d >= dmin and dext >= max(dmin, 14.0) and tun > 60 and np.hypot(x - CX[0], y - CX[1]) > 70
 def flat_ok(x, y, lim=.92):
     j = int(np.clip((y - y0)/gs, 0, ny - 2)); i = int(np.clip((x - x0)/gs, 0, nx - 2)); return nz_[j, i] > lim
 def in_lag(x, y, k=1.25): return any(math.hypot(x - l[0], y - l[1]) < l[2]*k for l in LAG)
