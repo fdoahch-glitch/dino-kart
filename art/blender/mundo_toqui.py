@@ -298,7 +298,7 @@ EXT_NORMAL = np.c_[np.gradient(EXT_XY[:, 1]), -np.gradient(EXT_XY[:, 0])]
 _ext_nlen = np.maximum(np.linalg.norm(EXT_NORMAL, axis=1), 1e-8); EXT_NORMAL /= _ext_nlen[:, None]
 EXT_NORMAL[0] = Nrm[EXT_INSERT_AFTER]; EXT_NORMAL[-1] = Nrm[EXT_INSERT_AFTER]
 _ext_ground = np.array([max(th(x, y), th(x + n[0]*9.8, y + n[1]*9.8), th(x - n[0]*9.8, y - n[1]*9.8)) for (x, y), n in zip(EXT_XY, EXT_NORMAL)])
-_ext_clearance = .4 + 4.6*sstep(0, 20, np.minimum(EXT_S, EXT_LENGTH-EXT_S))
+_ext_clearance = .4 + 5.6*sstep(0, 20, np.minimum(EXT_S, EXT_LENGTH-EXT_S))
 _ext_required = _ext_ground + _ext_clearance
 # Envolvente de pendiente limitada: el tramo sube y baja sin escalones bruscos por el relieve.
 EXT_MAX_GRADE = .48
