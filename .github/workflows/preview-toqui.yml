@@ -58,6 +58,8 @@ jobs:
       - name: Resumen
         run: |
           echo "## Vista previa - Valle del Toqui" >> "$GITHUB_STEP_SUMMARY"
+          VERSION="$(node -p "require('./package.json').version")"
           echo "La versión web y el APK Android de diagnóstico están guardados como artefactos de esta ejecución." >> "$GITHUB_STEP_SUMMARY"
+          echo "APK instalable separado: cl.dinokart.game.preview | versión ${VERSION}-preview | código ${GITHUB_RUN_NUMBER}" >> "$GITHUB_STEP_SUMMARY"
           echo "Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           echo "Esta ejecución no publica ni modifica el sitio público ni crea un release." >> "$GITHUB_STEP_SUMMARY"
