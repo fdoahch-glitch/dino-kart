@@ -247,14 +247,23 @@ const { server } = require("../server/server.js");
   } else {
     const added = trackLayout.pts.slice(extension.start - 1, extension.end + 1);
     const heights = added.map(p => p[1]);
-    let uphill = 0, downhill = 0, curve = 0, previous = null;
+    let uphill = 0, downhill = 0, curve = 0, maxSlope = 0;
     for (let i = 1; i < added.length; i++) {
       const a = added[i - 1], b = added[i], d = Math.hypot(b[0] - a[0], b[2] - a[2]);
-      if (d > .05) { const slope = (b[1] - a[1]) / d; if (slope > .12) uphill++; if (slope < -.12) downhill++; }
+      if (d > .05) { const slope = (b[1] - a[1]) / d; maxSlope = Math.max(maxSlope, Math.abs(slope)); if (slope > .12) uphill++; if (slope < -.12) downhill++; }
       if (i > 1) { const p = added[i - 2], u = [a[0] - p[0], a[2] - p[2]], v = [b[0] - a[0], b[2] - a[2]], ul = Math.hypot(...u), vl = Math.hypot(...v); if (ul > .05 && vl > .05) curve += Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])); }
     }
-    if (Math.max(...heights) - Math.min(...heights) < 7 || uphill < 3 || downhill < 3 || curve < Math.PI * 1.5) {
-      errors.push("El tramo nuevo debe tener curvas, subida, bajada y desnivel real: " + JSON.stringify({ heightRange: Math.max(...heights) - Math.min(...heights), uphill, downhill, curveRadians: curve }));
+    let minSeparation = Infinity;
+    for (const p of added.slice(1, -1)) for (let i = 0; i < basePoints.length; i++) {
+      const local = Math.min((i - extension.insertAfter + basePoints.length) % basePoints.length, (extension.insertAfter - i + basePoints.length) % basePoints.length);
+      if (local < 18) continue;
+      minSeparation = Math.min(minSeparation, Math.hypot(p[0] - basePoints[i][0], p[2] - basePoints[i][2]));
+    }
+    const headingChange = (a, b, c) => { const u = [b[0] - a[0], b[2] - a[2]], v = [c[0] - b[0], c[2] - b[2]]; return Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])); };
+    const joinStart = headingChange(trackLayout.pts[extension.insertAfter - 1], trackLayout.pts[extension.insertAfter], trackLayout.pts[extension.start]);
+    const joinEnd = headingChange(trackLayout.pts[extension.end - 1], trackLayout.pts[extension.end], trackLayout.pts[extension.end + 1]);
+    if (Math.max(...heights) - Math.min(...heights) < 7 || uphill < 3 || downhill < 3 || curve < Math.PI * 1.5 || maxSlope > .55 || minSeparation < 22 || joinStart > .18 || joinEnd > .18) {
+      errors.push("El tramo nuevo debe tener curvas, subida, bajada, pendiente controlada y unión segura: " + JSON.stringify({ heightRange: Math.max(...heights) - Math.min(...heights), uphill, downhill, curveRadians: curve, maxSlope, minSeparation, joinStart, joinEnd }));
     }
   }
   const roadHalfWidth = Number(trackLayout.halfWidth || 9.6);
