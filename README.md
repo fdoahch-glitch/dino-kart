@@ -6,7 +6,7 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 
 > **Si eres ChatGPT u otra IA: lee primero `docs/PROMPT_CHATGPT_PASOS.md` (instrucciones paso a paso), luego `CLAUDE.md`, `docs/PROMPT_CHATGPT.md` y la imagen `docs/referencia/objetivo-toqui.jpg`. Haz un solo paso por mensaje y espera "sigue".**
 
-> Lista viva: quien termine una tarea la marca con `[x]` y anota la versión. Así se puede continuar desde cualquier herramienta (Claude, ChatGPT, etc.). Última actualización: v1.0.25 (13-dic-2026).
+> Lista viva: quien termine una tarea la marca con `[x]` y anota la versión. Así se puede continuar desde cualquier herramienta (Claude, ChatGPT, etc.). Última actualización: 19-dic-2026 (expansión Valle del Toqui, rama `toqui-expansion-pista-01`).
 > **Imagen objetivo (manda sobre todo lo demás):** [docs/referencia/objetivo-toqui.jpg](docs/referencia/objetivo-toqui.jpg). Guía completa para asistentes: [docs/PROMPT_CHATGPT.md](docs/PROMPT_CHATGPT.md) y [CLAUDE.md](CLAUDE.md).
 
 ### Expansión de pista del Valle del Toqui (prioridad actual)
@@ -16,12 +16,12 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 | Tarea | Alcance | Estado |
 |---|---|---|
 | Conservar circuito original | Mantener los 575 puntos originales, sus mallas y sus elementos en las mismas posiciones. | Verificado: checksum `fa143730`; los 575 puntos originales se conservan. |
-| Añadir tramo nuevo | Extensión independiente conectada al circuito actual. | Generado: +346,49 m y 139 puntos; recorrido total de 714 puntos. |
+| Añadir tramo nuevo | Extensión independiente conectada al circuito actual. | Generado: +428 m y 171 puntos; recorrido total de 746 puntos. |
 | Subidas y bajadas | Desnivel real en la nueva calzada, sin alterar las alturas del trazado original. | Generado: 19,50 m de rango; tramo elevado 6 m sobre el terreno; pendiente máxima 0,53. |
-| Curvas nuevas | Curvas amplias en el tramo agregado, sin modificar las curvas existentes. | Generado: curva de radio 55 m y giro acumulado de 356,7°. |
+| Curvas nuevas | Curvas amplias en el tramo agregado, sin modificar las curvas existentes. | Generado: curva de radio 68 m y giro acumulado de 356,7°. |
 | Saltos | Rampas visibles y activación de la física de salto solo en el tramo nuevo. | Dos rampas y activadores en los puntos 473 y 508. |
-| Seguridad y continuidad | Cercas, soportes, colisiones y unión continua con la pista actual. | Soportes alejados de la pista original; 0 proxies de colisión invasores en la comprobación del JSON. Pendiente auditoría integral. |
-| Verificación | Pruebas integrales, capturas de la carrera y vista previa móvil. | Pruebas Windows y vista previa Android en validación final. |
+| Seguridad y continuidad | Cercas, soportes, colisiones y unión continua con la pista actual. | La auditoría detectó un proxy de colisión dentro del nuevo corredor; corrección aplicada al generador para mantener vegetación y rocas fuera de la expansión. Pendiente regenerar GLB/JSON y confirmar auditoría. |
+| Verificación | Pruebas integrales, capturas de la carrera y vista previa móvil. | Regeneración 3D, pruebas Windows y vista previa en ejecución; no integrar hasta que todas terminen en verde. |
 
 ### Hecho
 - [x] Valle del Toqui modelado por Blender (pista en 8, puente, túnel, costillas, calavera, volcán, lagunas) y cargado como GLB (v1.0.19–v1.0.25)
