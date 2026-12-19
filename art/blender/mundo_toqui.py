@@ -360,7 +360,7 @@ faldon_extension_obj = _ext_sk.build('faldon_extension', [MAT['muro_piedra']], u
 
 # Cercas y soportes nuevos, separados de las cercas y apoyos que ya existían.
 _ext_fence = Acc(); _ext_support = Acc()
-for i in range(4, EXT_COUNT-5, 2):
+for i in range(4, EXT_COUNT-3, 2):
     j = min(i+2, EXT_COUNT)
     for sd in (-1, 1):
         p = np.r_[EXT_POINTS[i, :2] + EXT_NORMAL[i]*11.6*sd, EXT_POINTS[i, 2]-.18]
