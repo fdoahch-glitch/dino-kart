@@ -229,6 +229,34 @@ const { server } = require("../server/server.js");
   const perfStarted = await page.evaluate(() => window.__dkPerfProbeStart ? window.__dkPerfProbeStart() : false);
   if (!perfStarted) errors.push("No se pudo iniciar el registro de rendimiento de la carrera.");
   const trackLayout = JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/tracks/toqui.json"), "utf8"));
+  const extension = trackLayout.extension;
+  const basePoints = extension && Number.isInteger(extension.insertAfter) && Number.isInteger(extension.pointCount)
+    ? [...trackLayout.pts.slice(0, extension.insertAfter + 1), ...trackLayout.pts.slice(extension.end + 1)] : [];
+  const basePayload = basePoints.map(p => p.map(v => Number(v).toFixed(2)).join(",")).join(";");
+  let baseHash = 2166136261;
+  for (const ch of basePayload) { baseHash ^= ch.charCodeAt(0); baseHash = Math.imul(baseHash, 16777619); }
+  baseHash = (baseHash >>> 0).toString(16).padStart(8, "0");
+  if (!extension || trackLayout.originalPoints !== 575 || trackLayout.expectedPoints !== trackLayout.pts.length ||
+      trackLayout.pts.length !== trackLayout.originalPoints + extension.pointCount || basePoints.length !== 575 ||
+      baseHash !== "fa143730" || trackLayout.basePointsChecksum !== baseHash ||
+      extension.start !== extension.insertAfter + 1 || extension.end !== extension.insertAfter + extension.pointCount ||
+      !Number.isInteger(extension.jumpIndex) || extension.jumpIndex < extension.start || extension.jumpIndex > extension.end) {
+    errors.push("La expansión debe conservar íntegros los 575 puntos originales y añadir un tramo nuevo con rampa de salto: " + JSON.stringify({
+      originalPoints: trackLayout.originalPoints, totalPoints: trackLayout.pts?.length, extension, baseHash, storedBaseHash: trackLayout.basePointsChecksum
+    }));
+  } else {
+    const added = trackLayout.pts.slice(extension.start - 1, extension.end + 1);
+    const heights = added.map(p => p[1]);
+    let uphill = 0, downhill = 0, curve = 0, previous = null;
+    for (let i = 1; i < added.length; i++) {
+      const a = added[i - 1], b = added[i], d = Math.hypot(b[0] - a[0], b[2] - a[2]);
+      if (d > .05) { const slope = (b[1] - a[1]) / d; if (slope > .12) uphill++; if (slope < -.12) downhill++; }
+      if (i > 1) { const p = added[i - 2], u = [a[0] - p[0], a[2] - p[2]], v = [b[0] - a[0], b[2] - a[2]], ul = Math.hypot(...u), vl = Math.hypot(...v); if (ul > .05 && vl > .05) curve += Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])); }
+    }
+    if (Math.max(...heights) - Math.min(...heights) < 7 || uphill < 3 || downhill < 3 || curve < Math.PI * 4) {
+      errors.push("El tramo nuevo debe tener curvas, subida, bajada y desnivel real: " + JSON.stringify({ heightRange: Math.max(...heights) - Math.min(...heights), uphill, downhill, curveRadians: curve }));
+    }
+  }
   const roadHalfWidth = Number(trackLayout.halfWidth || 9.6);
   const roadIntrusions = [];
   for (const [ci, c] of (trackLayout.colliders || []).entries()) {
@@ -409,7 +437,7 @@ const { server } = require("../server/server.js");
   if (trackReview.fences?.intrusionCount !== 0 || trackReview.fences?.gapCount !== 0) errors.push("Cercas con invasiones o huecos no intencionales: " + JSON.stringify(trackReview.fences));
   if (trackReview.bridge?.missingPointCount !== 0) errors.push("Barandas del puente ausentes: " + JSON.stringify(trackReview.bridge));
   if (trackReview.tunnel?.coverage?.missingPointCount !== 0 || trackReview.tunnel?.offCenter) errors.push("Cobertura de bóveda del túnel incompleta: " + JSON.stringify(trackReview.tunnel));
-  if (!trackReview.available || trackReview.kind !== "glb" || trackReview.actualPoints !== 575) {
+  if (!trackReview.available || trackReview.kind !== "glb" || trackReview.actualPoints !== trackLayout.pts.length || trackReview.pointCountMatches !== true) {
     errors.push("La auditoría geométrica real del Toqui no está disponible o no cubre los 575 puntos: " + JSON.stringify(reviewSummary));
   }
   if (!diagnosticDownload.suggestedFilename().endsWith(".json")) {
