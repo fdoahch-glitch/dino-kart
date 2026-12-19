@@ -286,7 +286,8 @@ EXT_LENGTH = float(_ext_dist[-1]); EXT_COUNT = max(80, int(round(EXT_LENGTH/DS))
 EXT_S = np.linspace(0, EXT_LENGTH, EXT_COUNT + 1); EXT_THETA = np.interp(EXT_S, _ext_dist, _ext_theta)
 EXT_XY = np.c_[np.interp(EXT_S, _ext_dist, _ext_xy[:, 0]), np.interp(EXT_S, _ext_dist, _ext_xy[:, 1])]
 # Una loma larga con subida y bajada, más una rampa corta de lanzamiento.
-_ext_profile = _ext_p[2] + 8.0*(1-np.cos(EXT_THETA))*.5 + 2.2*np.sin(2*EXT_THETA)*np.sin(EXT_THETA*.5)**2
+_ext_base_slope = (S[(EXT_INSERT_AFTER+1)%N, 2] - S[(EXT_INSERT_AFTER-1)%N, 2])/(2*DS)
+_ext_profile = _ext_p[2] + 8.0*(1-np.cos(EXT_THETA))*.5 + 2.2*np.sin(2*EXT_THETA)*np.sin(EXT_THETA*.5)**2 + _ext_base_slope*EXT_RADIUS*np.sin(EXT_THETA)
 EXT_JUMP_START = 62.0
 _ext_kick = 2.8*sstep(0, 7, EXT_S-EXT_JUMP_START)*(1-sstep(14, 21, EXT_S-EXT_JUMP_START))
 _ext_profile += _ext_kick
@@ -781,6 +782,11 @@ if bridge_idx:
 loc, tg = ahead(TUN, 24, 4.0, 30); shot('mundo_toqui_tunel', cam('c3', loc, tg))
 loc, tg = ahead(RIB, 24, 4.0, 30); shot('mundo_toqui_costillas', cam('c4', loc, tg))
 shot('mundo_toqui_aerea', cam('c5', (0, -900, 800), (0, 20, 15), 30), 960, 540)
+# Vistas dedicadas para comprobar la subida, la bajada y la rampa nuevas.
+_jp = EXT_POINTS[EXT_JUMP_LOCAL]; _jt = EXT_TANGENT[EXT_JUMP_LOCAL]; _jn = EXT_NORMAL[EXT_JUMP_LOCAL]
+shot('mundo_toqui_expansion_salto', cam('c9', (_jp[0]-_jt[0]*38+_jn[0]*28, _jp[1]-_jt[1]*38+_jn[1]*28, _jp[2]+22), (_jp[0]+_jt[0]*12, _jp[1]+_jt[1]*12, _jp[2]+1.5), 27))
+_mp = EXT_POINTS[EXT_COUNT//2]; _mt = EXT_TANGENT[EXT_COUNT//2]
+shot('mundo_toqui_expansion_loma', cam('c10', (_mp[0]-_mt[0]*52, _mp[1]-_mt[1]*52-36, _mp[2]+32), (_mp[0], _mp[1], _mp[2]+1), 25))
 
 if best:
     pp = best[3]; ys = math.atan2(-best[2]*Nrm[best[1]][1], -best[2]*Nrm[best[1]][0]) + .25
