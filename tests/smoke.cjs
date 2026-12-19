@@ -176,8 +176,8 @@ const { server } = require("../server/server.js");
   if (!blenderSource.includes(bridgePreviewTarget) || !blenderSource.includes("shot('mundo_toqui_puente'")) {
     errors.push("La captura de puente debe apuntar al punto medio del tramo elevado, no al nivel inferior del cruce.");
   }
-  if (!blenderSource.includes("tun_obj = tn.build('tunel', [MAT['roca_g'], MAT['tunel_in'], MAT['lampara']]")) {
-    errors.push("La cara exterior del túnel no debe usar pasto: evita que una superficie verde invada visualmente la boca.");
+  if (!blenderSource.includes("tun_obj = tn.build('tunel', [MAT['monte_b'], MAT['tunel_in'], MAT['lampara'], MAT['roca']]") || !blenderSource.includes("# arco de piedras redondeadas alrededor de cada boca")) {
+    errors.push("El túnel debe tener cúpula natural y la boca enmarcada por un arco de piedra, para que el pasto no invada la entrada.");
   }
   const out = path.join(process.cwd(), "artifacts", "toqui");
   fs.mkdirSync(out, { recursive: true });
