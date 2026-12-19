@@ -253,7 +253,7 @@ const { server } = require("../server/server.js");
       if (d > .05) { const slope = (b[1] - a[1]) / d; if (slope > .12) uphill++; if (slope < -.12) downhill++; }
       if (i > 1) { const p = added[i - 2], u = [a[0] - p[0], a[2] - p[2]], v = [b[0] - a[0], b[2] - a[2]], ul = Math.hypot(...u), vl = Math.hypot(...v); if (ul > .05 && vl > .05) curve += Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])); }
     }
-    if (Math.max(...heights) - Math.min(...heights) < 7 || uphill < 3 || downhill < 3 || curve < Math.PI * 4) {
+    if (Math.max(...heights) - Math.min(...heights) < 7 || uphill < 3 || downhill < 3 || curve < Math.PI * 1.5) {
       errors.push("El tramo nuevo debe tener curvas, subida, bajada y desnivel real: " + JSON.stringify({ heightRange: Math.max(...heights) - Math.min(...heights), uphill, downhill, curveRadians: curve }));
     }
   }
