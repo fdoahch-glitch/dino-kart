@@ -289,22 +289,29 @@ EXT_XY = np.c_[np.interp(EXT_S, _ext_dist, _ext_xy[:, 0]), np.interp(EXT_S, _ext
 _ext_base_slope = (S[(EXT_INSERT_AFTER+1)%N, 2] - S[(EXT_INSERT_AFTER-1)%N, 2])/(2*DS)
 _ext_profile = _ext_p[2] + 8.0*(1-np.cos(EXT_THETA))*.5 + 2.2*np.sin(2*EXT_THETA)*np.sin(EXT_THETA*.5)**2 + _ext_base_slope*EXT_RADIUS*np.sin(EXT_THETA)
 EXT_JUMP_START = 62.0
-_ext_kick = 2.8*sstep(0, 7, EXT_S-EXT_JUMP_START)*(1-sstep(14, 21, EXT_S-EXT_JUMP_START))
+_ext_kick = 2.6*sstep(0, 14, EXT_S-EXT_JUMP_START)*(1-sstep(22, 36, EXT_S-EXT_JUMP_START))
 _ext_profile += _ext_kick
 EXT_NORMAL = np.c_[np.gradient(EXT_XY[:, 1]), -np.gradient(EXT_XY[:, 0])]
 _ext_nlen = np.maximum(np.linalg.norm(EXT_NORMAL, axis=1), 1e-8); EXT_NORMAL /= _ext_nlen[:, None]
 EXT_NORMAL[0] = Nrm[EXT_INSERT_AFTER]; EXT_NORMAL[-1] = Nrm[EXT_INSERT_AFTER]
 _ext_ground = np.array([max(th(x, y), th(x + n[0]*9.8, y + n[1]*9.8), th(x - n[0]*9.8, y - n[1]*9.8)) for (x, y), n in zip(EXT_XY, EXT_NORMAL)])
 _ext_clearance = .4 + 2.2*sstep(0, 20, np.minimum(EXT_S, EXT_LENGTH-EXT_S))
-EXT_Z = np.maximum(_ext_profile, _ext_ground + _ext_clearance)
+_ext_required = _ext_ground + _ext_clearance
+# Envolvente de pendiente limitada: el tramo sube y baja sin escalones bruscos por el relieve.
+EXT_MAX_GRADE = .48
+_ext_envelope = np.array([np.max(_ext_required - EXT_MAX_GRADE*np.abs(EXT_S-s)) for s in EXT_S])
+EXT_Z = np.maximum(_ext_profile, _ext_envelope)
+if EXT_Z[0] > _ext_p[2]+.05 or EXT_Z[-1] > _ext_p[2]+.05:
+    raise RuntimeError('La expansión no puede unirse suavemente al circuito original con la pendiente permitida')
 EXT_Z[0] = _ext_p[2]; EXT_Z[-1] = _ext_p[2]
+EXT_MAX_GRADE_ACTUAL = float(np.max(np.abs(np.diff(EXT_Z)/np.diff(EXT_S))))
 EXT_POINTS = np.c_[EXT_XY, EXT_Z]
 EXT_ROUTE_POINTS = np.vstack([S[:EXT_INSERT_AFTER+1], EXT_POINTS[1:], S[EXT_INSERT_AFTER+1:]])
-EXT_JUMP_LOCAL = int(np.argmin(np.abs(EXT_S - (EXT_JUMP_START + 3.0))))
+EXT_JUMP_LOCAL = int(np.argmin(np.abs(EXT_S - (EXT_JUMP_START + 11.0))))
 EXT_JUMP_INDEX = EXT_INSERT_AFTER + EXT_JUMP_LOCAL
 EXT_META = {'insertAfter': EXT_INSERT_AFTER, 'pointCount': EXT_COUNT, 'start': EXT_INSERT_AFTER+1, 'end': EXT_INSERT_AFTER+EXT_COUNT,
             'jumpIndex': EXT_JUMP_INDEX, 'length': round(EXT_LENGTH, 2), 'radius': EXT_RADIUS,
-            'minHeight': round(float(EXT_Z.min()), 2), 'maxHeight': round(float(EXT_Z.max()), 2)}
+            'minHeight': round(float(EXT_Z.min()), 2), 'maxHeight': round(float(EXT_Z.max()), 2), 'maxSlope': round(EXT_MAX_GRADE_ACTUAL, 3)}
 print('extension Toqui', EXT_META, 'puntos totales', len(EXT_ROUTE_POINTS))
 
 # Calzada independiente: no se reconstruye ni se desplaza la malla original 'pista'.
