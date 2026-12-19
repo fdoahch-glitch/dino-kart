@@ -6,7 +6,7 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 
 > **Si eres ChatGPT u otra IA: lee primero `docs/PROMPT_CHATGPT_PASOS.md` (instrucciones paso a paso), luego `CLAUDE.md`, `docs/PROMPT_CHATGPT.md` y la imagen `docs/referencia/objetivo-toqui.jpg`. Haz un solo paso por mensaje y espera "sigue".**
 
-> Lista viva: quien termine una tarea la marca con `[x]` y anota la versión. Así se puede continuar desde cualquier herramienta (Claude, ChatGPT, etc.). Última actualización: 19-dic-2026 (expansión Valle del Toqui, rama `toqui-expansion-pista-01`).
+> Lista viva: quien termine una tarea la marca con `[x]` y anota la versión. Última actualización: 19-dic-2026 (expansión Valle del Toqui, rama `toqui-expansion-pista-01`).
 > **Imagen objetivo (manda sobre todo lo demás):** [docs/referencia/objetivo-toqui.jpg](docs/referencia/objetivo-toqui.jpg). Guía completa para asistentes: [docs/PROMPT_CHATGPT.md](docs/PROMPT_CHATGPT.md) y [CLAUDE.md](CLAUDE.md).
 
 ### Expansión de pista del Valle del Toqui (prioridad actual)
@@ -20,8 +20,8 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 | Subidas y bajadas | Desnivel real en la nueva calzada, sin alterar las alturas del trazado original. | Generado: 19,50 m de rango; tramo elevado 6 m sobre el terreno; pendiente máxima 0,53. |
 | Curvas nuevas | Curvas amplias en el tramo agregado, sin modificar las curvas existentes. | Generado: curva de radio 68 m y giro acumulado de 356,7°. |
 | Saltos | Rampas visibles y activación de la física de salto solo en el tramo nuevo. | Dos rampas y activadores en los puntos 473 y 508. |
-| Seguridad y continuidad | Cercas, soportes, colisiones y unión continua con la pista actual. | La auditoría detectó un proxy de colisión dentro del nuevo corredor; corrección aplicada al generador para mantener vegetación y rocas fuera de la expansión. Pendiente regenerar GLB/JSON y confirmar auditoría. |
-| Verificación | Pruebas integrales, capturas de la carrera y vista previa móvil. | Regeneración 3D, pruebas Windows y vista previa en ejecución; no integrar hasta que todas terminen en verde. |
+| Seguridad y continuidad | Cercas, soportes, colisiones y unión continua con la pista actual. | Regeneración GLB/JSON completada; la prueba de humo de carrera y colisiones pasó en el commit `a971159`. |
+| Verificación | Pruebas integrales, capturas de la carrera y vista previa móvil. | Pruebas Windows verdes en `a971159`; reconstrucción APK Android de esa misma revisión solicitada en esta actualización. |
 
 ### Hecho
 - [x] Valle del Toqui modelado por Blender (pista en 8, puente, túnel, costillas, calavera, volcán, lagunas) y cargado como GLB (v1.0.19–v1.0.25)
@@ -37,7 +37,6 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 - [ ] Muro de piedra redondeada al pie de las lomas (como en la imagen objetivo)
 - [ ] Túnel dentro de un cerro con pasto encima (como en la imagen objetivo)
 - [ ] Pista de tierra más clara y arenosa (mejoró en v1.0.27; aún se ve café en tramos sombreados)
-- [x] Cuadros del pasto casi invisibles (v1.0.27). Causa: el juego multiplica el color x1,9 y el tono ACES exagera diferencias pequeñas; mantener la textura del pasto casi uniforme
 - [ ] Árboles: coníferas escalonadas y copas redondas más cuidadas
 - [ ] Huevos gigantes manchados sobre el pasto (más grandes y bonitos)
 - [ ] Flores, matas y letreros de curva (chevron) cerca de la pista
