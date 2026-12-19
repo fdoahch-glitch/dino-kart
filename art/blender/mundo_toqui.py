@@ -298,7 +298,7 @@ EXT_NORMAL = np.c_[np.gradient(EXT_XY[:, 1]), -np.gradient(EXT_XY[:, 0])]
 _ext_nlen = np.maximum(np.linalg.norm(EXT_NORMAL, axis=1), 1e-8); EXT_NORMAL /= _ext_nlen[:, None]
 EXT_NORMAL[0] = Nrm[EXT_INSERT_AFTER]; EXT_NORMAL[-1] = Nrm[EXT_INSERT_AFTER]
 _ext_ground = np.array([max(th(x, y), th(x + n[0]*9.8, y + n[1]*9.8), th(x - n[0]*9.8, y - n[1]*9.8)) for (x, y), n in zip(EXT_XY, EXT_NORMAL)])
-_ext_clearance = .4 + 2.2*sstep(0, 20, np.minimum(EXT_S, EXT_LENGTH-EXT_S))
+_ext_clearance = .4 + 4.6*sstep(0, 20, np.minimum(EXT_S, EXT_LENGTH-EXT_S))
 _ext_required = _ext_ground + _ext_clearance
 # Envolvente de pendiente limitada: el tramo sube y baja sin escalones bruscos por el relieve.
 EXT_MAX_GRADE = .48
@@ -371,7 +371,9 @@ for i in range(4, EXT_COUNT-5, 2):
         between(_ext_fence, p+[0,0,1.48], q+[0,0,1.48], .40, .40, 0, 6)
     if i % 8 == 0:
         for sd in (-1, 1):
-            sp = EXT_POINTS[i, :2] + EXT_NORMAL[i]*12.8*sd; ground = th(sp[0], sp[1]); top = EXT_POINTS[i, 2]-1.2; hh = top-ground
+            sp = EXT_POINTS[i, :2] + EXT_NORMAL[i]*12.8*sd
+            if float(np.min(np.linalg.norm(S[:, :2]-sp[None, :], axis=1))) < HALF+2.8: continue
+            ground = th(sp[0], sp[1]); top = EXT_POINTS[i, 2]-1.2; hh = top-ground
             if hh > 2.2:
                 vv, ff = g_frustum(1.05, 1.28, hh, 12); _ext_support.add(vv, ff, 0, LRS((sp[0], sp[1], ground)))
                 _ext_support.add(*SPH_M, 0, LRS((sp[0], sp[1], top), (0,0,0), (1.28,1.28,.72)))
