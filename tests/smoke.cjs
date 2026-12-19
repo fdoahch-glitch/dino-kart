@@ -114,8 +114,8 @@ const { server } = require("../server/server.js");
   if (!gameSource.includes("if(!window.__dkTestMode)aiItem(k,da)") || !gameSource.includes("if(!window.__dkTestMode&&(k.tcd||0)<=0&&state=='race')")) {
     errors.push("El ensayo físico aislado no debe recibir ataques ni coletazos aleatorios de la IA.");
   }
-  if (!gameSource.includes("q.diffuseTexture.gammaSpace=true") || !gameSource.includes("q.emissiveTexture.gammaSpace=true")) {
-    errors.push("La textura albedo de la calzada Toqui debe interpretarse en espacio sRGB al reutilizarse como textura emisiva.");
+  if (!gameSource.includes("q.diffuseTexture.gammaSpace=true")) {
+    errors.push("La textura albedo de la calzada Toqui debe interpretarse en espacio sRGB.");
   }
   if (!blenderSource.includes("HALF + 10.0, HALF + 24.0, Dd")) {
     errors.push("El terreno Toqui no conserva la franja de seguridad bajo el nivel de la calzada.");
