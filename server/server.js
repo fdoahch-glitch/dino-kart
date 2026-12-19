@@ -219,9 +219,18 @@ io.on("connection", (socket) => {
   });
 });
 
-// Un error imprevisto no debe tumbar el servidor
-process.on("uncaughtException", (err) => console.error("uncaughtException:", err));
-process.on("unhandledRejection", (err) => console.error("unhandledRejection:", err));
+// Los handlers de proceso solo pertenecen al servidor ejecutado directamente.
+// Al importar este módulo desde pruebas no deben tragarse excepciones del runner.
+if (require.main === module) {
+  process.on("uncaughtException", (err) => {
+    console.error("uncaughtException:", err);
+    process.exit(1);
+  });
+  process.on("unhandledRejection", (err) => {
+    console.error("unhandledRejection:", err);
+    process.exit(1);
+  });
+}
 
 // Iniciar servidor
 server.listen(PORT, () => {
