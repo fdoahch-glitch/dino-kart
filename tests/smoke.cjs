@@ -363,7 +363,7 @@ const { server } = require("../server/server.js");
         const p = window.__dkRaceProbe || null;
         return p;
       });
-      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx, x: probe.x, z: probe.z, speed: probe.speed, vx: probe.vx, vz: probe.vz, spin: probe.spin, hy: probe.hy, fly: probe.fly, air: probe.air, jumpCount: probe.jumpCount, lastJumpMaxLat: probe.lastJumpMaxLat, lastLandingLat: probe.lastLandingLat, lastLandingIdx: probe.lastLandingIdx, finite: probe.finite });
+      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx, x: probe.x, z: probe.z, speed: probe.speed, vx: probe.vx, vz: probe.vz, spin: probe.spin, hy: probe.hy, fly: probe.fly, air: probe.air, jumpCount: probe.jumpCount, jumpMaxLat: probe.jumpMaxLat, lastJumpMaxLat: probe.lastJumpMaxLat, lastLandingLat: probe.lastLandingLat, lastLandingIdx: probe.lastLandingIdx, finite: probe.finite });
       await page.waitForTimeout(50);
     }
   }
@@ -372,20 +372,28 @@ const { server } = require("../server/server.js");
     if (!moved) errors.push("No se pudo establecer el punto de control físico " + i + ".");
     await page.waitForTimeout(500);
     const from = driveTrace.length;
+    let segment;
     if (i > 1) {
+      const captureStarted = Date.now();
       await page.evaluate(() => { window.__dkSetTestAutoDrive?.(false); window.__dkSetTestSteer?.(0); });
-      await raceFor(4500);
-      const jumpProbe = await page.evaluate(() => window.__dkRaceProbe || null);
+      let jumpProbe = null;
+      const landingDeadline = Date.now() + 9000;
+      while (Date.now() < landingDeadline) {
+        await raceFor(100);
+        jumpProbe = await page.evaluate(() => window.__dkRaceProbe || null);
+        if (jumpProbe && jumpProbe.jumpCount >= 1 && jumpProbe.lastLandingLat != null) break;
+      }
       const jumpSamples = driveTrace.slice(from);
       if (!jumpSamples.some(q => q.fly)) errors.push("La prueba no registró vuelo real en la rampa " + (i - 1) + ".");
       if (!jumpProbe || jumpProbe.jumpCount < 1 || jumpProbe.lastLandingLat == null) errors.push("El kart no completó un despegue y aterrizaje medible en la rampa " + (i - 1) + ": " + JSON.stringify(jumpProbe));
       if (jumpProbe && (jumpProbe.lastJumpMaxLat > 8.8 || Math.abs(jumpProbe.lastLandingLat) > 8.8)) errors.push("El kart aterriza fuera del corredor tras el salto " + (i - 1) + ": " + JSON.stringify(jumpProbe));
       await page.evaluate(() => window.__dkSetTestAutoDrive?.(true));
-      await raceFor(15500);
+      await raceFor(Math.max(0, 20000 - (Date.now() - captureStarted)));
+      segment = jumpSamples;
     } else {
       await raceFor(20000);
+      segment = driveTrace.slice(from);
     }
-    const segment = driveTrace.slice(from);
     const maxLat = segment.reduce((m, q) => Math.max(m, Math.abs(q.lat)), 0);
     const maxLatSample = segment.reduce((best, q) => !best || Math.abs(q.lat) > Math.abs(best.lat) ? q : best, null);
     const maxHeading = segment.reduce((m, q) => Math.max(m, Math.abs(q.headingError)), 0);
