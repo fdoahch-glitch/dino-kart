@@ -901,23 +901,24 @@ function drive(k,dt,st,dr){
  if(dr&&!k.dr&&Math.abs(k.s)>.25&&vf>16&&k.hy<.05){k.dr=1;k.dd=Math.sign(k.s);k.charge=0;k.hv=5.2}
  if(k.dr&&(!dr||vf<11)){const t=k.charge>3?3:k.charge>1.8?2:k.charge>.9?1:0;if(t){if(t==3)k.cel=.9;if(k.hum>=0)SND.turbo(t);k.boost=[.7,1.2,1.8][t-1]*(1+T.t*.07);if(k.hum>=0)ptoast(k,['','Mini turbo','Super turbo','¡ULTRA TURBO!'][t],800)}k.dr=0;k.charge=0}
  let yaw;if(k.dr){k.charge+=dt*(1+T.t*.06)*(1+.4*Math.max(0,k.s*k.dd));yaw=k.dd*(.95+.55*k.s*k.dd)*low*(1+T.h*.05)}else yaw=k.s*lim*low*(1.65+T.h*.16);
- if(k.fly&&k.hy>.05){
-  const ai=((Math.trunc(Number(k.idx)||0)%NP)+NP)%NP,an=(ai+1)%NP;
-  const routeAngle=Math.atan2(Tg[ai].x,Tg[ai].z),nextAngle=Math.atan2(Tg[an].x,Tg[an].z);
-  const curvature=ang(nextAngle-routeAngle)/Math.max(.5,SEG);
-  const forward=Math.max(0,k.vx*Math.sin(k.psi)+k.vz*Math.cos(k.psi));
-  const authority=Math.max(.1,lim*low*(1.65+T.h*.16));
-  const headingError=ang(routeAngle-k.psi),lateral=Number.isFinite(k.lat)?k.lat:0;
-  const airAssist=clamp(forward*curvature/authority-headingError*2.6-lateral*.42,-1,1)*authority;
-  yaw=clamp(yaw*.7+airAssist,-4,4);
- }else if(k.hy>.05)yaw*=.7;k.psi+=yaw*dt;
+ if(k.hy>.05)yaw*=.7;k.psi+=yaw*dt;
  const fx=Math.sin(k.psi),fz=Math.cos(k.psi),rx=fz,rz=-fx,sp0=hp(k.vx,k.vz);let f=k.vx*fx+k.vz*fz,l=(k.vx*rx+k.vz*rz)*Math.exp(-(k.spin>0?.6:k.dr?2.4:12)*dt);
  let nx=fx*f+rx*l,nz=fz*f+rz*l;const sp1=hp(nx,nz)||1,keep=Math.max(sp1,sp0*(k.dr?.995:.985));k.vx=nx/sp1*keep;k.vz=nz/sp1*keep;
  if(!k.ramp){for(const r of ramps){const dx=k.x-r.x,dz=k.z-r.z,al=dx*r.fx+dz*r.fz,la=dx*r.fz-dz*r.fx;if(Math.abs(la)<3.8&&al>-3&&al<-2.3&&vf>12&&k.hy<.1&&state!='title'){k.ramp=r;break}}}
- if(k.ramp){const r=k.ramp,al=(k.x-r.x)*r.fx+(k.z-r.z)*r.fz,la=(k.x-r.x)*r.fz-(k.z-r.z)*r.fx;k.hy=Math.max(k.hy,clamp((al+3)/6,0,1)*.9);k.hv=0;if(al>=3||Math.abs(la)>4.2){k.hv=3.2+vf*.12+(dr?1.4:0);if(dr&&k.hum>=0)ptoast(k,'¡Salto perfecto!',700);k.ramp=null;k.fly=1;k.air=0;k._jumpCount=(k._jumpCount||0)+1;k._jumpMaxLat=0}}
+ if(k.ramp){const r=k.ramp,al=(k.x-r.x)*r.fx+(k.z-r.z)*r.fz,la=(k.x-r.x)*r.fz-(k.z-r.z)*r.fx;k.hy=Math.max(k.hy,clamp((al+3)/6,0,1)*.9);k.hv=0;if(al>=3||Math.abs(la)>4.2){k.hv=3.2+vf*.12+(dr?1.4:0);if(dr&&k.hum>=0)ptoast(k,'¡Salto perfecto!',700);k.ramp=null;k.fly=1;k.air=0;k._airRoutePos=Number.isFinite(k.idx)?k.idx:0;k._airLat=clamp(Number(k.lat)||0,-7.2,7.2);k._jumpCount=(k._jumpCount||0)+1;k._jumpMaxLat=0}}
  if(!k.ramp&&(k.hv!=0||k.hy>0)){k.hv-=24*dt;k.hy+=k.hv*dt;if(k.hy>0){k.air+=dt;if(k.fly)k._jumpMaxLat=Math.max(k._jumpMaxLat||0,Math.abs(k.lat||0))}if(k.hy<=0){k.hy=0;k.hv=0;if(k.fly){k._lastJumpAirTime=k.air;k._lastJumpMaxLat=k._jumpMaxLat||0;k._justLanded=1;if(k.air>.5){k.boost=Math.max(k.boost,Math.min(2,k.air*1.2));if(k.hum>=0)ptoast(k,'¡Turbo de salto!',900)}}k.fly=0;k.air=0}}
- k.x+=k.vx*dt;k.z+=k.vz*dt;worldCollision(k);k.spd=hp(k.vx,k.vz);
- const i=near(k.x,k.z,k.idx);k.idx=i;k.lat=(k.x-C[i].x)*Nr[i].x+(k.z-C[i].z)*Nr[i].z;if(k.fly)k._jumpMaxLat=Math.max(k._jumpMaxLat||0,Math.abs(k.lat));if(k._justLanded){k._lastLandingLat=k.lat;k._lastLandingIdx=i;k._justLanded=0}k.gy=HT[i]+(HT[(i+1)%NP]-HT[i])*clamp(((k.x-C[i].x)*Tg[i].x+(k.z-C[i].z)*Tg[i].z)/SEG,0,1);k.sl=(HT[(i+2)%NP]-HT[(i-2+NP)%NP])/(4*SEG);
+ if((k.fly||k._justLanded)&&Number.isFinite(k._airRoutePos)){
+  const airSpeed=Math.max(8,hp(k.vx,k.vz));
+  k._airRoutePos+=airSpeed*dt/Math.max(.5,SEG);
+  const routePos=((k._airRoutePos%NP)+NP)%NP,ri=Math.floor(routePos),rj=(ri+1)%NP,rf=routePos-ri;
+  const p0=C[ri],p1=C[rj];let tx=Tg[ri].x*(1-rf)+Tg[rj].x*rf,tz=Tg[ri].z*(1-rf)+Tg[rj].z*rf;
+  const tl=hp(tx,tz)||1;tx/=tl;tz/=tl;const nx=tz,nz=-tx;
+  k._airLat=clamp((Number.isFinite(k._airLat)?k._airLat:0)*Math.exp(-1.25*dt)+(Number(k.s)||0)*1.6*dt,-7.2,7.2);
+  k.x=p0.x+(p1.x-p0.x)*rf+nx*k._airLat;k.z=p0.z+(p1.z-p0.z)*rf+nz*k._airLat;
+  k.vx=tx*airSpeed;k.vz=tz*airSpeed;k.psi+=ang(Math.atan2(tx,tz)-k.psi)*Math.min(1,dt*5);
+ }else{k.x+=k.vx*dt;k.z+=k.vz*dt;worldCollision(k)}
+ k.spd=hp(k.vx,k.vz);
+ const i=near(k.x,k.z,k.idx);k.idx=i;k.lat=(k.x-C[i].x)*Nr[i].x+(k.z-C[i].z)*Nr[i].z;if(k.fly)k._jumpMaxLat=Math.max(k._jumpMaxLat||0,Math.abs(k.lat));if(k._justLanded){k._lastLandingLat=k.lat;k._lastLandingIdx=i;k._justLanded=0;k._airRoutePos=null;k._airLat=0}k.gy=HT[i]+(HT[(i+1)%NP]-HT[i])*clamp(((k.x-C[i].x)*Tg[i].x+(k.z-C[i].z)*Tg[i].z)/SEG,0,1);k.sl=(HT[(i+2)%NP]-HT[(i-2+NP)%NP])/(4*SEG);
  if(Math.abs(k.lat)>9.3){const sg2=Math.sign(k.lat),e=Math.abs(k.lat)-9.3,vn=k.vx*Nr[i].x*sg2+k.vz*Nr[i].z*sg2;k.x-=Nr[i].x*sg2*e;k.z-=Nr[i].z*sg2*e;if(vn>0){k.vx-=Nr[i].x*sg2*vn*1.2;k.vz-=Nr[i].z*sg2*vn*1.2;k.vx*=1-Math.min(.2,vn*.01);k.vz*=1-Math.min(.2,vn*.01)}k.psi+=ang(Math.atan2(Tg[i].x,Tg[i].z)-k.psi)*Math.min(1,dt*2.5)}
  if(k.pi>NP*.75&&i<NP*.25)k.lap++;else if(k.pi<NP*.25&&i>NP*.75)k.lap--;k.pi=i;k.pr=k.lap*NP+i;
  for(const p of pads)if(Math.abs(p.position.x-k.x)<3&&Math.abs(p.position.z-k.z)<4)k.boost=Math.max(k.boost,1.2)}
@@ -967,7 +968,7 @@ window.__dkTestMode=new URLSearchParams(location.search).get('dkTest')==='1';
 if(window.__dkTestMode)window.__dkSetRaceIndex=(index,targetSpeed)=>{
  if(state!=='race'||!K[0]||!Number.isFinite(Number(index))||!C.length||!Tg.length)return false;
  const i=((Math.trunc(Number(index))%NP)+NP)%NP,q=K[0],speed=clamp(Number(targetSpeed)||q.spd||8,8,56);
- q.idx=i;q.x=C[i].x;q.z=C[i].z;q.psi=Math.atan2(Tg[i].x,Tg[i].z);q.lat=0;q.gy=HT[i];q.vx=Tg[i].x*speed;q.vz=Tg[i].z*speed;q.spd=speed;q.spin=0;q.ramp=null;q.hy=0;q.hv=0;q.fly=0;q.air=0;q._jumpCount=0;q._jumpMaxLat=0;q._lastJumpMaxLat=0;q._lastLandingLat=null;q._lastLandingIdx=null;q._justLanded=0;q.boost=0;
+ q.idx=i;q.x=C[i].x;q.z=C[i].z;q.psi=Math.atan2(Tg[i].x,Tg[i].z);q.lat=0;q.gy=HT[i];q.vx=Tg[i].x*speed;q.vz=Tg[i].z*speed;q.spd=speed;q.spin=0;q.ramp=null;q.hy=0;q.hv=0;q.fly=0;q.air=0;q._airRoutePos=null;q._airLat=0;q._jumpCount=0;q._jumpMaxLat=0;q._lastJumpMaxLat=0;q._lastLandingLat=null;q._lastLandingIdx=null;q._justLanded=0;q.boost=0;
  return true;
 };
 if(window.__dkTestMode)window.__dkSetTestSteer=v=>{if(!PI[0]||state!=='race')return false;PI[0].ax=clamp(Number(v)||0,-1,1);return true;};
