@@ -5,6 +5,7 @@ on:
       - main
       - fix/despliegue-preview-toqui
       - 'toqui-paso-*'
+      - 'toqui-expansion-*'
       - feature/full-race-visual-diagnostics
       - fix/global-valle-toqui-visual-physics-2026-12
   workflow_dispatch:
@@ -42,17 +43,23 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Construir APK Android de diagnóstico
-        run: npm run android:apk
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          npm run android:sync
+          node scripts/gradlew.cjs assembleDebug -PreleaseVersionCode="$GITHUB_RUN_NUMBER" -PreleaseVersionName="$VERSION"
       - name: Guardar APK Android de diagnóstico
         uses: actions/upload-artifact@v4
         with:
-          name: dino-kart-diagnostico-1.0.42-apk
+          name: dino-kart-toqui-preview-apk-${{ github.run_number }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
       - name: Resumen
         run: |
           echo "## Vista previa - Valle del Toqui" >> "$GITHUB_STEP_SUMMARY"
+          VERSION="$(node -p "require('./package.json').version")"
           echo "La versión web y el APK Android de diagnóstico están guardados como artefactos de esta ejecución." >> "$GITHUB_STEP_SUMMARY"
+          echo "APK instalable separado: cl.dinokart.game.preview | versión ${VERSION}-preview | código ${GITHUB_RUN_NUMBER}" >> "$GITHUB_STEP_SUMMARY"
           echo "Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           echo "Esta ejecución no publica ni modifica el sitio público ni crea un release." >> "$GITHUB_STEP_SUMMARY"
