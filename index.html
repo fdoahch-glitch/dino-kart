@@ -908,8 +908,8 @@ function drive(k,dt,st,dr){
   const forward=Math.max(0,k.vx*Math.sin(k.psi)+k.vz*Math.cos(k.psi));
   const authority=Math.max(.1,lim*low*(1.65+T.h*.16));
   const headingError=ang(routeAngle-k.psi),lateral=Number.isFinite(k.lat)?k.lat:0;
-  const airAssist=clamp(forward*curvature/authority-headingError*2-lateral*.20,-1,1)*authority;
-  yaw=clamp((yaw+airAssist)*.7,-3.5,3.5);
+  const airAssist=clamp(forward*curvature/authority-headingError*2.6-lateral*.42,-1,1)*authority;
+  yaw=clamp(yaw*.7+airAssist,-4,4);
  }else if(k.hy>.05)yaw*=.7;k.psi+=yaw*dt;
  const fx=Math.sin(k.psi),fz=Math.cos(k.psi),rx=fz,rz=-fx,sp0=hp(k.vx,k.vz);let f=k.vx*fx+k.vz*fz,l=(k.vx*rx+k.vz*rz)*Math.exp(-(k.spin>0?.6:k.dr?2.4:12)*dt);
  let nx=fx*f+rx*l,nz=fz*f+rz*l;const sp1=hp(nx,nz)||1,keep=Math.max(sp1,sp0*(k.dr?.995:.985));k.vx=nx/sp1*keep;k.vz=nz/sp1*keep;
