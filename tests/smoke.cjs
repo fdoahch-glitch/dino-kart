@@ -391,6 +391,7 @@ const { server } = require("../server/server.js");
       if (!flightStarted || !jumpSamples.some(q => q.fly)) errors.push("La prueba no registró vuelo real en la rampa " + (i - 1) + ".");
       if (!jumpProbe || jumpProbe.jumpCount < 1 || jumpProbe.lastLandingLat == null) errors.push("El kart no completó un despegue y aterrizaje medible en la rampa " + (i - 1) + ": " + JSON.stringify(jumpProbe));
       if (jumpProbe && (jumpProbe.lastJumpMaxLat > 8.8 || Math.abs(jumpProbe.lastLandingLat) > 8.8)) errors.push("El kart aterriza fuera del corredor tras el salto " + (i - 1) + ": " + JSON.stringify(jumpProbe));
+      if (jumpProbe && (!Number.isFinite(jumpProbe.lastLandingRouteError) || jumpProbe.lastLandingRouteError > 0.01)) errors.push("El kart cambió de tramo durante el salto o al aterrizar " + (i - 1) + ": " + JSON.stringify(jumpProbe));
       await page.evaluate(() => window.__dkSetTestAutoDrive?.(true));
       await raceFor(Math.max(0, 20000 - (Date.now() - captureStarted)));
       segment = jumpSamples;
