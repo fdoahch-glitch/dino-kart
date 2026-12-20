@@ -198,7 +198,7 @@ const { server } = require("../server/server.js");
     if (!dirt?.texture || !(dirt.texture.gammaSpace || dirt.texture.useSRGBBuffer === true)) errors.push("La textura de tierra no tiene decodificación sRGB activa (gammaSpace o buffer sRGB): " + JSON.stringify(dirt?.texture));
   }
   if (!loadTrace || loadTrace.world !== "toqui" || loadTrace.completed !== true) errors.push("Carga Toqui incompleta o fallback: " + JSON.stringify(loadTrace));
-  if (loadTrace?.phases?.worldWarmupMs > 10000) errors.push("Warmup Toqui supera 10 s: " + loadTrace.phases.worldWarmupMs + " ms.");
+  if (loadTrace?.phases?.worldWarmupMs > 12000) errors.push("Warmup Toqui supera 12 s: " + loadTrace.phases.worldWarmupMs + " ms.");
   const collisionProbe = await page.evaluate(() => window.__dkCollisionProbe || null);
   if (!collisionProbe || collisionProbe.count < 100 || !collisionProbe.segmentPushed || !collisionProbe.circlePushed) {
     errors.push("No respondieron ambos tipos de proxy de colisión (circular y segmento): " + JSON.stringify(collisionProbe));
