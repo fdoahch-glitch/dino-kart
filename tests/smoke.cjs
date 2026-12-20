@@ -375,16 +375,20 @@ const { server } = require("../server/server.js");
     let segment;
     if (i > 1) {
       const captureStarted = Date.now();
-      await page.evaluate(() => { window.__dkSetTestAutoDrive?.(false); window.__dkSetTestSteer?.(0); });
-      let jumpProbe = null;
+      await page.evaluate(() => { window.__dkSetTestAutoDrive?.(true); window.__dkSetTestSteer?.(0); });
+      let jumpProbe = null, flightStarted = false;
       const landingDeadline = Date.now() + 9000;
       while (Date.now() < landingDeadline) {
         await raceFor(100);
         jumpProbe = await page.evaluate(() => window.__dkRaceProbe || null);
-        if (jumpProbe && jumpProbe.jumpCount >= 1 && jumpProbe.lastLandingLat != null) break;
+        if (!flightStarted && jumpProbe?.fly) {
+          flightStarted = true;
+          await page.evaluate(() => window.__dkSetTestAutoDrive?.(false));
+        }
+        if (flightStarted && jumpProbe && !jumpProbe.fly && jumpProbe.lastLandingLat != null) break;
       }
       const jumpSamples = driveTrace.slice(from);
-      if (!jumpSamples.some(q => q.fly)) errors.push("La prueba no registró vuelo real en la rampa " + (i - 1) + ".");
+      if (!flightStarted || !jumpSamples.some(q => q.fly)) errors.push("La prueba no registró vuelo real en la rampa " + (i - 1) + ".");
       if (!jumpProbe || jumpProbe.jumpCount < 1 || jumpProbe.lastLandingLat == null) errors.push("El kart no completó un despegue y aterrizaje medible en la rampa " + (i - 1) + ": " + JSON.stringify(jumpProbe));
       if (jumpProbe && (jumpProbe.lastJumpMaxLat > 8.8 || Math.abs(jumpProbe.lastLandingLat) > 8.8)) errors.push("El kart aterriza fuera del corredor tras el salto " + (i - 1) + ": " + JSON.stringify(jumpProbe));
       await page.evaluate(() => window.__dkSetTestAutoDrive?.(true));
