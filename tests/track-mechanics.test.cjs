@@ -106,7 +106,7 @@ test("el control aéreo acumula dirección con inercia, permite corregir y limit
   vm.runInNewContext(src + "\nglobalThis.updateAirControl=updateAirControl;", context);
   const kart = { s: 1, _airLat: 0, _airLatV: 0 };
   for (let i = 0; i < 12; i++) context.updateAirControl(kart, 1 / 60);
-  assert.ok(kart._airLat > 0.5 && kart._airLat < 3);
+  assert.ok(kart._airLat > 0.05 && kart._airLat < 0.5);
   kart.s = -1;
   for (let i = 0; i < 24; i++) context.updateAirControl(kart, 1 / 60);
   assert.ok(kart._airLat < 1);
