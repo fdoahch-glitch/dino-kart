@@ -85,3 +85,19 @@ test("la IA evita peligros cercanos usando el mismo Ã­ndice de recorrido y la lÃ
   assert.ok(src.includes("hazardLat-targetLat"));
   assert.ok(src.includes("targetLat=clamp"));
 });
+
+
+test("los ataques de cola, rebufo y recogidas respetan la altura de cada nivel", () => {
+  assert.ok(html.includes("function kartWorldY(k)"));
+  assert.ok(html.includes("heightNear(k,kartWorldY(o),2.4)"));
+  assert.ok(html.includes("heightNear(k,kartWorldY(L2),2.4)"));
+  assert.ok(html.includes("heightNear(k,a.m.position.y,1.8)"));
+  assert.ok(html.includes("heightNear(k,b.y0,2.2)"));
+  assert.ok(html.includes("heightNear(k,p.position.y,1.8)"));
+});
+
+test("los proyectiles y la IA solo reaccionan a peligros de su misma altura", () => {
+  assert.ok(html.includes("heightNear(k,(Number(o.y)||0)+.6,2.4)"));
+  assert.ok(html.includes("const o={y:kartWorldY(k),m,t,own:k"));
+  assert.ok(html.includes("heightNear(k,(Number(o3.y)||0)+.6,2.6)"));
+});
