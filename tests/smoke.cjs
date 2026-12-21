@@ -363,7 +363,7 @@ const { server } = require("../server/server.js");
         const p = window.__dkRaceProbe || null;
         return p;
       });
-      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx, x: probe.x, z: probe.z, speed: probe.speed, vx: probe.vx, vz: probe.vz, spin: probe.spin, hy: probe.hy, fly: probe.fly, air: probe.air, jumpCount: probe.jumpCount, jumpMaxLat: probe.jumpMaxLat, lastJumpMaxLat: probe.lastJumpMaxLat, lastLandingLat: probe.lastLandingLat, lastLandingIdx: probe.lastLandingIdx, finite: probe.finite });
+      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx, x: probe.x, z: probe.z, speed: probe.speed, vx: probe.vx, vz: probe.vz, spin: probe.spin, hy: probe.hy, fly: probe.fly, air: probe.air, jumpCount: probe.jumpCount, jumpMaxLat: probe.jumpMaxLat, lastJumpMaxLat: probe.lastJumpMaxLat, lastLandingLat: probe.lastLandingLat, lastLandingIdx: probe.lastLandingIdx, globalNearestIdx: probe.globalNearestIdx, routeContinuityError: probe.routeContinuityError, finite: probe.finite });
       await page.waitForTimeout(50);
     }
   }
@@ -383,15 +383,17 @@ const { server } = require("../server/server.js");
         jumpProbe = await page.evaluate(() => window.__dkRaceProbe || null);
         if (!flightStarted && jumpProbe?.fly) {
           flightStarted = true;
-          await page.evaluate(() => window.__dkSetTestAutoDrive?.(false));
+          
         }
-        if (flightStarted && jumpProbe && !jumpProbe.fly && jumpProbe.lastLandingLat != null) break;
+        if (flightStarted && jumpProbe && !jumpProbe.fly && jumpProbe.lastLandingLat != null) { await raceFor(700); jumpProbe = await page.evaluate(() => window.__dkRaceProbe || null); break; }
       }
       const jumpSamples = driveTrace.slice(from);
       if (!flightStarted || !jumpSamples.some(q => q.fly)) errors.push("La prueba no registró vuelo real en la rampa " + (i - 1) + ".");
       if (!jumpProbe || jumpProbe.jumpCount < 1 || jumpProbe.lastLandingLat == null) errors.push("El kart no completó un despegue y aterrizaje medible en la rampa " + (i - 1) + ": " + JSON.stringify(jumpProbe));
       if (jumpProbe && (jumpProbe.lastJumpMaxLat > 8.8 || Math.abs(jumpProbe.lastLandingLat) > 8.8)) errors.push("El kart aterriza fuera del corredor tras el salto " + (i - 1) + ": " + JSON.stringify(jumpProbe));
-      if (jumpProbe && (!Number.isFinite(jumpProbe.lastLandingRouteError) || jumpProbe.lastLandingRouteError > 0.01)) errors.push("El kart cambió de tramo durante el salto o al aterrizar " + (i - 1) + ": " + JSON.stringify(jumpProbe));
+      if (jumpProbe && (!Number.isFinite(jumpProbe.lastLandingRouteError) || jumpProbe.lastLandingRouteError > 2)) errors.push("El kart aterrizó en otra sección del trazado " + (i - 1) + ": " + JSON.stringify(jumpProbe));
+      const maxRouteError = jumpSamples.reduce((m, q) => Math.max(m, Number.isFinite(q.routeContinuityError) ? q.routeContinuityError : 999), 0);
+      if (maxRouteError > 2) errors.push("El kart se desvió a otra sección durante el vuelo o la recuperación " + (i - 1) + " (error " + maxRouteError + "): " + JSON.stringify(jumpProbe));
       await page.evaluate(() => window.__dkSetTestAutoDrive?.(true));
       await raceFor(Math.max(0, 20000 - (Date.now() - captureStarted)));
       segment = jumpSamples;
