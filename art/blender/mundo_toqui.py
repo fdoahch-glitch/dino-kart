@@ -285,12 +285,41 @@ _ext_dist = np.r_[0, np.cumsum(np.linalg.norm(np.diff(_ext_xy, axis=0), axis=1))
 EXT_LENGTH = float(_ext_dist[-1]); EXT_COUNT = max(80, int(round(EXT_LENGTH/DS)))
 EXT_S = np.linspace(0, EXT_LENGTH, EXT_COUNT + 1); EXT_THETA = np.interp(EXT_S, _ext_dist, _ext_theta)
 EXT_XY = np.c_[np.interp(EXT_S, _ext_dist, _ext_xy[:, 0]), np.interp(EXT_S, _ext_dist, _ext_xy[:, 1])]
-# Una loma larga con subida y bajada, más una rampa corta de lanzamiento.
+# Una loma larga con subida y bajada. Los saltos se ubican SOLO en
+# corredores despejados en planta: no basta con que otro tramo pase a distinta altura.
+# Se evalúa toda la zona de aproximación, vuelo y aterrizaje contra la pista original
+# y contra los sectores no locales de esta misma extensión.
 _ext_base_slope = (S[(EXT_INSERT_AFTER+1)%N, 2] - S[(EXT_INSERT_AFTER-1)%N, 2])/(2*DS)
 _ext_profile = _ext_p[2] + 8.0*(1-np.cos(EXT_THETA))*.5 + 2.2*np.sin(2*EXT_THETA)*np.sin(EXT_THETA*.5)**2 + _ext_base_slope*EXT_RADIUS*np.sin(EXT_THETA)
-EXT_JUMP_STARTS = (96.0, 184.0)
+EXT_JUMP_CLEARANCE_REQUIRED = 34.0
+EXT_JUMP_WINDOW_BEFORE = 12.0
+EXT_JUMP_WINDOW_AFTER = 62.0
+_ext_candidates = []
+for _start in np.arange(48.0, EXT_LENGTH-90.0, 6.0):
+    _lo = _start-EXT_JUMP_WINDOW_BEFORE; _hi = _start+EXT_JUMP_WINDOW_AFTER
+    _ids = np.where((EXT_S >= _lo) & (EXT_S <= _hi))[0]
+    if len(_ids) < 20: continue
+    _other_ids = np.where((EXT_S < _lo-70.0) | (EXT_S > _hi+70.0))[0]
+    _near_old = np.hypot(EXT_XY[_ids,0,None]-S[None,:,0], EXT_XY[_ids,None,1]-S[None,:,1]).min()
+    _near_ext = (np.hypot(EXT_XY[_ids,0,None]-EXT_XY[None,_other_ids,0], EXT_XY[_ids,1,None]-EXT_XY[None,_other_ids,1]).min()
+                 if len(_other_ids) else float('inf'))
+    _clearance = float(min(_near_old, _near_ext))
+    if _clearance >= EXT_JUMP_CLEARANCE_REQUIRED:
+        _c = _start+35.0
+        _candidates.append((_clearance, float(_start), _c))
+_ext_candidates.sort(reverse=True)
+_ext_selected = []
+for _candidate in _ext_candidates:
+    if all(abs(_candidate[2]-q[2]) >= 130.0 for q in _ext_selected):
+        _ext_selected.append(_candidate)
+    if len(_ext_selected) == 2: break
+if len(_ext_selected) != 2:
+    raise RuntimeError('No hay dos corredores de salto alejados de cruces: candidatos seguros=%d; despeje mínimo=%.1fm' % (len(_ext_selected), EXT_JUMP_CLEARANCE_REQUIRED))
+EXT_JUMP_STARTS = tuple(sorted(q[1] for q in _ext_selected))
+EXT_JUMP_CLEARANCES = [round(q[0], 2) for q in sorted(_ext_selected, key=lambda q:q[1])]
 _ext_jumps = [3.2*sstep(0, 16, EXT_S-start)*(1-sstep(22, 38, EXT_S-start)) for start in EXT_JUMP_STARTS]
 _ext_kick = np.sum(_ext_jumps, axis=0)
+print('corredores de salto Blender', list(zip(EXT_JUMP_STARTS, EXT_JUMP_CLEARANCES)), 'despeje requerido', EXT_JUMP_CLEARANCE_REQUIRED)
 # El tramo nuevo pasa por encima de la pista/obstáculos existentes; la rampa de acceso y salida conserva pendiente limitada.
 EXT_OVERPASS_HEIGHT = 6.0
 _ext_profile += np.minimum(EXT_OVERPASS_HEIGHT, .48*np.minimum(EXT_S, EXT_LENGTH-EXT_S))
@@ -315,7 +344,7 @@ EXT_JUMP_INDICES = [EXT_INSERT_AFTER + local for local in EXT_JUMP_LOCALS]
 EXT_JUMP_LOCAL = EXT_JUMP_LOCALS[0]
 EXT_JUMP_INDEX = EXT_JUMP_INDICES[0]
 EXT_META = {'insertAfter': EXT_INSERT_AFTER, 'pointCount': EXT_COUNT, 'start': EXT_INSERT_AFTER+1, 'end': EXT_INSERT_AFTER+EXT_COUNT,
-            'jumpIndex': EXT_JUMP_INDEX, 'jumpIndices': EXT_JUMP_INDICES, 'length': round(EXT_LENGTH, 2), 'radius': EXT_RADIUS,
+            'jumpIndex': EXT_JUMP_INDEX, 'jumpIndices': EXT_JUMP_INDICES, 'jumpStarts': list(EXT_JUMP_STARTS), 'jumpClearances': EXT_JUMP_CLEARANCES, 'jumpClearanceRequired': EXT_JUMP_CLEARANCE_REQUIRED, 'length': round(EXT_LENGTH, 2), 'radius': EXT_RADIUS,
             'minHeight': round(float(EXT_Z.min()), 2), 'maxHeight': round(float(EXT_Z.max()), 2), 'maxSlope': round(EXT_MAX_GRADE_ACTUAL, 3), 'overpassHeight': EXT_OVERPASS_HEIGHT}
 print('extension Toqui', EXT_META, 'puntos totales', len(EXT_ROUTE_POINTS))
 
