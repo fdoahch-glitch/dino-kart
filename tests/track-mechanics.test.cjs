@@ -1,0 +1,77 @@
+// Verificaciones de las mejoras mecánicas inspiradas en patrones de otros karts.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const fs = require("node:fs");
+const path = require("node:path");
+const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+
+test("el progreso de ruta calcula distancias firmadas y respeta el cierre del circuito", () => {
+  const start = html.indexOf("function routeGap(");
+  const end = html.indexOf("\n", start);
+  assert.ok(start >= 0 && end > start);
+  const context = { NP: 100, SEG: 2.5 };
+  vm.runInNewContext(html.slice(start, end) + "\nglobalThis.result = routeGap;", context);
+  assert.equal(context.result(98, 2), 10);
+  assert.equal(context.result(2, 98), -10);
+  assert.equal(context.result(10, 10), 0);
+  assert.equal(context.result(NaN, 10), Infinity);
+});
+
+test("cada rampa queda vinculada a su índice de ruta y altura real", () => {
+  assert.ok(html.includes("ramps.push({x:C[i].x,z:C[i].z,fx,fz,i,y:HT[i]})"));
+  assert.ok(html.includes("ramps.push({x:C[ji].x,z:C[ji].z,fx,fz,i:ji,y:HT[ji]})"));
+});
+
+test("la activación de rampas exige continuidad longitudinal y coincidencia de altura", () => {
+  const start = html.indexOf("if(!k.ramp){for(const r of ramps)");
+  const end = html.indexOf("\n", start);
+  const src = html.slice(start, end);
+  assert.ok(src.includes("routeAhead=routeGap(k.idx,r.i)"));
+  assert.ok(src.includes("routeAhead>=0&&routeAhead<=5"));
+  assert.ok(src.includes("heightError<1.8"));
+  assert.ok(src.includes("Math.abs(la)<3.8"));
+});
+
+test("los choques entre karts no ocurren entre niveles verticales separados", () => {
+  const start = html.indexOf("function resolveKartPair(A,Q){");
+  const end = html.indexOf("\nfunction mkTrack", start);
+  const src = html.slice(start, end);
+  assert.ok(src.includes("A.gy"));
+  assert.ok(src.includes("A.hy"));
+  assert.ok(src.includes("Q.gy"));
+  assert.ok(src.includes("Q.hy"));
+  assert.ok(src.includes("Math.abs(ay-qy)>1.45"));
+});
+
+test("las colisiones ambientales consideran la altura del kart durante el salto", () => {
+  const start = html.indexOf("function worldCollision(k){");
+  const end = html.indexOf("\nfunction resolveKartPair", start);
+  const src = html.slice(start, end);
+  assert.ok(src.includes("k.gy:0)+(Number.isFinite(k.hy)?k.hy:0)"));
+  assert.ok(src.includes("ky+1.5<lo||ky>hi"));
+});
+
+test("la IA evalúa rivales por progreso de pista, lateral y altura, no solo por cercanía XZ", () => {
+  const start = html.indexOf("function aiItem(k,dt){");
+  const end = html.indexOf("\nfunction aiDrive", start);
+  const src = html.slice(start, end);
+  assert.ok(src.includes("ahead=routeGap(k.idx,o.idx)"));
+  assert.ok(src.includes("lateral=Math.abs"));
+  assert.ok(src.includes("vertical=Math.abs"));
+  assert.ok(src.includes("ahead>4&&ahead<38&&lateral<4&&vertical<2.4"));
+  assert.ok(src.includes("ahead<-4&&ahead>-20&&lateral<5&&vertical<2.4"));
+});
+
+test("los ataques de área y proyectiles respetan la separación vertical entre ramas", () => {
+  assert.ok(html.includes("dy=(Number(o2.gy)||0)-(Number(k.gy)||0);if(d<26&&Math.abs(dy)<2.6)"));
+  assert.ok(html.includes("Math.abs(((Number(k.gy)||0)+(Number(k.hy)||0)+.55)-((Number(o.y)||0)+.6"));
+});
+
+test("se conservan los siete ítems y sus mecánicas existentes", () => {
+  assert.ok(html.includes("Math.floor(Math.random()*7)"));
+  assert.ok(html.includes("if(t==0)k.boost"));
+  assert.ok(html.includes("else if(t==3){k.shield"));
+  assert.ok(html.includes("else if(t==4)"));
+  assert.ok(html.includes("else if(t==6)"));
+});
