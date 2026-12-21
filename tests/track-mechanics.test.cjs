@@ -115,3 +115,57 @@ test("el control aéreo acumula dirección con inercia, permite corregir y limit
   assert.ok(Math.abs(kart._airLat) <= 7.2);
   assert.ok(Number.isFinite(kart._airLatV));
 });
+
+
+test("los aterrizajes corrigen el exceso lateral y recuperan la orientación de la pista", () => {
+  const start=html.indexOf("function settleLanding(k,i){");
+  const end=html.indexOf("\\nfunction jumpTrickReward",start);
+  assert.ok(start>=0&&end>start);
+  const src=html.slice(start,end)+"\\nglobalThis.settleLanding=settleLanding;";
+  const context={clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),Math,hp:(x,z)=>Math.hypot(x,z),
+    C:[{x:0,z:0}],Tg:[{x:0,z:1}],Nr:[{x:1,z:0}],ptoast:()=>{}};
+  vm.runInNewContext(src,context);
+  const kart={x:8,z:0,vx:20,vz:4,_lastJumpAirTime:.9,_lastJumpMaxLat:3,boost:0,hum:-1};
+  context.settleLanding(kart,0);
+  assert.ok(Math.abs(kart.x)<=6.1);
+  assert.ok(kart._landingCorrection>0);
+  assert.ok(kart._landingQuality>=0&&kart._landingQuality<=1);
+  assert.ok(kart.boost>0);
+});
+
+test("los derrapes cargan progresivamente y entregan tres niveles de mini-turbo", () => {
+  const a=html.indexOf("function driftChargeGain(k,dt,vf,T){");
+  const b=html.indexOf("\\nfunction settleLanding",a);
+  assert.ok(a>=0&&b>a);
+  const src=html.slice(a,b)+"\\nglobalThis.driftChargeGain=driftChargeGain;globalThis.driftTier=driftTier;";
+  const context={clamp:(v,x,y)=>Math.max(x,Math.min(y,v)),Math,};
+  vm.runInNewContext(src,context);
+  const kart={vx:0,vz:24,psi:0,s:1,dd:1,lat:1};
+  const gain=context.driftChargeGain(kart,1/60,24,{t:2});
+  assert.ok(gain>0&&gain<.1);
+  assert.equal(context.driftTier(1.2),1);
+  assert.equal(context.driftTier(2.2),2);
+  assert.equal(context.driftTier(3.3),3);
+});
+
+test("los trucos de salto exigen tiempo aéreo, control lateral y aterrizaje estable", () => {
+  const a=html.indexOf("function jumpTrickReward(");
+  const b=html.indexOf("\\nfunction updateAirControl",a);
+  assert.ok(a>=0&&b>a);
+  const src=html.slice(a,b)+"\\nglobalThis.jumpTrickReward=jumpTrickReward;";
+  const context={clamp:(v,x,y)=>Math.max(x,Math.min(y,v))};
+  vm.runInNewContext(src,context);
+  assert.equal(context.jumpTrickReward(.3,5,.9).tier,0);
+  assert.equal(context.jumpTrickReward(.6,1.8,.8).tier,1);
+  assert.equal(context.jumpTrickReward(.9,3,.8).tier,2);
+  assert.equal(context.jumpTrickReward(1.2,4.2,.8).tier,3);
+  assert.equal(context.jumpTrickReward(1.2,4.2,.1).tier,0);
+});
+
+test("los ataques delanteros seleccionan objetivos en la misma altura y evitan perseguir rivales fuera de ruta", () => {
+  assert.ok(html.includes("function selectAttackTarget(k){"));
+  assert.ok(html.includes("ahead<2||ahead>42||lateral>7"));
+  assert.ok(html.includes("function steerProjectile(o,dt){"));
+  assert.ok(html.includes("if(o.target)steerProjectile(o,dt)"));
+  assert.ok(html.includes("heightNear(k,kartWorldY(target),2.6)"));
+});
