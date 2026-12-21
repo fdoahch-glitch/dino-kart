@@ -1046,7 +1046,7 @@ function step(dt){
    const i=k.idx,fw=fx*Tg[i].x+fz*Tg[i].z;k.stk=(race&&(k.spd<3||fw<-.3)&&k.spin<=0)?k.stk+dt:0;if(k.stk>2.2)respawn(k)}
   for(const b of boxes){if(b.t>0){b.t-=dt;if(b.t<=0){b.o.setEnabled(true);b.r.setEnabled(true)}continue}for(const k of K)if(k.item<0&&Math.abs(k.x-b.x)<2.2&&Math.abs(k.z-b.z)<2.2&&heightNear(k,b.y0,2.2)){giveItem(k);b.t=5;b.o.setEnabled(false);b.r.setEnabled(false);break}}
   for(let i=projs.length-1;i>=0;i--){const o=projs[i];o.life-=dt;
-   if(o.t==4){o.m.position.set(o.tgt.x,o.tgt.gy+.9+36*Math.pow(Math.max(0,o.life/2.6),2),o.tgt.z);o.mk.position.set(o.tgt.x,o.tgt.gy+.09,o.tgt.z);o.mk.scaling.setAll(1+Math.sin(tAcc*14)*.1);if(o.tgt!==K[0]&&o.tgt.item==3&&o.life<1.6)useItem(o.tgt);
+   if(o.t==4){o.m.position.set(o.tgt.x,kartWorldY(o.tgt)+.9+36*Math.pow(Math.max(0,o.life/2.6),2),o.tgt.z);o.mk.position.set(o.tgt.x,o.tgt.gy+.09,o.tgt.z);o.mk.scaling.setAll(1+Math.sin(tAcc*14)*.1);if(o.tgt!==K[0]&&o.tgt.item==3&&o.life<1.6)useItem(o.tgt);
     if(o.life<=0){const sh=o.tgt.shield>0||o.tgt.inv>0;hit(o.tgt);if(!sh)o.tgt.spin=1.6;o.m.dispose();o.mk.dispose();projs.splice(i,1)}continue}if(o.target)steerProjectile(o,dt);o.x+=o.vx*dt;o.z+=o.vz*dt;o.m.position.set(o.x,o.y+.6+((o.t==1||o.t==5)?.3*Math.sin(tAcc*20):0),o.z);if(o.t==1||o.t==5)o.m.rotation.y+=dt*14;let gone=o.life<=0;
    for(const k of K)if(!gone&&hp(k.x-o.x,k.z-o.z)<1.8&&Math.abs(kartWorldY(k)+.55-((Number(o.y)||0)+.6+((o.t==1||o.t==5)?.3*Math.sin(tAcc*20):0)))<1.7&&!(k.inv>0)&&(k!==o.own||o.life<20&&o.t==2||(o.t==1||o.t==5)&&o.life<3.2)){(o.t==5?hitEgg(k):hit(k));gone=true}
    if(gone){o.m.dispose();projs.splice(i,1)}}
