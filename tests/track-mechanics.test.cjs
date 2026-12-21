@@ -97,3 +97,21 @@ test("los proyectiles y la IA solo reaccionan a peligros de su misma altura", ()
   assert.ok(html.includes("const o={y:kartWorldY(k),m,t,own:k"));
   assert.ok(html.includes("heightNear(k,(Number(o3.y)||0)+.6,2.6)"));
 });
+
+test("el control aéreo acumula dirección con inercia, permite corregir y limita el desplazamiento lateral", () => {
+  const start = html.indexOf("function updateAirControl(k,dt){");
+  const end = html.indexOf("\nfunction drive", start);
+  const src = html.slice(start, end);
+  const context = { clamp: (v, a, b) => Math.max(a, Math.min(b, v)), Math: Math };
+  vm.runInNewContext(src + "\nglobalThis.updateAirControl=updateAirControl;", context);
+  const kart = { s: 1, _airLat: 0, _airLatV: 0 };
+  for (let i = 0; i < 12; i++) context.updateAirControl(kart, 1 / 60);
+  assert.ok(kart._airLat > 0.5 && kart._airLat < 3);
+  kart.s = -1;
+  for (let i = 0; i < 24; i++) context.updateAirControl(kart, 1 / 60);
+  assert.ok(kart._airLat < 1);
+  kart.s = 1;
+  for (let i = 0; i < 300; i++) context.updateAirControl(kart, 1 / 60);
+  assert.ok(Math.abs(kart._airLat) <= 7.2);
+  assert.ok(Number.isFinite(kart._airLatV));
+});
