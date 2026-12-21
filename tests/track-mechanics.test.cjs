@@ -64,7 +64,7 @@ test("la IA evalúa rivales por progreso de pista, lateral y altura, no solo por
 });
 
 test("los ataques de área y proyectiles respetan la separación vertical entre ramas", () => {
-  assert.ok(html.includes("dy=(Number(o2.gy)||0)-(Number(k.gy)||0);if(d<26&&Math.abs(dy)<2.6)"));
+  assert.ok(html.includes("dy=((Number(o2.gy)||0)+(Number(o2.hy)||0))-((Number(k.gy)||0)+(Number(k.hy)||0));if(d<26&&Math.abs(dy)<2.6)"));
   assert.ok(html.includes("Math.abs(((Number(k.gy)||0)+(Number(k.hy)||0)+.55)-((Number(o.y)||0)+.6"));
 });
 
