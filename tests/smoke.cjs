@@ -266,16 +266,26 @@ const { server } = require("../server/server.js");
       minSeparation = Math.min(minSeparation, Math.hypot(p[0] - basePoints[i][0], p[2] - basePoints[i][2]));
     }
     const headingChange = (a, b, c) => { const u = [b[0] - a[0], b[2] - a[2]], v = [c[0] - b[0], c[2] - b[2]]; return Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])); };
+    // Validar cada corredor contra TODO el trazado exportado por Blender,
+    // no solo contra la pista original: así también detectamos cruces entre
+    // dos secciones distintas de la propia ampliación.
     const measuredJumpClearances = extension.jumpIndices.map(index => {
       const corridor = trackLayout.pts.slice(Math.max(extension.start, index - 12), Math.min(extension.end + 1, index + 19));
       let nearest = Infinity;
-      for (const p of corridor) for (const q of basePoints) nearest = Math.min(nearest, Math.hypot(p[0] - q[0], p[2] - q[2]));
+      for (const p of corridor) {
+        for (let j = 0; j < trackLayout.pts.length; j++) {
+          const routeDistance = Math.min(Math.abs(j - index), trackLayout.pts.length - Math.abs(j - index));
+          if (routeDistance <= 35) continue; // continuidad local de la misma rampa
+          const q = trackLayout.pts[j];
+          nearest = Math.min(nearest, Math.hypot(p[0] - q[0], p[2] - q[2]));
+        }
+      }
       return nearest;
     });
     if (!Array.isArray(extension.jumpClearances) || extension.jumpClearances.length !== extension.jumpIndices.length ||
         !extension.jumpClearances.every(d => Number.isFinite(d) && d >= 34) ||
         measuredJumpClearances.some(d => d < 34)) {
-      errors.push("El corredor completo de cada salto debe quedar a 34 m o más de cualquier tramo original: " + JSON.stringify({ declared: extension.jumpClearances, measured: measuredJumpClearances }));
+      errors.push("El corredor completo de cada salto debe quedar a 34 m o más de CUALQUIER otro tramo del trazado Blender: " + JSON.stringify({ declared: extension.jumpClearances, measuredAllRoute: measuredJumpClearances }));
     }
     const joinStart = headingChange(trackLayout.pts[extension.insertAfter - 1], trackLayout.pts[extension.insertAfter], trackLayout.pts[extension.start]);
     const joinEnd = headingChange(trackLayout.pts[extension.end - 1], trackLayout.pts[extension.end], trackLayout.pts[extension.end + 1]);
