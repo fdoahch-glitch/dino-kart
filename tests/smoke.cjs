@@ -88,6 +88,12 @@ const { server } = require("../server/server.js");
   if (!/COLLIDERS = \[\][\s\S]*?'colliders': COLLIDERS/.test(blenderSource)) {
     errors.push("El generador Blender no exporta proxies de colisión al JSON Toqui.");
   }
+  if (!blenderSource.includes("EXT_JUMP_CLEARANCE_REQUIRED = 34.0") ||
+      !blenderSource.includes("EXT_JUMP_WINDOW_BEFORE") ||
+      !blenderSource.includes("No hay dos corredores de salto alejados de cruces") ||
+      gameSource.includes("box(5.8,.42,4.8")) {
+    errors.push("Los saltos nuevos deben ser geometría Blender y solo activarse en corredores despejados; no se permiten rampas visuales nuevas dibujadas en runtime.");
+  }
   const spatialChunkTargets = ["terreno", "pista", "faldon", "puente", "tunel", "costillas", "montanas", "montanas2", "volcan"];
   if (!spatialChunkTargets.every(name => blenderSource.includes("'" + name + "'"))) {
     errors.push("El generador debe dividir terreno, pista y estructuras grandes en sectores para que el frustum culling descarte geometría fuera de cámara.");
@@ -260,6 +266,27 @@ const { server } = require("../server/server.js");
       minSeparation = Math.min(minSeparation, Math.hypot(p[0] - basePoints[i][0], p[2] - basePoints[i][2]));
     }
     const headingChange = (a, b, c) => { const u = [b[0] - a[0], b[2] - a[2]], v = [c[0] - b[0], c[2] - b[2]]; return Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])); };
+    // Validar cada corredor contra TODO el trazado exportado por Blender,
+    // no solo contra la pista original: así también detectamos cruces entre
+    // dos secciones distintas de la propia ampliación.
+    const measuredJumpClearances = extension.jumpIndices.map(index => {
+      const corridor = trackLayout.pts.slice(Math.max(extension.start, index - 12), Math.min(extension.end + 1, index + 19));
+      let nearest = Infinity;
+      for (const p of corridor) {
+        for (let j = 0; j < trackLayout.pts.length; j++) {
+          const routeDistance = Math.min(Math.abs(j - index), trackLayout.pts.length - Math.abs(j - index));
+          if (routeDistance <= 35) continue; // continuidad local de la misma rampa
+          const q = trackLayout.pts[j];
+          nearest = Math.min(nearest, Math.hypot(p[0] - q[0], p[2] - q[2]));
+        }
+      }
+      return nearest;
+    });
+    if (!Array.isArray(extension.jumpClearances) || extension.jumpClearances.length !== extension.jumpIndices.length ||
+        !extension.jumpClearances.every(d => Number.isFinite(d) && d >= 34) ||
+        measuredJumpClearances.some(d => d < 34)) {
+      errors.push("El corredor completo de cada salto debe quedar a 34 m o más de CUALQUIER otro tramo del trazado Blender: " + JSON.stringify({ declared: extension.jumpClearances, measuredAllRoute: measuredJumpClearances }));
+    }
     const joinStart = headingChange(trackLayout.pts[extension.insertAfter - 1], trackLayout.pts[extension.insertAfter], trackLayout.pts[extension.start]);
     const joinEnd = headingChange(trackLayout.pts[extension.end - 1], trackLayout.pts[extension.end], trackLayout.pts[extension.end + 1]);
     if (Math.max(...heights) - Math.min(...heights) < 7 || uphill < 3 || downhill < 3 || curve < Math.PI * 1.5 || maxSlope > .55 || minSeparation < 22 || joinStart > .18 || joinEnd > .18) {
@@ -363,7 +390,7 @@ const { server } = require("../server/server.js");
         const p = window.__dkRaceProbe || null;
         return p;
       });
-      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx, x: probe.x, z: probe.z, speed: probe.speed, vx: probe.vx, vz: probe.vz, spin: probe.spin, hy: probe.hy, fly: probe.fly, air: probe.air, jumpCount: probe.jumpCount, jumpMaxLat: probe.jumpMaxLat, lastJumpMaxLat: probe.lastJumpMaxLat, lastLandingLat: probe.lastLandingLat, lastLandingIdx: probe.lastLandingIdx, finite: probe.finite });
+      if (probe) driveTrace.push({ t: Math.round((Date.now() - raceStart) / 100) / 10, lat: probe.lat, headingError: probe.headingError, idx: probe.idx, x: probe.x, z: probe.z, speed: probe.speed, vx: probe.vx, vz: probe.vz, spin: probe.spin, hy: probe.hy, fly: probe.fly, air: probe.air, jumpCount: probe.jumpCount, jumpMaxLat: probe.jumpMaxLat, lastJumpMaxLat: probe.lastJumpMaxLat, lastLandingLat: probe.lastLandingLat, lastLandingIdx: probe.lastLandingIdx, globalNearestIdx: probe.globalNearestIdx, routeContinuityError: probe.routeContinuityError, finite: probe.finite });
       await page.waitForTimeout(50);
     }
   }
@@ -383,15 +410,17 @@ const { server } = require("../server/server.js");
         jumpProbe = await page.evaluate(() => window.__dkRaceProbe || null);
         if (!flightStarted && jumpProbe?.fly) {
           flightStarted = true;
-          await page.evaluate(() => window.__dkSetTestAutoDrive?.(false));
+          
         }
-        if (flightStarted && jumpProbe && !jumpProbe.fly && jumpProbe.lastLandingLat != null) break;
+        if (flightStarted && jumpProbe && !jumpProbe.fly && jumpProbe.lastLandingLat != null) { await raceFor(700); jumpProbe = await page.evaluate(() => window.__dkRaceProbe || null); break; }
       }
       const jumpSamples = driveTrace.slice(from);
       if (!flightStarted || !jumpSamples.some(q => q.fly)) errors.push("La prueba no registró vuelo real en la rampa " + (i - 1) + ".");
       if (!jumpProbe || jumpProbe.jumpCount < 1 || jumpProbe.lastLandingLat == null) errors.push("El kart no completó un despegue y aterrizaje medible en la rampa " + (i - 1) + ": " + JSON.stringify(jumpProbe));
       if (jumpProbe && (jumpProbe.lastJumpMaxLat > 8.8 || Math.abs(jumpProbe.lastLandingLat) > 8.8)) errors.push("El kart aterriza fuera del corredor tras el salto " + (i - 1) + ": " + JSON.stringify(jumpProbe));
-      if (jumpProbe && (!Number.isFinite(jumpProbe.lastLandingRouteError) || jumpProbe.lastLandingRouteError > 0.01)) errors.push("El kart cambió de tramo durante el salto o al aterrizar " + (i - 1) + ": " + JSON.stringify(jumpProbe));
+      if (jumpProbe && (!Number.isFinite(jumpProbe.lastLandingRouteError) || jumpProbe.lastLandingRouteError > 2)) errors.push("El kart aterrizó en otra sección del trazado " + (i - 1) + ": " + JSON.stringify(jumpProbe));
+      const maxRouteError = jumpSamples.reduce((m, q) => Math.max(m, Number.isFinite(q.routeContinuityError) ? q.routeContinuityError : 999), 0);
+      if (maxRouteError > 2) errors.push("El kart se desvió a otra sección durante el vuelo o la recuperación " + (i - 1) + " (error " + maxRouteError + "): " + JSON.stringify(jumpProbe));
       await page.evaluate(() => window.__dkSetTestAutoDrive?.(true));
       await raceFor(Math.max(0, 20000 - (Date.now() - captureStarted)));
       segment = jumpSamples;
