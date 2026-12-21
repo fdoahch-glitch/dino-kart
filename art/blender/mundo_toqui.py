@@ -306,7 +306,7 @@ for _start in np.arange(48.0, EXT_LENGTH-90.0, 6.0):
     _clearance = float(min(_near_old, _near_ext))
     if _clearance >= EXT_JUMP_CLEARANCE_REQUIRED:
         _c = _start+35.0
-        _candidates.append((_clearance, float(_start), _c))
+        _ext_candidates.append((_clearance, float(_start), _c))
 _ext_candidates.sort(reverse=True)
 _ext_selected = []
 for _candidate in _ext_candidates:
