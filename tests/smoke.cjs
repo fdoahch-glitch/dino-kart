@@ -412,7 +412,7 @@ const { server } = require("../server/server.js");
           flightStarted = true;
           
         }
-        if (flightStarted && jumpProbe && !jumpProbe.fly && jumpProbe.lastLandingLat != null) { await raceFor(700); jumpProbe = await page.evaluate(() => window.__dkRaceProbe || null); break; }
+        if (flightStarted && jumpProbe && !jumpProbe.fly && jumpProbe.lastLandingLat != null) { await raceFor(700); jumpProbe = await page.evaluate(() => window.__dkRaceProbe || null); await raceFor(300); jumpProbe = await page.evaluate(() => window.__dkRaceProbe || null); break; }
       }
       const jumpSamples = driveTrace.slice(from);
       if (!flightStarted || !jumpSamples.some(q => q.fly)) errors.push("La prueba no registró vuelo real en la rampa " + (i - 1) + ".");
