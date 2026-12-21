@@ -58,7 +58,7 @@ test("la IA evalúa rivales por progreso de pista, lateral y altura, no solo por
   const src = html.slice(start, end);
   assert.ok(src.includes("ahead=routeGap(k.idx,o.idx)"));
   assert.ok(src.includes("lateral=Math.abs"));
-  assert.ok(src.includes("vertical=Math.abs"));
+  assert.ok(src.includes("vertical=Math.abs(((Number(o.gy)||0)+(Number(o.hy)||0))-((Number(k.gy)||0)+(Number(k.hy)||0)))"));
   assert.ok(src.includes("ahead>4&&ahead<38&&lateral<4&&vertical<2.4"));
   assert.ok(src.includes("ahead<-4&&ahead>-20&&lateral<5&&vertical<2.4"));
 });
@@ -74,4 +74,14 @@ test("se conservan los siete ítems y sus mecánicas existentes", () => {
   assert.ok(html.includes("else if(t==3){k.shield"));
   assert.ok(html.includes("else if(t==4)"));
   assert.ok(html.includes("else if(t==6)"));
+});
+
+test("la IA evita peligros cercanos usando el mismo índice de recorrido y la línea lateral", () => {
+  const start = html.indexOf("function aiDrive(k,dt){");
+  const end = html.indexOf("\nfunction giveItem", start);
+  const src = html.slice(start, end);
+  assert.ok(src.includes("near(o.x,o.z,k.idx"));
+  assert.ok(src.includes("ahead>0&&ahead<22"));
+  assert.ok(src.includes("hazardLat-targetLat"));
+  assert.ok(src.includes("targetLat=clamp"));
 });
