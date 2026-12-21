@@ -893,6 +893,12 @@ function tail(k){if((k.tcd||0)>0||k.spin>0||state!='race')return;k.tcd=3;SND.tai
  if(k.hum>=0&&n)ptoast(k,'¡Coletazo!',600);
  const rm=MB.CreateTorus('tg',{diameter:2.4,thickness:.3,tessellation:32}),rmt=mat([1,.45,.6],0,1);rmt.alpha=.8;rmt.disableLighting=true;rm.material=rmt;rm.parent=world;rm.position.set(k.x,kartWorldY(k)+.6,k.z);fxm.push({m:rm,mt:rmt,t:0})}
 const WT={'Atacamatitan':1.5,'Arackar licanantay':1.2,'Stegouros elengassen':1.15,'Gonkoken nanoi':1.05,'Chilesaurus':.8},KW=k=>WT[k.P.n]||1,DF=()=>S.set.diff==null?1:S.set.diff;const DI=k=>Math.max(0,D.findIndex(d=>d.n==k.P.n));function hit(k){if(k.inv>0)return;if(k.hold&&k.item>=0){holdBreak(k);return}if(k.shield>0){k.shield=0;SND.shield(k.hum>=0);if(k.hum>=0)ptoast(k,'¡Escudo!',700);return}k.inv=2.4;SND.hit(k.hum>=0,DI(k));k.amb=Math.floor((k.amb||0)/2);k.spin=1.1;k.vx*=.35;k.vz*=.35;k.charge=0;k.dr=0;if(k.hum>=0)ptoast(k,'¡Ay!',700)}
+function updateAirControl(k,dt){
+ if(!k)return 0;const d=clamp(Number.isFinite(dt)?dt:0,0,.06),steer=clamp(Number(k.s)||0,-1,1);
+ k._airLatV=clamp(((Number.isFinite(k._airLatV)?k._airLatV:0)+steer*9*d)*Math.exp(-2.4*d),-6,6);
+ k._airLat=clamp((Number.isFinite(k._airLat)?k._airLat:0)+k._airLatV*d,-7.2,7.2);
+ if(Math.abs(k._airLat)>=7.2)k._airLatV=0;return k._airLat;
+}
 function drive(k,dt,st,dr){
  if(!k||!Number.isFinite(dt))return;dt=clamp(dt,0,.06);st=Number.isFinite(st)?clamp(st,-1,1):0;dr=!!dr;
  if(k.sl){k.vx-=Math.sin(k.psi)*k.sl*8*dt;k.vz-=Math.cos(k.psi)*k.sl*8*dt}
@@ -909,7 +915,7 @@ function drive(k,dt,st,dr){
  const fx=Math.sin(k.psi),fz=Math.cos(k.psi),rx=fz,rz=-fx,sp0=hp(k.vx,k.vz);let f=k.vx*fx+k.vz*fz,l=(k.vx*rx+k.vz*rz)*Math.exp(-(k.spin>0?.6:k.dr?2.4:12)*dt);
  let nx=fx*f+rx*l,nz=fz*f+rz*l;const sp1=hp(nx,nz)||1,keep=Math.max(sp1,sp0*(k.dr?.995:.985));k.vx=nx/sp1*keep;k.vz=nz/sp1*keep;
  if(!k.ramp){for(const r of ramps){const dx=k.x-r.x,dz=k.z-r.z,al=dx*r.fx+dz*r.fz,la=dx*r.fz-dz*r.fx,routeAhead=routeGap(k.idx,r.i),heightError=Math.abs((Number.isFinite(k.gy)?k.gy:0)-r.y);if(routeAhead>=0&&routeAhead<=5&&heightError<1.8&&Math.abs(la)<3.8&&al>-3&&al<-2.3&&vf>12&&k.hy<.1&&state!='title'){k.ramp=r;break}}}
- if(k.ramp){const r=k.ramp,al=(k.x-r.x)*r.fx+(k.z-r.z)*r.fz,la=(k.x-r.x)*r.fz-(k.z-r.z)*r.fx;k.hy=Math.max(k.hy,clamp((al+3)/6,0,1)*.9);k.hv=0;if(al>=3||Math.abs(la)>4.2){k.hv=3.2+vf*.12+(dr?1.4:0);if(dr&&k.hum>=0)ptoast(k,'¡Salto perfecto!',700);k.ramp=null;k.fly=1;k.air=0;k._airRoutePos=Number.isFinite(k.idx)?k.idx:0;k._airLat=clamp(Number(k.lat)||0,-7.2,7.2);k._landingAssist=0;k._jumpCount=(k._jumpCount||0)+1;k._jumpMaxLat=0}}
+ if(k.ramp){const r=k.ramp,al=(k.x-r.x)*r.fx+(k.z-r.z)*r.fz,la=(k.x-r.x)*r.fz-(k.z-r.z)*r.fx;k.hy=Math.max(k.hy,clamp((al+3)/6,0,1)*.9);k.hv=0;if(al>=3||Math.abs(la)>4.2){k.hv=3.2+vf*.12+(dr?1.4:0);if(dr&&k.hum>=0)ptoast(k,'¡Salto perfecto!',700);k.ramp=null;k.fly=1;k.air=0;k._airRoutePos=Number.isFinite(k.idx)?k.idx:0;k._airLat=clamp(Number(k.lat)||0,-7.2,7.2);k._airLatV=0;k._landingAssist=0;k._jumpCount=(k._jumpCount||0)+1;k._jumpMaxLat=0}}
  if(!k.ramp&&(k.hv!=0||k.hy>0)){k.hv-=24*dt;k.hy+=k.hv*dt;if(k.hy>0){k.air+=dt;if(k.fly)k._jumpMaxLat=Math.max(k._jumpMaxLat||0,Math.abs(k.lat||0))}if(k.hy<=0){k.hy=0;k.hv=0;if(k.fly){k._lastJumpAirTime=k.air;k._lastJumpMaxLat=k._jumpMaxLat||0;k._justLanded=1;k._landingAssist=.85;if(k.air>.5){k.boost=Math.max(k.boost,Math.min(2,k.air*1.2));if(k.hum>=0)ptoast(k,'¡Turbo de salto!',900)}}k.fly=0;k.air=0}}
  if((k.fly||k._justLanded||(k._landingAssist||0)>0)&&Number.isFinite(k._airRoutePos)){
   const airSpeed=Math.max(8,hp(k.vx,k.vz));
@@ -917,10 +923,10 @@ function drive(k,dt,st,dr){
   const routePos=((k._airRoutePos%NP)+NP)%NP,ri=Math.floor(routePos),rj=(ri+1)%NP,rf=routePos-ri;
   const p0=C[ri],p1=C[rj];let tx=Tg[ri].x*(1-rf)+Tg[rj].x*rf,tz=Tg[ri].z*(1-rf)+Tg[rj].z*rf;
   const tl=hp(tx,tz)||1;tx/=tl;tz/=tl;const nx=tz,nz=-tx;
-  k._airLat=clamp((Number.isFinite(k._airLat)?k._airLat:0)*Math.exp(-1.25*dt)+(Number(k.s)||0)*1.6*dt,-7.2,7.2);
+  updateAirControl(k,dt);
   k.x=p0.x+(p1.x-p0.x)*rf+nx*k._airLat;k.z=p0.z+(p1.z-p0.z)*rf+nz*k._airLat;
   k.vx=tx*airSpeed;k.vz=tz*airSpeed;k.psi+=ang(Math.atan2(tx,tz)-k.psi)*Math.min(1,dt*5);
-  if(!k.fly&&!k._justLanded&&(k._landingAssist||0)>0){k._landingAssist=Math.max(0,k._landingAssist-dt);if(k._landingAssist===0){k._airRoutePos=null;k._airLat=0}}
+  if(!k.fly&&!k._justLanded&&(k._landingAssist||0)>0){k._landingAssist=Math.max(0,k._landingAssist-dt);if(k._landingAssist===0){k._airRoutePos=null;k._airLat=0;k._airLatV=0}}
  }else{k.x+=k.vx*dt;k.z+=k.vz*dt;worldCollision(k)}
  k.spd=hp(k.vx,k.vz);
  const routeLocked=(k.fly||k._justLanded||(k._landingAssist||0)>0)&&Number.isFinite(k._airRoutePos),routePos=routeLocked?((k._airRoutePos%NP)+NP)%NP:0,routeIndex=routeLocked?Math.floor(routePos):0,routeFrac=routeLocked?routePos-routeIndex:0;const i=routeLocked?routeIndex:near(k.x,k.z,k.idx,k.gy);k.idx=i;k.lat=(k.x-C[i].x)*Nr[i].x+(k.z-C[i].z)*Nr[i].z;if(k.fly)k._jumpMaxLat=Math.max(k._jumpMaxLat||0,Math.abs(k.lat));const groundFraction=routeLocked?routeFrac:clamp(((k.x-C[i].x)*Tg[i].x+(k.z-C[i].z)*Tg[i].z)/SEG,0,1);k.gy=HT[i]+(HT[(i+1)%NP]-HT[i])*groundFraction;k.sl=(HT[(i+2)%NP]-HT[(i-2+NP)%NP])/(4*SEG);const globalNearest=window.__dkTestMode&&k.hum===0?near(k.x,k.z,null,k.gy):null,routeContinuityError=Number.isInteger(globalNearest)?Math.min(Math.abs(globalNearest-i),NP-Math.abs(globalNearest-i)):null;k._globalNearest=globalNearest;k._routeContinuityError=routeContinuityError;if(k._justLanded){k._lastLandingRouteError=routeContinuityError;k._lastLandingLat=k.lat;k._lastLandingIdx=i;k._justLanded=0}
@@ -973,7 +979,7 @@ window.__dkTestMode=new URLSearchParams(location.search).get('dkTest')==='1';
 if(window.__dkTestMode)window.__dkSetRaceIndex=(index,targetSpeed)=>{
  if(state!=='race'||!K[0]||!Number.isFinite(Number(index))||!C.length||!Tg.length)return false;
  const i=((Math.trunc(Number(index))%NP)+NP)%NP,q=K[0],speed=clamp(Number(targetSpeed)||q.spd||8,8,56);
- q.idx=i;q.x=C[i].x;q.z=C[i].z;q.psi=Math.atan2(Tg[i].x,Tg[i].z);q.lat=0;q.gy=HT[i];q.vx=Tg[i].x*speed;q.vz=Tg[i].z*speed;q.spd=speed;q.spin=0;q.ramp=null;q.hy=0;q.hv=0;q.fly=0;q.air=0;q._airRoutePos=null;q._airLat=0;q._jumpCount=0;q._jumpMaxLat=0;q._lastJumpMaxLat=0;q._lastLandingLat=null;q._lastLandingIdx=null;q._lastLandingRouteError=null;q._justLanded=0;q._landingAssist=0;q.boost=0;
+ q.idx=i;q.x=C[i].x;q.z=C[i].z;q.psi=Math.atan2(Tg[i].x,Tg[i].z);q.lat=0;q.gy=HT[i];q.vx=Tg[i].x*speed;q.vz=Tg[i].z*speed;q.spd=speed;q.spin=0;q.ramp=null;q.hy=0;q.hv=0;q.fly=0;q.air=0;q._airRoutePos=null;q._airLat=0;q._airLatV=0;q._jumpCount=0;q._jumpMaxLat=0;q._lastJumpMaxLat=0;q._lastLandingLat=null;q._lastLandingIdx=null;q._lastLandingRouteError=null;q._justLanded=0;q._landingAssist=0;q.boost=0;
  return true;
 };
 if(window.__dkTestMode)window.__dkSetTestSteer=v=>{if(!PI[0]||state!=='race')return false;PI[0].ax=clamp(Number(v)||0,-1,1);return true;};
