@@ -37,11 +37,7 @@ test("los choques entre karts no ocurren entre niveles verticales separados", ()
   const start = html.indexOf("function resolveKartPair(A,Q){");
   const end = html.indexOf("\nfunction mkTrack", start);
   const src = html.slice(start, end);
-  assert.ok(src.includes("A.gy"));
-  assert.ok(src.includes("A.hy"));
-  assert.ok(src.includes("Q.gy"));
-  assert.ok(src.includes("Q.hy"));
-  assert.ok(src.includes("Math.abs(ay-qy)>1.45"));
+  assert.ok(src.includes("heightNear(A,kartWorldY(Q),1.45)"));
 });
 
 test("las colisiones ambientales consideran la altura del kart durante el salto", () => {
@@ -64,8 +60,8 @@ test("la IA evalúa rivales por progreso de pista, lateral y altura, no solo por
 });
 
 test("los ataques de área y proyectiles respetan la separación vertical entre ramas", () => {
-  assert.ok(html.includes("dy=((Number(o2.gy)||0)+(Number(o2.hy)||0))-((Number(k.gy)||0)+(Number(k.hy)||0));if(d<26&&Math.abs(dy)<2.6)"));
-  assert.ok(html.includes("Math.abs(((Number(k.gy)||0)+(Number(k.hy)||0)+.55)-((Number(o.y)||0)+.6"));
+  assert.ok(html.includes("dy=kartWorldY(o2)-kartWorldY(k);if(d<26&&Math.abs(dy)<2.6)"));
+  assert.ok(html.includes("Math.abs(kartWorldY(k)+.55-((Number(o.y)||0)+.6"));
 });
 
 test("se conservan los siete ítems y sus mecánicas existentes", () => {
