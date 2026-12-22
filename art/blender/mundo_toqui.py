@@ -772,7 +772,7 @@ def bake(o):
     else:
         nr = np.zeros(nv*3); me.vertex_normals.foreach_get('vector', nr); nr = nr.reshape(-1, 3)
         sh = .5 + .5*bil(SHG, P[:, 0], P[:, 1]); ao = bil(AOG, P[:, 0], P[:, 1])
-        if o.name in ('pista', 'pista_extension', 'arcen', 'arcen_extension', 'faldon', 'faldon_extension', 'puente'): ao = np.ones(nv); sh = .85 + .15*sh
+        if o.name in ('pista', 'pista_extension', 'pista_inferior', 'pista_extension_inferior', 'arcen', 'arcen_extension', 'faldon', 'faldon_extension', 'puente'): ao = np.ones(nv); sh = .85 + .15*sh
         if o.name not in ('terreno', 'pista', 'pista_extension', 'pista_inferior', 'pista_extension_inferior', 'arcen', 'arcen_extension', 'faldon', 'faldon_extension', 'montanas', 'montanas2', 'volcan'):
             ao = ao*(.72 + .28*np.clip((P[:, 2] - bil(H, P[:, 0], P[:, 1]))/4.0, 0, 1))
         if o.name in ('montanas', 'montanas2', 'volcan'): sh = np.ones(nv); ao = np.ones(nv)
