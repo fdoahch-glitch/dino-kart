@@ -6,7 +6,7 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 
 > **Si eres ChatGPT u otra IA: lee primero `docs/PROMPT_CHATGPT_PASOS.md` (instrucciones paso a paso), luego `CLAUDE.md`, `docs/PROMPT_CHATGPT.md` y la imagen `docs/referencia/objetivo-toqui.jpg`. Haz un solo paso por mensaje y espera "sigue".**
 
-> Lista viva: quien termine una tarea la marca con `[x]` y anota la versión. Última actualización: 19-dic-2026 (expansión Valle del Toqui, rama `toqui-expansion-pista-01`).
+> Lista viva: quien termine una tarea la marca con `[x]` y anota la versión. Última actualización: 22-dic-2026 (corrección del paso elevado Toqui, PR #33).
 > **Imagen objetivo (manda sobre todo lo demás):** [docs/referencia/objetivo-toqui.jpg](docs/referencia/objetivo-toqui.jpg). Guía completa para asistentes: [docs/PROMPT_CHATGPT.md](docs/PROMPT_CHATGPT.md) y [CLAUDE.md](CLAUDE.md).
 
 ### Expansión de pista del Valle del Toqui (prioridad actual)
@@ -21,8 +21,17 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 | Curvas nuevas | Curvas amplias en el tramo agregado, sin modificar las curvas existentes. | Generado: curva de radio 68 m y giro acumulado de 356,7°. |
 | Saltos | Rampas visibles y activación de la física de salto solo en el tramo nuevo. | Dos rampas y activadores en los puntos 473 y 508. |
 | Seguridad y continuidad | Cercas, soportes, colisiones y unión continua con la pista actual. | Regeneración GLB/JSON completada; la prueba de humo de carrera y colisiones pasó en el commit `a971159`. |
-| Paso elevado y subida sin intersección visual | Intradós continuo en la pista original y en la ampliación; faldón ajustado para no atravesar el terreno. | Generado en rama `fix/toqui-crossing-and-road-underside`; despeje vertical bajo el tablero: 9,06 m. Pruebas integrales pendientes. |
-| Verificación | Pruebas integrales, capturas de la carrera y vista previa móvil. | Pruebas Windows verdes en `a971159`; reconstrucción APK Android de esa misma revisión solicitada en esta actualización. |
+| Paso elevado y subida sin intersección visual | Intradós continuo en la pista original y en la ampliación; faldón ajustado para no atravesar el terreno. | Implementado y auditado: despeje vertical de 9,06 m; terreno sobre pista 0, intrusiones en bordes 0. PR #33. |
+| Verificación | Carrera automatizada, auditoría geométrica, capturas y prueba en dispositivo Android. | Carrera y auditoría de los seis mundos verdes; capturas de puente, túnel y recorrido revisadas. APK/dispositivo físico aún pendientes de validación. |
+
+
+### Verificación del paso elevado (22-dic-2026)
+- [x] Carrera completa de Valle del Toqui en Playwright: finalizó sin errores de consola ni de carga.
+- [x] Auditoría Toqui: 746 puntos; 0 puntos inválidos o duplicados; 0 límites incorrectos; 0 huecos en centro/bordes; 0 terreno sobre la calzada; 0 intrusiones de terreno, cercas, solapamientos, puente o túnel.
+- [x] Auditoría de los seis mundos: todos cargaron; 0 puntos inválidos/duplicados; 0 cortes, terreno sobre calzada, intrusiones o huecos de cercas; sin curvas bruscas ni segmentos excesivos.
+- [x] Capturas automáticas revisadas: 24 sectores del recorrido, aproximación/tramo/salida del puente e interior/aproximación/salida del túnel. Artefacto de Actions: `capturas-playwright-toqui` (run 50936124036).
+- [ ] Prueba física en el teléfono Vivo: no puede certificarse desde el navegador de escritorio; requiere instalar la APK de la nueva revisión y comprobar el cruce y la subida en el dispositivo.
+- [ ] La compilación de APK de prueba se omitió en el workflow de PR; la APK instalable se generará en el flujo de publicación tras integrar la corrección.
 
 ### Hecho
 - [x] Valle del Toqui modelado por Blender (pista en 8, puente, túnel, costillas, calavera, volcán, lagunas) y cargado como GLB (v1.0.19–v1.0.25)
