@@ -10,6 +10,7 @@ from mathutils import Matrix, Vector, Euler
 ID = 'toqui'
 HALF = 9.6          # semiancho de la calzada (con solera)
 DS = 2.5            # separacion entre muestras de la linea central
+ROAD_DECK_DEPTH = .8  # tablero cerrado: evita que el terreno atraviese la cara inferior
 rs = np.random.RandomState(7); random.seed(7)
 
 # ------------------------------------------------------------------ linea central (trazado en 8 con puente)
@@ -31,6 +32,10 @@ T = tang(S)
 # cruce: par de muestras lejanas en indice y casi iguales en planta
 Dm = np.hypot(S[:, None, 0] - S[None, :, 0], S[:, None, 1] - S[None, :, 1]); ix = np.abs(np.arange(N)[:, None] - np.arange(N)[None, :]); ix = np.minimum(ix, N - ix); Dm[ix < 80] = 1e9
 ci, cj = np.unravel_index(Dm.argmin(), Dm.shape); CX = (S[ci, :2] + S[cj, :2])/2; ZLOW = min(S[ci, 2], S[cj, 2]); ZHIGH = max(S[ci, 2], S[cj, 2])
+CROSSING_CLEARANCE = float(ZHIGH - ZLOW - ROAD_DECK_DEPTH)
+if CROSSING_CLEARANCE < 6.0:
+    raise RuntimeError('Cruce Toqui sin despeje vertical suficiente bajo el tablero: %.2fm' % CROSSING_CLEARANCE)
+print('despeje vertical bajo puente', round(CROSSING_CLEARANCE, 2), 'm')
 dist_cross = np.hypot(S[:, 0] - CX[0], S[:, 1] - CX[1])
 low_pts = (dist_cross > 1e8)  # se rellena abajo
 # muestras "de abajo" cerca del cruce
@@ -198,6 +203,19 @@ for i in range(N):
 road.V = [np.array(verts)]; road.F = faces; road.M = fm; road.n = len(verts)
 UVR = np.array(uvs)
 road_obj = road.build('pista', [dirt, MAT['solera_a'], MAT['solera_b']], UVR)
+# Cara inferior continua: el tramo alto se ve como un puente cerrado desde la ruta inferior.
+_under = Acc(); _under_v = []; _under_f = []; _under_uv = []
+for i in range(N + 1):
+    ii = i % N
+    for k in range(len(OFF)):
+        q = RV[ii, k].copy(); q[2] -= ROAD_DECK_DEPTH
+        _under_v.append(q); _under_uv.append(((OFF[k] + 7.2)/14.4, cum[i]/9.0))
+for i in range(N):
+    for k in range(len(OFF) - 1):
+        a = i*len(OFF) + k
+        _under_f.append((a, a + len(OFF), a + len(OFF) + 1, a + 1))
+_under.V = [np.asarray(_under_v)]; _under.F = _under_f; _under.M = [0]*len(_under_f); _under.n = len(_under_v)
+under_obj = _under.build('pista_inferior', [MAT['muro_piedra']], np.asarray(_under_uv))
 # El export debe conservar las tres bandas de material: tierra, solera clara y solera roja.
 road_material_indices = {int(p.material_index) for p in road_obj.data.polygons}
 if road_material_indices != {0, 1, 2}:
@@ -206,7 +224,7 @@ print('materiales pista', [(m.name, sum(1 for p in road_obj.data.polygons if p.m
 # --- faldon bajo la calzada (da grosor al puente)
 sk = Acc()
 for side in (0, nv - 1):
-    top = np.c_[RV[:, side, 0], RV[:, side, 1], RV[:, side, 2]]; bot = top.copy(); bot[:, 2] -= 1.5
+    top = np.c_[RV[:, side, 0], RV[:, side, 1], RV[:, side, 2]]; bot = top.copy(); bot[:, 2] -= ROAD_DECK_DEPTH
     base = sk.n; sk.add(np.vstack([top, bot]), [], 0)
     for i in range(N):
         j = (i + 1) % N; sk.F.append((base + i, base + N + i, base + N + j, base + j) if side == 0 else (base + i, base + j, base + N + j, base + N + i)); sk.M.append(0)
@@ -368,6 +386,17 @@ _ext_road = Acc(); _ext_road.V = [np.asarray(_ext_v)]; _ext_road.F = _ext_faces;
 road_extension_obj = _ext_road.build('pista_extension', [dirt, MAT['solera_a'], MAT['solera_b']], np.asarray(_ext_uv))
 if {int(p.material_index) for p in road_extension_obj.data.polygons} != {0, 1, 2}:
     raise RuntimeError('La expansión perdió tierra o las dos soleras')
+_ext_under = Acc(); _ext_under_v = []; _ext_under_f = []; _ext_under_uv = []
+for i in range(EXT_COUNT + 1):
+    for k in range(len(OFF)):
+        q = _ext_rv[i, k].copy(); q[2] -= ROAD_DECK_DEPTH
+        _ext_under_v.append(q); _ext_under_uv.append(((OFF[k] + 7.2)/14.4, _ext_cum[i]/9.0))
+for i in range(EXT_COUNT):
+    for k in range(len(OFF) - 1):
+        a = i*len(OFF) + k
+        _ext_under_f.append((a, a + len(OFF), a + len(OFF) + 1, a + 1))
+_ext_under.V = [np.asarray(_ext_under_v)]; _ext_under.F = _ext_under_f; _ext_under.M = [0]*len(_ext_under_f); _ext_under.n = len(_ext_under_v)
+ext_under_obj = _ext_under.build('pista_extension_inferior', [MAT['muro_piedra']], np.asarray(_ext_under_uv))
 
 # Hombros y faldón propios del tramo nuevo; no se editan los objetos originales.
 _ext_arc_v = []; _ext_arc_uv = []; _ext_arc_f = []
@@ -382,7 +411,7 @@ _ext_arc = Acc(); _ext_arc.V = [np.asarray(_ext_arc_v)]; _ext_arc.F = _ext_arc_f
 arc_extension_obj = _ext_arc.build('arcen_extension', [MAT['tierra_borde']], np.asarray(_ext_arc_uv))
 _ext_sk = Acc()
 for side in (0, len(OFF)-1):
-    top = _ext_rv[:, side, :].copy(); bot = top.copy(); bot[:, 2] -= 1.5; base = _ext_sk.n; _ext_sk.add(np.vstack([top, bot]), [], 0)
+    top = _ext_rv[:, side, :].copy(); bot = top.copy(); bot[:, 2] -= ROAD_DECK_DEPTH; base = _ext_sk.n; _ext_sk.add(np.vstack([top, bot]), [], 0)
     for i in range(EXT_COUNT):
         j = i+1; _ext_sk.F.append((base+i, base+EXT_COUNT+1+i, base+EXT_COUNT+1+j, base+j) if side == 0 else (base+i, base+j, base+EXT_COUNT+1+j, base+EXT_COUNT+1+i)); _ext_sk.M.append(0)
 faldon_extension_obj = _ext_sk.build('faldon_extension', [MAT['muro_piedra']], uvf=tri_uv([6]))
@@ -743,8 +772,8 @@ def bake(o):
     else:
         nr = np.zeros(nv*3); me.vertex_normals.foreach_get('vector', nr); nr = nr.reshape(-1, 3)
         sh = .5 + .5*bil(SHG, P[:, 0], P[:, 1]); ao = bil(AOG, P[:, 0], P[:, 1])
-        if o.name in ('pista', 'pista_extension', 'arcen', 'arcen_extension', 'faldon', 'faldon_extension', 'puente'): ao = np.ones(nv); sh = .85 + .15*sh
-        if o.name not in ('terreno', 'pista', 'pista_extension', 'arcen', 'arcen_extension', 'faldon', 'faldon_extension', 'montanas', 'montanas2', 'volcan'):
+        if o.name in ('pista', 'pista_extension', 'pista_inferior', 'pista_extension_inferior', 'arcen', 'arcen_extension', 'faldon', 'faldon_extension', 'puente'): ao = np.ones(nv); sh = .85 + .15*sh
+        if o.name not in ('terreno', 'pista', 'pista_extension', 'pista_inferior', 'pista_extension_inferior', 'arcen', 'arcen_extension', 'faldon', 'faldon_extension', 'montanas', 'montanas2', 'volcan'):
             ao = ao*(.72 + .28*np.clip((P[:, 2] - bil(H, P[:, 0], P[:, 1]))/4.0, 0, 1))
         if o.name in ('montanas', 'montanas2', 'volcan'): sh = np.ones(nv); ao = np.ones(nv)
         lam = np.clip(nr @ SUN, 0, 1); hem = .84 + .16*(nr[:, 2]*.5 + .5)
@@ -789,7 +818,7 @@ def chunk(o, cell=90.0):
         nw = o.copy(); nw.data = o.data.copy(); nw.name = '%s.c%d' % (base, i + 1); o.users_collection[0].objects.link(nw); keep_only(nw, k)
     keep_only(o, ks[0]); print('chunk', base, len(ks), 'celdas')
 for _o in list(bpy.data.objects):
-    if _o.type == 'MESH' and _o.name.split('.')[0] in ('terreno', 'pista', 'pista_extension', 'arcen', 'arcen_extension', 'faldon', 'faldon_extension', 'puente', 'tunel', 'costillas', 'hojas', 'hojas2', 'cercas', 'cercas_extension', 'soportes_extension', 'muro', 'troncos', 'rocas', 'rocas_g', 'montanas', 'montanas2', 'volcan'): chunk(_o)
+    if _o.type == 'MESH' and _o.name.split('.')[0] in ('terreno', 'pista', 'pista_extension', 'pista_inferior', 'pista_extension_inferior', 'arcen', 'arcen_extension', 'faldon', 'faldon_extension', 'puente', 'tunel', 'costillas', 'hojas', 'hojas2', 'cercas', 'cercas_extension', 'soportes_extension', 'muro', 'troncos', 'rocas', 'rocas_g', 'montanas', 'montanas2', 'volcan'): chunk(_o)
 
 # ------------------------------------------------------------------ exportar (antes de agregar luces y camaras)
 os.makedirs(outdir('assets', 'tracks'), exist_ok=True)
@@ -805,7 +834,7 @@ def route_index(i): return int(i if i <= EXT_INSERT_AFTER else i + EXT_COUNT)
 data = {'id': ID, 'halfWidth': HALF, 'spacing': DS, 'pts': [bab(p) for p in EXT_ROUTE_POINTS], 'originalPoints': N,
         'expectedPoints': len(EXT_ROUTE_POINTS), 'basePointsChecksum': base_points_checksum(S), 'extension': EXT_META,
         'colliders': COLLIDERS, 'tunnel': [route_index(TUN), route_index(TUN + 36)], 'ribs': [route_index(RIB), route_index(RIB + 24)],
-        'bridge': [route_index(int(bridge_idx[0])), route_index(int(bridge_idx[-1]))] if bridge_idx else None, 'cross': [round(float(CX[0]), 1), round(float(CX[1]), 1)]}
+        'bridge': [route_index(int(bridge_idx[0])), route_index(int(bridge_idx[-1]))] if bridge_idx else None, 'cross': [round(float(CX[0]), 1), round(float(CX[1]), 1)], 'crossingClearance': round(CROSSING_CLEARANCE, 2)}
 with open(os.path.join(outdir('assets', 'tracks'), ID + '.json'), 'w') as f: json.dump(data, f, separators=(',', ':'))
 
 # ------------------------------------------------------------------ vistas previas
