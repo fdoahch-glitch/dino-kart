@@ -21,6 +21,7 @@ Juego de carreras 3D con dinosaurios chilenos, basado en Babylon.js. El mismo mo
 | Curvas nuevas | Curvas amplias en el tramo agregado, sin modificar las curvas existentes. | Generado: curva de radio 68 m y giro acumulado de 356,7°. |
 | Saltos | Rampas visibles y activación de la física de salto solo en el tramo nuevo. | Dos rampas y activadores en los puntos 473 y 508. |
 | Seguridad y continuidad | Cercas, soportes, colisiones y unión continua con la pista actual. | Regeneración GLB/JSON completada; la prueba de humo de carrera y colisiones pasó en el commit `a971159`. |
+| Paso elevado y subida sin intersección visual | Intradós continuo en la pista original y en la ampliación; faldón ajustado para no atravesar el terreno. | Generado en rama `fix/toqui-crossing-and-road-underside`; despeje vertical bajo el tablero: 9,06 m. Pruebas integrales pendientes. |
 | Verificación | Pruebas integrales, capturas de la carrera y vista previa móvil. | Pruebas Windows verdes en `a971159`; reconstrucción APK Android de esa misma revisión solicitada en esta actualización. |
 
 ### Hecho
