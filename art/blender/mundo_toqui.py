@@ -213,7 +213,7 @@ for i in range(N + 1):
 for i in range(N):
     for k in range(len(OFF) - 1):
         a = i*len(OFF) + k
-        _under_f.append((a, a + len(OFF) + 1, a + len(OFF), a + 1))
+        _under_f.append((a, a + len(OFF), a + len(OFF) + 1, a + 1))
 _under.V = [np.asarray(_under_v)]; _under.F = _under_f; _under.M = [0]*len(_under_f); _under.n = len(_under_v)
 under_obj = _under.build('pista_inferior', [MAT['muro_piedra']], np.asarray(_under_uv))
 # El export debe conservar las tres bandas de material: tierra, solera clara y solera roja.
@@ -394,7 +394,7 @@ for i in range(EXT_COUNT + 1):
 for i in range(EXT_COUNT):
     for k in range(len(OFF) - 1):
         a = i*len(OFF) + k
-        _ext_under_f.append((a, a + len(OFF) + 1, a + len(OFF), a + 1))
+        _ext_under_f.append((a, a + len(OFF), a + len(OFF) + 1, a + 1))
 _ext_under.V = [np.asarray(_ext_under_v)]; _ext_under.F = _ext_under_f; _ext_under.M = [0]*len(_ext_under_f); _ext_under.n = len(_ext_under_v)
 ext_under_obj = _ext_under.build('pista_extension_inferior', [MAT['muro_piedra']], np.asarray(_ext_under_uv))
 
