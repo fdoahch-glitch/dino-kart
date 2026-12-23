@@ -21,3 +21,22 @@ test("la calzada original y la ampliación tienen intradós y faldones de espeso
   assert.ok(blender.includes("ext_under_obj = _ext_under.build('pista_extension_inferior'"));
   assert.ok(blender.includes("bot[:, 2] -= ROAD_DECK_DEPTH"));
 });
+
+test("la ruta Toqui no vuelve sobre el mismo punto en mitad del recorrido", () => {
+  const points = track.pts;
+  const minimumIndexGap = 20;
+  const samePlaceTolerance = 1.0;
+  const sameHeightTolerance = 2.0;
+  const returns = [];
+  for (let i = 0; i < points.length; i++) {
+    for (let j = i + minimumIndexGap; j < points.length; j++) {
+      const a = points[i], b = points[j];
+      const horizontal = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const vertical = Math.abs(a[2] - b[2]);
+      if (horizontal < samePlaceTolerance && vertical < sameHeightTolerance) {
+        returns.push({ first: i, second: j, horizontal, vertical });
+      }
+    }
+  }
+  assert.deepEqual(returns, [], `la ruta tiene retornos/ramales en puntos repetidos: ${JSON.stringify(returns.slice(0, 5))}`);
+});
