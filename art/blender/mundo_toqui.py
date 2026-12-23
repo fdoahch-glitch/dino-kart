@@ -553,7 +553,7 @@ rib_obj = rb.build('costillas', [MAT['hueso']], uvf=tri_uv([3.5]))
 
 # --- cercas de troncos junto a la pista (postes redondeados y travesaños)
 # La variación es determinista: no altera la distribución aleatoria del resto del paisaje.
-fn = Acc(); skip = set(bridge_idx) | set(range(TUN - 4, TUN + 41)) | set(range(RIB - 3, RIB + 27)) | set(range(N - 14, N)) | set(range(0, 14))
+fn = Acc(); skip = set(bridge_idx) | set(range(TUN - 4, TUN + 41)) | set(range(RIB - 3, RIB + 27)) | set(range(EXT_INSERT_AFTER - 4, EXT_INSERT_AFTER + 6)) | set(range(N - 14, N)) | set(range(0, 14))
 for i in range(0, N - 1, 2):
     j = (i + 2) % N
     if i in skip or j in skip: continue
@@ -578,7 +578,7 @@ fn_obj = fn.build('cercas', [MAT['tronco_c']], uvf=tri_uv([2.2]))
 
 # --- muro bajo de piedras redondeadas al pie de las lomas
 muro = Acc()
-muro_skip = set(bridge_idx) | set(range(TUN - 8, TUN + 45)) | set(range(RIB - 8, RIB + 32)) | set(range(N - 18, N)) | set(range(0, 18))
+muro_skip = set(bridge_idx) | set(range(TUN - 8, TUN + 45)) | set(range(RIB - 8, RIB + 32)) | set(range(EXT_INSERT_AFTER - 5, EXT_INSERT_AFTER + 7)) | set(range(N - 18, N)) | set(range(0, 18))
 for i in range(0, N, 2):
     if i in muro_skip: continue
     yaw = math.atan2(T[i, 1], T[i, 0])
@@ -721,7 +721,7 @@ sg_idx = []; nsg = 0
 for i in np.argsort(-np.abs(sc2)):
     i = int(i)
     if abs(sc2[i]) < .28 or nsg >= 14: break
-    if dist_cross[i] < 100 or any(min(abs(i - q), N - abs(i - q)) < 36 for q in sg_idx): continue
+    if dist_cross[i] < 100 or min(abs(i - EXT_INSERT_AFTER), N - abs(i - EXT_INSERT_AFTER)) < 30 or any(min(abs(i - q), N - abs(i - q)) < 36 for q in sg_idx): continue
     if i in range(TUN - 30, TUN + 45) or i in range(RIB - 15, RIB + 40) or i < 20 or i > N - 25: continue
     sg_idx.append(int(i)); nsg += 1; dsg = 1 if sc2[i] > 0 else -1; yaw = math.atan2(T[i, 1], T[i, 0]); Lft = np.array([-T[i, 1], T[i, 0]])
     base = S[i, :2] - Lft*dsg*13.2; z0 = S[i, 2]
