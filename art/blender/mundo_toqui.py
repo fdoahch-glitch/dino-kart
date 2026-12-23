@@ -8,6 +8,7 @@ import numpy as np
 from mathutils import Matrix, Vector, Euler
 
 ID = 'toqui'
+EXT_INSERT_AFTER = 427  # el tramo nuevo sustituye el enlace original entre estos dos puntos
 HALF = 9.6          # semiancho de la calzada (con solera)
 DS = 2.5            # separacion entre muestras de la linea central
 ROAD_DECK_DEPTH = .8  # tablero cerrado: evita que el terreno atraviese la cara inferior
@@ -192,6 +193,7 @@ for i in range(N + 1):
         verts.append(RV[ii, k]); uvs.append(((OFF[k] + 7.2)/14.4, cum[i]/9.0))
 nv = len(OFF)
 for i in range(N):
+    if i == EXT_INSERT_AFTER: continue  # el enlace lo ocupa la nueva ruta continua
     for k in range(nv - 1):
         a = i*nv + k; b = a + 1; c = a + nv + 1; d = a + nv; faces.append((a, b, c, d))
         if k in (1, 8):
@@ -211,6 +213,7 @@ for i in range(N + 1):
         q = RV[ii, k].copy(); q[2] -= ROAD_DECK_DEPTH
         _under_v.append(q); _under_uv.append(((OFF[k] + 7.2)/14.4, cum[i]/9.0))
 for i in range(N):
+    if i == EXT_INSERT_AFTER: continue
     for k in range(len(OFF) - 1):
         a = i*len(OFF) + k
         _under_f.append((a, a + len(OFF), a + len(OFF) + 1, a + 1))
@@ -227,6 +230,7 @@ for side in (0, nv - 1):
     top = np.c_[RV[:, side, 0], RV[:, side, 1], RV[:, side, 2]]; bot = top.copy(); bot[:, 2] -= ROAD_DECK_DEPTH
     base = sk.n; sk.add(np.vstack([top, bot]), [], 0)
     for i in range(N):
+        if i == EXT_INSERT_AFTER: continue
         j = (i + 1) % N; sk.F.append((base + i, base + N + i, base + N + j, base + j) if side == 0 else (base + i, base + j, base + N + j, base + N + i)); sk.M.append(0)
 sk_obj = sk.build('faldon', [MAT['muro_piedra']], uvf=tri_uv([6]))
 
@@ -239,6 +243,7 @@ for i in range(N + 1):
         av.append((S[ii, 0] + Nrm[ii, 0]*AOFF[k], S[ii, 1] + Nrm[ii, 1]*AOFF[k], S[ii, 2] + ADZ[k])); auv.append((AOFF[k]/9.0, cum[i]/9.0))
 af = []; am = []
 for i in range(N):
+    if i == EXT_INSERT_AFTER: continue
     for k in (0, 1, 3, 4):
         a = i*len(AOFF) + k; af.append((a, a + 1, a + len(AOFF) + 1, a + len(AOFF))); am.append(0)
 arc = Acc(); arc.V = [np.array(av)]; arc.F = af; arc.M = am; arc.n = len(av)
@@ -291,7 +296,6 @@ def th(x, y):
 
 # --- expansion nueva: la pista original permanece intacta; este tramo se agrega
 # como un bucle conectado tangencialmente en un solo punto, fuera del volumen de la ruta antigua.
-EXT_INSERT_AFTER = 427
 EXT_RADIUS = 68.0
 EXT_ASYMMETRY = 8.0
 _ext_p = S[EXT_INSERT_AFTER].copy(); _ext_t = T[EXT_INSERT_AFTER].copy()
@@ -303,12 +307,18 @@ _ext_dist = np.r_[0, np.cumsum(np.linalg.norm(np.diff(_ext_xy, axis=0), axis=1))
 EXT_LENGTH = float(_ext_dist[-1]); EXT_COUNT = max(80, int(round(EXT_LENGTH/DS)))
 EXT_S = np.linspace(0, EXT_LENGTH, EXT_COUNT + 1); EXT_THETA = np.interp(EXT_S, _ext_dist, _ext_theta)
 EXT_XY = np.c_[np.interp(EXT_S, _ext_dist, _ext_xy[:, 0]), np.interp(EXT_S, _ext_dist, _ext_xy[:, 1])]
+# El bucle reemplaza el segmento original: termina en el siguiente punto de la ruta,
+# no vuelve al punto de entrada (eso creaba una rama con retorno exacto).
+_ext_end = S[(EXT_INSERT_AFTER + 1) % N].copy()
+_ext_blend = sstep(0.0, EXT_LENGTH, EXT_S)
+EXT_XY += _ext_blend[:, None] * (_ext_end[:2] - _ext_p[:2])[None, :]
 # Una loma larga con subida y bajada. Los saltos se ubican SOLO en
 # corredores despejados en planta: no basta con que otro tramo pase a distinta altura.
 # Se evalúa toda la zona de aproximación, vuelo y aterrizaje contra la pista original
 # y contra los sectores no locales de esta misma extensión.
 _ext_base_slope = (S[(EXT_INSERT_AFTER+1)%N, 2] - S[(EXT_INSERT_AFTER-1)%N, 2])/(2*DS)
 _ext_profile = _ext_p[2] + 8.0*(1-np.cos(EXT_THETA))*.5 + 2.2*np.sin(2*EXT_THETA)*np.sin(EXT_THETA*.5)**2 + _ext_base_slope*EXT_RADIUS*np.sin(EXT_THETA)
+_ext_profile += _ext_blend * (_ext_end[2] - _ext_p[2])
 EXT_JUMP_CLEARANCE_REQUIRED = 34.0
 EXT_JUMP_WINDOW_BEFORE = 12.0
 EXT_JUMP_WINDOW_AFTER = 62.0
@@ -343,7 +353,7 @@ EXT_OVERPASS_HEIGHT = 6.0
 _ext_profile += np.minimum(EXT_OVERPASS_HEIGHT, .48*np.minimum(EXT_S, EXT_LENGTH-EXT_S))
 EXT_NORMAL = np.c_[np.gradient(EXT_XY[:, 1]), -np.gradient(EXT_XY[:, 0])]
 _ext_nlen = np.maximum(np.linalg.norm(EXT_NORMAL, axis=1), 1e-8); EXT_NORMAL /= _ext_nlen[:, None]
-EXT_NORMAL[0] = Nrm[EXT_INSERT_AFTER]; EXT_NORMAL[-1] = Nrm[EXT_INSERT_AFTER]
+EXT_NORMAL[0] = Nrm[EXT_INSERT_AFTER]; EXT_NORMAL[-1] = Nrm[(EXT_INSERT_AFTER + 1) % N]
 _ext_ground = np.array([max(th(x, y), th(x + n[0]*9.8, y + n[1]*9.8), th(x - n[0]*9.8, y - n[1]*9.8)) for (x, y), n in zip(EXT_XY, EXT_NORMAL)])
 _ext_clearance = .4 + 5.6*sstep(0, 20, np.minimum(EXT_S, EXT_LENGTH-EXT_S))
 _ext_required = _ext_ground + _ext_clearance
@@ -351,12 +361,12 @@ _ext_required = _ext_ground + _ext_clearance
 EXT_MAX_GRADE = .48
 _ext_envelope = np.array([np.max(_ext_required - EXT_MAX_GRADE*np.abs(EXT_S-s)) for s in EXT_S])
 EXT_Z = np.maximum(_ext_profile, _ext_envelope) + _ext_kick
-if EXT_Z[0] > _ext_p[2]+.05 or EXT_Z[-1] > _ext_p[2]+.05:
-    raise RuntimeError('La expansión no puede unirse suavemente al circuito original con la pendiente permitida')
-EXT_Z[0] = _ext_p[2]; EXT_Z[-1] = _ext_p[2]
+if EXT_Z[0] > _ext_p[2]+.05 or EXT_Z[-1] > _ext_end[2]+.05:
+    raise RuntimeError('La expansión no puede unirse suavemente a ambos extremos del circuito original con la pendiente permitida')
+EXT_Z[0] = _ext_p[2]; EXT_Z[-1] = _ext_end[2]
 EXT_MAX_GRADE_ACTUAL = float(np.max(np.abs(np.diff(EXT_Z)/np.diff(EXT_S))))
 EXT_POINTS = np.c_[EXT_XY, EXT_Z]
-EXT_ROUTE_POINTS = np.vstack([S[:EXT_INSERT_AFTER+1], EXT_POINTS[1:], S[EXT_INSERT_AFTER+1:]])
+EXT_ROUTE_POINTS = np.vstack([S[:EXT_INSERT_AFTER+1], EXT_POINTS[1:], S[EXT_INSERT_AFTER+2:]])
 EXT_JUMP_LOCALS = [int(np.argmin(np.abs(EXT_S - (start + 18.0)))) for start in EXT_JUMP_STARTS]
 EXT_JUMP_INDICES = [EXT_INSERT_AFTER + local for local in EXT_JUMP_LOCALS]
 EXT_JUMP_LOCAL = EXT_JUMP_LOCALS[0]
@@ -368,7 +378,7 @@ print('extension Toqui', EXT_META, 'puntos totales', len(EXT_ROUTE_POINTS))
 
 # Calzada independiente: no se reconstruye ni se desplaza la malla original 'pista'.
 EXT_TANGENT = np.zeros_like(EXT_XY); EXT_TANGENT[1:-1] = EXT_XY[2:] - EXT_XY[:-2]
-EXT_TANGENT[0] = _ext_t; EXT_TANGENT[-1] = _ext_t
+EXT_TANGENT[0] = T[EXT_INSERT_AFTER]; EXT_TANGENT[-1] = T[(EXT_INSERT_AFTER + 1) % N]
 EXT_TANGENT /= np.maximum(np.linalg.norm(EXT_TANGENT, axis=1), 1e-8)[:, None]
 EXT_NORMAL = np.c_[EXT_TANGENT[:, 1], -EXT_TANGENT[:, 0]]
 _ext_rv = np.zeros((EXT_COUNT+1, len(OFF), 3)); _ext_rv[..., 0] = EXT_POINTS[:, None, 0] + EXT_NORMAL[:, None, 0]*OFF[None]
@@ -830,7 +840,7 @@ def base_points_checksum(points):
     for b in payload.encode('utf-8'): h = ((h ^ b) * 16777619) & 0xffffffff
     return '%08x' % h
 
-def route_index(i): return int(i if i <= EXT_INSERT_AFTER else i + EXT_COUNT)
+def route_index(i): return int(i if i <= EXT_INSERT_AFTER else i + EXT_COUNT - 1)
 data = {'id': ID, 'halfWidth': HALF, 'spacing': DS, 'pts': [bab(p) for p in EXT_ROUTE_POINTS], 'originalPoints': N,
         'expectedPoints': len(EXT_ROUTE_POINTS), 'basePointsChecksum': base_points_checksum(S), 'extension': EXT_META,
         'colliders': COLLIDERS, 'tunnel': [route_index(TUN), route_index(TUN + 36)], 'ribs': [route_index(RIB), route_index(RIB + 24)],
