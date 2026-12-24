@@ -122,7 +122,7 @@ for dino, color, letra, di, lado, giro in CORREDORES:
 # ---- ambar y huevos sorpresa
 oro = mat('oro', (1, .72, .05), .25, emit=(1, .6, 0), emit_s=.5); borde = mat('oro_borde', (.45, .17, 0), .35)
 centro = mat('oro_centro', (1, .95, .6), .25, emit=(1, .9, .4), emit_s=.7)
-for di, lado, alto in ((0, 3.6, 2.2), (-1, 4.3, 3.0), (-2, 5.0, 3.6), (-3, -4.6, 2.6), (-4, -4.2, 3.1)):
+for di, lado, alto in ((-4, 1.0, 4.4), (-5, 2.2, 4.8), (-6, 3.4, 4.6), (-4, -4.6, 3.4), (-5, -5.4, 3.6)):
     pos, yaw = orientar(I + di, lado, alto); giro = (0, math.radians(90), yaw + .3)
     cyl(pos, .36, .14, oro, giro, 32)
     bpy.ops.mesh.primitive_torus_add(location=pos, rotation=giro, major_radius=.38, minor_radius=.075)
