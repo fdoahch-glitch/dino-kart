@@ -145,5 +145,6 @@ huevo('huevo_piedra', (.42, .4, .38), (.2, .17, .15), .85)
 huevo('huevo_ambar', (1, .55, .04), (1, .85, .3), .15, emit=(1, .4, 0))
 huevo('huevo_fosil', (.55, .25, .65), (.95, .75, .3), .35, huesos=True)
 podio()
-vista = os.path.join(outdir('assets', 'models', 'preview'), 'ui_premios.png')
-img = bpy.data.images.load(os.path.join(OUT, 'podio.webp')); img.filepath_raw = vista; img.file_format = 'PNG'; img.save()
+sc = bpy.context.scene  # vista previa: el podio otra vez, en PNG
+sc.render.image_settings.file_format = 'PNG'
+render(sc, os.path.join(outdir('assets', 'models', 'preview'), 'ui_premios.png'), 640, 240, 16)
