@@ -1,0 +1,120 @@
+"""Pilotos: los 5 dinos chilenos de Dino Run (art/fuente/dinos, con esqueleto) sentados para ir en el kart.
+Sale un GLB por dino con nodos hd (cabeza), tl (cola) y sh_L / sh_R (brazos) para animarlos en el juego.
+Miran hacia +X, Z arriba, asiento en el origen."""
+import sys, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib import *
+import bmesh
+from mathutils import Vector, Matrix
+
+DINOS = ['chilesaurus', 'atacamatitan', 'arackar', 'gonkoken', 'stegouros']
+# inclinacion del tronco (grados) y direcciones del cuello (adelante, arriba) por especie
+POSE = {'chilesaurus': (22, (.45, .9)), 'atacamatitan': (34, (.35, .95)), 'arackar': (38, (.4, .92)),
+        'gonkoken': (40, (.45, .9)), 'stegouros': (30, (.8, .6))}
+
+def upd(): bpy.context.view_layer.update()
+
+def build(name):
+    sc = reset()
+    bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'art', 'fuente', 'dinos', name + '.glb'))
+    arm = next(o for o in sc.objects if o.type == 'ARMATURE')
+    mesh = next(o for o in sc.objects if o.type == 'MESH' and o.find_armature())
+    arm.animation_data_clear()
+    for pb in arm.pose.bones: pb.matrix_basis.identity()
+    upd()
+    P = arm.pose.bones
+    W = arm.matrix_world; Wi = W.inverted()
+    up = (Wi.to_3x3() @ Vector((0, 0, 1))).normalized()
+    f = P['Head'].head - P['Hips'].head; fwd = (f - up * f.dot(up)).normalized()
+    side = up.cross(fwd).normalized()
+    rest_head = P['Head'].matrix.to_quaternion()
+    def V(a, b, c=0): return (fwd * a + up * b + side * c).normalized()
+    def turn(pb, q):
+        h = pb.head.copy()
+        pb.matrix = Matrix.Translation(h) @ q.to_matrix().to_4x4() @ Matrix.Translation(-h) @ pb.matrix
+        upd()
+    def aim(a, b, d):
+        if a not in P or b not in P: return
+        cur = (P[b].head - P[a].head).normalized()
+        turn(P[a], cur.rotation_difference(d))
+    pitch, neck = POSE[name]
+    a = math.radians(pitch)
+    turn(P['Hips'], fwd.rotation_difference(V(math.cos(a), math.sin(a))))
+    necks = [n for n in ('Neck1', 'Neck2', 'Neck3', 'Neck4') if n in P] + ['Head']
+    for i in range(len(necks) - 1):
+        t = i / max(1, len(necks) - 2)
+        aim(necks[i], necks[i + 1], V(neck[0] + .35 * t, neck[1] - .25 * t))
+    # la cabeza queda mirando al frente, como en reposo
+    h = P['Head']; m = rest_head.to_matrix().to_4x4(); m.translation = h.head.copy(); h.matrix = m; upd()
+    for s in ('L', 'R'):
+        k = 1 if (P[s + '_Hind1'].head - P['Hips'].head).dot(side) > 0 else -1
+        aim(s + '_Hind1', s + '_Hind2', V(1, .12, .32 * k))
+        aim(s + '_Hind2', s + '_Hind3', V(.75, -.65, .05 * k))
+        arm_ = s + ('_Front' if s + '_Front1' in P else '_Arm')
+        aim(arm_ + '1', arm_ + '2', V(.65, -.6, .2 * k))
+        aim(arm_ + '2', arm_ + '3', V(1, .12, -.12 * k))
+    tails = [n for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5') if n in P]
+    curve = [(-1, -.05), (-1, .2), (-.9, .45), (-.65, .75), (-.4, .9)]
+    for i in range(len(tails) - 1):
+        aim(tails[i], tails[i + 1], V(*curve[i]))
+    joints = {'hd': W @ P['Head'].head, 'tl': W @ P['Tail1'].head}
+    for s in ('L', 'R'):
+        n = s + ('_Front1' if s + '_Front1' in P else '_Arm1'); joints['sh_' + s] = W @ P[n].head
+    hips = W @ P['Hips'].head; wf = (W.to_3x3() @ fwd).normalized()
+    # hornear la pose en la malla
+    names = [g.name for g in mesh.vertex_groups]
+    weights = []
+    for v in mesh.data.vertices:
+        acc = {}
+        for g in v.groups:
+            n = names[g.group]
+            part = ('tl' if n.startswith('Tail') and n != 'Tail1' else 'hd' if n == 'Head' else
+                    'sh_' + n[0] if n[:2] in ('L_', 'R_') and ('Front' in n or 'Arm' in n) else 'body')
+            acc[part] = acc.get(part, 0) + g.weight
+        weights.append(max(acc, key=acc.get) if acc else 'body')
+    bpy.context.view_layer.objects.active = mesh
+    for m in list(mesh.modifiers):
+        if m.type == 'ARMATURE': bpy.ops.object.modifier_apply(modifier=m.name)
+    mw = mesh.matrix_world.copy(); mesh.parent = None; mesh.data.transform(mw); mesh.matrix_world = Matrix.Identity(4)
+    bpy.data.objects.remove(arm)
+    for o in list(sc.objects):
+        if o != mesh: bpy.data.objects.remove(o)
+    # orientar a +X, asentar y escalar
+    R = Matrix.Rotation(-math.atan2(wf.y, wf.x), 4, 'Z')
+    co = [R @ v.co for v in mesh.data.vertices]
+    hp = R @ hips
+    body = [c for c, w in zip(co, weights) if w == 'body' and abs(c.x - hp.x) < .12]
+    seat = min((c.z for c in body), default=hp.z - .1)
+    s = 2.0 / (max(c.z for c in co) - seat)
+    T = Matrix.Scale(s, 4) @ Matrix.Translation((-hp.x - .12, -hp.y, -seat)) @ R
+    mesh.data.transform(T)
+    joints = {k: T @ v for k, v in joints.items()}
+    if joints['sh_L'].y > joints['sh_R'].y:  # en el juego sh_L es el del lado -Y
+        joints['sh_L'], joints['sh_R'] = joints['sh_R'], joints['sh_L']
+        weights = [{'sh_L': 'sh_R', 'sh_R': 'sh_L'}.get(w, w) for w in weights]
+    face = [max((weights[i] for i in p.vertices), key=[weights[i] for i in p.vertices].count) for p in mesh.data.polygons]
+    for part in ('hd', 'tl', 'sh_L', 'sh_R', 'body'):
+        o = mesh.copy(); o.data = mesh.data.copy(); sc.collection.objects.link(o); o.name = 'm_' + part
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bf for bf in bm.faces if face[bf.index] != part], context='FACES')
+        bm.to_mesh(o.data); bm.free(); o.vertex_groups.clear()
+        for p in o.data.polygons: p.use_smooth = True
+        if part != 'body':
+            e = bpy.data.objects.new(part, None); sc.collection.objects.link(e); e.location = joints[part]; upd()
+            o.parent = e; o.matrix_parent_inverse = e.matrix_world.inverted()
+    bpy.data.objects.remove(mesh)
+    export_glb('dino_' + name)
+
+for n in DINOS: build(n)
+
+# vista previa: los cinco en fila, de frente en 3/4 y de lado
+for tag, rz in (('', -55), ('_lado', 0)):
+    sc = reset()
+    for i, n in enumerate(DINOS):
+        antes = set(sc.objects)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'assets', 'models', 'raw', 'dino_' + n + '.glb'))
+        root = bpy.data.objects.new('r' + str(i), None); sc.collection.objects.link(root)
+        for o in set(sc.objects) - antes - {root}:
+            if o.parent is None: o.parent = root
+        root.location = ((i - 2) * 2.6, 0, 0); root.rotation_euler = (0, 0, math.radians(rz))
+    lights(sc); cam_look(sc, (0, -20, 5), (0, 0, .9), 52)
+    render(sc, os.path.join(outdir('assets', 'models', 'preview'), 'modelos_pilotos' + tag + '.png'), 1280, 360, transparent=False)

@@ -10,7 +10,7 @@ on:
       modelo:
         description: Script de art/blender a ejecutar
         type: choice
-        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo]
+        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo, modelos_pilotos]
         default: mundo_toqui
 permissions:
   contents: write
@@ -41,6 +41,14 @@ jobs:
         env:
           MODELO: ${{ inputs.modelo || 'mundo_toqui' }}
         run: |
+          if [ "$MODELO" = modelos_pilotos ]; then
+            # Un GLB por dino; sin aplanar para conservar los nodos que se animan.
+            echo "M=modelos_pilotos" >> "$GITHUB_ENV"
+            for d in chilesaurus atacamatitan arackar gonkoken stegouros; do
+              gltf-transform optimize "assets/models/raw/dino_$d.glb" "assets/models/dino_$d.glb" --compress false --texture-compress webp --texture-size 512 --simplify false --palette false --join false --flatten false --instance false
+            done
+            exit 0
+          fi
           case "$MODELO" in
             modelos_huevo) M=huevo_item ;;
             *) M="$MODELO" ;;
@@ -52,6 +60,7 @@ jobs:
           name: modelos-y-previews
           path: |
             assets/models/${{ env.M }}.glb
+            assets/models/dino_*.glb
             assets/models/preview/${{ env.M }}*.png
           if-no-files-found: warn
       - name: Guardar resultados en el repositorio
@@ -63,7 +72,11 @@ jobs:
           # Así evitamos rebasar un commit binario antiguo sobre assets ya actualizados.
           git fetch origin "${GITHUB_REF_NAME}"
           git reset --mixed "origin/${GITHUB_REF_NAME}"
-          git add "assets/models/$M.glb" "assets/models/raw/$M.glb" assets/models/preview/$M*.png
+          if [ "$M" = modelos_pilotos ]; then
+            git add assets/models/dino_*.glb assets/models/raw/dino_*.glb assets/models/preview/$M*.png
+          else
+            git add "assets/models/$M.glb" "assets/models/raw/$M.glb" assets/models/preview/$M*.png
+          fi
           case "$M" in mundo_*) git add "assets/tracks/${M#mundo_}.json" ;; esac
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           # No usar [skip ci]: las pruebas deben validar también los assets recién generados.
