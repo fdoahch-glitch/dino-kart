@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       modelo:
-        description: Script de art/blender a ejecutar (mundo_toqui o modelos_huevo)
+        description: Script de art/blender a ejecutar
         type: choice
-        options: [mundo_toqui, modelos_huevo]
+        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo]
         default: mundo_toqui
 permissions:
   contents: write
@@ -43,7 +43,7 @@ jobs:
         run: |
           case "$MODELO" in
             modelos_huevo) M=huevo_item ;;
-            *) M=mundo_toqui ;;
+            *) M="$MODELO" ;;
           esac
           echo "M=$M" >> "$GITHUB_ENV"
           gltf-transform optimize "assets/models/raw/$M.glb" "assets/models/$M.glb" --compress false --texture-compress webp --simplify false --palette false --join false
@@ -64,7 +64,7 @@ jobs:
           git fetch origin "${GITHUB_REF_NAME}"
           git reset --mixed "origin/${GITHUB_REF_NAME}"
           git add "assets/models/$M.glb" "assets/models/raw/$M.glb" assets/models/preview/$M*.png
-          if [ "$M" = mundo_toqui ]; then git add assets/tracks/toqui.json; fi
+          case "$M" in mundo_*) git add "assets/tracks/${M#mundo_}.json" ;; esac
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           # No usar [skip ci]: las pruebas deben validar también los assets recién generados.
           git commit -m "Assets 3D generados con Blender"
