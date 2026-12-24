@@ -1235,10 +1235,9 @@ DG.show=()=>{if(DG.on)DG.stop('informe solicitado manualmente');if(!DG.rep){try{
  p.querySelector('#dgd').onclick=()=>{const ok=DG.download();p.querySelector('#dgsaved').textContent=DG.saved|| (ok?'Descarga iniciada.':'No se pudo descargar.');};
  p.querySelector('#dgc').onclick=async()=>{const b=p.querySelector('#dgc');try{await navigator.clipboard.writeText(DG.rep);b.textContent='¡Copiado!'}catch(e){const ta=document.createElement('textarea');ta.value=DG.rep;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');b.textContent='¡Copiado!'}catch(x){b.textContent='Selecciona el informe'}ta.remove()}};
  p.querySelector('#dgs').onclick=()=>{try{if(navigator.share)navigator.share({title:'Diagnóstico visual Dino Kart',text:DG.rep}).catch(()=>{});else p.querySelector('#dgs').textContent='Compartir no disponible'}catch(e){p.querySelector('#dgs').textContent='Compartir no disponible'}};p.querySelector('#dgx').onclick=()=>{p.style.display='none'}};
-let dgSt='',qualitySlow=0,qualityFast=0;
 const fpsEl=document.createElement('div');fpsEl.id='fps';document.body.appendChild(fpsEl);let fpsN=0,fpsMs=0,fpsMax=0;
 function fpsUpd(dm){const on=S.set.fps==1;fpsEl.style.display=on?'block':'none';if(!on){fpsN=fpsMs=fpsMax=0;return}fpsN++;fpsMs+=dm;fpsMax=Math.max(fpsMax,dm);if(fpsMs<500)return;fpsEl.textContent=Math.round(1000*fpsN/fpsMs)+' FPS · peor '+Math.round(fpsMax)+' ms · res '+Math.round(dres*100)+'%';fpsN=fpsMs=fpsMax=0}
-engine.runRenderLoop(()=>{const dm=engine.getDeltaTime();step(paused?0:Math.min(.06,dm/1000||.016));scene.render();ft.push(dm);fpsUpd(dm);if(S.set.dg){DG.tick()}else if(DG.on&&!window.__dkTestMode)DG.stop('registro desactivado');
+let dgSt='',qualitySlow=0,qualityFast=0;engine.runRenderLoop(()=>{const dm=engine.getDeltaTime();step(paused?0:Math.min(.06,dm/1000||.016));scene.render();ft.push(dm);fpsUpd(dm);if(S.set.dg){DG.tick()}else if(DG.on&&!window.__dkTestMode)DG.stop('registro desactivado');
  if(ft.length>60){
   const av=ft.reduce((x,y)=>x+y)/ft.length;ft=[];
   // Calidad visual estable en los seis mundos: nunca apagar sombras, bloom o FXAA
