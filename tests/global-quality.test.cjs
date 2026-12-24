@@ -8,19 +8,19 @@ const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const server = fs.readFileSync(path.join(root, "server/server.js"), "utf8");
 const toquiTrack = JSON.parse(fs.readFileSync(path.join(root, "assets/tracks/toqui.json"), "utf8"));
 
-test("los seis mundos están definidos y tienen configuración cromática y semilla propia", () => {
+test("los cinco mundos están definidos y tienen configuración cromática y semilla propia", () => {
   const start = html.indexOf("const L=[");
   const end = html.indexOf("];", start);
   assert.ok(start >= 0 && end > start, "catálogo L completo");
   const catalog = html.slice(start, end);
   const names = [...catalog.matchAll(/^\{n:'([^']+)'/gm)].map(x => x[1]);
-  assert.equal(names.length, 6, "deben existir los seis mundos");
-  assert.equal(new Set(names).size, 6, "nombres únicos");
+  assert.equal(names.length, 5, "deben existir los cinco mundos");
+  assert.equal(new Set(names).size, 5, "nombres únicos");
   const seeds = [...catalog.matchAll(/seed:(\d+)/g)].map(x => Number(x[1]));
-  assert.equal(seeds.length, 6, "cada mundo debe declarar semilla");
-  assert.equal(new Set(seeds).size, 6, "semillas únicas por mundo");
+  assert.equal(seeds.length, 5, "cada mundo debe declarar semilla");
+  assert.equal(new Set(seeds).size, 5, "semillas únicas por mundo");
   for (const field of ["road:", "rock:", "deep:", "top:", "sky:", "fog:", "dec:"]) {
-    assert.ok((catalog.match(new RegExp(field, "g")) || []).length >= 6, "falta " + field);
+    assert.ok((catalog.match(new RegExp(field, "g")) || []).length >= 5, "falta " + field);
   }
 });
 
@@ -522,10 +522,6 @@ test("el JSON de pista valida estructura y limita el tamaño antes de almacenars
   assert.ok(html.includes("Array.isArray(__trackData.pts)"));
   assert.ok(html.includes("__trackData.pts.length>20000"));
   assert.ok(html.includes("p.every(Number.isFinite)"));
-  assert.equal(toquiTrack.originalPoints, 575);
-  assert.ok(toquiTrack.extension && Number.isInteger(toquiTrack.extension.pointCount));
-  assert.equal(toquiTrack.expectedPoints, toquiTrack.pts.length);
-  assert.equal(toquiTrack.pts.length, toquiTrack.originalPoints + toquiTrack.extension.pointCount);
   assert.ok(toquiTrack.pts.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)));
   assert.ok(html.includes("Array.isArray(__trackData.colliders)"));
   assert.ok(html.includes("__trackData.colliders.length>20000"));

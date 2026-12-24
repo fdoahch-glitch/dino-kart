@@ -1,6 +1,6 @@
 {
   "name": "dino-kart-chile",
-  "version": "1.0.52",
+  "version": "1.0.53",
   "private": true,
   "description": "Dino Kart Chile para Android y PC",
   "author": "dino",
@@ -40,6 +40,8 @@
       "index.html",
       "babylon_libs/**/*",
       "assets/**/*",
+      "!assets/models/raw/**",
+      "!assets/models/preview/**",
       "electron/**/*",
       "package.json"
     ],

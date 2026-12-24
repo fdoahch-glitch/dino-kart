@@ -11,6 +11,8 @@ fs.mkdirSync(output, { recursive: true });
 for (const entry of entries) {
   fs.cpSync(path.join(root, entry), path.join(output, entry), {
     recursive: true,
+    // los GLB sin optimizar y las vistas previas de Blender no van en la app
+    filter: src => !/assets[\\/]models[\\/](raw|preview)$/.test(src),
   });
 }
 
