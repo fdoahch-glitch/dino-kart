@@ -10,7 +10,7 @@ on:
       modelo:
         description: Script de art/blender a ejecutar
         type: choice
-        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo, modelos_pilotos]
+        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo, modelos_pilotos, ui_carga]
         default: mundo_toqui
 permissions:
   contents: write
@@ -41,6 +41,7 @@ jobs:
         env:
           MODELO: ${{ inputs.modelo || 'mundo_toqui' }}
         run: |
+          if [ "$MODELO" = ui_carga ]; then echo "M=ui_carga" >> "$GITHUB_ENV"; exit 0; fi
           if [ "$MODELO" = modelos_pilotos ]; then
             # Un GLB por dino; sin aplanar para conservar los nodos que se animan.
             echo "M=modelos_pilotos" >> "$GITHUB_ENV"
@@ -72,7 +73,9 @@ jobs:
           # Así evitamos rebasar un commit binario antiguo sobre assets ya actualizados.
           git fetch origin "${GITHUB_REF_NAME}"
           git reset --mixed "origin/${GITHUB_REF_NAME}"
-          if [ "$M" = modelos_pilotos ]; then
+          if [ "$M" = ui_carga ]; then
+            git add assets/ui/carga.webp assets/models/preview/ui_carga.png
+          elif [ "$M" = modelos_pilotos ]; then
             git add assets/models/dino_*.glb assets/models/raw/dino_*.glb assets/models/preview/$M*.png
           else
             git add "assets/models/$M.glb" "assets/models/raw/$M.glb" assets/models/preview/$M*.png
