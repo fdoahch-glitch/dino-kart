@@ -74,7 +74,7 @@ def portada(mundo='loma'):
 
     I = 26
     # (atras en la pista, lado, giro); lado negativo = derecha de la imagen
-    puesto = {'chilesaurus': (0, -1.6, 10), 'gonkoken': (-2, -5.2, -4), 'arackar': (-3, 1.0, -6),
+    puesto = {'chilesaurus': (0, -1.6, 10), 'gonkoken': (-2, -4.4, -4), 'arackar': (-3, 1.0, -6),
               'stegouros': (-5, -3.6, 6), 'atacamatitan': (-6, -.4, 2)}
     for dino, color, letra in PILOTOS:
         di, lado, giro = puesto[dino]
@@ -85,8 +85,8 @@ def portada(mundo='loma'):
     mundo_fondo(sc, .9, (.3, .58, 1))
     _, yaw = orientar(I, 0)
     sol(sc, 3.2, (math.radians(48), 0, yaw + math.radians(55)))
-    cam, _ = orientar(I + 4, .8, 2.3); tg, _ = orientar(I - 2, 1.4, 1.9)
-    cam_look(sc, cam, tg, 32); sc.camera.data.clip_end = 8000
+    cam, _ = orientar(I + 4, .8, 2.3); tg, _ = orientar(I - 2, 1.15, 1.7)
+    cam_look(sc, cam, tg, 40); sc.camera.data.clip_end = 8000
     sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.color_mode = 'RGB'; sc.render.image_settings.quality = 86
     render(sc, os.path.join(outdir('assets', 'ui'), 'portada.webp'), 1920, 1080, 48, False)
     sc.render.image_settings.file_format = 'PNG'

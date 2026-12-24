@@ -1,5 +1,6 @@
 """Kart y piloto para las imágenes (portada, carga y selección). El workflow ignora archivos con _.
-Usa la malla original del kart (art/fuente/kart_hd.json): la del juego está simplificada y muestra grietas al renderizar de cerca."""
+Usa la malla sin simplificar del kart (art/fuente/kart_hd.json). La malla trae rendijas entre triángulos
+(se ven como grietas negras de cerca), así que se tapan con una segunda capa un poco hundida."""
 import os, math, json, base64
 import numpy as np
 from _lib import *
@@ -66,6 +67,10 @@ def hacer_kart(dino, color, letra, root):
             poly.use_smooth = True
         me.materials.append(m)
         o = bpy.data.objects.new(p['n'], me); sc.collection.objects.link(o); o.parent = root
+        for hundir in (.015, .04):  # capas interiores del mismo color: tapan las rendijas
+            capa = me.copy(); normales = [v.normal.copy() for v in me.vertices]
+            for v, n in zip(capa.vertices, normales): v.co = v.co - n * hundir
+            oc = bpy.data.objects.new(p['n'] + '_capa', capa); sc.collection.objects.link(oc); oc.parent = root
     # inicial en la nariz
     base = color or (.55, .3, .82)
     for r_, mm, dz in ((.42, mat('borde_' + letra, (1, .95, .8), .5), 0), (.34, mat('fondo_' + letra, tuple(c * .55 for c in base), .5), .02)):
