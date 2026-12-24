@@ -45,7 +45,7 @@ test("la calidad dinámica no apaga efectos visuales durante la carrera", () => 
   assert.ok(start >= 0 && end > start);
   const loop = html.slice(start, end);
   assert.ok(loop.includes("dres=Math.max(.62,dres*.92)"));
-  assert.ok(loop.includes("dres=Math.min(1,dres+.025)"));
+  assert.ok(loop.includes("dres=Math.min(1,dres+.06)"));
   assert.ok(!loop.includes("dl.shadowEnabled=false"));
   assert.ok(!loop.includes("pipe.bloomEnabled=false"));
   assert.ok(!loop.includes("pipe.fxaaEnabled=false"));
@@ -179,9 +179,9 @@ test("la auditoría de superficie no serializa referencias circulares de Babylon
 test("los contadores de histéresis de calidad están declarados antes del bucle de render", () => {
   assert.match(html, /let dgSt=\x27\x27,qualitySlow=0,qualityFast=0/);
   assert.match(html, /if\(qualitySlow>=2&&dres>\.62\)/);
-  assert.match(html, /if\(qualityFast>=12&&dres<1\)/);
+  assert.match(html, /if\(qualityFast>=3&&dres<1\)/);
   assert.ok(html.includes("dres=Math.max(.62,dres*.92)"));
-  assert.ok(html.includes("dres=Math.min(1,dres+.025)"));
+  assert.ok(html.includes("dres=Math.min(1,dres+.06)"));
 });
 
 

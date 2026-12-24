@@ -605,6 +605,7 @@ async function loadWorldAssetsCore(l){if(!l||typeof l!=='object'||typeof l.glb!=
  ldProg(.15,'Levantando '+l.n+'…');
  const ac=await B.SceneLoader.LoadAssetContainerAsync('assets/models/','mundo_'+id+'.glb',scene,e=>{if(e.lengthComputable&&Number.isFinite(e.loaded)&&Number.isFinite(e.total)&&e.total>0){__trace.glbLoadedBytes=e.loaded;__trace.glbTotalBytes=e.total;ldProg(.15+.6*clamp(e.loaded/e.total,0,1))}});
  if(!ac||!Array.isArray(ac.meshes)||!ac.meshes.length||!ac.meshes.some(m=>m&&m.getTotalVertices&&m.getTotalVertices()>0)){if(ac)ac.dispose();delete TRK[id];throw new Error('El modelo GLB no contiene mallas renderizables: '+id)}__trace.phases.glbImportMs=Math.round(performance.now()-__phase);__trace.glbMeshes=ac.meshes.length;__trace.glbMaterials=ac.materials.length;__trace.glbTextures=ac.textures.length;__trace.glbVertices=ac.meshes.reduce((n,m)=>n+m.getTotalVertices(),0);__phase=performance.now();
+ /* suelo y rocas nitidos tambien a ras de camino */for(const t of ac.textures||[])t.anisotropicFilteringLevel=8;
  ldProg(.8,'Preparando materiales…');
  const cc=new Map(),cv0=m=>{if(!m)return m;if(m.subMaterials){const mm=new B.MultiMaterial(m.name,scene);mm.subMaterials=m.subMaterials.map(cv);return mm}
   const q=new B.StandardMaterial(m.name,scene);q.diffuseColor=(m.albedoColor?m.albedoColor.clone():new B.Color3(1,1,1)).scale(1.9);if(m.albedoTexture)q.diffuseTexture=m.albedoTexture;if(m.emissiveColor&&m.emissiveColor.r+m.emissiveColor.g+m.emissiveColor.b>.01)q.emissiveColor=m.emissiveColor.clone();q.specularColor=new B.Color3(.22,.22,.22);q.specularPower=48;q.backFaceCulling=true;q.sideOrientation=m.sideOrientation;if(m.alpha<1||m.transparencyMode===2){q.alpha=Math.min(m.alpha,.78);q.transparencyMode=2;q.backFaceCulling=false;q.specularColor=new B.Color3(.7,.7,.7);q.specularPower=96}if(q.diffuseTexture)q.diffuseTexture.anisotropicFilteringLevel=4;q.backFaceCulling=!(m.alpha<1||m.transparencyMode===2);return q},cv=m=>{if(!m)return m;if(!cc.has(m))cc.set(m,cv0(m));return cc.get(m)};
@@ -1288,11 +1289,11 @@ const fpsEl=document.createElement('div');fpsEl.id='fps';document.body.appendChi
 function fpsUpd(dm){const on=S.set.fps==1;fpsEl.style.display=on?'block':'none';if(!on){fpsN=fpsMs=fpsMax=0;return}fpsN++;fpsMs+=dm;fpsMax=Math.max(fpsMax,dm);if(fpsMs<500)return;fpsEl.textContent=Math.round(1000*fpsN/fpsMs)+' FPS · peor '+Math.round(fpsMax)+' ms · res '+Math.round(dres*100)+'%';fpsN=fpsMs=fpsMax=0}
 let dgSt='',qualitySlow=0,qualityFast=0;engine.runRenderLoop(()=>{const dm=engine.getDeltaTime();step(paused?0:Math.min(.06,dm/1000||.016));scene.render();ft.push(dm);fpsUpd(dm);if(S.set.dg){DG.tick()}else if(DG.on&&!window.__dkTestMode)DG.stop('registro desactivado');
  if(ft.length>60){
-  const av=ft.reduce((x,y)=>x+y)/ft.length;ft=[];
+  /* los tirones sueltos (cargas, cambio de app) no cuentan para bajar la nitidez */const fb=ft.filter(x=>x<90),av=fb.length?fb.reduce((x,y)=>x+y)/fb.length:16;ft=[];
   // Calidad visual estable en los seis mundos: nunca apagar sombras, bloom o FXAA
   // durante la carrera. Solo se ajusta la resolución interna, con histéresis.
   if(av>27){qualitySlow++;qualityFast=0;if(qualitySlow>=2&&dres>.62){dres=Math.max(.62,dres*.92);applyScale()}}
-  else if(av<18){qualityFast++;qualitySlow=0;if(qualityFast>=12&&dres<1){dres=Math.min(1,dres+.025);applyScale()}}
+  else if(av<19){qualityFast++;qualitySlow=0;if(qualityFast>=3&&dres<1){qualityFast=0;dres=Math.min(1,dres+.06);applyScale()}}
   else{qualitySlow=0;qualityFast=0}
  }});
 }
