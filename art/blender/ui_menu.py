@@ -25,9 +25,7 @@ def retrato(dino, color, letra):
     bpy.context.view_layer.update()
     pts = [o.matrix_world @ v.co for o in sc.objects if o.type == 'MESH' for v in o.data.vertices]
     lo = Vector([min(p[i] for p in pts) for i in range(3)]); hi = Vector([max(p[i] for p in pts) for i in range(3)])
-    # sombra de contacto bajo las ruedas
-    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, lo.z - .01))
-    bpy.context.object.is_shadow_catcher = True
+    # sin plano de sombra: deja un velo cuadrado en el fondo transparente; la sombra la pone el juego
     mundo_fondo(sc, .75, (.85, .92, 1))
     sol(sc, 2.8, (math.radians(45), 0, math.radians(55)))
     # camara en 3/4 de frente; la distancia se calcula para que todo quepa justo
