@@ -389,7 +389,7 @@ def construir(cfg):
                     off = -math.cos(t)*rx; z = math.sin(t)*rz
                     V.append((S[j, 0] + R[j, 0]*off, S[j, 1] + R[j, 1]*off, S[j, 2] + z - .4))
                     nrm = np.array([-math.cos(t)*R[j, 0], -math.cos(t)*R[j, 1], math.sin(t)])
-                    C.append(np.clip(np.array(col['suelo1'])*luz(nrm)*1.02, 0, 1) if capa else np.array(col['piedra'])*(.62 + .2*math.sin(t)))
+                    C.append(np.clip(np.array(col['suelo1'])*luz(nrm), 0, 1) if capa else np.array(col['madera'])*((.55 if x % 2 else .7) + .25*math.sin(t)))
                     UV.append((q/2.2, x*DS/12))
         def vid(x, q, capa): return (x*(K + 1) + q)*2 + capa
         Fd = []; Ff = []
@@ -410,7 +410,7 @@ def construir(cfg):
                 c = np.array([S[j, 0] + R[j, 0]*off, S[j, 1] + R[j, 1]*off, S[j, 2] + z - .4])
                 base = len(V)
                 for p in iv:
-                    V.append(c + p*1.25); C.append(np.clip(np.array(col['madera'])*luz(p)*1.05, 0, 1))
+                    V.append(c + p*.95); C.append(np.clip(np.array(col['madera'])*luz(p)*.95, 0, 1))
                 F += [tuple(base + k for k in f) for f in iff]
         malla('tunel_marco', V, F, C, mliso)
 
@@ -438,6 +438,19 @@ def construir(cfg):
             a = k*6.283/40; V.append((x + math.cos(a)*rx*(1 + .12*math.sin(3*a)), y + math.sin(a)*ry*(1 + .1*math.sin(5*a)), z)); C.append(np.array([.2, .62, .8]))
         for k in range(40): F.append((0, 1 + k, 1 + (k + 1) % 40))
         malla('laguna%d' % nl, V, F, C, mliso)
+
+    for nv, (a, b, _) in enumerate(r['vuelos']):   # rio al fondo del barranco
+        m_ = (a + ((b - a) % N)//2) % N
+        V = []; F = []; C = []
+        for k in range(-8, 9):
+            off = k*9.0; onda = 7*math.sin(k*.9)
+            for ds, tono in ((-17, (.55, .90, .95)), (0, (.12, .55, .85)), (17, (.55, .90, .95))):
+                x = S[m_, 0] + R[m_, 0]*off + T[m_, 0]*(ds + onda); y = S[m_, 1] + R[m_, 1]*off + T[m_, 1]*(ds + onda)
+                zz = float(h(x, y)[0][0]); V.append((x, y, min(zz + 1.2, S[m_, 2] + 1.0))); C.append(np.array(tono))
+        for k in range(16):
+            for q in range(2):
+                F.append((3*k + q, 3*k + q + 1, 3*k + q + 4, 3*k + q + 3))
+        malla('rio%d' % nv, V, F, C, mliso)
 
     # alas de pterodactilo para el vuelo (el juego las pone sobre cada kart)
     for lado, nombre in ((-1, 'ala_izq'), (1, 'ala_der')):
