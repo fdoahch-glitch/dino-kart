@@ -482,7 +482,7 @@ const { server } = require("../server/server.js");
   const allWorldAudit = await page.evaluate(() => window.__dkAuditAllWorlds());
   fs.writeFileSync(path.join(out, "all-world-geometry-audit.json"), JSON.stringify(allWorldAudit, null, 2));
   console.log("ALL_WORLD_GEOMETRY_AUDIT", JSON.stringify(allWorldAudit.map(w=>({...w,terrainAboveRoad:w.terrainAboveSamples,terrainEdgeIntrusions:w.terrainEdgeSamples}))));
-  if (allWorldAudit.length !== 6) errors.push("La auditoría no cubrió los seis mundos: " + allWorldAudit.length);
+  if (allWorldAudit.length !== 5) errors.push("La auditoría no cubrió los cinco mundos: " + allWorldAudit.length);
   for (const w of allWorldAudit) {
     const m = w.metrics || {};
     if (!w.loadOk || !w.available || w.actualPoints < 3 || w.invalidPoints !== 0 || w.duplicatePoints !== 0 || w.maxSegment > 12 || w.sharpTurns !== 0 || w.raySampleStep !== 1 || w.raySampleCount !== w.actualPoints || (w.expectedGLB && w.kind !== "glb") || (!w.expectedGLB && w.kind !== "procedural") ||

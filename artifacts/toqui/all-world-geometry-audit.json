@@ -1,0 +1,287 @@
+[
+  {
+    "index": 0,
+    "world": "Desierto de Atacama",
+    "expectedGLB": false,
+    "loadOk": true,
+    "kind": "procedural",
+    "available": true,
+    "actualPoints": 400,
+    "raySampleStep": 1,
+    "raySampleCount": 400,
+    "invalidPoints": 0,
+    "duplicatePoints": 0,
+    "maxSegment": 2.78157748197398,
+    "sharpTurns": 0,
+    "terrainAboveSamples": [],
+    "terrainEdgeSamples": [],
+    "fenceGapSamples": [],
+    "metrics": {
+      "roads": 1,
+      "terrain": 17,
+      "fences": 4,
+      "badBounds": 0,
+      "centerMissing": 0,
+      "edgeMissing": 0,
+      "sideCoverageMissing": 0,
+      "terrainAbove": 0,
+      "terrainEdgeIntrusions": 0,
+      "overlaps": 0,
+      "fenceIntrusions": 0,
+      "fenceGaps": 0,
+      "bridgeMissing": 0,
+      "tunnelMissing": 0
+    }
+  },
+  {
+    "index": 1,
+    "world": "Bosque de Aysén",
+    "expectedGLB": false,
+    "loadOk": true,
+    "kind": "procedural",
+    "available": true,
+    "actualPoints": 400,
+    "raySampleStep": 1,
+    "raySampleCount": 400,
+    "invalidPoints": 0,
+    "duplicatePoints": 0,
+    "maxSegment": 2.8760358158424664,
+    "sharpTurns": 0,
+    "terrainAboveSamples": [],
+    "terrainEdgeSamples": [],
+    "fenceGapSamples": [],
+    "metrics": {
+      "roads": 1,
+      "terrain": 17,
+      "fences": 4,
+      "badBounds": 0,
+      "centerMissing": 0,
+      "edgeMissing": 0,
+      "sideCoverageMissing": 0,
+      "terrainAbove": 0,
+      "terrainEdgeIntrusions": 0,
+      "overlaps": 0,
+      "fenceIntrusions": 0,
+      "fenceGaps": 0,
+      "bridgeMissing": 0,
+      "tunnelMissing": 0
+    }
+  },
+  {
+    "index": 2,
+    "world": "Volcán Cretácico",
+    "expectedGLB": false,
+    "loadOk": true,
+    "kind": "procedural",
+    "available": true,
+    "actualPoints": 400,
+    "raySampleStep": 1,
+    "raySampleCount": 400,
+    "invalidPoints": 0,
+    "duplicatePoints": 0,
+    "maxSegment": 2.8912014170236877,
+    "sharpTurns": 0,
+    "terrainAboveSamples": [],
+    "terrainEdgeSamples": [],
+    "fenceGapSamples": [],
+    "metrics": {
+      "roads": 1,
+      "terrain": 17,
+      "fences": 2,
+      "badBounds": 0,
+      "centerMissing": 0,
+      "edgeMissing": 0,
+      "sideCoverageMissing": 0,
+      "terrainAbove": 0,
+      "terrainEdgeIntrusions": 0,
+      "overlaps": 0,
+      "fenceIntrusions": 0,
+      "fenceGaps": 0,
+      "bridgeMissing": 0,
+      "tunnelMissing": 0
+    }
+  },
+  {
+    "index": 3,
+    "world": "Valle del Toqui",
+    "expectedGLB": true,
+    "loadOk": true,
+    "kind": "glb",
+    "available": true,
+    "actualPoints": 746,
+    "raySampleStep": 1,
+    "raySampleCount": 746,
+    "invalidPoints": 0,
+    "duplicatePoints": 0,
+    "maxSegment": 2.5128668886353696,
+    "sharpTurns": 0,
+    "terrainAboveSamples": [],
+    "terrainEdgeSamples": [],
+    "fenceGapSamples": [],
+    "metrics": {
+      "roads": 84,
+      "terrain": 60,
+      "fences": 28,
+      "badBounds": 0,
+      "centerMissing": 0,
+      "edgeMissing": 0,
+      "sideCoverageMissing": 0,
+      "terrainAbove": 0,
+      "terrainEdgeIntrusions": 0,
+      "overlaps": 0,
+      "fenceIntrusions": 0,
+      "fenceGaps": 0,
+      "bridgeMissing": 0,
+      "tunnelMissing": 0
+    }
+  },
+  {
+    "index": 4,
+    "world": "Humedal de Hornitos",
+    "expectedGLB": true,
+    "loadOk": true,
+    "kind": "glb",
+    "available": true,
+    "actualPoints": 883,
+    "raySampleStep": 1,
+    "raySampleCount": 883,
+    "invalidPoints": 0,
+    "duplicatePoints": 0,
+    "maxSegment": 3.0114448359549626,
+    "sharpTurns": 0,
+    "terrainAboveSamples": [
+      {
+        "point": 557,
+        "roadY": 21.67,
+        "terrainY": [
+          37.21
+        ],
+        "mesh": [
+          "terreno112_56_1"
+        ]
+      },
+      {
+        "point": 558,
+        "roadY": 21.67,
+        "terrainY": [
+          30.01
+        ],
+        "mesh": [
+          "terreno112_56_1"
+        ]
+      },
+      {
+        "point": 559,
+        "roadY": 21.67,
+        "terrainY": [
+          22.3
+        ],
+        "mesh": [
+          "terreno112_56_1"
+        ]
+      }
+    ],
+    "terrainEdgeSamples": [
+      {
+        "point": 590,
+        "roadY": 21.67,
+        "intrusions": [
+          {
+            "side": "derecho",
+            "offset": 9.8,
+            "terrainY": [
+              23.47
+            ],
+            "mesh": [
+              "terreno98_42_1"
+            ]
+          }
+        ]
+      }
+    ],
+    "fenceGapSamples": [
+      {
+        "point": 24,
+        "side": "izquierdo"
+      },
+      {
+        "point": 25,
+        "side": "izquierdo"
+      },
+      {
+        "point": 25,
+        "side": "derecho"
+      },
+      {
+        "point": 26,
+        "side": "izquierdo"
+      },
+      {
+        "point": 26,
+        "side": "derecho"
+      },
+      {
+        "point": 27,
+        "side": "izquierdo"
+      },
+      {
+        "point": 27,
+        "side": "derecho"
+      },
+      {
+        "point": 28,
+        "side": "izquierdo"
+      }
+    ],
+    "metrics": {
+      "roads": 30,
+      "terrain": 145,
+      "fences": 20,
+      "badBounds": 0,
+      "centerMissing": 34,
+      "edgeMissing": 1766,
+      "sideCoverageMissing": 883,
+      "terrainAbove": 3,
+      "terrainEdgeIntrusions": 1,
+      "overlaps": 0,
+      "fenceIntrusions": 0,
+      "fenceGaps": 1276,
+      "bridgeMissing": 0,
+      "tunnelMissing": 0
+    }
+  },
+  {
+    "index": 5,
+    "world": "Llanura de Magallanes",
+    "expectedGLB": false,
+    "loadOk": true,
+    "kind": "procedural",
+    "available": true,
+    "actualPoints": 400,
+    "raySampleStep": 1,
+    "raySampleCount": 400,
+    "invalidPoints": 0,
+    "duplicatePoints": 0,
+    "maxSegment": 2.993160037948863,
+    "sharpTurns": 0,
+    "terrainAboveSamples": [],
+    "terrainEdgeSamples": [],
+    "fenceGapSamples": [],
+    "metrics": {
+      "roads": 1,
+      "terrain": 17,
+      "fences": 4,
+      "badBounds": 0,
+      "centerMissing": 0,
+      "edgeMissing": 0,
+      "sideCoverageMissing": 0,
+      "terrainAbove": 0,
+      "terrainEdgeIntrusions": 0,
+      "overlaps": 0,
+      "fenceIntrusions": 0,
+      "fenceGaps": 0,
+      "bridgeMissing": 0,
+      "tunnelMissing": 0
+    }
+  }
+]

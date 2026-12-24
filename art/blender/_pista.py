@@ -152,7 +152,8 @@ def datos(cfg, r, props):
             u = k/8; i = (a + int(u*n)) % N; lat = 3.5*math.sin(u*6.283)
             alt = S[a, 2]*(1 - u) + S[b, 2]*u + arco*math.sin(math.pi*u)
             amb.append([round(float(S[i, 0] + R[i, 0]*lat), 2), round(float(alt + .9), 2), round(float(S[i, 1] + R[i, 1]*lat), 2)])
-    return dict(id=cfg['id'], pista=1, unlit=1, halfWidth=HALF, spacing=DS, largo=round(float(r['largo'])),
+    tunel = [idx(cfg['tunel']), idx(cfg['tunel']) + int(48/DS)] if 'tunel' in cfg else None
+    return dict(tunnel=tunel, id=cfg['id'], pista=1, unlit=1, halfWidth=HALF, spacing=DS, largo=round(float(r['largo'])),
                 pts=[bab(p) for p in S], colliders=[], jumps=r['saltos'], glides=r['vuelos'],
                 pads=pads, boxes=cajas, ambers=amb, kit=cfg['kit'], props=props)
 
@@ -261,7 +262,7 @@ def construir(cfg):
             def cbord(s, off, dz):
                 return (rojo if int(s//4.0) % 2 else blanco)*(1.0 if dz > .2 else .88)
             perfil = [(8.4, .03), (8.9, .30), (9.5, .28), (10.0, .02)]
-            cinta('bordillo%d_%d' % (n, lado > 0), a, b, [(o*lado, z) for o, z in (perfil if lado > 0 else perfil[::-1])], mliso, color=cbord)
+            cinta('borde%d_%d' % (n, lado > 0), a, b, [(o*lado, z) for o, z in (perfil if lado > 0 else perfil[::-1])], mliso, color=cbord)
             def carcen(s, off, dz):
                 return np.array(col['arcen'])*(.96 + .08*math.sin(s*.23 + off))
             perfil = [(10.0, .02), (12.5, -.1), (14.5, -.45)]
@@ -344,6 +345,9 @@ def construir(cfg):
             F.append(tuple(base + i for i in q))
     ang = np.arctan2(T[:, 1], T[:, 0])
     curva = np.angle(np.exp(1j*(np.roll(ang, -5) - np.roll(ang, 5))))
+    entunel = set()
+    if 'tunel' in cfg:
+        entunel = {(r['idx'](cfg['tunel']) + k) % N for k in range(int(48/DS))}
     for n, (a, b) in enumerate(tramos):
         V = []; F = []; C = []; cv = []; cf = []; cc = []
         for i in range(a, b):
@@ -354,14 +358,14 @@ def construir(cfg):
                 lado = 1 if curva[j] > 0 else -1   # exterior de la curva
                 for alto, esc in ((.5, 1.35), (1.7, .95)):
                     if alto > 1 and i % 2: continue
-                    c = np.array([S[j, 0] + R[j, 0]*lado*(11.4 + alto*.4), S[j, 1] + R[j, 1]*lado*(11.4 + alto*.4), S[j, 2] + alto])
+                    c = np.array([S[j, 0] + R[j, 0]*lado*(13.6 + alto*.4), S[j, 1] + R[j, 1]*lado*(13.6 + alto*.4), S[j, 2] + alto])
                     e = np.array([esc*rs.uniform(1.0, 1.35), esc*rs.uniform(1.0, 1.35), esc*rs.uniform(.75, 1.0)])
                     base = len(V); tono = np.array(col['piedra'])*rs.uniform(.9, 1.08)
                     for p in iv:
                         V.append(c + p*e*(1 + .12*math.sin(p[0]*5 + i) + .08*math.sin(p[1]*7)))
                         C.append(np.clip(tono*luz(p), 0, 1))
                     F += [tuple(base + k for k in f) for f in iff]
-            elif (i//24) % 3 == 0:
+            if j not in entunel:
                 for lado in (-1, 1):
                     off = lado*11.6
                     p0 = np.array([S[j, 0] + R[j, 0]*off, S[j, 1] + R[j, 1]*off, S[j, 2]])
@@ -369,9 +373,10 @@ def construir(cfg):
                     p1 = np.array([S[j1, 0] + R[j1, 0]*off, S[j1, 1] + R[j1, 1]*off, S[j1, 2]])
                     d = p1 - p0; L2 = np.linalg.norm(d); d /= L2; lat = np.array([R[j, 0], R[j, 1], 0.]); up = np.array([0, 0, 1.])
                     madera = np.array(col['madera'])
-                    caja(p0 + up*.65, d*.2, lat*.2, up*.75, madera*.9, cv, cf, cc)
+                    if i % 2 == 0:
+                        caja(p0 + up*.65, d*.2, lat*.2, up*.75, madera*.9, cv, cf, cc)
                     for alt in (.62, 1.15):
-                        caja((p0 + p1)/2 + up*alt, d*(L2/2), lat*.09, up*.13, madera, cv, cf, cc)
+                        caja((p0 + p1)/2 + up*alt, d*(L2/2 + .12), lat*.11, up*.13, madera, cv, cf, cc)
         if F: malla('piedras%d' % n, V, F, C, mliso)
         if cf: malla('cercas%d' % n, cv, cf, cc, mliso, liso=False)
 

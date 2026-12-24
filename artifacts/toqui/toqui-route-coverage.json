@@ -1,0 +1,170 @@
+[
+  {
+    "sample": 1,
+    "targetIndex": 0,
+    "actualIndex": 1,
+    "lat": 0.006180828522168802,
+    "headingError": 0.000806098345772388
+  },
+  {
+    "sample": 2,
+    "targetIndex": 31,
+    "actualIndex": 32,
+    "lat": 0.029699620906023516,
+    "headingError": 0.022864411615076463
+  },
+  {
+    "sample": 3,
+    "targetIndex": 62,
+    "actualIndex": 63,
+    "lat": -0.008638124902570703,
+    "headingError": -0.038193394206940116
+  },
+  {
+    "sample": 4,
+    "targetIndex": 93,
+    "actualIndex": 94,
+    "lat": 0.004104428221233913,
+    "headingError": 0.005708215198171995
+  },
+  {
+    "sample": 5,
+    "targetIndex": 124,
+    "actualIndex": 125,
+    "lat": 0.02741593531504285,
+    "headingError": 0.012168360397130318
+  },
+  {
+    "sample": 6,
+    "targetIndex": 155,
+    "actualIndex": 156,
+    "lat": 0.008067133765501777,
+    "headingError": -0.038264323277189975
+  },
+  {
+    "sample": 7,
+    "targetIndex": 186,
+    "actualIndex": 187,
+    "lat": 0.0014000134933896298,
+    "headingError": 0.0009931822241819879
+  },
+  {
+    "sample": 8,
+    "targetIndex": 217,
+    "actualIndex": 218,
+    "lat": -0.0018777968634461663,
+    "headingError": -0.001603318274915222
+  },
+  {
+    "sample": 9,
+    "targetIndex": 248,
+    "actualIndex": 249,
+    "lat": 0.0026431120003153974,
+    "headingError": -0.002717202922335349
+  },
+  {
+    "sample": 10,
+    "targetIndex": 279,
+    "actualIndex": 280,
+    "lat": -0.000799069390314863,
+    "headingError": -0.001109965997348028
+  },
+  {
+    "sample": 11,
+    "targetIndex": 310,
+    "actualIndex": 311,
+    "lat": -0.01835051261011514,
+    "headingError": -0.008252284494715711
+  },
+  {
+    "sample": 12,
+    "targetIndex": 341,
+    "actualIndex": 342,
+    "lat": -0.032673619130982136,
+    "headingError": 0.001198565128357476
+  },
+  {
+    "sample": 13,
+    "targetIndex": 373,
+    "actualIndex": 374,
+    "lat": -0.0030975011627844516,
+    "headingError": 0.009976363334654792
+  },
+  {
+    "sample": 14,
+    "targetIndex": 404,
+    "actualIndex": 405,
+    "lat": -0.017977644985277742,
+    "headingError": -0.00824582868204038
+  },
+  {
+    "sample": 15,
+    "targetIndex": 435,
+    "actualIndex": 436,
+    "lat": 0.051475155786414775,
+    "headingError": 0.05782854495827915
+  },
+  {
+    "sample": 16,
+    "targetIndex": 466,
+    "actualIndex": 467,
+    "lat": 0.009742550041450113,
+    "headingError": -0.028436010848240656
+  },
+  {
+    "sample": 17,
+    "targetIndex": 497,
+    "actualIndex": 498,
+    "lat": 0.026235837498961252,
+    "headingError": 0.0026677931470349137
+  },
+  {
+    "sample": 18,
+    "targetIndex": 528,
+    "actualIndex": 529,
+    "lat": 0.028885519434817812,
+    "headingError": 0.0004170765265318898
+  },
+  {
+    "sample": 19,
+    "targetIndex": 559,
+    "actualIndex": 560,
+    "lat": 0.019847061972058648,
+    "headingError": -0.013699580943463796
+  },
+  {
+    "sample": 20,
+    "targetIndex": 590,
+    "actualIndex": 591,
+    "lat": 0.0387638627592411,
+    "headingError": 0.009887729376591325
+  },
+  {
+    "sample": 21,
+    "targetIndex": 621,
+    "actualIndex": 622,
+    "lat": -0.033877344059492255,
+    "headingError": -0.03620885621000136
+  },
+  {
+    "sample": 22,
+    "targetIndex": 652,
+    "actualIndex": 653,
+    "lat": -0.000055927620797813216,
+    "headingError": 0.022149869993636995
+  },
+  {
+    "sample": 23,
+    "targetIndex": 683,
+    "actualIndex": 684,
+    "lat": -0.00210426671325753,
+    "headingError": -0.006032622937334864
+  },
+  {
+    "sample": 24,
+    "targetIndex": 714,
+    "actualIndex": 715,
+    "lat": 0.005462058102664875,
+    "headingError": 0.0025781917511165098
+  }
+]
