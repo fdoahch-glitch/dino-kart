@@ -93,7 +93,7 @@ def hacer_kart(dino, color, letra, root):
     base = color or (.55, .3, .82)
     for r_, mm, dz in ((.42, mat('borde_' + letra, (1, .95, .8), .5), 0), (.34, mat('fondo_' + letra, tuple(c * .55 for c in base), .5), .02)):
         o = cyl((1.55 + dz, 0, .42), r_, .05, mm, (0, math.radians(62), 0), 32); o.parent = root
-    cu = bpy.data.curves.new(letra, 'FONT'); cu.body = letra; cu.size = .52; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.offset = .012; cu.extrude = .01
+    cu = bpy.data.curves.new(letra, 'FONT'); cu.body = letra; cu.size = .40 if len(letra) > 1 else .52; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.offset = .012; cu.extrude = .01
     t = bpy.data.objects.new(letra, cu); sc.collection.objects.link(t); cu.materials.append(mat('letra_' + letra, (1, 1, 1), .4, emit=(1, 1, 1), emit_s=.4))
     t.parent = root; t.location = (1.62, 0, .46); t.rotation_euler = (math.radians(62), 0, math.radians(90))
 
@@ -110,7 +110,7 @@ def piloto(dino, root):
     e.parent = root; e.location = (-.3, 0, -.1); e.scale = (1.5,) * 3
 
 I = 26
-CORREDORES = [('chilesaurus', (.96, .47, .16), 'C', 0, -1.0, 8), ('gonkoken', None, 'G', -2, 4.2, -6),
+CORREDORES = [('chilesaurus', (.96, .47, .16), 'CH', 0, -1.0, 8), ('gonkoken', None, 'G', -2, 4.2, -6),
               ('stegouros', (.96, .72, .14), 'S', -3, -5.6, 5), ('arackar', (.18, .56, .86), 'A', -5, 1.2, -3),
               ('atacamatitan', (.86, .26, .3), 'T', -6, -3.0, 4)]
 for dino, color, letra, di, lado, giro in CORREDORES:
