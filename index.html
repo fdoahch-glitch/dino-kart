@@ -323,6 +323,55 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 @media (orientation:landscape) and (max-height:600px){#pad #ac{width:100px;height:100px}#pad #dr{width:84px;height:84px;right:calc(env(safe-area-inset-right,0px) + 128px)}#pad.auto #dr{width:100px;height:100px;right:calc(env(safe-area-inset-right,0px) + 16px)}#hud #it{bottom:calc(env(safe-area-inset-bottom,0px) + 122px);width:76px;height:76px}#pad #tl{bottom:calc(env(safe-area-inset-bottom,0px) + 116px)}}
 .wt{flex-wrap:wrap}
 .wt .meds{flex-basis:100%;display:flex;gap:6px;justify-content:center;text-decoration:none;font-size:13px;line-height:1;opacity:.95}
+/* ===== Inicio y selección a pantalla completa (arte de Blender: art/blender/ui_menu.py) ===== */
+#title{background:url(assets/ui/portada.webp) center/cover no-repeat,url(assets/ui/carga.webp) center/cover no-repeat,#1d63d8}
+#title:before{content:"";display:block;position:absolute;inset:0;z-index:0;animation:none;mask:none;-webkit-mask:none;background:linear-gradient(90deg,rgba(6,22,54,.7),rgba(6,22,54,.28) 34%,transparent 55%)}
+#title .tbrand{top:calc(env(safe-area-inset-top,0px) + 5vh);justify-items:center}
+#title .logo{font-size:clamp(40px,17vh,104px);line-height:.92}
+#title .tact{bottom:calc(env(safe-area-inset-bottom,0px) + 15vh)}
+#title .tact #playbtn{font-size:clamp(30px,10vh,52px);min-width:min(34vw,330px);animation:pu 1.2s ease-in-out infinite}
+#menu.panel.full,.fossil #menu.panel.full{left:0;top:0;right:0;bottom:0;width:100%;height:100%;clip-path:none;transform:none;background:#123a78;padding:calc(env(safe-area-inset-top,0px) + 8px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(14px,env(safe-area-inset-left,0px))}
+#menu.full .mwrap{position:relative;z-index:1;max-width:1100px;margin:0 auto}
+#menu.full .bg{position:absolute;inset:0;background-size:cover;background-position:center}
+#menu.full .mh{padding-right:118px}
+#menu.full .mh h1{font-size:clamp(20px,7vh,38px)}
+#menu.full .mf .b{min-height:clamp(36px,11.5vh,54px)}
+#menu.full .mf{justify-content:space-between}
+#menu.full .mf .pri{flex:0 1 min(420px,62%);font-size:clamp(16px,5.4vh,26px)}
+#menu .side>.mh{min-height:clamp(46px,14vh,62px);align-items:flex-start}
+#menu .hero .stage:after{content:"";position:absolute;left:50%;bottom:3%;width:min(70%,70vh);height:9%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.38),transparent 70%)}
+#menu .hero img{z-index:1}
+#menu.full.s-main .bg{background-image:linear-gradient(90deg,rgba(7,26,62,.92),rgba(7,26,62,.7) 36%,rgba(7,26,62,0) 60%),url(assets/ui/portada.webp),url(assets/ui/carga.webp)}
+#menu.full.s-main .mlist,#menu.full.s-main .mf{max-width:min(380px,48%)}
+#menu.full.s-main .mlist{margin:auto 0}
+#menu .picks{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px}
+#menu .hero{position:relative;min-height:0;display:flex;flex-direction:column}
+#menu .hero .stage{position:relative;flex:1;min-height:0}
+#menu .hero .stage:before{content:"";position:absolute;left:50%;top:50%;height:120%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 62%);pointer-events:none}
+#menu .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 10px rgba(0,0,0,.3));animation:entra .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes entra{from{opacity:0;transform:translateX(-8%) scale(.85)}}
+#menu .side{min-height:0;display:flex;flex-direction:column;gap:clamp(5px,1.8vh,12px)}
+#menu .side .dl2 .dc{position:relative;padding:2px 2px 3px;border:3px solid rgba(255,255,255,.85);background:linear-gradient(#fff,#d7e8fb)}
+#menu .side .dl2 .dc.on{border-color:#ffcb45;outline:3px solid #ffcb45;background:linear-gradient(#fff6c9,#ffd75e)}
+#menu .side .dl2 .dc img{display:block;width:100%;height:clamp(40px,15vh,96px);object-fit:contain}
+#menu .side .dl2 .dc.lock img{filter:grayscale(.65) brightness(.82)}
+#menu .side .pd{padding:clamp(6px,2vh,14px) 14px;border:2px solid rgba(255,255,255,.35);border-radius:18px;background:rgba(8,28,64,.62)}
+#menu .side .pd .sg .st i{height:10px}
+#menu .side .pd .fact{margin:clamp(4px,1.4vh,10px) 0 0;color:#ffe9a8}
+#menu .lvcards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:center}
+#menu .lvcards .lvl{flex-direction:column;justify-content:center;text-align:center;gap:clamp(4px,2vh,14px);height:clamp(150px,48vh,300px);border-width:4px;border-radius:22px;font-size:clamp(20px,7vh,38px)}
+#menu .lvcards .lvl em{font-size:clamp(24px,10vh,56px)}
+#menu .lvcards .lvl small{font-size:clamp(11px,3.3vh,15px);line-height:1.25;font-weight:700;padding:0 6px}
+#menu .lvcards .lvl.on{transform:translateY(-6px);box-shadow:0 10px 0 rgba(0,0,0,.3)}
+#menu.full .wg{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#menu.full .wt{display:block;padding:0;overflow:hidden;min-height:0;border-width:3px;background:#fff;text-align:center;font-size:clamp(10px,3.2vh,15px)}
+#menu.full .wt img{display:block;width:100%;height:clamp(52px,21vh,150px);object-fit:cover}
+#menu.full .wt span{display:flex;align-items:center;justify-content:center;min-height:2.3em;padding:0 4px}
+#menu.full .wt .meds{display:flex;justify-content:center;gap:6px;padding-bottom:3px;text-decoration:none;font-size:clamp(9px,2.8vh,13px)}
+#menu.full .wt.on{outline:4px solid #ffcb45;transform:translateY(-4px);background:linear-gradient(#fff6c9,#ffd75e)}
+#menu.full .wi{margin:auto 0;padding:clamp(5px,2vh,14px) 16px;border:2px solid rgba(255,255,255,.3);border-radius:16px;background:rgba(8,28,64,.68);font-size:clamp(11px,3.4vh,17px)}
+#menu.full.s-track .mode-row .b{min-height:clamp(30px,9vh,44px)}
+@media(orientation:portrait){#menu .picks{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}#menu.full .wg{grid-template-columns:repeat(3,minmax(0,1fr))}#menu.full.s-main .mlist,#menu.full.s-main .mf{max-width:none}}
 </style></head><body>
 <div id="ld2"><div class="arte"></div><div class="logo">DINO KART<small>CHILE</small></div><div class="pie"><p id="ldtip"></p><div class="fila"><h2 id="ldtxt">Cargando…</h2><b id="ldpc">0%</b></div><div class="bar"><i id="ldbar"></i></div></div></div><div id="load">Cargando el mundo prehistórico…</div>
 <div id="rotate"><div><span>↻</span><b>Gira tu teléfono</b>Dino Kart Chile se juega en horizontal.</div></div>
@@ -1182,28 +1231,31 @@ function endRace(){if(state!=='race')return;clearRaceControls();const r0=rank(),
  const rows=order.map((j,i)=>`<div class="rrow ${j==0?'me':''}"><span class=n>${i+1}</span><span class=av2><img src="${D[K[j].did].img}" alt=""></span><span>${D[K[j].did].n}${nH>1&&K[j].hum>=0?' (J'+(K[j].hum+1)+')':''}</span><b>${cup.on?cup.pts[j]+' pts':'+'+(PTS[r0.indexOf(j)]||0)}</b></div>`).join('');
   const heading=fin?(w==0?'¡Campeón de la Copa!':'Copa terminada'):(pl==0?'¡Ganaste la carrera!':'¡Llegaste '+ORD[pl]+'!');
  $('#over').innerHTML=`<div class=rw><div class=rh><h1>${heading}</h1><div class=rb><span>🏁 ${Lv.n}</span><span>🟠 +${pay}</span><span>⏱ ${fmt(rt)}${tt&&S.bt[S.lvl]?' · mejor '+fmt(S.bt[S.lvl]):''}</span></div></div><div class=rt>${rows}</div><div class="rf"><button class="b" data-a="menu" style="flex:1">Menú</button><button class="b pri" data-a="${cup.on&&!fin?'next':'go'}">${cup.on?(fin?'Nueva copa':'Siguiente pista'):'Otra vez'}</button></div></div>`;if(pl<=2&&K[0])K[0].cel=5;$('#over').style.display='block';if(S.set.dg){DG.stop('carrera completada');setTimeout(()=>{DG.download();DG.show()},650)}}
+const retrato=i=>'assets/ui/piloto_'+D[i].n.split(' ')[0].toLowerCase()+'.webp';
+const fondoDino=i=>{const c=D[i].car.map(v=>v*255|0);return `radial-gradient(ellipse at 24% 62%,rgba(${c},.95),rgba(${c},.45) 34%,transparent 68%),linear-gradient(150deg,#1f5fc4,#0b2452)`};
 const stat=(l,v)=>`<div class=st><span>${l}</span><i><b style="width:${v*20}%"></b></i></div>`;
 function screen(){const p=$('#menu');$('#over').style.display='none';$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='none';setViews(1);if(!pipe)mkPipe();if(nH==1&&S.set.q>1&&dres>=.8)dl.shadowEnabled=true;
 document.body.appendChild(updateButton);updateButton.style.display='none';
+ const full=state=='main'||state=='pick'||state=='diff'||state=='track';p.className='panel'+(full?' full s-'+state:'');
  if(state=='title'){$('#title').style.display='flex';p.style.display='none';return}$('#title').style.display='none';
  if(state=='main'){const ml=(a,ic,t,on,dis)=>`<button class="mbtn ${on?'on':''}" data-a=${a} ${dis?'disabled':''}><i>${ic}</i><span>${t}</span></button>`;
-  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Dino Kart Chile</p><h1>¿Cómo quieres jugar?</h1></div><span class=chip>🟠 ${S.coins}</span></div><div class=mlist>${ml('m1','🦖','Un jugador',1)}${ml('m2','👥','Multijugador local'+(isPC?'':' (PC)'),0,!isPC)}${ml('gear','⚙️','Ajustes',0)}</div><div class=mf><button class=b data-a=back>← Inicio</button></div></div>`;p.style.display='block';return}
+  p.innerHTML=`<div class=bg></div><div class=mwrap><div class=mh><div><p class=eyebrow>Dino Kart Chile</p><h1>¿Cómo quieres jugar?</h1></div><span class=chip>🟠 ${S.coins}</span></div><div class=mlist>${ml('m1','🦖','Un jugador',1)}${ml('m2','👥','Multijugador local'+(isPC?'':' (PC)'),0,!isPC)}${ml('gear','⚙️','Ajustes',0)}</div><div class=mf><button class=b data-a=back>← Inicio</button></div></div>`;p.style.display='block';return}
  if(state=='diff'){const LV=[['Fácil','🥚','Rivales tranquilos y pocas rocas. Premio normal de ámbar.'],['Normal','🥚🥚','Carrera pareja: rivales con ítems y rocas del pterodáctilo. Ámbar ×1,3.'],['Difícil','🥚🥚🥚','Rivales rápidos, muchos ataques y lluvia de rocas. Ámbar ×1,7.']];
-  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Paso 2 de 3 · Nivel</p><h1>Elige la dificultad</h1></div></div><div class=mlist>${LV.map((l,i)=>`<button class="lvl ${DF()==i?'on':''}" data-a=set data-k=diff data-i=${i} aria-pressed="${DF()==i}"><em>${l[1]}</em><span>${l[0]}</span></button>`).join('')}</div><div class=lvtip>${LV[DF()][2]}</div><div class=mf><button class=b data-a=pk>← Dino</button><button class="b pri" data-a=tk>Elegir pista →</button></div></div>`;p.style.display='block';return}
+  p.innerHTML=`<div class=bg style="background:${fondoDino(S.dino)}"></div><div class=mwrap><div class=mh><div><p class=eyebrow>Paso 2 de 3 · Nivel</p><h1>Elige la dificultad</h1></div></div><div class=lvcards>${LV.map((l,i)=>`<button class="lvl ${DF()==i?'on':''}" data-a=set data-k=diff data-i=${i} aria-pressed="${DF()==i}"><em>${l[1]}</em><span>${l[0]}</span><small>${l[2]}</small></button>`).join('')}</div><div class=mf><button class=b data-a=pk>← Dino</button><button class="b pri" data-a=tk>Elegir pista →</button></div></div>`;p.style.display='block';return}
  const medallas=i=>[0,1,2].map(d=>{const v=S.md&&S.md[i]&&S.md[i][d];return `<span title="${['Fácil','Normal','Difícil'][d]}" class="${v?'m'+v:''}">${v?['🥇','🥈','🥉'][v-1]:'○'}</span>`}).join('');
  const rib=`<div class=ribbon><span class=hot>🦖 ${D[S.dino].n}</span><span>🌍 Mundo ${S.lvl+1}/${L.length} · ${L[S.lvl].n}</span></div>`;
  if(state=='set'){const o3=(k,ls)=>ls.map((l,i)=>`<button class="b ${S.set[k]==i?'on':''}" data-a=set data-k=${k} data-i=${i}>${l}</button>`).join('');
   p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Personaliza la aventura</p><h1>Ajustes</h1></div></div><div class=sgrid><div class=row><span style="flex:1">Calidad gráfica</span>${o3('q',['Baja','Media','Alta'])}</div><div class=row><span style="flex:1">Polvo y efectos</span>${o3('fx',['No','Sí'])}</div><div class=row><span style="flex:1">Contador de FPS</span>${o3('fps',['No','Sí'])}</div><div class=row><span style="flex:1">Rivales</span>${[0,1,2].map(i=>`<button class="b ${DF()==i?'on':''}" data-a=set data-k=diff data-i=${i}>${['Fácil','Normal','Difícil'][i]}</button>`).join('')}</div><div class=row><span style="flex:1">Ayuda de dirección</span>${o3('assist',['No','Sí'])}</div><div class=row><span style="flex:1">Acelerador (en celular)</span>${o3('acc',['Solo','Botón'])}</div><div class=row><span style="flex:1">Girar inclinando</span>${o3('tilt',['No','Sí'])}</div><div class=row><span style="flex:1">Invertir inclinación</span>${o3('tinv',['No','Sí'])}</div><div class=row><span style="flex:1">Análisis visual (registrar la carrera)</span>${o3('dg',['No','Sí'])}<button class=b data-a=dgv >Ver informe</button></div></div><div class=small>${S.set.tilt?(tiltOK?'✔ Sensor detectado. Se calibra al final de la cuenta atrás.':'Aún sin datos del sensor: mueve el teléfono.'):''}</div><div class=row id=upd-slot><span style="flex:1">Actualizaciones · v${(window.DinoKartNative&&DinoKartNative.getVersion&&DinoKartNative.getVersion())||'1'}</span></div><div class=mf><button class=b data-a=reset>Borrar progreso</button><button class="b pri" data-a=back2>Listo</button></div></div>`;
   $('#upd-slot').appendChild(updateButton);updateButton.style.display='';p.style.display='block';return}
  if(state=='pick'){const d=D[S.dino],own=S.own[S.dino];
-  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Paso 1 de 3 · Tu piloto</p><h1>¿Quién corre hoy?</h1></div><span class=chip>🟠 ${S.coins}</span></div>${rib}
-  <div class=dl2>${D.map((x,i)=>`<button class="dc ${i==S.dino?'on':''}" data-a=ds data-i=${i} aria-pressed="${i==S.dino}" aria-label="Elegir ${x.n}"><span class=av style="background:rgb(${x.c.map(v=>v*255|0)});box-shadow:0 0 0 3px rgb(${x.car.map(v=>v*255|0)})"><img src="${x.img}" alt=""></span><small>${x.n.split(' ')[0]}</small>${S.own[i]?'':'<em>🔒 '+x.cost+'</em>'}</button>`).join('')}</div>
-  <section class=pd><h2>${d.n}</h2><p>${d.f}</p><div class=sg>${stat('Velocidad',d.stats.v)}${stat('Aceleración',d.stats.a)}${stat('Manejo',d.stats.h)}${stat('Turbo',d.stats.t)}</div></section>
-  <div class=mf><button class=b data-a=back>← Menú</button>${own?'<button class="b pri" data-a=df>Siguiente →</button>':`<button class="b pri" data-a=buy ${S.coins<d.cost?'disabled':''}>Desbloquear · 🟠 ${d.cost}</button>`}</div></div>`}
- else if(state=='track'){const trackIcons=['🌊','🌵','🌿','🌲','⛰️'],l0=L[S.lvl];
-  p.innerHTML=`<div class=mwrap><div class=mh><div><p class=eyebrow>Paso 3 de 3 · ${L.length} mundos</p><h1>¿A qué mundo viajamos?</h1></div><span class=chip>🟠 ${S.coins}</span></div>${rib}
-  <div class=wg>${L.map((l,i)=>`<button class="wt ${i==S.lvl?'on':''}" data-a=lv data-i=${i} aria-pressed="${i==S.lvl}" style="background:${['linear-gradient(135deg,#d8f6f7,#a9e3da)','linear-gradient(135deg,#fff1b7,#ffd18c)','linear-gradient(135deg,#eff3bf,#d1e69b)','linear-gradient(135deg,#d9f6d4,#a6dfaa)','linear-gradient(135deg,#ffe0af,#ffc0a3)'][i]}"><i>${trackIcons[i]}</i><span>${l.n}</span><u class=meds>${medallas(i)}</u></button>`).join('')}</div>
-  <div class=wi><b>${l0.st}</b> ${l0.d} · 📍 ${l0.region} · Mejor: ${S.bp[S.lvl]>5?'—':ORD[S.bp[S.lvl]-1]}${S.bt[S.lvl]?' · '+fmt(S.bt[S.lvl]):''}</div>
+  p.innerHTML=`<div class=bg style="background:${fondoDino(S.dino)}"></div><div class=mwrap><div class=picks><div class=hero><div class=mh style="padding:0"><div><p class=eyebrow>Paso 1 de 3 · Tu piloto y su kart</p><h1>¿Quién corre hoy?</h1></div></div><div class=stage><img src="${retrato(S.dino)}" alt="${d.n} en su kart"></div></div>
+  <div class=side><div class=mh style="justify-content:flex-end"><span class=chip>🟠 ${S.coins}</span></div><div class=dl2>${D.map((x,i)=>`<button class="dc ${i==S.dino?'on':''} ${S.own[i]?'':'lock'}" data-a=ds data-i=${i} aria-pressed="${i==S.dino}" aria-label="Elegir ${x.n}"><img src="${retrato(i)}" alt=""><small>${x.n.split(' ')[0]}</small>${S.own[i]?'':'<em>🔒 '+x.cost+'</em>'}</button>`).join('')}</div>
+  <section class=pd><h2>${d.n}</h2><p>${d.f}</p><div class=sg>${stat('Velocidad',d.stats.v)}${stat('Aceleración',d.stats.a)}${stat('Manejo',d.stats.h)}${stat('Turbo',d.stats.t)}</div><p class=fact>🦴 ${d.fact}</p></section>
+  <div class=mf><button class=b data-a=back>← Menú</button>${own?'<button class="b pri" data-a=df>Siguiente →</button>':`<button class="b pri" data-a=buy ${S.coins<d.cost?'disabled':''}>Desbloquear · 🟠 ${d.cost}</button>`}</div></div></div></div>`}
+ else if(state=='track'){const l0=L[S.lvl];
+  p.innerHTML=`<div class=bg style="background:linear-gradient(rgba(7,26,62,.55),rgba(7,26,62,.88)),url(assets/ui/mundo_${l0.glb}.webp) center/cover"></div><div class=mwrap><div class=mh><div><p class=eyebrow>Paso 3 de 3 · ${L.length} mundos</p><h1>¿A qué mundo viajamos?</h1></div><span class=chip>🟠 ${S.coins}</span></div>
+  <div class=wg>${L.map((l,i)=>`<button class="wt ${i==S.lvl?'on':''}" data-a=lv data-i=${i} aria-pressed="${i==S.lvl}"><img src="assets/ui/mundo_${l.glb}.webp" alt=""><span>${l.n}</span><u class=meds>${medallas(i)}</u></button>`).join('')}</div>
+  <div class=wi><b>${l0.st}</b> ${l0.d} · 📍 ${l0.region} · Mejor: ${S.bp[S.lvl]>5?'—':ORD[S.bp[S.lvl]-1]}${S.bt[S.lvl]?' · '+fmt(S.bt[S.lvl]):''}<br>${l0.bio}</div>
   <div class=mode-row><button class="b ${cup.on?'on':''}" data-a=cup aria-pressed="${!!cup.on}">🏆 Copa</button><button class="b ${!cup.on&&!tt?'on':''}" data-a=quick aria-pressed="${!cup.on&&!tt}">⚡ Rápida</button><button class="b ${tt?'on':''}" data-a=tt aria-pressed="${!!tt}">⏱ Tiempo</button></div>
   ${isPC?`<div class=pc-options><div class=row><b style="flex:1">👥 Jugadores locales</b>${[1,2,3,4].map(n=>`<button class="b ${nH==n?'on':''}" data-a=np data-i=${n} aria-pressed="${nH==n}">${n}</button>`).join('')}</div>${nH>1?'<div class=small>J1: A/D · S derrapa · W ítem — J2: ←/→ · ↓ derrapa · ↑ ítem.</div>':''}</div>`:''}
   <div class=mf><button class=b data-a=df>← Nivel</button><button class="b pri" data-a=go>¡A correr! 🏁</button></div></div>`}
