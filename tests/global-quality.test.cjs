@@ -277,20 +277,15 @@ test("la auditoría no confunde costuras entre chunks de una misma superficie co
 });
 
 
-test("los dinosaurios GLB se normalizan al volumen del modelo base para no tapar el kart", () => {
+test("los pilotos GLB tienen altura tope para no tapar el kart", () => {
   const start = html.indexOf("async function swapDino");
   const end = html.indexOf("function animGK", start);
   const swap = html.slice(start, end);
-  assert.ok(swap.includes("targetBounds=d.getHierarchyBoundingVectors(true)"));
-  assert.ok(swap.includes("targetHeight=Math.min(2.7,baseTargetHeight)"));
-  assert.ok(html.includes("targetHeight=Math.min(2.7,sourceHeight)"));
-  assert.ok(html.includes("dg.scaling.setAll(scale)"));
-  assert.ok(swap.includes("sourceBounds=root.getHierarchyBoundingVectors(true)"));
-  assert.ok(swap.includes("w.scaling.setAll(scale)"));
-  assert.ok(swap.includes("const invParent=parent.getWorldMatrix().clone();invParent.invert()"));
-  assert.ok(swap.includes("B.Vector3.TransformCoordinates(new V3(x,y,z),invParent)"));
-  assert.ok(swap.includes("w.position.y=targetBottomLocal.y-(sourceBottomLocal.y-w.position.y)*scale"));
+  assert.ok(swap.includes("if(h0>2.7){w.scaling.setAll(PILOTO.s*2.7/h0)"));
   assert.ok(swap.includes("window.__dkDinoScaleAudit"));
+  for (const d of ["chilesaurus", "atacamatitan", "arackar", "gonkoken", "stegouros"]) {
+    assert.ok(fs.existsSync(path.join(__dirname, "..", "assets", "models", `dino_${d}.glb`)), d);
+  }
 });
 
 
