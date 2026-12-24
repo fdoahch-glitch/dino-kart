@@ -161,6 +161,16 @@ def preparar(cfg):
     h = terreno_fn(cfg, r)
     return r, h, datos(cfg, r, utileria(cfg, r, h))
 
+def suelo():
+    """pasto suave: manchas pequenas y briznas, sin franjas que se repitan (el color lo pone el vertice)"""
+    rs = np.random.RandomState(3)
+    t = .80 + .28*TX.fbm(512, rs, 9, 3)
+    img = np.repeat(t[..., None], 3, 2)
+    for _ in range(2600):
+        cx, cy = rs.randint(512), rs.randint(512)
+        TX.ellipse(img, cx, cy, 2, 5, (1.05, 1.08, .9) if rs.rand() < .55 else (.68, .76, .62), .55)
+    return np.clip(img*.92, 0, 1)
+
 # ------------------------------------------------------------------ Blender
 SOL = np.array([-.45, -.35, .82]); SOL /= np.linalg.norm(SOL)
 def luz(n):

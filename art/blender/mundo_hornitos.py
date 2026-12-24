@@ -2,17 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import _tex as TX
-from _pista import construir
-
-def suelo():
-    """pasto suave: manchas pequenas y briznas, sin franjas que se repitan (el color lo pone el vertice)"""
-    rs = np.random.RandomState(3)
-    t = .80 + .28*TX.fbm(512, rs, 9, 3)
-    img = np.repeat(t[..., None], 3, 2)
-    for _ in range(2600):
-        cx, cy = rs.randint(512), rs.randint(512)
-        TX.ellipse(img, cx, cy, 2, 5, (1.05, 1.08, .9) if rs.rand() < .55 else (.68, .76, .62), .55)
-    return np.clip(img*.92, 0, 1)
+from _pista import construir, suelo
 
 CFG = dict(
     id='hornitos', kit='hornitos', semilla=51, largo=2650, suelo=0.0, hondo=16,
