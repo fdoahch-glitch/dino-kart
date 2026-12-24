@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _pista import construir, suelo
 
 CFG = dict(
-    id='loma', kit='loma', semilla=37, largo=2500, suelo=-2.0, hondo=18,
+    id='loma', fosil='gonk', kit='loma', semilla=37, largo=2500, suelo=-2.0, hondo=18,
     puntos=[(0, 0, 3), (0, 160, 4), (-70, 280, 10), (-10, 400, 18), (130, 420, 26), (210, 320, 30),
             (330, 290, 34), (440, 370, 40), (560, 330, 42), (590, 200, 40), (500, 110, 22), (540, -10, 16),
             (480, -130, 24), (350, -150, 32), (270, -60, 26), (190, -110, 14), (170, -220, 8), (50, -230, 5), (-20, -130, 3)],
