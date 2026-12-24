@@ -60,6 +60,24 @@ def revisar(cfg, r):
         raise RuntimeError('tramos demasiado juntos: %.1f m entre %d y %d' % (m, i, j))
     return m
 
+MUROS = ((.05, .14, 1), (.19, .27, -1), (.57, .66, 1), (.87, .95, -1))
+
+def muros(cfg, r):
+    """{-1: alto 0..1 por punto, 1: ...}: tramos con muro de piedra y lomaje detras (lejos del vuelo y del tunel)"""
+    N = r['N']; libre = ~r['hueco']
+    for a, b, _ in r['vuelos']:
+        for k in range(-18, 16):
+            libre[(a + k) % N] = False; libre[(b + k) % N] = False
+    if 'tunel' in cfg:
+        for k in range(-8, int(48/DS) + 8): libre[(r['idx'](cfg['tunel']) + k) % N] = False
+    M = {-1: np.zeros(N), 1: np.zeros(N)}
+    for f0, f1, lado in cfg.get('muros', MUROS):
+        for i in range(int(f0*N), int(f1*N)):
+            if libre[i % N]: M[lado][i % N] = 1
+    for lado in M:   # entrada y salida graduales
+        M[lado] = np.minimum(M[lado], sum(np.roll(M[lado], k) for k in range(-5, 6))/11*1.4)
+    return M
+
 def terreno_fn(cfg, r):
     """altura del terreno: pegado a la pista cerca y lomas suaves lejos"""
     S, hueco = r['S'], r['hueco']
@@ -70,6 +88,7 @@ def terreno_fn(cfg, r):
         return (7*np.sin(x*.017 + fases[0])*np.sin(y*.013 + fases[1]) + 4*np.sin(x*.041 + y*.023 + fases[2])
                 + 2*np.sin(x*.083 - y*.071 + fases[3]))
     base = cfg.get('suelo', 0.0)
+    M = muros(cfg, r); libres = np.flatnonzero(~hueco); Rn = r['R']
     def h(x, y):
         x = np.atleast_1d(np.asarray(x, float)); y = np.atleast_1d(np.asarray(y, float))
         out = np.empty(len(x)); dist = np.empty(len(x))
@@ -82,6 +101,10 @@ def terreno_fn(cfg, r):
             lejos = base + lomas(x[a:a+4000], y[a:a+4000]) + 30*np.clip((dm - 90)/140, 0, 1)
             t = np.clip((dm - 15)/55, 0, 1); t = t*t*(3 - 2*t)
             val = (hroad - .35)*(1 - t) + np.maximum(lejos, base - 6)*t
+            jj = libres[j]
+            lat = dx[np.arange(len(j)), j]*Rn[jj, 0] + dy[np.arange(len(j)), j]*Rn[jj, 1]
+            alto = np.where(lat > 0, M[1][jj], M[-1][jj])
+            val = val + 5.5*alto*np.clip((dm - 16.5)/3, 0, 1)*np.clip((46 - dm)/18, 0, 1)
             for va, vb, _ in r['vuelos']:   # barranco bajo el vuelo
                 g = S[[(va + 1 + k) % r['N'] for k in range(1, (vb - va) % r['N'] - 2)]]
                 gx = x[a:a+4000, None] - g[None, :, 0]; gy_ = y[a:a+4000, None] - g[None, :, 1]
@@ -100,6 +123,7 @@ def utileria(cfg, r, h):
     rs = np.random.RandomState(cfg['semilla'] + 1)
     out = {}
     puestos = []
+    M = muros(cfg, r)
     def pon(nom, x, y, giro, esc, hundir=.15, sep=3.0):
         hh, d = h(x, y)
         if d[0] < HALF + 2.5 + sep*.5:
@@ -117,6 +141,8 @@ def utileria(cfg, r, h):
                 continue
             lado = 1 if rs.rand() < .5 else -1
             off = lado*rs.uniform(dmin, dmax)
+            if M[lado][i] > 0 and abs(off) < 20:
+                off = lado*rs.uniform(20, max(26, dmax))
             pon(nom, S[i, 0] + R[i, 0]*off, S[i, 1] + R[i, 1]*off, rs.rand()*6.28, rs.uniform(emin, emax), sep=sep)
     lo = S[:, :2].min(0); hi = S[:, :2].max(0); c = (lo + hi)/2; rad = np.linalg.norm(hi - lo)/2
     for nom, n, fuera, emin, emax in cfg.get('lejos', []):
@@ -343,6 +369,7 @@ def construir(cfg):
                     C.append(np.array(color)*(1.0 if sz > 0 else .68)*(1.0 if sx < 0 else .86))
         for q in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
             F.append(tuple(base + i for i in q))
+    M = muros(cfg, r)
     ang = np.arctan2(T[:, 1], T[:, 0])
     curva = np.angle(np.exp(1j*(np.roll(ang, -5) - np.roll(ang, 5))))
     entunel = set()
@@ -356,7 +383,8 @@ def construir(cfg):
             j = i % N
             if abs(curva[j]) > .34:
                 lado = 1 if curva[j] > 0 else -1   # exterior de la curva
-                for alto, esc in ((.5, 1.35), (1.7, .95)):
+                if M[lado][j] > 0: lado = 0
+                for alto, esc in (((.5, 1.35), (1.7, .95)) if lado else ()):
                     if alto > 1 and i % 2: continue
                     c = np.array([S[j, 0] + R[j, 0]*lado*(13.6 + alto*.4), S[j, 1] + R[j, 1]*lado*(13.6 + alto*.4), S[j, 2] + alto])
                     e = np.array([esc*rs.uniform(1.0, 1.35), esc*rs.uniform(1.0, 1.35), esc*rs.uniform(.75, 1.0)])
@@ -436,6 +464,103 @@ def construir(cfg):
                     V.append(c + p*.95); C.append(np.clip(np.array(col['madera'])*luz(p)*.95, 0, 1))
                 F += [tuple(base + k for k in f) for f in iff]
         malla('tunel_marco', V, F, C, mliso)
+
+    # muro de piedras grandes detras de la cerca
+    M_ = muros(cfg, r)
+    for n, (a, b) in enumerate(tramos):
+        V = []; F = []; C = []
+        for i in range(a, b):
+            j = i % N
+            for lado in (-1, 1):
+                if M_[lado][j] <= 0: continue
+                for fila, off, alto, e0 in ((0, 14.6, 1.2, 1.9), (1, 16.4, 3.5, 1.7)):
+                    if (i + fila) % 2 and fila: continue
+                    k_ = M_[lado][j]
+                    c = np.array([S[j, 0] + R[j, 0]*lado*off, S[j, 1] + R[j, 1]*lado*off, S[j, 2] + alto*k_])
+                    e = np.array([e0*rs.uniform(1.0, 1.25), e0*rs.uniform(1.0, 1.25), e0*rs.uniform(.8, 1.05)])*(.5 + .5*k_)
+                    base = len(V); tono = np.array(col['piedra'])*rs.uniform(.86, 1.14)*np.array([1.06, 1.0, .92])
+                    for p in iv:
+                        V.append(c + p*e*(1 + .14*math.sin(p[0]*5 + i) + .10*math.sin(p[1]*7 + fila)))
+                        C.append(np.clip(tono*luz(p)*(.78 + .22*min(1, max(0, p[2] + .7))), 0, 1))
+                    F += [tuple(base + q for q in f) for f in iff]
+        if F: malla('muro_piedra%d' % n, V, F, C, mliso)
+
+    def zg(x, y):   # altura de la malla del terreno
+        fx = min(max((x - lo[0])/paso, 0), Z.shape[1] - 1.001); fy = min(max((y - lo[1])/paso, 0), Z.shape[0] - 1.001)
+        i, j = int(fx), int(fy); u, v = fx - i, fy - j
+        return (Z[j, i]*(1 - u) + Z[j, i + 1]*u)*(1 - v) + (Z[j + 1, i]*(1 - u) + Z[j + 1, i + 1]*u)*v
+
+    def verde(x, y):
+        m_ = mancha(x, y)
+        return np.clip((np.array(col['suelo1'])*(1 - m_) + np.array(col['suelo2'])*m_)*luz((0, 0, 1))*.97, 0, 1)
+
+    # sombras de contacto horneadas bajo arboles, arbustos y rocas
+    lejanos = {n for n, *_ in cfg.get('lejos', [])}
+    bloques = {}
+    for nom, lista in data['props'].items():
+        if nom in lejanos: continue
+        sep = next((o[6] for o in cfg['orillas'] if o[0] == nom), 3)
+        for x, alt, y, giro, esc in lista:
+            rad = esc*(.9 + min(sep, 8)*.45)
+            V, F, C, UV = bloques.setdefault((int(x//180), int(y//180)), ([], [], [], []))
+            base = len(V)
+            def pon(px, py, tono):
+                V.append((px, py, zg(px, py) + .14)); C.append(verde(px, py)*tono); UV.append((px/14, py/14))
+            pon(x + .5, y + .4, .55)
+            for k in range(12):
+                a = k*6.283/12; pon(x + .5 + math.cos(a)*rad*.6, y + .4 + math.sin(a)*rad*.6, .68)
+            for k in range(12):
+                a = k*6.283/12; pon(x + .5 + math.cos(a)*rad, y + .4 + math.sin(a)*rad, 1.0)
+            for k in range(12):
+                q = (k + 1) % 12
+                F.append((base, base + 1 + k, base + 1 + q))
+                F.append((base + 1 + k, base + 13 + k, base + 13 + q, base + 1 + q))
+    for n, (V, F, C, UV) in enumerate(bloques.values()):
+        malla('sombras%d' % n, V, F, C, msuelo, UV)
+
+    # flores en la orilla
+    tonos = [(1, .45, .65), (1, .98, .92), (1, .84, .15), (.45, .66, 1), (1, .5, .25)]
+    for n, (a, b) in enumerate(tramos):
+        V = []; F = []; C = []
+        for i in range(a, b):
+            j = i % N
+            if hueco[j]: continue
+            for lado in (-1, 1):
+                if M_[lado][j] > 0 or rs.rand() > .55*cfg.get('flores', 1.0): continue
+                off = lado*rs.uniform(12.6, 21); x0 = S[j, 0] + R[j, 0]*off; y0 = S[j, 1] + R[j, 1]*off
+                tono = np.array(tonos[rs.randint(len(tonos))])
+                for q in range(rs.randint(2, 5)):
+                    x = x0 + rs.uniform(-1.6, 1.6); y = y0 + rs.uniform(-1.6, 1.6); z = zg(x, y) + .38; e = rs.uniform(.38, .6); base = len(V)
+                    V.append((x, y, z + .14)); C.append(np.array([1.0, .8, .1]))
+                    for k in range(10):
+                        a_ = k*6.283/10; rr = e if k % 2 == 0 else e*.45
+                        V.append((x + math.cos(a_)*rr, y + math.sin(a_)*rr, z)); C.append(tono)
+                    F += [(base, base + 1 + k, base + 1 + (k + 1) % 10) for k in range(10)]
+        if F: malla('flores%d' % n, V, F, C, mliso, None, False)
+
+    # cordillera de fondo: cerros conicos redondeados
+    cen = (S[:, :2].min(0) + S[:, :2].max(0))/2; radio = np.linalg.norm(S[:, :2].max(0) - S[:, :2].min(0))/2
+    cm = col.get('monte', (.30, .66, .30)); nieve = cfg.get('nieve', False)
+    V = []; F = []; C = []
+    perfil_ = ((1.0, 0), (.74, .24), (.5, .52), (.29, .76), (.13, .93), (0, 1.0))
+    for k in range(18):
+        a = k*6.283/18 + rs.uniform(-.12, .12); d = radio + rs.uniform(300, 560)
+        cx, cy = cen[0] + math.cos(a)*d, cen[1] + math.sin(a)*d
+        alto = rs.uniform(110, 230); ancho = alto*rs.uniform(.7, 1.0); base = len(V); NS = 20
+        tinte = rs.uniform(.0, .45)   # mas lejos, mas azulado
+        for q, (rr, zz) in enumerate(perfil_):
+            for m in range(NS):
+                t = m*6.283/NS; ond = 1 + .09*math.sin(5*t + k) + .05*math.sin(11*t)
+                nrm = np.array([math.cos(t), math.sin(t), .75]); nrm /= np.linalg.norm(nrm)
+                V.append((cx + math.cos(t)*ancho*rr*ond, cy + math.sin(t)*ancho*rr*ond, -12 + alto*zz))
+                c_ = np.array(cm)*(.8 + .35*zz)
+                if nieve and zz > .7: c_ = np.array([.96, .97, 1.0])
+                C.append(np.clip((c_*(1 - tinte) + np.array([.50, .72, .95])*tinte)*luz(nrm), 0, 1))
+        for q in range(len(perfil_) - 1):
+            for m in range(NS):
+                n2 = (m + 1) % NS
+                F.append((base + q*NS + m, base + q*NS + n2, base + (q + 1)*NS + n2, base + (q + 1)*NS + m))
+    malla('montanas', V, F, C, mliso)
 
     # huevos gigantes en los cerros
     V = []; F = []; C = []
