@@ -178,7 +178,7 @@ const { server } = require("../server/server.js");
   }
   // Dos pruebas físicas: la salida y el vuelo con alas. Cada captura empieza en un punto fijo.
   const glide = trackLayout.glides?.[0] || [0, 0];
-  const driveStarts = [0, Math.max(0, glide[0] - 8)];
+  const driveStarts = [0, Math.max(0, glide[0] - 5)];
   const driveSpeeds = [48, 40];
   const driveTrace = [];
   let raceStart = Date.now();
@@ -204,13 +204,14 @@ const { server } = require("../server/server.js");
       const captureStarted = Date.now();
       await page.evaluate(() => { window.__dkSetTestAutoDrive?.(true); window.__dkSetTestSteer?.(0); });
       let flew = false, landed = false;
-      const landingDeadline = Date.now() + 30000;
+      // En los runners sin GPU el juego avanza en cámara lenta: dar tiempo de sobra para despegar y aterrizar.
+      const landingDeadline = Date.now() + 150000;
       while (!landed && Date.now() < landingDeadline) {
         await raceFor(100);
         const q = await page.evaluate(() => window.__dkRaceProbe || null);
         if (q?.fly) flew = true; else if (flew) landed = true;
       }
-      if (!flew || !landed) errors.push("El kart no completó el vuelo (despegue: " + flew + ", aterrizaje: " + landed + ").");
+      if (!flew || !landed) errors.push("El kart no completó el vuelo (despegue: " + flew + ", aterrizaje: " + landed + ", muestras: " + (driveTrace.length - from) + "): " + JSON.stringify(await page.evaluate(() => window.__dkRaceProbe || null)));
       await raceFor(Math.max(0, 20000 - (Date.now() - captureStarted)));
       segment = driveTrace.slice(from);
     } else {

@@ -1041,7 +1041,7 @@ window.__dkTestMode=new URLSearchParams(location.search).get('dkTest')==='1';
 if(window.__dkTestMode)window.__dkSetRaceIndex=(index,targetSpeed)=>{
  if(state!=='race'||!K[0]||!Number.isFinite(Number(index))||!C.length||!Tg.length)return false;
  const i=((Math.trunc(Number(index))%NP)+NP)%NP,q=K[0],speed=clamp(Number(targetSpeed)||q.spd||8,8,56);
- q.idx=i;q.x=C[i].x;q.z=C[i].z;q.psi=Math.atan2(Tg[i].x,Tg[i].z);q.lat=0;q.gy=HT[i];q.vx=Tg[i].x*speed;q.vz=Tg[i].z*speed;q.spd=speed;q.spin=0;q.ramp=null;q.hy=0;q.hv=0;q.fly=0;q.air=0;q._airRoutePos=null;q._airLat=0;q._airLatV=0;q._jumpCount=0;q._jumpMaxLat=0;q._lastJumpMaxLat=0;q._lastLandingLat=null;q._lastLandingIdx=null;q._lastLandingRouteError=null;q._justLanded=0;q._landingAssist=0;q.boost=0;
+ q.idx=i;q.x=C[i].x;q.z=C[i].z;q.psi=Math.atan2(Tg[i].x,Tg[i].z);q.lat=0;q.gy=HT[i];q.vx=Tg[i].x*speed;q.vz=Tg[i].z*speed;q.spd=speed;q.spin=0;q.ramp=null;q.gl=null;q.hy=0;q.hv=0;q.fly=0;q.air=0;q._airRoutePos=null;q._airLat=0;q._airLatV=0;q._jumpCount=0;q._jumpMaxLat=0;q._lastJumpMaxLat=0;q._lastLandingLat=null;q._lastLandingIdx=null;q._lastLandingRouteError=null;q._justLanded=0;q._landingAssist=0;q.boost=0;
  return true;
 };
 if(window.__dkTestMode)window.__dkSetTestSteer=v=>{if(!PI[0]||state!=='race')return false;PI[0].ax=clamp(Number(v)||0,-1,1);return true;};
