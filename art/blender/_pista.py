@@ -453,17 +453,24 @@ def construir(cfg):
                 Fd.append((vid(x, q, 0), vid(x, q + 1, 0), vid(x, q + 1, 1), vid(x, q, 1)))
         malla('tunel_cerro', V, Ff, C, msuelo, UV)
         malla('tunel_dentro', V, Fd, C, mliso, None, False)
-        V = []; F = []; C = []   # marco de troncos en las dos bocas
-        for x in (0, n):
-            j = (a + x) % N
-            for q in range(K + 1):
-                t = math.pi*q/K; off = -math.cos(t)*12.1; z = math.sin(t)*8.9
-                c = np.array([S[j, 0] + R[j, 0]*off, S[j, 1] + R[j, 1]*off, S[j, 2] + z - .4])
+        V = []; F = []; C = []   # marco de vigas de madera en las dos bocas
+        mad = np.array(col['madera'])
+        for x, sale in ((0, -1), (n, 1)):
+            j = (a + x) % N; fr = np.array([T[j, 0]*sale, T[j, 1]*sale, 0.]); lat = np.array([R[j, 0], R[j, 1], 0.])
+            cen_ = np.array([S[j, 0], S[j, 1], S[j, 2] - .4])
+            NB = 13
+            for q in range(NB):
+                t0, t1 = math.pi*q/NB, math.pi*(q + .96)/NB
+                def punto(t, rx, rz, d): return cen_ + lat*(-math.cos(t)*rx) + np.array([0, 0, math.sin(t)*rz]) + fr*d
                 base = len(V)
-                for p in iv:
-                    V.append(c + p*.95); C.append(np.clip(np.array(col['madera'])*luz(p)*.95, 0, 1))
-                F += [tuple(base + k for k in f) for f in iff]
-        malla('tunel_marco', V, F, C, mliso)
+                for d in (-.4, 1.3):
+                    for t, rx, rz in ((t0, 11.6, 8.4), (t1, 11.6, 8.4), (t1, 13.6, 10.3), (t0, 13.6, 10.3)):
+                        V.append(punto(t, rx, rz, d))
+                        C.append(np.clip(mad*(1.22 if q % 2 else 1.0)*(1.0 if rz > 9 else .8)*(1.0 if d > 0 else .6), 0, 1))
+                F += [tuple(base + i for i in f) for f in ((4, 5, 6, 7), (0, 3, 2, 1), (3, 7, 6, 2), (0, 1, 5, 4), (0, 4, 7, 3), (1, 2, 6, 5))]
+            for lado_ in (-1, 1):   # pilares
+                caja(cen_ + lat*lado_*12.6 + fr*.45 + np.array([0, 0, .9]), lat*1.05, fr*.95, np.array([0, 0, 1.3]), mad*.8, V, F, C)
+        malla('tunel_marco', V, F, C, mliso, liso=False)
 
     # muro de piedras grandes detras de la cerca
     M_ = muros(cfg, r)
@@ -494,14 +501,45 @@ def construir(cfg):
         m_ = mancha(x, y)
         return np.clip((np.array(col['suelo1'])*(1 - m_) + np.array(col['suelo2'])*m_)*luz((0, 0, 1))*.97, 0, 1)
 
+    # pinos redondeados en grupos, algo mas atras de la cerca
+    pinos = []
+    cp = np.array(col.get('pino', (.16, .52, .22)))
+    for n, (a, b) in enumerate(tramos):
+        V = []; F = []; C = []
+        for i in range(a, b, 7):
+            j = i % N
+            if hueco[j]: continue
+            lado = 1 if rs.rand() < .5 else -1
+            off = lado*rs.uniform(23, 44)
+            for q in range(rs.randint(1, 4)):
+                if rs.rand() > cfg.get('pinos', 1.0): continue
+                x = S[j, 0] + R[j, 0]*off + rs.uniform(-6, 6); y = S[j, 1] + R[j, 1]*off + rs.uniform(-6, 6)
+                if h(x, y)[1][0] < 19: continue
+                z = zg(x, y); e = rs.uniform(.8, 1.35); NS = 10; pinos.append((x, y, 3.0*e))
+                for tronco_z, ancho, alto in ((1.0, 3.1, 4.0), (3.1, 2.45, 3.6), (5.0, 1.75, 3.4)):
+                    base = len(V); tono = cp*rs.uniform(.9, 1.1)
+                    for rr, zz, luzz in ((.75, -.25, .6), (1.0, .0, .85), (.62, .42, 1.0), (.0, 1.0, 1.25)):
+                        for m in range(NS):
+                            t = m*6.283/NS
+                            V.append((x + math.cos(t)*ancho*e*rr, y + math.sin(t)*ancho*e*rr, z + (tronco_z + alto*zz)*e))
+                            C.append(np.clip(tono*luzz*luz((math.cos(t)*.8, math.sin(t)*.8, .6)), 0, 1))
+                    for k in range(3):
+                        for m in range(NS):
+                            m2 = (m + 1) % NS
+                            F.append((base + k*NS + m, base + k*NS + m2, base + (k + 1)*NS + m2, base + (k + 1)*NS + m))
+                caja(np.array([x, y, z + .6*e]), np.array([.45*e, 0, 0]), np.array([0, .45*e, 0]), np.array([0, 0, .8*e]), np.array(col['madera'])*.8, V, F, C)
+        if F: malla('pinos%d' % n, V, F, C, mliso)
+
     # sombras de contacto horneadas bajo arboles, arbustos y rocas
     lejanos = {n for n, *_ in cfg.get('lejos', [])}
     bloques = {}
+    sombras = [(x, y, rad) for x, y, rad in pinos]
     for nom, lista in data['props'].items():
         if nom in lejanos: continue
         sep = next((o[6] for o in cfg['orillas'] if o[0] == nom), 3)
-        for x, alt, y, giro, esc in lista:
-            rad = esc*(.9 + min(sep, 8)*.45)
+        sombras += [(x, y, esc*(.9 + min(sep, 8)*.45)) for x, alt, y, giro, esc in lista]
+    if True:
+        for x, y, rad in sombras:
             V, F, C, UV = bloques.setdefault((int(x//180), int(y//180)), ([], [], [], []))
             base = len(V)
             def pon(px, py, tono):
@@ -530,7 +568,7 @@ def construir(cfg):
                 off = lado*rs.uniform(12.6, 21); x0 = S[j, 0] + R[j, 0]*off; y0 = S[j, 1] + R[j, 1]*off
                 tono = np.array(tonos[rs.randint(len(tonos))])
                 for q in range(rs.randint(2, 5)):
-                    x = x0 + rs.uniform(-1.6, 1.6); y = y0 + rs.uniform(-1.6, 1.6); z = zg(x, y) + .38; e = rs.uniform(.38, .6); base = len(V)
+                    x = x0 + rs.uniform(-1.6, 1.6); y = y0 + rs.uniform(-1.6, 1.6); z = zg(x, y) + .38; e = rs.uniform(.55, .85); base = len(V)
                     V.append((x, y, z + .14)); C.append(np.array([1.0, .8, .1]))
                     for k in range(10):
                         a_ = k*6.283/10; rr = e if k % 2 == 0 else e*.45

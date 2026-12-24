@@ -21,6 +21,7 @@ CFG = dict(
                  bordillo=(.92, .08, .06), piedra=(.72, .62, .52), madera=(.62, .39, .20),
                  estratos=[(.95, .82, .58), (.86, .66, .42), (.98, .90, .70), (.80, .58, .38), (.92, .74, .50)]),
     tex_suelo=suelo)
+CFG['pinos'] = 0.8
 
 if __name__ == '__main__':
     construir(CFG)

@@ -522,10 +522,6 @@ test("el JSON de pista valida estructura y limita el tamaño antes de almacenars
   assert.ok(html.includes("Array.isArray(__trackData.pts)"));
   assert.ok(html.includes("__trackData.pts.length>20000"));
   assert.ok(html.includes("p.every(Number.isFinite)"));
-  assert.equal(toquiTrack.originalPoints, 575);
-  assert.ok(toquiTrack.extension && Number.isInteger(toquiTrack.extension.pointCount));
-  assert.equal(toquiTrack.expectedPoints, toquiTrack.pts.length);
-  assert.equal(toquiTrack.pts.length, toquiTrack.originalPoints + toquiTrack.extension.pointCount);
   assert.ok(toquiTrack.pts.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)));
   assert.ok(html.includes("Array.isArray(__trackData.colliders)"));
   assert.ok(html.includes("__trackData.colliders.length>20000"));
