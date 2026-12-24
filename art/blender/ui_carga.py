@@ -95,7 +95,7 @@ def hacer_kart(dino, color, letra, root):
         o = cyl((1.55 + dz, 0, .42), r_, .05, mm, (0, math.radians(62), 0), 32); o.parent = root
     cu = bpy.data.curves.new(letra, 'FONT'); cu.body = letra; cu.size = .52; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.offset = .012; cu.extrude = .01
     t = bpy.data.objects.new(letra, cu); sc.collection.objects.link(t); cu.materials.append(mat('letra_' + letra, (1, 1, 1), .4, emit=(1, 1, 1), emit_s=.4))
-    t.parent = root; t.location = (1.62, 0, .46); t.rotation_euler = (math.radians(28), 0, math.radians(90))
+    t.parent = root; t.location = (1.62, 0, .46); t.rotation_euler = (math.radians(62), 0, math.radians(90))
 
 def orientar(i, lado, alto=0):
     a, b = PTS[(i - 1) % N], PTS[(i + 1) % N]; t = (b - a); t.z = 0; t.normalize()
@@ -121,11 +121,13 @@ for dino, color, letra, di, lado, giro in CORREDORES:
 
 # ---- ambar y huevos sorpresa
 oro = mat('oro', (1, .72, .05), .25, emit=(1, .6, 0), emit_s=.5); borde = mat('oro_borde', (.45, .17, 0), .35)
-for di, lado, alto in ((1, 3.4, 1.6), (2, 4.0, 2.4), (-1, -4.6, 2.8), (0, -5.4, 1.7), (3, -3.8, 1.2)):
-    pos, yaw = orientar(I + di, lado, alto)
-    d = cyl(pos, .55, .2, oro, (0, math.radians(90), yaw), 32)
-    bpy.ops.mesh.primitive_torus_add(location=pos, rotation=(0, math.radians(90), yaw), major_radius=.58, minor_radius=.11)
+centro = mat('oro_centro', (1, .95, .6), .25, emit=(1, .9, .4), emit_s=.7)
+for di, lado, alto in ((0, 3.6, 2.2), (-1, 4.3, 3.0), (-2, 5.0, 3.6), (-3, -4.6, 2.6), (-4, -4.2, 3.1)):
+    pos, yaw = orientar(I + di, lado, alto); giro = (0, math.radians(90), yaw + .3)
+    cyl(pos, .36, .14, oro, giro, 32)
+    bpy.ops.mesh.primitive_torus_add(location=pos, rotation=giro, major_radius=.38, minor_radius=.075)
     bpy.context.object.data.materials.append(borde)
+    cyl(pos, .17, .2, centro, giro, 6)
 
 # ---- cielo, sol y camara
 w = bpy.data.worlds.new('cielo'); sc.world = w; w.use_nodes = True
@@ -138,8 +140,8 @@ L = bpy.data.lights.new('sol', 'SUN'); L.energy = 3.2; L.color = (1, .93, .8); L
 o = bpy.data.objects.new('sol', L); sc.collection.objects.link(o)
 p0, yaw = orientar(I, 0)
 o.rotation_euler = (math.radians(48), 0, yaw + math.radians(55))
-cam, _ = orientar(I + 3, 1.4, 2.5); tg, _ = orientar(I - 2, -.3, 2.0)
-cam_look(sc, cam, tg, 25); sc.camera.data.clip_end = 8000
+cam, _ = orientar(I + 3, 1.7, 1.9); tg, _ = orientar(I - 2, .2, 2.3)
+cam_look(sc, cam, tg, 34); sc.camera.data.clip_end = 8000
 
 sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.quality = 88
 render(sc, os.path.join(outdir('assets', 'ui'), 'carga.webp'), 1920, 1080, 48, False)
