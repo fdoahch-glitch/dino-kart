@@ -70,7 +70,7 @@ const { server } = require("../server/server.js");
   if (!warmSource.includes("const maxWait=5000") || warmSource.includes("alwaysSelectAsActiveMesh=true")) {
     errors.push("El warmup Toqui debe permitir frustum culling y respetar el presupuesto máximo de 12 s.");
   }
-  if (!gameSource.includes("qualitySlow>=2") || !gameSource.includes("qualityFast>=12") ||
+  if (!gameSource.includes("qualitySlow>=2") || !gameSource.includes("qualityFast>=3") ||
       !gameSource.includes("dres=Math.max(.62,dres*.92)") || gameSource.includes("pipe.bloomEnabled=false") ||
       gameSource.includes("dl.shadowEnabled=false") || gameSource.includes("pipe.fxaaEnabled=false")) {
     errors.push("La calidad debe adaptarse globalmente sin apagar efectos ni provocar cambios visuales durante la carrera.");

@@ -45,8 +45,23 @@ def ruta(cfg):
         for i in range(a + 1, b):   # la ruta cae al fondo del barranco mientras se vuela
             S[i % N, 2] = min(h0, h1) - cfg.get('hondo', 12)
         vuelos.append([a, b % N, arco])
-    return dict(S=S, T=T, R=R, N=N, largo=largo, hueco=hueco, vuelos=vuelos,
-                saltos=[idx(f) for f in cfg.get('saltos', [])], idx=idx)
+    saltos = [idx(f) for f in cfg.get('saltos', [])]
+    # esqueleto gigante: en el tramo de 22 puntos mas recto, lejos del tunel, los vuelos y los saltos
+    fosil = None
+    if 'fosil' in cfg:
+        ang = np.arctan2(T[:, 1], T[:, 0]); curva = np.abs(np.angle(np.exp(1j*(np.roll(ang, -3) - np.roll(ang, 3)))))
+        ocup = hueco.copy()
+        marcas = saltos + ([idx(cfg['tunel']) + k for k in range(int(48/DS))] if 'tunel' in cfg else []) + [0]
+        for a, b, _ in vuelos:
+            marcas += [a, b]
+        for m in marcas:
+            for k in range(-12, 13):
+                ocup[(m + k) % N] = True
+        libres = [i for i in range(N) if not any(ocup[(i + k) % N] for k in range(28))]
+        if libres:
+            fosil = min(libres, key=lambda i: sum(curva[(i + k) % N] for k in range(24)))
+            saltos = saltos + [(fosil + 24) % N]   # al salir por la cola, rampa
+    return dict(S=S, T=T, R=R, N=N, largo=largo, hueco=hueco, vuelos=vuelos, saltos=saltos, fosil=fosil, idx=idx)
 
 def revisar(cfg, r):
     """falla si dos tramos de la pista quedan demasiado juntos"""
@@ -152,6 +167,103 @@ def utileria(cfg, r, h):
             out.setdefault(nom, []).append([round(float(x), 1), -4.0, round(float(y), 1), round(float(rs.rand()*6.28), 2), round(float(rs.uniform(emin, emax)), 2)])
     return out
 
+def fosil_gigante(especie, r, malla, m):
+    """esqueleto gigante que la pista atraviesa: craneo a un lado, costillas y columna por encima, cola al final"""
+    S, T, R, N, a = r['S'], r['T'], r['R'], r['N'], r['fosil']
+    hueso = np.array((.96, .90, .72)); sombra = np.array((.62, .54, .40)); oscuro = np.array((.16, .10, .06))
+    V = []; F = []; C = []; up = np.array([0, 0, 1.])
+    def marco(k):
+        i = (a + int(k)) % N; j = (i + 1) % N; f = k - int(k)
+        c = S[i]*(1 - f) + S[j]*f
+        return c, np.array([R[i, 0], R[i, 1], 0.]), np.array([T[i, 0], T[i, 1], 0.])
+    def P(k, lat, z):
+        c, rr, _ = marco(k); return c + rr*lat + up*z
+    def tinte(n):
+        t = max(0., min(1., .55 + .45*n[2])); return sombra*(1 - t) + hueso*t
+    def tubo(pts, radios, lados=8):
+        base = len(V)
+        for q, p in enumerate(pts):
+            d = pts[min(q + 1, len(pts) - 1)] - pts[max(q - 1, 0)]; d = d/(np.linalg.norm(d) or 1)
+            u = np.cross(d, up if abs(d[2]) < .9 else np.array([1., 0, 0])); u /= np.linalg.norm(u); w = np.cross(d, u)
+            for k in range(lados):
+                t = 2*math.pi*k/lados; n = u*math.cos(t) + w*math.sin(t)
+                V.append(p + n*radios[q]); C.append(tinte(n))
+        for q in range(len(pts) - 1):
+            for k in range(lados):
+                x = base + q*lados + k; y = base + q*lados + (k + 1) % lados
+                F.append((x, y, y + lados, x + lados))
+        F.append(tuple(base + k for k in range(lados))[::-1]); F.append(tuple(base + (len(pts) - 1)*lados + k for k in range(lados)))
+    def bola(c, rx, ry, rz, ejes, color=None, seg=14, an=9):
+        ex, ey, ez = ejes; base = len(V)
+        for j in range(an + 1):
+            f = math.pi*j/an - math.pi/2
+            for i in range(seg):
+                t = 2*math.pi*i/seg
+                v = np.array([math.cos(f)*math.cos(t), math.cos(f)*math.sin(t), math.sin(f)])
+                V.append(c + ex*v[0]*rx + ey*v[1]*ry + ez*v[2]*rz)
+                C.append(color if color is not None else tinte(ex*v[0] + ey*v[1] + ez*v[2]))
+        for j in range(an):
+            for i in range(seg):
+                x = base + j*seg + i; y = base + j*seg + (i + 1) % seg
+                F.append((x, y, y + seg, x + seg))
+    largo_cuello = {'titan': 1.0, 'stego': .35, 'gonk': .55, 'chile': .65}[especie]
+    # columna y costillas (la pista pasa por debajo: 12,8 de semiancho y mas de 9 de alto)
+    alto = lambda k: 10.5 + 1.8*math.sin(math.pi*max(0, min(1, (k - 3)/14)))
+    lomo = [P(k, 0, alto(k)) for k in range(3, 18)]
+    tubo(lomo, [.75]*len(lomo))
+    for k in range(3, 18):
+        c, rr, tt = marco(k)
+        bola(P(k, 0, alto(k) + .25), .95, .95, .8, (tt, rr, up), seg=10, an=6)
+        punta = 2.8 if especie == 'stego' else 1.5
+        tubo([P(k, 0, alto(k) + .6), P(k - .25, 0, alto(k) + .6 + punta)], [.45, .06], 6)
+        if especie == 'stego' and k % 2:   # placas
+            bola(P(k, 0, alto(k) + 2.3), 1.3, .22, 1.7, (tt, rr, up), np.array((.93, .66, .34)), 10, 6)
+    for k in range(5, 17, 2):
+        for lado in (-1, 1):
+            pts = []; rad = []
+            for q in range(11):
+                u = q/10; th = u*math.pi/2
+                pts.append(P(k + .7*(1 - u), lado*(.4 + 12.6*math.sin(th)**.8), -.6 + (alto(k) + .6)*math.cos(th)**.6))
+                rad.append(.72 - .3*u)
+            tubo(pts, rad)
+    # cuello que baja hasta el craneo, apoyado a la derecha de la entrada
+    H = 10.5 + 5*largo_cuello
+    cuello = [P(3, 0, alto(3)), P(1.2, 3, H), P(-.6, 9, H - 1.5), P(-1.8, 14.5, 7.5), P(-2.2, 17, 3.6)]
+    finos = []
+    for q in range(len(cuello) - 1):
+        for u in (0, .5):
+            finos.append(cuello[q]*(1 - u) + cuello[q + 1]*u)
+    finos.append(cuello[-1])
+    tubo(finos, [.8]*len(finos))
+    for p in finos[1:-1]:
+        bola(p, 1.1, 1.1, .9, (np.array([1., 0, 0]), np.array([0, 1., 0]), up), seg=10, an=6)
+    c, rr, tt = marco(-2.2)
+    fr = -tt; ejes = (fr, rr, up); o = P(-2.2, 17, 2.9)
+    bola(o, 3.0, 2.3, 2.3, ejes)
+    pico = {'titan': (2.2, 1.5, 1.2), 'stego': (1.9, 1.6, 1.1), 'gonk': (3.0, 2.2, .6), 'chile': (2.6, 1.2, .9)}[especie]
+    bola(o + fr*3.1 - up*.5, pico[0], pico[1], pico[2], ejes)
+    bola(o + fr*2.6 - up*2.1, pico[0]*1.1, pico[1]*.85, .45, ejes)
+    for lado in (-1, 1):
+        bola(o + fr*1.4 + rr*lado*1.9 + up*.6, .75, .55, .75, ejes, oscuro, 10, 6)
+        bola(o + fr*4.6 + rr*lado*.6 + up*.1, .24, .2, .24, ejes, oscuro, 8, 5)
+        for d in range(5):
+            tubo([o + fr*(2.0 + d*.7) + rr*lado*pico[1]*.6 - up*1.1, o + fr*(2.0 + d*.7) + rr*lado*pico[1]*.6 - up*1.9], [.22, .03], 6)
+    # cola que se va hacia la izquierda
+    cola = [P(17, 0, alto(17)), P(19, -4, 11), P(20.5, -10, 8.5), P(21.5, -14.5, 4.5), P(23, -16.5, 2.2), P(25, -18, 1.4)]
+    tubo(cola, [.8, .72, .62, .5, .38, .25])
+    for p in cola[1:-1]:
+        bola(p, .85, .85, .7, (np.array([1., 0, 0]), np.array([0, 1., 0]), up), seg=10, an=6)
+    if especie == 'stego':   # la cola en forma de macana
+        c, rr, tt = marco(25)
+        for k in range(4):
+            bola(P(24 + k*.75, -18 - k*.1, 1.4), 1.3, 2.6 - k*.35, .35, (tt, rr, up), seg=10, an=6)
+    # patas: dos pares fuera de la pista
+    for k in (6, 14):
+        for lado in (-1, 1):
+            tubo([P(k, lado*12.2, 7.5), P(k + .6, lado*14.2, 4), P(k + .2, lado*13.8, -.8)], [1.0, .85, .7])
+            bola(P(k + .5, lado*14.2, 4), 1.15, 1.15, 1.15, (np.array([1., 0, 0]), np.array([0, 1., 0]), up), seg=10, an=6)
+    malla('fosil', V, F, C, m)
+
 def datos(cfg, r, props):
     S, T, R, N, hueco, idx = r['S'], r['T'], r['R'], r['N'], r['hueco'], r['idx']
     def bab(p): return [round(float(p[0]), 2), round(float(p[2]), 2), round(float(p[1]), 2)]
@@ -178,6 +290,13 @@ def datos(cfg, r, props):
             u = k/8; i = (a + int(u*n)) % N; lat = 3.5*math.sin(u*6.283)
             alt = S[a, 2]*(1 - u) + S[b, 2]*u + arco*math.sin(math.pi*u)
             amb.append([round(float(S[i, 0] + R[i, 0]*lat), 2), round(float(alt + .9), 2), round(float(S[i, 1] + R[i, 1]*lat), 2)])
+    if r.get('fosil') is not None:   # ambar bajo las costillas
+        for k in range(4, 20, 3):
+            i = (r['fosil'] + k) % N; lat = 3.5*math.sin(k*.5)
+            amb.append([round(float(S[i, 0] + R[i, 0]*lat), 2), round(float(S[i, 2] + .9), 2), round(float(S[i, 1] + R[i, 1]*lat), 2)])
+        for nom in list(props):   # nada de utileria encima del craneo
+            c0 = S[r['fosil']]
+            props[nom] = [q for q in props[nom] if math.hypot(q[0] - c0[0], q[2] - c0[1]) > 24]
     tunel = [idx(cfg['tunel']), idx(cfg['tunel']) + int(48/DS)] if 'tunel' in cfg else None
     return dict(tunnel=tunel, id=cfg['id'], pista=1, unlit=1, halfWidth=HALF, spacing=DS, largo=round(float(r['largo'])),
                 pts=[bab(p) for p in S], colliders=[], jumps=r['saltos'], glides=r['vuelos'],
@@ -425,6 +544,9 @@ def construir(cfg):
         for k in (-1.4, 1.4):
             caja(c + d*k - up*2.4, d*.14, lat*.14, up*1.4, np.array(col['madera'])*.8, V, F, C)
     if F: malla('carteles', V, F, C, mliso, liso=False)
+
+    if r.get('fosil') is not None:
+        fosil_gigante(cfg['fosil'], r, malla, mliso)
 
     # cerro-tunel verde (como en la imagen de referencia)
     if 'tunel' in cfg:
@@ -690,6 +812,7 @@ def _vistas(cfg, r, data, sc):
         toma(nombre, (p[0], p[1], p[2] + alto), (q[0], q[1], q[2] + 1))
     tras('salida', 0)
     if 'tunel' in cfg: tras('tunel', idx(cfg['tunel']), 10)
+    if r.get('fosil') is not None: tras('fosil', r['fosil'], 12, 7)
     for a, b, arco in data['glides']: tras('vuelo', a, 8, 9)
     tras('curva', idx(.2)); tras('curva2', idx(.55))
     lo = S[:, :2].min(0); hi = S[:, :2].max(0); c = (lo + hi)/2; d = max(hi - lo)

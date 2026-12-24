@@ -45,7 +45,7 @@ test("la calidad dinámica no apaga efectos visuales durante la carrera", () => 
   assert.ok(start >= 0 && end > start);
   const loop = html.slice(start, end);
   assert.ok(loop.includes("dres=Math.max(.62,dres*.92)"));
-  assert.ok(loop.includes("dres=Math.min(1,dres+.025)"));
+  assert.ok(loop.includes("dres=Math.min(1,dres+.06)"));
   assert.ok(!loop.includes("dl.shadowEnabled=false"));
   assert.ok(!loop.includes("pipe.bloomEnabled=false"));
   assert.ok(!loop.includes("pipe.fxaaEnabled=false"));
@@ -179,9 +179,9 @@ test("la auditoría de superficie no serializa referencias circulares de Babylon
 test("los contadores de histéresis de calidad están declarados antes del bucle de render", () => {
   assert.match(html, /let dgSt=\x27\x27,qualitySlow=0,qualityFast=0/);
   assert.match(html, /if\(qualitySlow>=2&&dres>\.62\)/);
-  assert.match(html, /if\(qualityFast>=12&&dres<1\)/);
+  assert.match(html, /if\(qualityFast>=3&&dres<1\)/);
   assert.ok(html.includes("dres=Math.max(.62,dres*.92)"));
-  assert.ok(html.includes("dres=Math.min(1,dres+.025)"));
+  assert.ok(html.includes("dres=Math.min(1,dres+.06)"));
 });
 
 
@@ -277,20 +277,15 @@ test("la auditoría no confunde costuras entre chunks de una misma superficie co
 });
 
 
-test("los dinosaurios GLB se normalizan al volumen del modelo base para no tapar el kart", () => {
+test("los pilotos GLB tienen altura tope para no tapar el kart", () => {
   const start = html.indexOf("async function swapDino");
   const end = html.indexOf("function animGK", start);
   const swap = html.slice(start, end);
-  assert.ok(swap.includes("targetBounds=d.getHierarchyBoundingVectors(true)"));
-  assert.ok(swap.includes("targetHeight=Math.min(2.7,baseTargetHeight)"));
-  assert.ok(html.includes("targetHeight=Math.min(2.7,sourceHeight)"));
-  assert.ok(html.includes("dg.scaling.setAll(scale)"));
-  assert.ok(swap.includes("sourceBounds=root.getHierarchyBoundingVectors(true)"));
-  assert.ok(swap.includes("w.scaling.setAll(scale)"));
-  assert.ok(swap.includes("const invParent=parent.getWorldMatrix().clone();invParent.invert()"));
-  assert.ok(swap.includes("B.Vector3.TransformCoordinates(new V3(x,y,z),invParent)"));
-  assert.ok(swap.includes("w.position.y=targetBottomLocal.y-(sourceBottomLocal.y-w.position.y)*scale"));
+  assert.ok(swap.includes("if(h0>2.7){w.scaling.setAll(PILOTO.s*2.7/h0)"));
   assert.ok(swap.includes("window.__dkDinoScaleAudit"));
+  for (const d of ["chilesaurus", "atacamatitan", "arackar", "gonkoken", "stegouros"]) {
+    assert.ok(fs.existsSync(path.join(__dirname, "..", "assets", "models", `dino_${d}.glb`)), d);
+  }
 });
 
 
