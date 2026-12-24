@@ -15,7 +15,7 @@ def suelo():
     return np.clip(img*.92, 0, 1)
 
 CFG = dict(
-    id='hornitos', kit='hornitos', semilla=51, largo=2300, suelo=0.0, hondo=16,
+    id='hornitos', kit='hornitos', semilla=51, largo=2650, suelo=0.0, hondo=16,
     # (x, y, altura): salida junto a la laguna, subida al cerro, vuelo y vuelta por el humedal
     puntos=[(0, 0, 3), (150, 0, 3), (290, 30, 4), (350, 130, 6), (290, 220, 9), (170, 215, 12), (90, 290, 16),
             (130, 390, 22), (270, 420, 28), (350, 520, 34), (270, 620, 40), (110, 620, 44), (-30, 590, 44),
