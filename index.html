@@ -309,6 +309,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 #hud #lap{left:calc(env(safe-area-inset-left,0px) + 212px)}
 #hud #it{top:auto;pointer-events:auto;right:calc(env(safe-area-inset-right,0px) + 26px);bottom:calc(env(safe-area-inset-bottom,0px) + 138px);width:84px;height:84px;font-size:38px;opacity:.92}
 #hud #it:empty:after{display:none}
+#hud #it{white-space:nowrap;overflow:visible}#hud #it.tri{font-size:28px}
 #hud #nit.rev:before{content:"MOTOR"}
 #hud #it.tb{font:italic 800 22px 'Baloo 2',sans-serif;background:radial-gradient(circle at 35% 30%,#ffd23f,#ff5a1f);border-color:#fff;opacity:1;animation:pu .7s ease-in-out infinite}
 #pad #tl{right:calc(env(safe-area-inset-right,0px) + 132px);bottom:calc(env(safe-area-inset-bottom,0px) + 132px);width:68px;height:68px;font-size:15px;opacity:.82}
@@ -734,7 +735,7 @@ async function kitProps(J){const tok=++kitTok,w=world;egPend++;try{
   base.dispose()}
 }catch(e){console.warn('kit',e)}finally{egPend--}}
 /* alas de pterodáctilo: se muestran mientras el kart va volando */
-function wings(k,on){if(!on){if(k.ala)k.ala.forEach(a=>a.setEnabled(false));return}
+function wings(k,on){if(!on||k.pt){if(k.ala)k.ala.forEach(a=>a.setEnabled(false));return}
  if(!k.ala){const src=curAC&&['ala_izq','ala_der'].map(n=>curAC.meshes.find(m=>m.name===n));if(!src||!src[0]||!src[1])return;
   k.ala=src.map((m,i)=>{const h=new B.TransformNode('ala',scene);h.parent=k.n;h.position.set(i?.5:-.5,1.9,-.4);const o=m.clone('alaK',h);o.setParent(null);o.makeGeometryUnique();o.position.set(0,0,0);o.rotationQuaternion=null;o.rotation.set(0,0,0);o.scaling.set(1,1,1);o.unfreezeWorldMatrix();o.bakeTransformIntoVertices(m.getWorldMatrix());o.material=m.material;o.parent=h;return h})}
  k.ala.forEach((a,i)=>{a.setEnabled(true);a.getChildMeshes().forEach(o=>o.setEnabled(true));a.rotation.z=(i?1:-1)*(.12+.3*Math.sin(tAcc*11))})}
@@ -861,7 +862,7 @@ function animGK(k,dt){const G=k.gk,t=tAcc;k.cel=Math.max(0,k.cel-dt);let mode=0;
   gkSkin(sk,D.P0,D.N0,D.JT,D.WT,G.Pf,G.Nf);G.dm.updateVerticesData(B.VertexBuffer.PositionKind,G.Pf,false,false);G.dm.updateVerticesData(B.VertexBuffer.NormalKind,G.Nf,false,false)}}
 function mkKarts(){
  if(!blobMat||blobMat.getScene()!==scene||world&&!blobMat._ok){const t=new B.DynamicTexture('bl',128,scene,true),g=t.getContext(),gr=g.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);t.hasAlpha=true;t.update();blobMat=new B.StandardMaterial('blm',scene);blobMat.diffuseTexture=t;blobMat.useAlphaFromDiffuseTexture=true;blobMat.disableLighting=true;blobMat.emissiveColor=new B.Color3(0,0,0);blobMat.specularColor=new B.Color3(0,0,0);blobMat.zOffset=-2;blobMat.fogEnabled=false;blobMat._ok=1}
- K.forEach(k=>{/* el piloto comparte material y textura entre carreras: se suelta sin borrarlos */if(k.dn&&k.dn.name==='dinoG')k.dn.dispose(false,false);k.n.dispose(false,true);k.bs.dispose();if(k.dust)k.dust.dispose()});const others=[0,1,2,3,4].filter(i=>i!=S.dino),set=[S.dino,...others];K=[];
+ K.forEach(k=>{if(k.pt){k.pt.w.dispose(false,false);pts3.splice(pts3.indexOf(k.pt),1)}/* el piloto comparte material y textura entre carreras: se suelta sin borrarlos */if(k.dn&&k.dn.name==='dinoG')k.dn.dispose(false,false);k.n.dispose(false,true);k.bs.dispose();if(k.dust)k.dust.dispose()});const others=[0,1,2,3,4].filter(i=>i!=S.dino),set=[S.dino,...others];K=[];
  set.forEach((di,j)=>{const P=Object.assign({},D[di]);if(j)P.car=mix(P.car,[1,1,1],.1);P.noSmile=1;if(P.gk)P.head=.4;const o=mkKartGK(P);o.bs=MB.CreateGround('bs',{width:3.6,height:5});o.bs.material=blobMat;o.bs.parent=world;Object.assign(o,{x:0,z:0,psi:0,vx:0,vz:0,spd:0,idx:0,lap:-1,pi:0,boost:0,charge:0,dr:0,dd:0,lat:0,fin:0,pr:0,s:0,hy:0,hv:0,dof:0,sy:0,spin:0,_wcolT:0,shield:0,item:-1,itT:0,cel:0,hum:j<nH?j:-1,shk:0,jo:.2,did:di,k:j?.9+Math.random()*.08:1,ln:(Math.random()-.5)*7,P});mkDust(o);K.push(o)});
  if(tt){K.slice(1).forEach(k=>{k.n.dispose(false,true);k.bs.dispose();if(k.dust)k.dust.dispose()});K=K.slice(0,1)}
  grid();if(sg){const rl=sg.getShadowMap().renderList;rl.length=0;K[0].n.getChildMeshes(false).forEach(m=>{rl.push(m);sg.addShadowCaster(m)})}}
@@ -883,7 +884,7 @@ function props2(){const wood=mat([.62,.4,.2],.08),par=m=>{m.parent=world;return 
 function build(forMenu){
  try{projs.forEach(p=>{if(p.m)p.m.dispose();if(p.mk)p.mk.dispose()});fxm.forEach(f=>{if(f.m)f.m.dispose();if(f.mt)f.mt.dispose()})}catch(e){}projs=[];fxm=[];ambers=[];boxes=[];pads=[];WCOL_GRID.clear();
  if(curAC){curAC.rootNodes.forEach(n=>n.parent=null);curAC.removeAllFromScene();curAC=null}
- if(world){if(sg)sg.getShadowMap().renderList.length=0;K.forEach(k=>{if(k.dust)k.dust.dispose();if(k.dn&&k.dn.name==='dinoG')k.dn.dispose(false,false)});K=[];blobMat=null;world.dispose(false,true)}
+ if(world){if(sg)sg.getShadowMap().renderList.length=0;K.forEach(k=>{if(k.dust)k.dust.dispose();if(k.dn&&k.dn.name==='dinoG')k.dn.dispose(false,false)});pts3.forEach(o=>o.w.dispose(false,false));pts3=[];while(rocas.length){rocas[0].pt=null;rocaFuera(rocas[0])}K=[];blobMat=null;world.dispose(false,true)}
  fxs.forEach(f=>f.dispose());fxs=[];specs=[];ramps=[];flyers=[];
  world=new B.TransformNode('w',scene);Lv=forMenu?L[0]:L[S.lvl];const par=m=>{m.parent=world;return m};
  scene.clearColor=new B.Color4(Lv.fog[0],Lv.fog[1],Lv.fog[2],1);scene.fogMode=B.Scene.FOGMODE_LINEAR;scene.fogColor=new B.Color3(...Lv.fog);scene.fogStart=Lv.fs;scene.fogEnd=Lv.fe;
@@ -1041,6 +1042,33 @@ function boneUpd(o,dt){const V=64;o.rp+=V*dt/SEG;o.dist+=V*dt;const p=((o.rp%NP)
  if(tg&&hp(tg.x-x,tg.z-z)<7)o.y=kartWorldY(tg);
  if(o.dist>ALCANCE||GLIDES.some(g=>(i-g.a+NP)%NP<(g.b-g.a+NP)%NP))o.life=0;
  o.m.position.set(x,o.y+.8+2.2*Math.abs(Math.sin(o.dist*.22)),z);o.m.rotation.y+=dt*14;o.m.rotation.x+=dt*9}
+/* ===== pterodáctilos (modelo de Dino Run): vuelan, tiran rocas y llevan el kart por los aires ===== */
+let PT3=null,ptPide=0,pts3=[],rocas=[],rocaT=6,rocaMat=null,avisoMat=null;
+function ptCarga(){if(ptPide)return;ptPide=1;B.SceneLoader.LoadAssetContainerAsync('assets/models/','ptero.glb',scene).then(ac=>{const cv=new Map();for(const m of ac.meshes){const old=m.material;if(!old)continue;let sm=cv.get(old);if(!sm){sm=mat([1,1,1],.1,0,40);const t=old.albedoTexture||old.diffuseTexture;if(t)sm.diffuseTexture=t;sm.emissiveColor=new B.Color3(.3,.3,.3);cv.set(old,sm)}m.material=sm;m.alwaysSelectAsActiveMesh=true}PT3=ac}).catch(e=>console.warn('ptero',e))}
+function ptNuevo(esc){const ins=PT3.instantiateModelsToScene(x=>x,false),root=ins.rootNodes[0],w=new B.TransformNode('pt',scene),h=new B.TransformNode('pth',scene);h.parent=w;root.parent=h;
+ const nodo=n=>root.getChildTransformNodes(false).find(t=>t.name===n);root.computeWorldMatrix(true);for(const t of root.getChildTransformNodes(false))t.computeWorldMatrix(true);
+ const a=nodo('tripo::Spine_0'),b=nodo('tripo::Head_1');let fx=0,fz=1;if(a&&b){const d=b.getAbsolutePosition().subtract(a.getAbsolutePosition());fx=d.x;fz=d.z}
+ h.rotation.y=-Math.atan2(fx,fz);h.scaling.setAll(esc);const alas=[];const frente=new V3(fx,0,fz).normalize();
+ for(const [n,s2] of [['bone_6',1],['bone_20',-1]]){const t=nodo(n);if(!t||!t.parent)continue;t.parent.computeWorldMatrix(true);const inv=t.parent.getWorldMatrix().clone();inv.invert();const eje=B.Vector3.TransformNormal(frente,inv).normalize();const q0=t.rotationQuaternion?t.rotationQuaternion.clone():B.Quaternion.FromEulerVector(t.rotation);alas.push({t,s2,eje,q0})}
+ const o={w,alas,on:true,fase:Math.random()*6};pts3.push(o);return o}
+function ptAletea(o,vel,amp){const a=Math.sin(tAcc*vel+o.fase)*amp;for(const l of o.alas)l.t.rotationQuaternion=B.Quaternion.RotationAxis(l.eje,a*l.s2).multiply(l.q0)}
+function ptVer(o,v){if(o.on!==v){o.on=v;o.w.setEnabled(v)}}
+function ptVuelo(){if(!PT3)return;
+ /* el que carga cada kart mientras va por los aires */
+ for(const k of K){const lleva=!!k.gl&&(state=='race'||state=='cd');if(lleva&&!k.pt)k.pt=ptNuevo(8.5);if(!k.pt)continue;ptVer(k.pt,lleva);if(lleva){k.pt.w.position.set(k.x,k.n.position.y+3.1+.2*Math.sin(tAcc*9),k.z);k.pt.w.rotation.y=k.psi;ptAletea(k.pt,9,.55);}}
+ /* los que planean sobre el mundo reemplazan a las siluetas antiguas */
+ for(const f of flyers){if(!f.pt){f.pt=ptNuevo(9);f.n.getChildMeshes(false).forEach(m=>m.isVisible=false)}ptVer(f.pt,true);f.pt.w.position.copyFrom(f.n.position);f.pt.w.rotation.y=f.n.rotation.y;ptAletea(f.pt,5,.4)}}
+function rocaNueva(i,lat){if(!rocaMat||rocaMat.getScene()!==scene){rocaMat=mat([.52,.43,.36],.05,.25,8);avisoMat=mat([1,.12,.05],0,1);avisoMat.disableLighting=true;avisoMat.alpha=.75}
+ const m=MB.CreateIcoSphere('roca',{radius:1.25,subdivisions:2,flat:true},scene);m.material=rocaMat;m.scaling.set(1,.82,1.05);const av=MB.CreateTorus('aviso',{diameter:3.6,thickness:.34,tessellation:28},scene);av.material=avisoMat;
+ const x=C[i].x+Nr[i].x*lat,z=C[i].z+Nr[i].z*lat,y=HT[i];av.position.set(x,y+.12,z);const pt=PT3?ptNuevo(9):null;m.position.set(x,y+14,z);rocas.push({m,av,pt,x,y,z,t:0,nx:Nr[i].x,nz:Nr[i].z,i})}
+function rocaFuera(r){r.m.dispose();r.av.dispose();if(r.pt){r.pt.w.dispose(false,false);pts3.splice(pts3.indexOf(r.pt),1)}rocas.splice(rocas.indexOf(r),1)}
+/* 1,4 s de aviso con el pterodáctilo cruzando, 0,6 s de caída y la roca queda 7 s en la pista */
+function rocaUpd(dt){if(state!=='race'){while(rocas.length)rocaFuera(rocas[0]);rocaT=8;return}
+ if(!dt)return;const k=K[0];if((!window.__dkTestMode||window.__dkRocas)&&k&&!k.fin){rocaT-=dt;if(rocaT<=0){rocaT=[11,8,6][DF()]+Math.random()*3;const i=(k.idx+32+Math.floor(Math.random()*8))%NP;if(!GLIDES.some(g=>(i-g.a+14+NP)%NP<(g.b-g.a+NP)%NP+28))rocaNueva(i,(Math.random()-.5)*10)}}
+ for(const r of rocas.slice()){r.t+=dt;const cae=clamp((r.t-1.4)/.6,0,1),enSuelo=cae>=1;r.m.position.y=r.y+.85+13*(1-cae*cae);r.m.rotation.y+=enSuelo?0:dt*4;r.av.setEnabled(!enSuelo);r.av.scaling.setAll(1+.12*Math.sin(r.t*14));
+  if(r.pt){const u=(r.t-1.4)*16;r.pt.w.position.set(r.x+r.nx*u,r.y+15+Math.abs(u)*.12,r.z+r.nz*u);r.pt.w.rotation.y=Math.atan2(r.nx,r.nz);ptAletea(r.pt,10,.55)}
+  if(r.t>1.9)for(const q of K)if(!q.gl&&q.hy<1.5&&hp(q.x-r.x,q.z-r.z)<2.1&&heightNear(q,r.y+.9,2.4)){if(q.inv<=0){hit(q);shk=Math.max(shk,q===K[0]?.35:0);rocaFuera(r);break}}
+  if(r.t>9&&rocas.includes(r))rocaFuera(r)}}
 function hitEgg(k){if(k.inv>0)return;if(k.hold&&k.item>=0){holdBreak(k);return}if(k.shield>0){k.shield=0;SND.shield(k.hum>=0);if(k.hum>=0)ptoast(k,'¡Escudo!',700);return}k.inv=1.5;SND.egg(k.hum>=0);k.splat=4.5;k.vx*=.75;k.vz*=.75;k.amb=Math.floor((k.amb||0)*.7);if(k.hum>=0){splat(k);ptoast(k,'¡Huevazo!',800)}}
 function raceCam(c,p,dt){const gy=p.gy||0,ar=engine.getRenderWidth()*(c.vw||1)/(engine.getRenderHeight()*(c.vh||1));c.fovMode=ar<1?B.Camera.FOVMODE_HORIZONTAL_FIXED:B.Camera.FOVMODE_VERTICAL_FIXED;
  c.h+=ang(p.psi+p.dof*.5-c.h)*Math.min(1,dt*3.2);const landscape=ar>=1.45,back=(landscape?10.2:9)+(p.boost>0?1.3:0)+p.spd*.03,sx=Math.sin(c.h),cz0=Math.cos(c.h);let cx=p.x-sx*back,cz2=p.z-cz0*back,cy=gy+(landscape?3.3:3.9)+p.hy*.4;
@@ -1067,7 +1095,7 @@ const MI=D.map(d=>{const m=new Image();m.src=d.img;return m});
 drawMap.n=0;
 /* ---------- bucle ---------- */
 window.__dkTestMode=new URLSearchParams(location.search).get('dkTest')==='1';
-if(window.__dkTestMode)window.__dkGame=()=>({state,K,projs,PI});
+if(window.__dkTestMode)window.__dkGame=()=>({state,K,projs,PI,rocas,roca:rocaNueva});
 if(window.__dkTestMode)window.__dkSetRaceIndex=(index,targetSpeed)=>{
  if(state!=='race'||!K[0]||!Number.isFinite(Number(index))||!C.length||!Tg.length)return false;
  const i=((Math.trunc(Number(index))%NP)+NP)%NP,q=K[0],speed=clamp(Number(targetSpeed)||q.spd||8,8,56);
@@ -1103,10 +1131,10 @@ function step(dt){
    if(gone){o.m.dispose();projs.splice(i,1)}}
   if(race){for(let i=0;i<nH;i++){const k=K[i];if(!k.fin&&k.lap>=3){k.fin=1;if(nH==1&&i==0){const f=$('#finb');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),2600)}if(nH>1)ptoast(k,'¡META! '+ORD[rank().indexOf(i)],2200)}}if(K.slice(0,nH).every(k=>k.fin))endRace()}
   const r=rank(),myr=r.indexOf(0);if(nH==1&&lastRk>=0&&myr!=lastRk&&rt>4)toast(myr<lastRk?'¡Subes a '+ORD[myr]+'!':'Bajas a '+ORD[myr],800);lastRk=myr;if(nH==1){if(p.lap==2&&lastLap!=2)toast('¡ÚLTIMA VUELTA!',1500);else if(p.lap==1&&lastLap!=1)toast('VUELTA 2',1100)}if(nH==1&&lastLap>=0&&p.lap>lastLap)SND.lap(p.lap==2);lastLap=p.lap;tx('#amb',p.amb+'/10');st('#tl','opacity',p.tcd>0?'.4':'1');st('#warn','display',projs.some(o=>o.t==4&&o.tgt===p)?'block':'none');tx('#lp',clamp(p.lap+1,1,3)+'/3 · '+fmt(rt));tx('#ps',ORD[r.indexOf(0)]);if(nH>1)mhud();
-  const hasT=p.item==0&&!(p.rollT>0);$('#nit').classList.remove('rev');st('#nit','display',hasT?'block':'none');{const e=$('#it');e.classList.toggle('tb',hasT);if(hasT&&e.textContent!=='TURBO')e.textContent='TURBO'}if(hasT){st('#nit i','width',Math.round(clamp(p.fuel,0,1)*100)+'%');st('#nit i','background','linear-gradient(90deg,#ff5a1f,#ffd23f)');}
+  const hasT=p.item==0&&!(p.rollT>0);$('#nit').classList.remove('rev');st('#nit','display',hasT?'block':'none');{const e=$('#it');e.classList.toggle('tri',p.item==7);e.classList.toggle('tb',hasT);if(hasT&&e.textContent!=='TURBO')e.textContent='TURBO'}if(hasT){st('#nit i','width',Math.round(clamp(p.fuel,0,1)*100)+'%');st('#nit i','background','linear-gradient(90deg,#ff5a1f,#ffd23f)');}
   K.forEach((k,j)=>{const on=race&&j==r[0];if(k._cm!==on){k._cm=on;k.cm.setEnabled(on)}})}
  const lead=rank()[0];
- ambers.forEach(a=>{if(a.on)a.m.rotation.y+=dt*3});shk=Math.max(0,shk-dt);for(let i=fxm.length-1;i>=0;i--){const f=fxm[i];f.t+=dt;f.m.scaling.set(1+f.t*13,1,1+f.t*13);f.mt.alpha=Math.max(0,.8-f.t*1.4);if(f.t>.6){f.m.dispose();f.mt.dispose();fxm.splice(i,1)}}for(const f of flyers){const a=f.a0+tAcc*f.sp,sg=Math.sign(f.sp),fl=Math.sin(tAcc*3+f.a0)*.3;f.n.position.set(Math.cos(a)*f.r,f.h+Math.sin(tAcc*1.3+f.a0)*3,Math.sin(a)*f.r);f.n.rotation.y=sg>0?-a:Math.PI-a;f.n.rotation.z=-.25*sg;f.n.wings[0].rotation.z=fl;f.n.wings[1].rotation.z=-fl}for(const q of specs)q.m.position.y=q.y0+Math.abs(Math.sin(tAcc*(5+q.j*3)+q.ph))*.6*q.j;
+ ambers.forEach(a=>{if(a.on)a.m.rotation.y+=dt*3});shk=Math.max(0,shk-dt);for(let i=fxm.length-1;i>=0;i--){const f=fxm[i];f.t+=dt;f.m.scaling.set(1+f.t*13,1,1+f.t*13);f.mt.alpha=Math.max(0,.8-f.t*1.4);if(f.t>.6){f.m.dispose();f.mt.dispose();fxm.splice(i,1)}}for(const f of flyers){const a=f.a0+tAcc*f.sp,sg=Math.sign(f.sp),fl=Math.sin(tAcc*3+f.a0)*.3;f.n.position.set(Math.cos(a)*f.r,f.h+Math.sin(tAcc*1.3+f.a0)*3,Math.sin(a)*f.r);f.n.rotation.y=sg>0?-a:Math.PI-a;f.n.rotation.z=-.25*sg;f.n.wings[0].rotation.z=fl;f.n.wings[1].rotation.z=-fl}for(const q of specs)q.m.position.y=q.y0+Math.abs(Math.sin(tAcc*(5+q.j*3)+q.ph))*.6*q.j;ptCarga();rocaUpd(dt);ptVuelo();
  for(let j=0;j<K.length;j++){const k=K[j],sk=k.s,sp=clamp(k.spd/25,0,1);if(k.rollT>0)k.rollT-=dt;if(k.splat>0)k.splat-=dt;if(k.shk>0)k.shk-=dt;{const on=k.shield>0;if(k._sh!==on){k._sh=on;k.shb.setEnabled(on)}if(on)k.shb.scaling.setAll(1+.04*Math.sin(tAcc*8))}
   k.dof+=((k.dr?k.dd*(.38+.14*sk*k.dd):0)-k.dof)*Math.min(1,dt*7);k.inv=Math.max(0,(k.inv||0)-dt);k.tcd=Math.max(0,(k.tcd||0)-dt);holdUpd(k,dt);{const ev=!k._hide&&(k.inv<=0||Math.floor(tAcc*16)%2==0);if(k._ev!==ev){k._ev=ev;k.n.setEnabled(ev)}const bv=!k._hide;if(k._bv!==bv){k._bv=bv;k.bs.setEnabled(bv)}}if(k.spin>0)k.sy+=dt*13;else k.sy*=Math.max(0,1-dt*10);
   wings(k,!!k.gl);k.n.position.set(k.x,.55+k.gy+k.hy+.02*Math.sin(tAcc*13+j)*sp,k.z);k.bs.position.set(k.x,k.gy+.07,k.z);k.bs.rotation.y=k.psi;k.bs.scaling.setAll(Math.max(.5,1-k.hy*.18));k.n.rotation.y=k.psi+k.dof+k.sy;k.n.rotation.z=-sk*sp*.1-k.dof*.1;k.n.rotation.x=(k.boost>0?-.05:0)+(k.hv>0?-.1:k.hy>0?.08:0)-Math.atan(k.sl||0);
