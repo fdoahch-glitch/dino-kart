@@ -29,15 +29,43 @@ def clases(rgb):
     c[(sat > .45) & (mx > .45) & (h > 25) & (h < 70)] = 1
     return c
 
-def voto(caras, n_vert, clase, vueltas):
-    """Suaviza los bordes: cada cara toma la clase más común entre las que la rodean."""
+def voto(caras, n_vert, votos, vueltas):
+    """Difunde los votos de cada clase entre caras vecinas y los deja por vértice: bordes de color parejos."""
+    p = votos / votos.sum(1, keepdims=True).clip(1)
     for _ in range(vueltas):
-        v = np.zeros((n_vert, 5))
-        for i in range(3): np.add.at(v, (caras[:, i], clase), 1)
-        v /= v.sum(1, keepdims=True).clip(1)
-        s = v[caras].sum(1); s[np.arange(len(caras)), clase] += .35
-        clase = s.argmax(1)
-    return clase
+        v = np.zeros((n_vert, 5)); n = np.zeros((n_vert, 1))
+        for i in range(3): np.add.at(v, caras[:, i], p); np.add.at(n, caras[:, i], 1)
+        v /= n.clip(1)
+        p = v[caras].mean(1)
+    return v
+
+def cortar(V, F, p):
+    """Parte los triángulos justo donde cambia la clase (p = puntaje por vértice), así el borde es una línea limpia."""
+    V = list(V); p = list(p); etq = [int(x.argmax()) for x in p]; medios = {}; caras = []; clase = []
+    def medio(i, j):
+        k = (min(i, j), max(i, j))
+        if k not in medios:
+            x, y = k; a, b = etq[x], etq[y]
+            d0 = p[x][a] - p[x][b]; d1 = p[y][a] - p[y][b]
+            t = min(.98, max(.02, d0 / (d0 - d1) if d0 != d1 else .5))
+            medios[k] = len(V); V.append(V[x] + (V[y] - V[x]) * t); p.append(p[x] + (p[y] - p[x]) * t)
+        return medios[k]
+    def cara(t, c): caras.append(t); clase.append(c)
+    for f in F:
+        f = [int(x) for x in f]; l = [etq[x] for x in f]
+        if l[0] == l[1] == l[2]:
+            cara(f, l[0]); continue
+        if len(set(l)) == 2:
+            r = next(r for r in range(3) if l[r] != l[(r + 1) % 3] and l[r] != l[(r + 2) % 3])
+            a, b, c = f[r], f[(r + 1) % 3], f[(r + 2) % 3]
+            m1, m2 = medio(a, b), medio(a, c)
+            cara((a, m1, m2), etq[a]); cara((m1, b, c), etq[b]); cara((m1, c, m2), etq[b])
+            continue
+        o = len(V); V.append((V[f[0]] + V[f[1]] + V[f[2]]) / 3); p.append((p[f[0]] + p[f[1]] + p[f[2]]) / 3)
+        for r in range(3):
+            a, b, c = f[r], f[(r + 1) % 3], f[(r + 2) % 3]
+            cara((a, medio(a, b), o), etq[a]); cara((a, o, medio(c, a)), etq[a])
+    return np.array(V), np.array(caras, np.int64), np.array(clase)
 
 def volumen(P, F):
     """Malla cerrada: se marcan los vóxeles que toca la superficie, se cierran huecos y se extrae la piel."""
@@ -74,11 +102,14 @@ def main():
         _, cerca = cKDTree(P[F].mean(1)).query(V2[F2].mean(1), k=24)
         cl = clases(col)[cerca]
         votos = np.stack([(cl == i).sum(1) for i in range(5)], 1)
-        c2 = voto(F2, len(V2), votos.argmax(1), 4)
-        if p['n'].startswith('w'):  # la banda de la rueda es toda goma
+        if p['n'].startswith('w'):  # ruedas por anillos: eje metálico, llanta de color y goma
             centro = (V2.max(0) + V2.min(0)) / 2
-            radio = np.linalg.norm((V2[F2].mean(1) - centro)[:, 1:], axis=1)
-            c2[radio > radio.max() * .64] = 3
+            rel = np.linalg.norm((V2 - centro)[:, 1:], axis=1); rel /= rel.max()
+            puntos = np.zeros((len(V2), 5)) - 9
+            puntos[:, 1] = 0; puntos[:, 3] = rel - .6; puntos[:, 4] = .17 - rel
+        else:
+            puntos = voto(F2, len(V2), votos.astype(float), 10)
+        V2, F2, c2 = cortar(V2, F2, puntos)
         # normales suaves, orientadas como las del original
         nf = np.cross(V2[F2[:, 1]] - V2[F2[:, 0]], V2[F2[:, 2]] - V2[F2[:, 0]])
         N = np.zeros_like(V2)
