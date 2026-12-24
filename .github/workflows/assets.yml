@@ -6,6 +6,12 @@ on:
     branches: [main, musica, 'toqui-paso-*', 'toqui-*', 'fix/toqui-*', 'fix/toqui-reparaciones-integrales', 'fix/global-valle-toqui-visual-physics-2026-12', 'fix/30-mejoras-globales-dino-kart-2026-12']
     paths: ['art/blender/**', '.github/workflows/assets.yml']
   workflow_dispatch:
+    inputs:
+      modelo:
+        description: Script de art/blender a ejecutar (mundo_toqui o modelos_huevo)
+        type: choice
+        options: [mundo_toqui, modelos_huevo]
+        default: mundo_toqui
 permissions:
   contents: write
 concurrency:
@@ -26,18 +32,27 @@ jobs:
           sudo apt-get install -y blender python3-numpy
           npm install -g @gltf-transform/cli
       - name: Ejecutar scripts de Blender
+        env:
+          MODELO: ${{ inputs.modelo || 'mundo_toqui' }}
         run: |
           mkdir -p assets/models/raw assets/models/preview assets/ui assets/tracks
-          blender -b --python-exit-code 1 -P art/blender/mundo_toqui.py
+          blender -b --python-exit-code 1 -P "art/blender/$MODELO.py"
       - name: Optimizar GLB
+        env:
+          MODELO: ${{ inputs.modelo || 'mundo_toqui' }}
         run: |
-          gltf-transform optimize assets/models/raw/mundo_toqui.glb assets/models/mundo_toqui.glb --compress false --texture-compress webp --simplify false --palette false --join false
+          case "$MODELO" in
+            modelos_huevo) M=huevo_item ;;
+            *) M=mundo_toqui ;;
+          esac
+          echo "M=$M" >> "$GITHUB_ENV"
+          gltf-transform optimize "assets/models/raw/$M.glb" "assets/models/$M.glb" --compress false --texture-compress webp --simplify false --palette false --join false
       - uses: actions/upload-artifact@v4
         with:
           name: modelos-y-previews
           path: |
-            assets/models/mundo_toqui.glb
-            assets/models/preview/mundo_toqui*.png
+            assets/models/${{ env.M }}.glb
+            assets/models/preview/${{ env.M }}*.png
           if-no-files-found: warn
       - name: Guardar resultados en el repositorio
         run: |
@@ -48,7 +63,8 @@ jobs:
           # Así evitamos rebasar un commit binario antiguo sobre assets ya actualizados.
           git fetch origin "${GITHUB_REF_NAME}"
           git reset --mixed "origin/${GITHUB_REF_NAME}"
-          git add assets/models/mundo_toqui.glb assets/models/raw/mundo_toqui.glb assets/models/preview/mundo_toqui*.png assets/tracks/toqui.json
+          git add "assets/models/$M.glb" "assets/models/raw/$M.glb" assets/models/preview/$M*.png
+          if [ "$M" = mundo_toqui ]; then git add assets/tracks/toqui.json; fi
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           # No usar [skip ci]: las pruebas deben validar también los assets recién generados.
           git commit -m "Assets 3D generados con Blender"
