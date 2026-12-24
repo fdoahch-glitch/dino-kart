@@ -92,10 +92,15 @@ def hacer_kart(dino, color, letra, root):
         for poly in me.polygons: poly.use_smooth = True
         me.materials.append(m)
         o = bpy.data.objects.new(p['n'], me); sc.collection.objects.link(o); o.parent = root
-        for hundir in (.015, .04):  # capas interiores del mismo color: tapan las rendijas
-            capa = me.copy(); normales = [v.normal.copy() for v in me.vertices]
-            for v, n in zip(capa.vertices, normales): v.co = v.co - n * hundir
-            oc = bpy.data.objects.new(p['n'] + '_capa', capa); sc.collection.objects.link(oc); oc.parent = root
+        # capa interior: cada triángulo suelto, al doble de tamaño y un poco hundido, tapa las rendijas
+        T = np.array(V, np.float64)[F]; c = T.mean(1, keepdims=True)
+        nor = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); nor /= np.linalg.norm(nor, axis=1, keepdims=True).clip(1e-12)
+        if (nor * (c[:, 0] - c[:, 0].mean(0))).sum() < 0: nor = -nor  # que apunte hacia fuera
+        capa_v = (c + (T - c) * 2 - nor[:, None] * .012).reshape(-1, 3)
+        capa = bpy.data.meshes.new(p['n'] + '_capa')
+        capa.from_pydata(capa_v.tolist(), [], np.arange(len(F) * 3).reshape(-1, 3).tolist()); capa.update()
+        capa.attributes.new('tinte', 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', rgba.ravel()); capa.materials.append(m)
+        oc = bpy.data.objects.new(p['n'] + '_capa', capa); sc.collection.objects.link(oc); oc.parent = root
     # inicial en la nariz
     base = color or (.55, .3, .82)
     for r_, mm, dz in ((.42, mat('borde_' + letra, (1, .95, .8), .5), 0), (.34, mat('fondo_' + letra, tuple(c * .55 for c in base), .5), .02)):
