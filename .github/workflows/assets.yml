@@ -10,7 +10,7 @@ on:
       modelo:
         description: Script de art/blender a ejecutar
         type: choice
-        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo, modelos_pilotos, ui_carga, ui_menu, ui_premios]
+        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo, modelos_pilotos, ui_carga, ui_menu, ui_premios, kart_acc]
         default: mundo_toqui
 permissions:
   contents: write
@@ -79,6 +79,8 @@ jobs:
             git add assets/ui/portada.webp assets/ui/piloto_*.webp assets/models/preview/ui_menu.png
           elif [ "$M" = ui_premios ]; then
             git add assets/ui/copa_*.webp assets/ui/estrella.webp assets/ui/huevo_*.webp assets/ui/podio.webp assets/models/preview/ui_premios.png
+          elif [ "$M" = kart_acc ]; then
+            git add assets/models/kart_acc.glb assets/models/raw/kart_acc.glb assets/ui/acc_*.webp assets/models/preview/kart_acc.png
           elif [ "$M" = modelos_pilotos ]; then
             git add assets/models/dino_*.glb assets/models/raw/dino_*.glb assets/models/preview/$M*.png
           else

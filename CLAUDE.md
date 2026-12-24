@@ -28,6 +28,6 @@ Juego de karts con dinosaurios para niños, en Babylon.js (un solo `index.html`,
 
 ## Pruebas y seguridad
 - `npm run lint` (sintaxis + CSP), `npm test` (servidor multijugador) y `npm run smoke` (carrera completa con Playwright, 0 errores) corren en CI (`tests.yml`). Antes de pedir revisión, pasarlos.
-- Datos grandes incrustados (texturas de suelo, malla del kart y de Gonkoken) viven en `assets/data/modelos.js`, no en `index.html`. Para re-simplificar el kart: `python3 art/tools/simplify_kart.py assets/data/modelos.js`.
+- Datos grandes incrustados (texturas de suelo, malla del kart y de Gonkoken) viven en `assets/data/modelos.js`, no en `index.html`. Para regenerar el kart del juego: `python3 art/tools/kart_colores.py`.
 - Actualizador: cada release publica `SHA256SUMS.txt` y `SHA256SUMS.txt.sig` (ed25519, secreto `UPDATE_SIGN_KEY`). La app de PC verifica firma y hash antes de ejecutar el instalador; Android verifica el hash y el sistema exige la misma firma del APK. La clave pública está en `electron/main.cjs`.
 - El servidor valida todo dato del cliente (salas en `Map`, límites de tasa); no confiar en el cliente para ganar carreras.

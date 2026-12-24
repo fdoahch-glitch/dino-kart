@@ -11,21 +11,16 @@ def imp(*ruta):
     return list(set(bpy.data.objects) - antes)
 
 # ---- kart: malla original + textura del juego
-s = open(os.path.join(ROOT, 'assets', 'data', 'modelos.js'), encoding='utf-8').read()
-j = s.index('const GK_KART=') + len('const GK_KART='); TEX = json.loads(s[j:s.index('\n', j)].rstrip(';'))['tex']
 KART = json.load(open(os.path.join(ROOT, 'art', 'fuente', 'kart_hd.json')))
 dec = lambda b, t: np.frombuffer(base64.b64decode(b), dtype=t)
-tex_path = os.path.join(outdir('assets', 'models', 'preview'), '_kart_tex.jpg')
 base_img = base_px = W = H = None
 
 def cargar_textura():
     """Llamar después de cada reset(): reset borra las imágenes de Blender."""
     global base_img, base_px, W, H
-    open(tex_path, 'wb').write(base64.b64decode(TEX.split(',')[-1]))
-    base_img = bpy.data.images.load(tex_path); base_img.pack()
+    base_img = bpy.data.images.load(os.path.join(ROOT, 'art', 'fuente', 'kart_tex.jpg'))
     W, H = base_img.size
     base_px = np.empty(W * H * 4, np.float32); base_img.pixels.foreach_get(base_px); base_px = base_px.reshape(-1, 4)
-    os.remove(tex_path)
 
 def pintar(color, rgb):
     """Mismo giro de tono que el juego, aplicado a una lista de colores sRGB (n, 3)."""
