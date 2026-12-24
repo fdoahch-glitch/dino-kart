@@ -8,9 +8,8 @@ from mathutils import Vector, Matrix
 
 DINOS = ['chilesaurus', 'atacamatitan', 'arackar', 'gonkoken', 'stegouros']
 # inclinacion del tronco (grados) y direcciones del cuello (adelante, arriba) por especie
-POSE = {'chilesaurus': (22, (.45, .9)), 'atacamatitan': (34, (.35, .95)), 'arackar': (38, (.4, .92)),
-        'gonkoken': (40, (.45, .9)), 'stegouros': (30, (.8, .6))}
-
+POSE = {'chilesaurus': (40, (.4, .92)), 'atacamatitan': (50, (.3, .95)), 'arackar': (55, (.35, .94)),
+        'gonkoken': (60, (.35, .94)), 'stegouros': (55, (.55, .84))}
 def upd(): bpy.context.view_layer.update()
 
 def build(name):
@@ -53,7 +52,7 @@ def build(name):
         aim(arm_ + '1', arm_ + '2', V(.65, -.6, .2 * k))
         aim(arm_ + '2', arm_ + '3', V(1, .12, -.12 * k))
     tails = [n for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5') if n in P]
-    curve = [(-1, -.05), (-1, .2), (-.9, .45), (-.65, .75), (-.4, .9)]
+    curve = [(-1, .12), (-.8, .6), (-.45, .9), (-.1, 1), (.2, 1)]
     for i in range(len(tails) - 1):
         aim(tails[i], tails[i + 1], V(*curve[i]))
     joints = {'hd': W @ P['Head'].head, 'tl': W @ P['Tail1'].head}
@@ -84,7 +83,7 @@ def build(name):
     hp = R @ hips
     body = [c for c, w in zip(co, weights) if w == 'body' and abs(c.x - hp.x) < .12]
     seat = min((c.z for c in body), default=hp.z - .1)
-    s = 2.0 / (max(c.z for c in co) - seat)
+    s = min(2.0 / (max(c.z for c in co) - seat), 2.1 / (max(c.x for c in co) - min(c.x for c in co)))
     T = Matrix.Scale(s, 4) @ Matrix.Translation((-hp.x - .12, -hp.y, -seat)) @ R
     mesh.data.transform(T)
     joints = {k: T @ v for k, v in joints.items()}
