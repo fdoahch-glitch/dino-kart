@@ -87,7 +87,7 @@ def terreno_fn(cfg, r):
                 gx = x[a:a+4000, None] - g[None, :, 0]; gy_ = y[a:a+4000, None] - g[None, :, 1]
                 gd = np.sqrt(gx*gx + gy_*gy_); k = gd.argmin(1); gm = gd[np.arange(len(k)), k]
                 piso = g[k, 2] - 3
-                hondo = piso + 60*np.clip((gm - 26)/40, 0, 1)
+                hondo = piso + 60*np.clip((gm - 48)/55, 0, 1)
                 val = np.where(gm <= dm + 2, np.minimum(val, hondo), val)
             out[a:a+4000] = val
             dist[a:a+4000] = dm
