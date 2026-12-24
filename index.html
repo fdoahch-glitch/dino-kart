@@ -700,7 +700,7 @@ for(const t in GARAJE){const g=S.gar[t]&&typeof S.gar[t]==='object'?S.gar[t]:{};
 const puesto=(t,d)=>S.gar[t].uso[d];
 function pilotoEquipado(d){const P=Object.assign({},D[d]),r=puesto('rueda',d),al=puesto('alas',d),pi=puesto('pint',d);P.rueda=r;P.alas=ALAS[al].id;P.adorno=ADORNOS[puesto('adorno',d)].id;if(pi)P.car=PINTURAS[pi][1];const st=Object.assign({},P.stats);for(const q of [RUEDAS[r].d,ALAS[al].d])for(const k in q)st[k]=Math.max(1,Math.min(5,st[k]+q[k]));P.stats=st;return P}
 /* clases de la malla: 0 carrocería, 1 detalle, 2 blanco, 3 goma, 4 metal */
-const paleta=P=>{const c=P.car,amarillo=c[0]>.8&&c[1]>.6;return[c,amarillo?[.16,.42,.86]:[1,.8,.12],[.95,.95,.93],[.11,.11,.13],[.55,.57,.62]]};
+const paleta=P=>{const c=P.car,amarillo=c[0]>.8&&c[1]>.6;return[c,amarillo?[.16,.42,.86]:[1,.8,.12],[.95,.95,.93],[.17,.17,.21],[.66,.69,.75]]};
 let accP=null;
 function ponerPiezas(o,n,P){swPend++;if(!accP||accP.sc!==scene){const pr=B.SceneLoader.LoadAssetContainerAsync('assets/models/','kart_acc.glb',scene).then(ac=>{const cv=new Map();for(const m of ac.meshes){const v=m.material;if(!v)continue;let sm=cv.get(v);if(!sm){const c=(v.albedoColor||v.diffuseColor||new B.Color3(1,1,1)).toGammaSpace();sm=mat([c.r,c.g,c.b],.3,0,40);sm.emissiveColor=c.scale(.2);sm.backFaceCulling=false;cv.set(v,sm)}m.material=sm}return ac});accP={sc:scene,pr}}
  accP.pr.then(ac=>{if(n.isDisposed())return;const ins=ac.instantiateModelsToScene(x=>x,false),root=ins.rootNodes[0];root.parent=n;for(const m of root.getChildMeshes(false))if(m.name!==P.alas&&m.name!==P.adorno)m.dispose()}).catch(e=>console.warn('piezas del kart',e)).finally(()=>{swPend--})}
@@ -973,7 +973,7 @@ function gkDec(){if(GKC.k)return;GKC.k=GK_KART.parts.map(p=>{const pos=gkB(p.pos
  const D=GK_DINO;GKC.d={P0:gkB(D.pos,Float32Array),N0:Float32Array.from(gkB(D.nor,Int8Array),v=>v/127),UV:Float32Array.from(gkB(D.uv,Uint16Array),v=>v/65535),JT:gkB(D.jt,Uint8Array),WT:gkB(D.wt,Uint8Array),IDX:gkB(D.idx,Uint16Array)}}
 function mkKartGK(P){gkDec();const n=new B.TransformNode('k',scene);n.parent=world;const o={n,w:[],fp:[],f:[]};
  const g=new B.TransformNode('gkg',scene);g.parent=n;g.scaling.setAll(3.4);g.position.y=-.55;
- const km=mat([1,1,1],.35,0,48),pal=paleta(P),rd=RUEDAS[P.rueda||0];km.emissiveColor=new B.Color3(0,0,0);
+ const km=mat([1,1,1],.3,0,48),pal=paleta(P),rd=RUEDAS[P.rueda||0];km.emissiveColor=new B.Color3(.4,.4,.4);km.twoSidedLighting=false;/* luz de relleno; las normales ya vienen orientadas */
  for(const q of GKC.k){const m=new B.Mesh(q.p.n,scene),vd=new B.VertexData(),cols=new Float32Array(q.cls.length*4);for(let i=0;i<q.cls.length;i++){const c=pal[q.cls[i]];cols.set([c[0],c[1],c[2],1],i*4)}vd.positions=q.P;vd.normals=q.N;vd.colors=cols;vd.indices=q.idx;vd.applyToMesh(m);m.material=km;
   if(q.p.c){const pv=new B.TransformNode('pv',scene);pv.parent=g;pv.position.set(q.p.c[0],q.p.c[1],q.p.c[2]);pv.scaling.set(rd.ancho,rd.alto,rd.alto);const w=new B.TransformNode('w',scene);w.parent=pv;m.parent=w;o.w.push(w);if(q.p.n.startsWith('wF'))o.fp.push(pv)}else m.parent=g}
  if(P.alas||P.adorno)ponerPiezas(o,n,P);
@@ -1287,7 +1287,7 @@ function step(dt){
  for(const b of boxes){b.o.position.y=b.y0+.2*Math.sin(tAcc*2+b.x);b.r.position.y=b.o.position.y;b.r.scaling.setAll(1+.07*Math.sin(tAcc*5+b.x));b.o.rotation.y+=dt*1.2}
  /* cámara */
  const fx=Math.sin(p.psi),fz=Math.cos(p.psi),gy=p.gy||0,ar=engine.getRenderWidth()/engine.getRenderHeight();cam.fovMode=ar<1?B.Camera.FOVMODE_HORIZONTAL_FIXED:B.Camera.FOVMODE_VERTICAL_FIXED;
- if(menuS){const i=baseTrackIndex(BASE_NP-6),P=C[i],T=Tg[i],t=state=='title',d=t?5.4:8.2,sd=(t?1.1:2.6)+Math.sin(tAcc*.3)*.4,off=t?2.3:4.4,rx=T.z,rz=-T.x;
+ if(menuS){const i=baseTrackIndex(BASE_NP-6),P=C[i],T=Tg[i],t=state=='title',gj=state=='garage',d=t?5.4:gj?5.8:8.2,sd=(t?1.1:gj?1.6:2.6)+Math.sin(tAcc*.3)*.4,off=t?2.3:gj?2.9:4.4,rx=T.z,rz=-T.x;
   cam.position.set(P.x-T.x*d+rx*sd,HT[i]+(t?1.5:2.1),P.z-T.z*d+rz*sd);cam.setTarget(TV.set(P.x+T.x*(t?5:2)-rx*off,HT[i]+(t?1.3:2.1),P.z+T.z*(t?3:2)-rz*off));cam.fov+=((ar<1?1.5:t?1.2:1.08)-cam.fov)*Math.min(1,dt*3)}
  else if(state=='over'){camH+=dt*.3;cam.position.set(p.x+Math.sin(camH)*6.6,gy+2.2,p.z+Math.cos(camH)*6.6);{const fx=p.x-cam.position.x,fz=p.z-cam.position.z,l=hp(fx,fz)||1;cam.setTarget(TV.set(p.x+fz/l*2.6,gy+1.5,p.z-fx/l*2.6))}cam.fov=ar<1?1.25:1}
  else{for(let hi=0;hi<nH;hi++)raceCam(cams[hi],K[hi],dt);if(nH==1)drawMap()}

@@ -1,18 +1,21 @@
 """Genera la malla del kart del juego (GK_KART en assets/data/modelos.js) desde art/fuente/kart_hd.json.
 
 Cada vértice lleva una clase de pintura (0 carrocería, 1 detalle, 2 blanco, 3 goma, 4 metal) en vez de textura:
-así no hay rayas en los bordes de los parches, pesa menos y el garaje puede pintar cada clase.
-Uso: python3 art/tools/kart_colores.py   (requiere numpy scipy pillow pyfqmr)"""
+La malla original trae rendijas, así que se reconstruye como un volumen cerrado.
+Así no hay rayas ni agujeros, pesa menos y el garaje puede pintar cada clase.
+Uso: python3 art/tools/kart_colores.py   (requiere numpy scipy scikit-image pillow pyfqmr)"""
 import os, json, base64
 import numpy as np, pyfqmr
 from PIL import Image
 from scipy.spatial import cKDTree
+from scipy import ndimage
+from skimage import measure
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 dec = lambda b, t: np.frombuffer(base64.b64decode(b), dtype=t)
 enc = lambda a: base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 TRIS = {'body': 30000}; TRIS_RUEDA = 3600
-SOLDAR = .004  # el kart mide ~1: cierra las rendijas sin deformar
+VOXEL = .005  # el kart mide ~1
 
 def clases(rgb):
     r, g, b = rgb[:, 0], rgb[:, 1], rgb[:, 2]
@@ -36,6 +39,21 @@ def voto(caras, n_vert, clase, vueltas):
         clase = s.argmax(1)
     return clase
 
+def volumen(P, F):
+    """Malla cerrada: se marcan los vóxeles que toca la superficie, se cierran huecos y se extrae la piel."""
+    T = P[F]; n = 12
+    bar = np.array([(i, j, n - i - j) for i in range(n + 1) for j in range(n + 1 - i)], np.float64) / n
+    pts = np.einsum('kc,fcx->fkx', bar, T).reshape(-1, 3)
+    lo = pts.min(0) - VOXEL * 4
+    ijk = ((pts - lo) / VOXEL).round().astype(int)
+    occ = np.zeros(ijk.max(0) + 5, bool); occ[tuple(ijk.T)] = True
+    occ = ndimage.binary_dilation(occ)
+    occ = ndimage.binary_closing(occ, iterations=2)
+    occ = ndimage.binary_fill_holes(occ)
+    campo = ndimage.gaussian_filter(occ.astype(np.float32), 1.0)
+    V, G, _, _ = measure.marching_cubes(campo, .62)
+    return lo + V * VOXEL, G[:, ::-1].astype(np.int64)
+
 def main():
     tex = np.asarray(Image.open(os.path.join(ROOT, 'art', 'fuente', 'kart_tex.jpg')).convert('RGB'), np.float32) / 255
     H, W = tex.shape[:2]
@@ -48,24 +66,28 @@ def main():
         # color de cada cara: mediana de cuatro muestras
         uv = U[F]; m = np.concatenate([uv.mean(1, keepdims=True), uv.mean(1, keepdims=True) * .5 + uv * .5], 1)
         col = np.median(tex[np.clip((m[..., 1] * H).astype(int), 0, H - 1), np.clip((m[..., 0] * W).astype(int), 0, W - 1)], 1)
-        # soldar vértices cercanos
-        _, primero, inv = np.unique(np.round(P / SOLDAR).astype(np.int64), axis=0, return_index=True, return_inverse=True)
-        V = P[primero]; G = inv.reshape(-1)[F]
-        vivas = (G[:, 0] != G[:, 1]) & (G[:, 1] != G[:, 2]) & (G[:, 2] != G[:, 0]); G = G[vivas]
-        clase = voto(G, len(V), clases(col[vivas]), 6)
+        V, G = volumen(P, F)
         s = pyfqmr.Simplify(); s.setMesh(V, G)
-        s.simplify_mesh(target_count=TRIS.get(p['n'], TRIS_RUEDA), aggressiveness=6, preserve_border=False, verbose=False)
+        s.simplify_mesh(target_count=TRIS.get(p['n'], TRIS_RUEDA), aggressiveness=5, preserve_border=False, verbose=False)
         V2, F2, _ = s.getMesh(); V2 = np.asarray(V2); F2 = np.asarray(F2)
-        _, cerca = cKDTree(V[G].mean(1)).query(V2[F2].mean(1))
-        c2 = voto(F2, len(V2), clase[cerca], 2)
+        # la clase de cada cara nueva se vota entre las caras originales cercanas
+        _, cerca = cKDTree(P[F].mean(1)).query(V2[F2].mean(1), k=24)
+        cl = clases(col)[cerca]
+        votos = np.stack([(cl == i).sum(1) for i in range(5)], 1)
+        c2 = voto(F2, len(V2), votos.argmax(1), 4)
+        if p['n'].startswith('w'):  # la banda de la rueda es toda goma
+            centro = (V2.max(0) + V2.min(0)) / 2
+            radio = np.linalg.norm((V2[F2].mean(1) - centro)[:, 1:], axis=1)
+            c2[radio > radio.max() * .64] = 3
         # normales suaves, orientadas como las del original
         nf = np.cross(V2[F2[:, 1]] - V2[F2[:, 0]], V2[F2[:, 2]] - V2[F2[:, 0]])
         N = np.zeros_like(V2)
         for i in range(3): np.add.at(N, F2[:, i], nf)
         N /= np.linalg.norm(N, axis=1, keepdims=True).clip(1e-12)
+        N[np.linalg.norm(N, axis=1) < .5] = (0, 1, 0)  # una normal nula da píxeles NaN (manchas negras con el brillo)
         No = dec(p['nor'], 'i1').reshape(-1, 3) / 127
         _, j = cKDTree(P).query(V2)
-        if (N * No[j]).sum(1).mean() < 0: N = -N
+        if (N * No[j]).sum(1).mean() < 0: N = -N; F2 = F2[:, ::-1]
         # un vértice por (posición, clase): bordes de color nítidos
         llave, inv2 = np.unique(F2.reshape(-1) * 8 + np.repeat(c2, 3), return_inverse=True)
         vi = llave // 8; Fn = inv2.reshape(-1, 3); Pn = V2[vi]
