@@ -81,7 +81,15 @@ def terreno_fn(cfg, r):
             hroad = np.where(dm < 16, near, near + (hr - near)*np.clip((dm - 16)/30, 0, 1))
             lejos = base + lomas(x[a:a+4000], y[a:a+4000]) + 30*np.clip((dm - 90)/140, 0, 1)
             t = np.clip((dm - 15)/55, 0, 1); t = t*t*(3 - 2*t)
-            out[a:a+4000] = (hroad - .35)*(1 - t) + np.maximum(lejos, base - 6)*t
+            val = (hroad - .35)*(1 - t) + np.maximum(lejos, base - 6)*t
+            for va, vb, _ in r['vuelos']:   # barranco bajo el vuelo
+                g = S[[(va + 1 + k) % r['N'] for k in range(1, (vb - va) % r['N'] - 2)]]
+                gx = x[a:a+4000, None] - g[None, :, 0]; gy_ = y[a:a+4000, None] - g[None, :, 1]
+                gd = np.sqrt(gx*gx + gy_*gy_); k = gd.argmin(1); gm = gd[np.arange(len(k)), k]
+                piso = g[k, 2] - 3
+                hondo = piso + 60*np.clip((gm - 26)/40, 0, 1)
+                val = np.where(gm <= dm + 2, np.minimum(val, hondo), val)
+            out[a:a+4000] = val
             dist[a:a+4000] = dm
         return out, dist
     return h
@@ -273,7 +281,7 @@ def construir(cfg):
     Nn = np.dstack([-gx, -gy, np.ones_like(Z)]); Nn /= np.linalg.norm(Nn, axis=2)[..., None]
     L = luz(Nn)
     var = TX.pn(64, 7, 7, rs)
-    def mancha(x, y): return var[(np.floor(y/9).astype(int)) % 64, (np.floor(x/9).astype(int)) % 64]
+    def mancha(x, y): return .5 + .5*np.sin(x*.047 + 2.3*np.sin(y*.031))*np.sin(y*.039 + 1.7*np.sin(x*.023))
     M = mancha(X, Y)[..., None]
     Ct = (np.array(col['suelo1'])*(1 - M) + np.array(col['suelo2'])*M)*L
     Ct = np.where((D < 30)[..., None], Ct*.97, Ct)
@@ -446,7 +454,7 @@ def construir(cfg):
             off = k*9.0; onda = 7*math.sin(k*.9)
             for ds, tono in ((-17, (.55, .90, .95)), (0, (.12, .55, .85)), (17, (.55, .90, .95))):
                 x = S[m_, 0] + R[m_, 0]*off + T[m_, 0]*(ds + onda); y = S[m_, 1] + R[m_, 1]*off + T[m_, 1]*(ds + onda)
-                zz = float(h(x, y)[0][0]); V.append((x, y, min(zz + 1.2, S[m_, 2] + 1.0))); C.append(np.array(tono))
+                V.append((x, y, S[m_, 2] - 1.6)); C.append(np.array(tono))
         for k in range(16):
             for q in range(2):
                 F.append((3*k + q, 3*k + q + 1, 3*k + q + 4, 3*k + q + 3))
