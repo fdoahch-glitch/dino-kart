@@ -426,15 +426,16 @@ img.es.no{filter:grayscale(1) brightness(.75);opacity:.6}
 #menu .mode-row[hidden]{display:none}
 #menu .caps{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-content:center}
 #menu .cap{position:relative;display:flex;flex-direction:column;padding:0 0 4px;overflow:hidden;border:3px solid #fff;border-radius:14px;background:linear-gradient(#fff,#d7e8fb);color:#18324f;font:800 clamp(9px,2.8vh,14px) "Baloo 2",sans-serif}
-#menu .cap>img{width:100%;height:clamp(48px,20vh,150px);object-fit:cover}
-#menu .cap.fin>img:first-child{object-fit:contain;background:#123a78}
-#menu .cap>img.jefe{position:absolute;right:0;top:clamp(20px,9vh,80px);width:58%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+#menu .cap em{display:block;position:relative;height:clamp(52px,23vh,160px);background:#123a78;font-style:normal}
+#menu .cap em img{width:100%;height:100%;object-fit:cover}
+#menu .cap.fin em img{object-fit:contain}
+#menu .cap em img.jefe{position:absolute;right:0;bottom:0;width:66%;height:80%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
 #menu .cap b{display:flex;align-items:center;justify-content:center;min-height:2.4em;padding:0 3px;line-height:1.05}
 #menu .cap span{display:flex;justify-content:center;gap:5px}
 #menu .cap u{width:11px;height:11px;border-radius:50%;background:#b8c6d8}
 #menu .cap u.ok{background:#2fbf5b}#menu .cap u.ya{background:#ffb400;box-shadow:0 0 0 2px #fff,0 0 8px #ffb400}
 #menu .cap.on{outline:4px solid #ffcb45;transform:translateY(-4px);background:linear-gradient(#fff6c9,#ffd75e)}
-#menu .cap.lock img{filter:grayscale(1) brightness(.55)}
+#menu .cap.lock em img{filter:grayscale(1) brightness(.55)}
 #menu .cine{justify-content:flex-end}
 #menu .cine .habla{flex:1;min-height:0;width:100%;object-fit:contain;animation:entra .35s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 10px 10px rgba(0,0,0,.4))}
 #menu .cine .habla.mala{filter:drop-shadow(0 0 18px rgba(255,80,40,.9))}
@@ -1405,13 +1406,13 @@ function mdEscena(){if(MD.t!=='letras')return;MD.letras=[...'HUEVO'].map((c,j)=>
   const m=MB.CreatePlane('letra',{size:3},scene),mt=new B.StandardMaterial('letram',scene),t=new B.Texture('assets/ui/letra_'+c+'.webp',scene);t.hasAlpha=true;mt.diffuseTexture=t;mt.useAlphaFromDiffuseTexture=true;mt.disableLighting=true;mt.emissiveColor=new B.Color3(1,1,1);mt.fogEnabled=false;mt.backFaceCulling=false;m.material=mt;m.billboardMode=B.Mesh.BILLBOARDMODE_ALL;m.parent=world;m.position.set(x,HT[ix]+2,z);m.isPickable=false;return{c,m,x,z,on:1}})}
 function letrasPaso(){const k=K[0];for(const q of MD.letras)if(q.on&&Math.abs(k.x-q.x)<3&&Math.abs(k.z-q.z)<3&&heightNear(k,q.m.position.y,3.2)){q.on=0;q.m.setEnabled(false);MD.n++;SND.amber(10);toast(MD.n<5?'¡Letra '+q.c+'! Faltan '+(5-MD.n):'¡HUEVO completo! Termina entre los 3 primeros',1500)}}
 function truenoPos(){const tr=MD.tr,u=((tr.p%NP)+NP)%NP,i=Math.floor(u),j=(i+1)%NP,f=u-i,l=Math.sin(tAcc*.9)*4.5;return{i,x:C[i].x+(C[j].x-C[i].x)*f+Nr[i].x*l,z:C[i].z+(C[j].z-C[i].z)*f+Nr[i].z*l,y:HT[i]+(HT[j]-HT[i])*f}}
-function truenoPaso(dt){const tr=MD.tr,k=K[0];if(tr.p==null)tr.p=k.pr+12;if(!tr.o&&PT3){tr.o=ptNuevo(11)}
+function truenoPaso(dt){const tr=MD.tr,k=K[0];if(tr.p==null)tr.p=k.pr+12;if(!tr.o&&PT3){tr.o=ptNuevo(8)}
  tr.p+=(k.pr+(24+8*Math.sin(tAcc*.5))/SEG-tr.p)*Math.min(1,dt*1.4);const q=truenoPos();tr.golpe=Math.max(0,tr.golpe-dt);
- if(tr.o){ptVer(tr.o,true);tr.o.w.position.set(q.x,q.y+5.5+Math.sin(tAcc*2.3)*.7,q.z);tr.o.w.rotation.y=Math.atan2(Tg[q.i].x,Tg[q.i].z)+(tr.golpe>0?tr.golpe*12:0);ptAletea(tr.o,tr.golpe>0?18:7,.55)}
+ if(tr.o){ptVer(tr.o,true);tr.o.w.position.set(q.x,q.y+4.8+Math.sin(tAcc*2.3)*.6,q.z);tr.o.w.rotation.y=Math.atan2(Tg[q.i].x,Tg[q.i].z)+(tr.golpe>0?tr.golpe*12:0);ptAletea(tr.o,tr.golpe>0?18:7,.55)}
  tr.rt-=dt;if(tr.rt<=0&&state==='race'){tr.rt=[5,4,3][DF()];const i=(k.idx+20+Math.floor(Math.random()*8))%NP;if(!GLIDES.some(g=>(i-g.a+14+NP)%NP<(g.b-g.a+NP)%NP+28))rocaNueva(i,(Math.random()-.5)*10)}}
 /* los huesos del jugador salen disparados hacia Trueno si está a tiro */
 function tiroTrueno(k,m){if(MD.tr.p==null||(MD.tr.p-k.pr)*SEG>65)return false;m.parent=world;projs.push({t:10,own:k,m,life:2.5,x:k.x,z:k.z,y:kartWorldY(k),vx:0,vz:0});return true}
-function huesoTrueno(o,dt){const q=truenoPos(),dx=q.x-o.x,dz=q.z-o.z,dy=q.y+4.5-o.y,d=Math.hypot(dx,dz,dy)||1,s=Math.min(1,85*dt/d);o.x+=dx*s;o.z+=dz*s;o.y+=dy*s;o.m.position.set(o.x,o.y+.6,o.z);o.m.rotation.y+=dt*16;
+function huesoTrueno(o,dt){const q=truenoPos(),dx=q.x-o.x,dz=q.z-o.z,dy=q.y+4-o.y,d=Math.hypot(dx,dz,dy)||1,s=Math.min(1,85*dt/d);o.x+=dx*s;o.z+=dz*s;o.y+=dy*s;o.m.position.set(o.x,o.y+.6,o.z);o.m.rotation.y+=dt*16;
  if(d<3.5){MD.tr.vida--;MD.tr.golpe=.8;SND.hit(true,0);if(MD.tr.vida>0)toast('¡Le diste a Trueno! Faltan '+MD.tr.vida,1100);return true}return o.life<=0}
 function jefePaso(dt){const j=K[1];MD.jt-=dt;if(MD.jt>0||!j)return;MD.jt=[10,8,6][DF()];if(j.item>=0||j.spin>0)return;j.item=MD.poder;j.n3=j.item==7?3:0;j.fuel=1;j.itT=1.2;toast('⚠️ ¡'+nombre(j)+' usa su poder: '+INAME[j.item].replace(/[¡!].*botón/,'turbo')+'!',1400)}
 function mdPaso(dt){const t=MD.t;
@@ -1464,7 +1465,7 @@ const quien=w=>w==='T'?['Trueno','assets/ui/trueno.webp']:w==='H'?['La leyenda',
 function pantallaCine(p){const q=window._cine,[w,txt]=q.l[q.i],[n,img]=quien(w);
  p.innerHTML=`<div class=bg style="background:linear-gradient(rgba(7,26,62,.35),rgba(7,26,62,.9)),url(assets/ui/mundo_${L[q.w].glb}.webp) center/cover"></div><div class="mwrap cine"><img class="habla ${w==='T'?'mala':''}" src="${img}" alt=""><div class=globo><b>${n}</b><p>${txt}</p></div><div class=mf><button class=b data-a=csal>Saltar</button><button class="b pri" data-a=csig>${q.i<q.l.length-1?'Siguiente →':'¡Vamos!'}</button></div></div>`}
 function pantallaHistoria(p){const hecho=S.hist,sig=Math.min(hecho,FINAL_N),sel=window._et!=null&&window._et<=sig?window._et:sig,cs=sel>=FINAL_N?5:Math.floor(sel/3),t=etapaTipo(sel),r=RETOS[t],c=CAP[Math.min(cs,4)];
- const cartas=CAP.map((q,i)=>{const ab=sig>=i*3,pts=[0,1,2].map(e=>{const s=i*3+e;return `<u class="${hecho>s?'ok':s===sig?'ya':''}"></u>`}).join('');return `<button class="cap ${cs===i?'on':''} ${ab?'':'lock'}" data-a=hcap data-i=${i} ${ab?'':'disabled'}><img src="assets/ui/mundo_${L[q.w].glb}.webp" alt=""><img class=jefe src="${retrato(q.jefe)}" alt=""><b>${i+1}. ${q.n}</b><span>${pts}</span></button>`}).join('')+`<button class="cap fin ${cs===5?'on':''} ${hecho>=FINAL_N?'':'lock'}" data-a=hcap data-i=5 ${hecho>=FINAL_N?'':'disabled'}><img src="assets/ui/gran_huevo.webp" alt=""><img class=jefe src="assets/ui/trueno.webp" alt=""><b>Final: Trueno</b><span><u class="${hecho>FINAL_N?'ok':hecho===FINAL_N?'ya':''}"></u></span></button>`;
+ const cartas=CAP.map((q,i)=>{const ab=sig>=i*3,pts=[0,1,2].map(e=>{const s=i*3+e;return `<u class="${hecho>s?'ok':s===sig?'ya':''}"></u>`}).join('');return `<button class="cap ${cs===i?'on':''} ${ab?'':'lock'}" data-a=hcap data-i=${i} ${ab?'':'disabled'}><em><img src="assets/ui/mundo_${L[q.w].glb}.webp" alt=""><img class=jefe src="${retrato(q.jefe)}" alt=""></em><b>${i+1}. ${q.n}</b><span>${pts}</span></button>`}).join('')+`<button class="cap fin ${cs===5?'on':''} ${hecho>=FINAL_N?'':'lock'}" data-a=hcap data-i=5 ${hecho>=FINAL_N?'':'disabled'}><em><img src="assets/ui/gran_huevo.webp" alt=""><img class=jefe src="assets/ui/trueno.webp" alt=""></em><b>Final: Trueno</b><span><u class="${hecho>FINAL_N?'ok':hecho===FINAL_N?'ya':''}"></u></span></button>`;
  const etapas=cs<5?[0,1,2].map(e=>{const s=cs*3+e;return `<button class="b ${s===sel?'on':''}" data-a=het data-i=${s} ${s<=sig?'':'disabled'}>${hecho>s?'✅':s<=sig?'▶':'🔒'} ${RETOS[etapaTipo(s)][0]}</button>`}).join(''):'';
  p.innerHTML=`<div class=bg style="background:linear-gradient(rgba(7,26,62,.6),rgba(7,26,62,.93)),url(assets/ui/portada.webp) center/cover"></div><div class=mwrap><div class=mh><div><p class=eyebrow>Fragmentos del mapa ${Math.min(5,Math.floor(hecho/3))}/5${hecho>FINAL_N?' · ¡Huevo recuperado!':''}</p><h1>La leyenda del Gran Huevo</h1></div><span class=chip>🟠 ${S.coins}</span></div>
  <div class=caps>${cartas}</div><div class=wi><b>${cs<5?c.n+' · '+L[c.w].n:'La gran final · '+L[4].n}</b><br>🎯 ${r[1]}</div><div class=mode-row>${etapas}</div>
