@@ -1,5 +1,5 @@
 """Modo historia: el Gran Huevo, Trueno (el pterodáctilo ladrón) y las letras H-U-E-V-O. Sale assets/ui/*.webp."""
-import sys, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sys, os, math; import numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib import *
 from mathutils import Vector
 
@@ -75,9 +75,22 @@ def trueno():
             pts += [o.matrix_world @ Vector(c) for c in o.bound_box]
     lo = Vector([min(p[i] for p in pts) for i in range(3)]); hi = Vector([max(p[i] for p in pts) for i in range(3)])
     c = (lo + hi)/2; d = max(hi - lo)
-    cam_look(sc, c + Vector((d*.95, -d*1.25, d*.45)), c, 135)
+    cam_look(sc, c + Vector((d*.95, -d*1.25, d*.45)), c, 55)
+    ruta = os.path.join(OUT, 'trueno.webp')
     sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.image_settings.quality = 90
-    render(sc, os.path.join(OUT, 'trueno.webp'), 480, 480, 40)
+    render(sc, ruta, 1600, 1600, 24)
+    recortar(ruta, 480)
+
+def recortar(ruta, lado):
+    """encuadra lo que tiene algo dibujado (la caja del modelo con huesos no sirve para centrar)"""
+    im = bpy.data.images.load(ruta); w, h = im.size
+    a = np.empty(w*h*4, np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)
+    ys, xs = np.nonzero(a[..., 3] > .05)
+    m = int(max(xs.max() - xs.min(), ys.max() - ys.min())*1.06) + 2
+    lienzo = np.zeros((m, m, 4), np.float32); rec = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    oy, ox = (m - rec.shape[0])//2, (m - rec.shape[1])//2; lienzo[oy:oy + rec.shape[0], ox:ox + rec.shape[1]] = rec
+    out = bpy.data.images.new('recorte', m, m, alpha=True); out.pixels.foreach_set(lienzo.ravel()); out.scale(lado, lado)
+    out.filepath_raw = ruta; out.file_format = 'WEBP'; out.save()
 
 for ch in 'HUEVO':
     letra(ch)
