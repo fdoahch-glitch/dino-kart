@@ -73,15 +73,15 @@ def camino(W=512, seed=8):
     huella = np.exp(-((dx - .17)/.045)**2)                          # a unos 2,8 m del eje
     t = fbm(W, rs, 4, 4)
     img = base[None, None, :]*(.90 + .20*t)[..., None]*(.95 + .10*pn(W, 64, 64, rs))[..., None]
-    img = img*(1 - .21*huella[None, :, None]*(.7 + .6*pn(W, 6, 6, rs))[..., None])
+    img = img*(1 - .12*huella[None, :, None]*(.7 + .6*pn(W, 6, 6, rs))[..., None])
     for y0 in range(0, W, 22):                                      # dibujo del neumatico
         for cx in (.17, .83):
             for k in (-1, 1):
-                ellipse(img, int(cx*W) + k*7, y0 + (k > 0)*9, 8, 3, (.66, .50, .32), .30)
+                ellipse(img, int(cx*W) + k*7, y0 + (k > 0)*9, 8, 3, (.70, .55, .36), .22)
     for _ in range(380):                                            # piedritas: sombra, cuerpo y brillo
         cx, cy = rs.randint(W), rs.randint(W); r = 2 + int(rs.rand()**3*5)
-        tono = np.array([(.86, .72, .50), (.96, .90, .76), (.74, .58, .40)][rs.randint(3)])
-        ellipse(img, cx + 1, cy + 2, r + 1, r, (.52, .38, .24), .55)
+        tono = np.array([(.92, .80, .58), (.98, .93, .80), (.86, .72, .52)][rs.randint(3)])
+        ellipse(img, cx + 1, cy + 2, r + 1, r, (.68, .52, .34), .45)
         ellipse(img, cx, cy, r, max(1, r - 1), tono, .95)
         ellipse(img, cx - 1, cy - 1, max(1, r//2), max(1, r//3), np.minimum(tono*1.15, 1), .8)
     return np.clip(img, 0, 1).astype(np.float32)

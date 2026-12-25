@@ -726,7 +726,7 @@ def construir(cfg):
                         off = lado*rs.uniform(omin, omax); du = rs.uniform(-1.4, 1.4)
                         x = S[j, 0] + R[j, 0]*off + T[j, 0]*du; y = S[j, 1] + R[j, 1]*off + T[j, 1]*du
                         z = S[j, 2] - .1 if omin < 12 else zg(x, y)
-                        for hoja in range(3):
+                        for hoja in range(2):
                             a_ = hoja*2.1 + i; cx = x + math.cos(a_)*.28; cy = y + math.sin(a_)*.28
                             alto = rs.uniform(.55, 1.0); base = len(V)
                             for k in range(3):
