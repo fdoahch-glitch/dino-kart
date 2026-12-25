@@ -101,9 +101,8 @@ def base(c):
     cromo = mat('cromo', (.22, .27, .36), .18, metal=.6); negro = mat('negro', (.02, .02, .025), .7); hueso = mat('hueso_base', (.66, .50, .26), .55)
     out = []
     for s in (-1, 1):
-        a, b = Vector((s * .36, .42, -1.35)), Vector((s * .4, .74, -2.02))
-        out += [palo(G(*a), G(*b), .15, cromo), palo(G(*b.lerp(a, .02)), G(*(b + (b - a) * .04)), .11, negro)]
-        out.append(palo(G(*a.lerp(b, .82)), G(*a.lerp(b, .9)), .18, c['oro']))
+        a, b = Vector((s * .48, .16, -1.4)), Vector((s * .56, .24, -1.93))
+        out += [palo(G(*a), G(*b), .1, cromo), palo(G(*b.lerp(a, .03)), G(*(b + (b - a) * .03)), .06, negro)]
         out.append(bola(G(s * .82, .4, -1.68), (.16, .09, .13), c['rojo']))
         for dy in (-.08, .08): out.append(bola(G(s * 1.0, -.2 + dy, -1.84), .1, hueso))
     out.append(palo(G(-1.0, -.2, -1.84), G(1.0, -.2, -1.84), .075, hueso))
