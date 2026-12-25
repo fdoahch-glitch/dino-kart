@@ -73,7 +73,7 @@ def construir():
             lp = np.array([l.vertex_index for l in me.loops]); u.data.foreach_set('uv', np.asarray(UV, np.float32)[lp].ravel())
         o = bpy.data.objects.new(nombre, me); sc.collection.objects.link(o); return o
 
-    def torno(nombre, centro, perfil, seg, color, m, ruido=0.0, uv=None, sombra=True):
+    def torno(nombre, centro, perfil, seg, color, m, ruido=0.0, uv=None, sombra=True, adentro=False):
         """solido de revolucion: perfil = [(radio, altura), ...]; color(k, i) por anillo y gajo"""
         cx, cy, cz = centro; V = []; F = []; C = []; UV = []; K = len(perfil)
         for i in range(seg + 1):
@@ -86,7 +86,7 @@ def construir():
         for i in range(seg):
             for k in range(K - 1):
                 p = i*K + k
-                F.append((p, p + K, p + K + 1, p + 1))
+                F.append((p, p + 1, p + K + 1, p + K) if adentro else (p, p + K, p + K + 1, p + 1))   # el juego no dibuja caras traseras
         V = np.array(V, float); C = np.array(C, float)
         if sombra:                                  # luz horneada con la normal de cada vertice
             N = np.zeros_like(V)
@@ -120,8 +120,8 @@ def construir():
     # ---- muro del crater: pared de estratos con borde verde, y afuera la ladera
     def cmuro(k, i): return (1, .93, .86) if k < 4 else ((.42, .78, .24) if i % 2 else (.36, .70, .20))
     torno('arena_muro', (0, 0, 0), [(R + 2.0, -.2), (R + 2.6, 2.5), (R + 3.6, 5.5), (R + 5.0, 8.4), (R + 6.5, 9.6), (R + 14, 8.0), (R + 34, -1.0)],
-          120, cmuro, mroca, .025, 16)
-    torno('arena_exterior', (0, 0, 0), [(R + 30, -1.1), (520, -1.2)], 48, lambda k, i: (.40, .68, .22), mliso, 0, None, False)
+          120, cmuro, mroca, .025, 16, adentro=True)
+    torno('arena_exterior', (0, 0, 0), [(R + 30, -1.1), (520, -1.2)], 48, lambda k, i: (.40, .68, .22), mliso, 0, None, False, adentro=True)
 
     # ---- piedras redondas al pie del muro (marcan el limite)
     def piedra(x, y, rad, tono):
@@ -166,7 +166,8 @@ def construir():
         for i in range(7):
             p = i*3
             F += [(p, p + 3, p + 4, p + 1), (p + 1, p + 4, p + 5, p + 2)]
-        malla('hoja', V, F, np.clip(C, 0, 1), mliso)
+        n = len(V)
+        malla('hoja', V + V, F + [tuple(n + i for i in f[::-1]) for f in F], np.clip(C + C, 0, 1), mliso)
     for i in range(22):
         a = (i + .5)/22*math.tau + rs.rand()*.1
         x, y = polar(R + 9 + rs.rand()*3, a)
@@ -182,13 +183,15 @@ def construir():
                 t = i/(n - 1); r = .9 - .55*t
                 dx = lado*(alto*.55)*math.cos(t*1.9); h = alto*math.sin(t*1.9)
                 px, py = x + math.cos(giro)*dx, y + math.sin(giro)*dx
+                nx, nz = lado*math.cos(t*1.9), math.sin(t*1.9)      # normal de la curva
                 for j in range(8):
-                    b = j/8*math.tau
-                    V.append((px + math.cos(giro)*math.cos(b)*r, py + math.sin(giro)*math.cos(b)*r, h + math.sin(b)*r))
-                    C.append(np.array((.99, .94, .80))*(.82 + .18*math.sin(b)))
+                    b = j/8*math.tau; a1 = math.cos(b)*r*nx; a2 = math.sin(b)*r
+                    V.append((px + math.cos(giro)*a1 - math.sin(giro)*a2, py + math.sin(giro)*a1 + math.cos(giro)*a2, h + math.cos(b)*r*nz))
+                    C.append(np.array((.99, .94, .80))*(.84 + .16*math.cos(b)*nz))
             for i in range(n - 1):
                 for j in range(8):
-                    F.append((i*8 + j, i*8 + (j + 1) % 8, (i + 1)*8 + (j + 1) % 8, (i + 1)*8 + j))
+                    q = (i*8 + j, i*8 + (j + 1) % 8, (i + 1)*8 + (j + 1) % 8, (i + 1)*8 + j)
+                    F.append(q if lado > 0 else q[::-1])
             malla('costilla', V, F, np.clip(C, 0, 1), mliso)
     for k in range(4):
         a = k*math.pi/2
