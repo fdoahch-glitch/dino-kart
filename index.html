@@ -1406,8 +1406,8 @@ function mdEscena(){if(MD.t!=='letras')return;MD.letras=[...'HUEVO'].map((c,j)=>
   const m=MB.CreatePlane('letra',{size:3},scene),mt=new B.StandardMaterial('letram',scene),t=new B.Texture('assets/ui/letra_'+c+'.webp',scene);t.hasAlpha=true;mt.diffuseTexture=t;mt.useAlphaFromDiffuseTexture=true;mt.disableLighting=true;mt.emissiveColor=new B.Color3(1,1,1);mt.fogEnabled=false;mt.backFaceCulling=false;m.material=mt;m.billboardMode=B.Mesh.BILLBOARDMODE_ALL;m.parent=world;m.position.set(x,HT[ix]+2,z);m.isPickable=false;return{c,m,x,z,on:1}})}
 function letrasPaso(){const k=K[0];for(const q of MD.letras)if(q.on&&Math.abs(k.x-q.x)<3&&Math.abs(k.z-q.z)<3&&heightNear(k,q.m.position.y,3.2)){q.on=0;q.m.setEnabled(false);MD.n++;SND.amber(10);toast(MD.n<5?'¡Letra '+q.c+'! Faltan '+(5-MD.n):'¡HUEVO completo! Termina entre los 3 primeros',1500)}}
 function truenoPos(){const tr=MD.tr,u=((tr.p%NP)+NP)%NP,i=Math.floor(u),j=(i+1)%NP,f=u-i,l=Math.sin(tAcc*.9)*4.5;return{i,x:C[i].x+(C[j].x-C[i].x)*f+Nr[i].x*l,z:C[i].z+(C[j].z-C[i].z)*f+Nr[i].z*l,y:HT[i]+(HT[j]-HT[i])*f}}
-function truenoPaso(dt){const tr=MD.tr,k=K[0];if(tr.p==null)tr.p=k.pr+12;if(!tr.o&&PT3){tr.o=ptNuevo(8)}
- tr.p+=(k.pr+(24+8*Math.sin(tAcc*.5))/SEG-tr.p)*Math.min(1,dt*1.4);const q=truenoPos();tr.golpe=Math.max(0,tr.golpe-dt);
+function truenoPaso(dt){const tr=MD.tr,k=K[0];if(!tr.o&&PT3){tr.o=ptNuevo(8)}
+ /* siempre unos 30 m por delante: avance continuo del jugador más la ventaja */const ix=k.idx,fr=clamp(((k.x-C[ix].x)*Tg[ix].x+(k.z-C[ix].z)*Tg[ix].z)/SEG,-1,1);tr.p=k.pr+fr+(30+8*Math.sin(tAcc*.5))/SEG;const q=truenoPos();tr.golpe=Math.max(0,tr.golpe-dt);
  if(tr.o){ptVer(tr.o,true);tr.o.w.position.set(q.x,q.y+4.8+Math.sin(tAcc*2.3)*.6,q.z);tr.o.w.rotation.y=Math.atan2(Tg[q.i].x,Tg[q.i].z)+(tr.golpe>0?tr.golpe*12:0);ptAletea(tr.o,tr.golpe>0?18:7,.55)}
  tr.rt-=dt;if(tr.rt<=0&&state==='race'){tr.rt=[5,4,3][DF()];const i=(k.idx+20+Math.floor(Math.random()*8))%NP;if(!GLIDES.some(g=>(i-g.a+14+NP)%NP<(g.b-g.a+NP)%NP+28))rocaNueva(i,(Math.random()-.5)*10)}}
 /* los huesos del jugador salen disparados hacia Trueno si está a tiro */
