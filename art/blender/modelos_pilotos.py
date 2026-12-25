@@ -4,6 +4,7 @@ Miran hacia +X, Z arriba, asiento en el origen."""
 import sys, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib import *
 import bmesh
+import numpy as np
 from mathutils import Vector, Matrix
 
 DINOS = ['chilesaurus', 'atacamatitan', 'arackar', 'gonkoken', 'stegouros']
@@ -11,6 +12,22 @@ DINOS = ['chilesaurus', 'atacamatitan', 'arackar', 'gonkoken', 'stegouros']
 POSE = {'chilesaurus': (40, (.4, .92)), 'atacamatitan': (50, (.3, .95)), 'arackar': (55, (.35, .94)),
         'gonkoken': (60, (.35, .94)), 'stegouros': (55, (.55, .84))}
 def upd(): bpy.context.view_layer.update()
+
+def aclarar():
+    """piel mas clara y saturada: en el juego se mira de espaldas y la textura original se veia oscura"""
+    vistas = set()
+    for m in bpy.data.materials:
+        if not m.use_nodes: continue
+        b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if not b or not b.inputs['Base Color'].is_linked: continue
+        n = b.inputs['Base Color'].links[0].from_node
+        if n.type != 'TEX_IMAGE' or not n.image or n.image.name in vistas: continue
+        im = n.image; vistas.add(im.name)
+        a = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(a); a = a.reshape(-1, 4)
+        rgb = np.power(np.clip(a[:, :3], 0, 1), .72)
+        gris = rgb @ np.array([.3, .59, .11], np.float32)
+        a[:, :3] = np.clip(gris[:, None] + (rgb - gris[:, None]) * 1.18, 0, 1)
+        im.pixels.foreach_set(a.ravel()); im.update(); im.pack()
 
 def build(name):
     sc = reset()
@@ -55,6 +72,9 @@ def build(name):
     curve = [(-1, .12), (-.8, .6), (-.45, .9), (-.1, 1), (.2, 1)]
     for i in range(len(tails) - 1):
         aim(tails[i], tails[i + 1], V(*curve[i]))
+    # proporciones de dibujo animado: cabeza grande y cola corta (de atras se ve el dino, no un palito)
+    P['Head'].scale = P['Head'].scale * 1.42; upd()
+    P['Tail1'].scale = P['Tail1'].scale * .78; upd()
     joints = {'hd': W @ P['Head'].head, 'tl': W @ P['Tail1'].head}
     for s in ('L', 'R'):
         n = s + ('_Front1' if s + '_Front1' in P else '_Arm1'); joints['sh_' + s] = W @ P[n].head
@@ -70,6 +90,10 @@ def build(name):
                     'sh_' + n[0] if n[:2] in ('L_', 'R_') and ('Front' in n or 'Arm' in n) else 'body')
             acc[part] = acc.get(part, 0) + g.weight
         weights.append(max(acc, key=acc.get) if acc else 'body')
+    cuello = []   # cuanto pertenece cada vertice al cuello, para engrosarlo
+    for v in mesh.data.vertices:
+        tot = sum(g.weight for g in v.groups) or 1
+        cuello.append(sum(g.weight for g in v.groups if names[g.group].startswith('Neck')) / tot)
     bpy.context.view_layer.objects.active = mesh
     for m in list(mesh.modifiers):
         if m.type == 'ARMATURE': bpy.ops.object.modifier_apply(modifier=m.name)
@@ -86,6 +110,18 @@ def build(name):
     s = min(2.0 / (max(c.z for c in co) - seat), 2.1 / (max(c.x for c in co) - min(c.x for c in co)))
     T = Matrix.Scale(s, 4) @ Matrix.Translation((-hp.x - .12, -hp.y, -seat)) @ R
     mesh.data.transform(T)
+    # mas redondo: inflar cuerpo y sobre todo cuello; las costuras comparten normal para que no se abran
+    def llave(v): return (round(v.co.x, 4), round(v.co.y, 4), round(v.co.z, 4))
+    normal = {}
+    for v in mesh.data.vertices:
+        normal[llave(v)] = normal.get(llave(v), Vector()) + v.normal
+    mover = []
+    for v, w, c in zip(mesh.data.vertices, weights, cuello):
+        g = .045 if w == 'body' else .012
+        mover.append(normal[llave(v)].normalized() * (g + .075 * c))
+    for v, m in zip(mesh.data.vertices, mover): v.co += m
+    mesh.data.update()
+    aclarar()
     joints = {k: T @ v for k, v in joints.items()}
     if joints['sh_L'].y > joints['sh_R'].y:  # en el juego sh_L es el del lado -Y
         joints['sh_L'], joints['sh_R'] = joints['sh_R'], joints['sh_L']
