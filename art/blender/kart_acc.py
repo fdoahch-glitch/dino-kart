@@ -96,6 +96,19 @@ def ala_helecho(c):
                 out.append(lamina([G(*p), G(p.x + s * .1, p.y + .02, p.z + lado * t), G(p.x + s * .24, p.y + .06, p.z + lado * t * .6)], .018, c['verde2']))
     return out
 
+# ---- parte trasera (va en todos los karts): escapes cromados, parachoques de hueso y luces
+def base(c):
+    cromo = mat('cromo', (.55, .6, .68), .18, metal=.6); negro = mat('negro', (.02, .02, .025), .7)
+    out = []
+    for s in (-1, 1):
+        a, b = Vector((s * .36, .42, -1.35)), Vector((s * .4, .74, -2.02))
+        out += [palo(G(*a), G(*b), .15, cromo), palo(G(*b.lerp(a, .02)), G(*(b + (b - a) * .04)), .11, negro)]
+        out.append(palo(G(*a.lerp(b, .82)), G(*a.lerp(b, .9)), .18, c['oro']))
+        out.append(bola(G(s * .82, .4, -1.68), (.16, .09, .13), c['rojo']))
+        for dy in (-.09, .09): out.append(bola(G(s * 1.0, .02 + dy, -1.82), .11, c['hueso']))
+    out.append(palo(G(-1.0, .02, -1.82), G(1.0, .02, -1.82), .085, c['hueso']))
+    return out
+
 PIEZAS = dict(ad_bandera=bandera, ad_corona=corona, ad_cuernos=cuernos, ad_huevo=huevo, ala_hueso=ala_hueso, ala_ptero=ala_ptero, ala_helecho=ala_helecho)
 
 def unir(nombre, objs):
@@ -105,6 +118,7 @@ def unir(nombre, objs):
 sc = reset(); c = colores()
 for nombre, f in PIEZAS.items():
     bpy.ops.object.select_all(action='DESELECT'); unir(nombre, f(c))
+bpy.ops.object.select_all(action='DESELECT'); unir('base', base(c))
 p = os.path.join(outdir('assets', 'models', 'raw'), 'kart_acc.glb')
 bpy.ops.export_scene.gltf(filepath=p, export_format='GLB', export_apply=True)
 
