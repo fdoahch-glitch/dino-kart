@@ -319,16 +319,21 @@ def suelo():
 
 # ------------------------------------------------------------------ Blender
 SOL = np.array([-.45, -.35, .82]); SOL /= np.linalg.norm(SOL)
+CALIDA = False   # cfg['detalle']: sol mas calido y sombras mas marcadas
 def luz(n):
     """luz horneada: sol calido + cielo azulado"""
     n = np.asarray(n, float)
     d = np.clip(n @ SOL, 0, 1); up = np.clip(n[..., 2]*.5 + .5, 0, 1)
+    if CALIDA:
+        return np.clip(.44 + .18*up[..., None] + .52*d[..., None]*np.array([1.12, 1.0, .80]) + (1 - d[..., None])*np.array([-.04, 0, .09]), 0, 1.12)
     return np.clip(.50 + .16*up[..., None] + .42*d[..., None]*np.array([1.06, 1.0, .9]) + (1 - d[..., None])*np.array([-.02, 0, .05]), 0, 1.1)
 
 def construir(cfg):
     import bpy
     from mathutils import Vector
     from _lib import reset, export_glb, outdir, cam_look, render
+    global CALIDA
+    det = bool(cfg.get('detalle')); CALIDA = det
     r, h, data = preparar(cfg)
     S, T, R, N, hueco = r['S'], r['T'], r['R'], r['N'], r['hueco']
     sc = reset()
@@ -364,7 +369,7 @@ def construir(cfg):
 
     col = cfg['colores']
     rs = np.random.RandomState(cfg['semilla'] + 2)
-    mpista = material('pista', TX.dirt_road(512, 2)*np.asarray(col['pista'])/np.array([.98, .88, .66]))
+    mpista = material('pista', (TX.camino(512) if det else TX.dirt_road(512, 2))*np.asarray(col['pista'])/np.array([.98, .88, .66]))
     msuelo = material('suelo', cfg['tex_suelo']())
     mroca = material('roca', TX.strata(512, 4, col['estratos'], 5, False))
     mliso = material('liso')
@@ -401,13 +406,27 @@ def construir(cfg):
             if 2.0 < o < 3.6: k = .90          # huellas de ruedas
             elif o < 1.0: k = 1.04
             elif o > 7.6: k = .93
+            if det: k = .93 if o > 7.6 else 1.0   # las huellas van en la textura
             return np.clip(k*(.97 + .03*math.sin(s*.11))*np.ones(3), 0, 1)
-        cinta('pista%d' % n, a, b, [(-8.4, .02), (-6, .03), (-3.6, .04), (-2.0, .04), (-1.0, .05), (1.0, .05), (2.0, .04), (3.6, .04), (6, .03), (8.4, .02)], mpista, 10, 10, cpista)
+        cinta('pista%d' % n, a, b, [(-8.4, .02), (-6, .03), (-3.6, .04), (-2.0, .04), (-1.0, .05), (1.0, .05), (2.0, .04), (3.6, .04), (6, .03), (8.4, .02)], mpista, 16.8 if det else 10, 16.8 if det else 10, cpista)
         for lado in (-1, 1):
             def cbord(s, off, dz):
                 return (rojo if int(s//4.0) % 2 else blanco)*(1.0 if dz > .2 else .88)
             perfil = [(8.4, .03), (8.9, .30), (9.5, .28), (10.0, .02)]
-            cinta('borde%d_%d' % (n, lado > 0), a, b, [(o*lado, z) for o, z in (perfil if lado > 0 else perfil[::-1])], mliso, color=cbord)
+            if det:   # cada tramo de 3 m con sus propios vertices: el rojo no se mezcla con el blanco
+                pf = [(o*lado, z) for o, z in (perfil if lado > 0 else perfil[::-1])]
+                V = []; F = []; C = []
+                for i in range(a, b):
+                    if hueco[i % N] or hueco[(i + 1) % N]: continue
+                    base = len(V); tono = rojo if i % 2 else blanco
+                    for ii in (i, i + 1):
+                        j = ii % N
+                        for off, dz in pf:
+                            V.append((S[j, 0] + R[j, 0]*off, S[j, 1] + R[j, 1]*off, S[j, 2] + dz))
+                            C.append(tono*(1.0 if dz > .2 else .80))
+                    F += [(base + q, base + q + 1, base + q + 5, base + q + 4) for q in range(3)]
+                if F: malla('borde%d_%d' % (n, lado > 0), V, F, C, mliso)
+            else: cinta('borde%d_%d' % (n, lado > 0), a, b, [(o*lado, z) for o, z in (perfil if lado > 0 else perfil[::-1])], mliso, color=cbord)
             def carcen(s, off, dz):
                 return np.array(col['arcen'])*(.96 + .08*math.sin(s*.23 + off))
             perfil = [(10.0, .02), (12.5, -.1), (14.5, -.45)]
@@ -696,6 +715,31 @@ def construir(cfg):
                         a_ = k*6.283/10; rr = e if k % 2 == 0 else e*.45
                         V.append((x + math.cos(a_)*rr, y + math.sin(a_)*rr, z)); C.append(tono)
                     F += [(base, base + 1 + k, base + 1 + (k + 1) % 10) for k in range(10)]
+        if det:
+            pasto = np.array(col['suelo1']); piedra = np.array(col['piedra'])
+            for i in range(a, b):
+                j = i % N
+                if hueco[j]: continue
+                for lado in (-1, 1):
+                    for omin, omax in ((10.4, 11.3), (12.6, 24.0)):   # matas de pasto a ambos lados de la cerca
+                        if M_[lado][j] > 0 and omin > 12: continue
+                        off = lado*rs.uniform(omin, omax); du = rs.uniform(-1.4, 1.4)
+                        x = S[j, 0] + R[j, 0]*off + T[j, 0]*du; y = S[j, 1] + R[j, 1]*off + T[j, 1]*du
+                        z = S[j, 2] - .1 if omin < 12 else zg(x, y)
+                        for hoja in range(3):
+                            a_ = hoja*2.1 + i; cx = x + math.cos(a_)*.28; cy = y + math.sin(a_)*.28
+                            alto = rs.uniform(.55, 1.0); base = len(V)
+                            for k in range(3):
+                                t = k*6.283/3
+                                V.append((cx + math.cos(t)*.17, cy + math.sin(t)*.17, z)); C.append(np.clip(pasto*.82, 0, 1))
+                            V.append((cx + math.cos(a_)*.3, cy + math.sin(a_)*.3, z + alto)); C.append(np.clip(pasto*1.45, 0, 1))
+                            F += [(base + k, base + (k + 1) % 3, base + 3) for k in range(3)]
+                    if rs.rand() < .45:   # piedrita en el arcen
+                        off = lado*rs.uniform(10.2, 11.4); e = rs.uniform(.14, .34)
+                        c_ = np.array([S[j, 0] + R[j, 0]*off, S[j, 1] + R[j, 1]*off, S[j, 2] + .02]); base = len(V)
+                        for px, py, pz in ((1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, .8), (0, 0, -.4)):
+                            V.append(c_ + np.array([px, py, pz])*e); C.append(np.clip(piedra*(1.2 if pz > 0 else .9), 0, 1))
+                        F += [(base + k, base + (k + 1) % 4, base + 4) for k in range(4)]
         if F: malla('flores%d' % n, V, F, C, mliso, None, False)
 
     # cordillera de fondo: cerros conicos redondeados
@@ -720,6 +764,30 @@ def construir(cfg):
             for m in range(NS):
                 n2 = (m + 1) % NS
                 F.append((base + q*NS + m, base + q*NS + n2, base + (q + 1)*NS + n2, base + (q + 1)*NS + m))
+        if det:   # bosque en las faldas
+            for _ in range(70):
+                t = rs.rand()*6.283; zz = rs.uniform(.03, .42)
+                rr = 1.0 - (1.0 - .74)*zz/.24 if zz < .24 else .74 - (.74 - .5)*(zz - .24)/.28
+                m = t*NS/6.283; ond = 1 + .09*math.sin(5*t + k) + .05*math.sin(11*t)
+                bx_, by_ = cx + math.cos(t)*ancho*rr*ond, cy + math.sin(t)*ancho*rr*ond
+                bz = -12 + alto*zz; e = rs.uniform(5, 9); b0 = len(V)
+                tono = np.clip(np.array(cm)*rs.uniform(.62, .85)*(1 - tinte) + np.array([.50, .72, .95])*tinte, 0, 1)
+                for q in range(6):
+                    u = q*6.283/6
+                    V.append((bx_ + math.cos(u)*e, by_ + math.sin(u)*e, bz - 1)); C.append(np.clip(tono*luz((math.cos(u), math.sin(u), .5)), 0, 1))
+                V.append((bx_, by_, bz + e*2.4)); C.append(np.clip(tono*1.25, 0, 1))
+                F += [(b0 + q, b0 + (q + 1) % 6, b0 + 6) for q in range(6)]
+    if det:   # viaducto de madera a lo lejos
+        mad = np.array(col['madera']); ux = np.array([math.cos(2.0), math.sin(2.0), 0.]); uy = np.array([-ux[1], ux[0], 0.])
+        med = np.array([cen[0], cen[1], 0.]) + ux*(radio + 190); up = np.array([0, 0, 1.])
+        for k in range(-9, 10):
+            q = med + uy*k*22.0
+            for s2 in (-1, 1):
+                caja(q + uy*s2*4 + up*16, uy*1.1, ux*1.6, up*30, mad*.9, V, F, C)
+            for z_ in (12, 30):
+                caja(q + up*z_, uy*5.5, ux*1.2, up*.9, mad*.75, V, F, C)
+        caja(med + up*47, uy*210, ux*4.5, up*1.8, mad, V, F, C)
+        caja(med + up*51, uy*210, ux*4.8, up*.6, mad*1.3, V, F, C)
     malla('montanas', V, F, C, mliso)
 
     # huevos gigantes en los cerros
@@ -735,7 +803,52 @@ def construir(cfg):
             es = math.sin(p[0]*5.3 + k)*math.sin(p[1]*4.7)*math.sin(p[2]*5.9 + 2*k) > .22
             C.append(np.clip(np.array(mota if es else (.97, .93, .80))*luz(p), 0, 1))
         F += [tuple(base + q for q in f) for f in iff]
+    if det:   # nidos con huevos a la vista, cerca de la cerca
+        for k in range(10):
+            i = int((k + .45)*N/10) % N; lado = 1 if k % 2 else -1
+            if hueco[i] or M_[lado][i] > 0: continue
+            x = S[i, 0] + R[i, 0]*lado*18; y = S[i, 1] + R[i, 1]*lado*18
+            if h(x, y)[1][0] < 15: continue
+            z = zg(x, y); base = len(V); NS = 14
+            for rr, zz, tono in ((2.9, .0, .7), (3.2, .7, 1.0), (2.3, 1.0, .9), (1.4, .5, .6)):   # nido de paja
+                for q in range(NS):
+                    u = q*6.283/NS; j_ = 1 + .12*math.sin(q*4.1 + rr*3)
+                    V.append((x + math.cos(u)*rr*j_, y + math.sin(u)*rr*j_, z + zz)); C.append(np.clip(np.array([.86, .62, .25])*tono, 0, 1))
+            for a_ in range(3):
+                F += [(base + a_*NS + q, base + a_*NS + (q + 1) % NS, base + (a_ + 1)*NS + (q + 1) % NS, base + (a_ + 1)*NS + q) for q in range(NS)]
+            for q, e in enumerate((1.15, .9, .8)):
+                u = q*2.2 + k; mota = [(.95, .55, .15), (.35, .75, .3), (.25, .55, .95), (.95, .35, .55)][(k + q) % 4]
+                c_ = np.array([x + math.cos(u)*1.15, y + math.sin(u)*1.15, z + e*1.25]); base = len(V)
+                for p_ in iv:
+                    V.append(c_ + p_*np.array([e, e, e*1.35])*(1 - .09*p_[2]))
+                    es = math.sin(p_[0]*5.3 + q)*math.sin(p_[1]*4.7)*math.sin(p_[2]*5.9 + 2*k) > .2
+                    C.append(np.clip(np.array(mota if es else (.98, .95, .84))*luz(p_), 0, 1))
+                F += [tuple(base + q_ for q_ in f) for f in iff]
     if F: malla('huevos', V, F, C, mliso)
+
+    if det:   # banderines de colores cruzando la pista (una sola malla)
+        V = []; F = []; C = []
+        tonos_b = [(1, .25, .2), (1, .82, .1), (.2, .62, 1), (.35, .85, .3), (1, .5, .75)]
+        evitar = list(r['saltos']) + [v[0] for v in r['vuelos']] + [v[1] for v in r['vuelos']]
+        if r.get('fosil') is not None: evitar += [r['fosil'] + k for k in range(-4, 26, 4)]
+        if 'tunel' in cfg: evitar += [r['idx'](cfg['tunel']) + k for k in range(0, int(48/DS) + 1, 4)]
+        mad = np.array(col['madera']); up = np.array([0, 0, 1.])
+        for f_ in (.004, .09, .36, .48, .71, .945):
+            i = r['idx'](f_)
+            if any(min((i - e) % N, (e - i) % N) < 8 for e in evitar): continue
+            d = np.array([T[i, 0], T[i, 1], 0.]); lat = np.array([R[i, 0], R[i, 1], 0.]); c_ = np.array(S[i], float)
+            for lado in (-1, 1):
+                caja(c_ + lat*lado*12.4 + up*4.4, d*.28, lat*.28, up*4.6, mad, V, F, C)
+                caja(c_ + lat*lado*12.4 + up*9.4, d*.55, lat*.55, up*.45, (1, .82, .1), V, F, C)
+            def cuerda(u): return c_ + lat*(u*24.8 - 12.4) + up*(8.8 - 1.3*math.sin(math.pi*u))
+            for q in range(20):
+                p0, p1 = cuerda(q/20), cuerda((q + 1)/20); base = len(V); tono = np.array(tonos_b[q % 5])
+                pm = (p0 + p1)/2
+                V += [p0, p1, pm - up*1.5]; C += [tono, tono, tono*.8]
+                F.append((base, base + 1, base + 2))
+                base = len(V); V += [p0, p1, pm - up*1.5]; C += [tono*.85, tono*.85, tono*.7]
+                F.append((base, base + 2, base + 1))
+        if F: malla('banderines', V, F, C, mliso, liso=False)
 
     # laguna
     for nl, (fr, off, rx, ry) in enumerate(cfg.get('lagunas', [])):
