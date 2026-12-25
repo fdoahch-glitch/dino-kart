@@ -29,6 +29,66 @@ def aclarar():
         a[:, :3] = np.clip(gris[:, None] + (rgb - gris[:, None]) * 1.18, 0, 1)
         im.pixels.foreach_set(a.ravel()); im.update(); im.pack()
 
+# volante del kart del juego (assets/data/modelos.js), en coordenadas del kart: adelante, arriba, al lado
+VOLANTE = (.46, .52, .29)
+ASIENTO = (-.3, -.1)     # donde el juego sienta al dino (PILOTO.z, PILOTO.y en index.html)
+
+def evaluados(mesh):
+    """vertices de la malla tal como quedan con la pose puesta, en el mundo"""
+    o = mesh.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = o.to_mesh()
+    co = [o.matrix_world @ v.co for v in me.vertices]; o.to_mesh_clear(); return co
+
+def encuadre(mesh, arm, fwd):
+    """transformacion que orienta a +X, asienta en el origen y escala; devuelve tambien el alto final"""
+    P = arm.pose.bones; W = arm.matrix_world
+    hips = W @ P['Hips'].head; wf = (W.to_3x3() @ fwd).normalized()
+    R = Matrix.Rotation(-math.atan2(wf.y, wf.x), 4, 'Z')
+    co = [R @ c for c in evaluados(mesh)]
+    hp = R @ hips
+    names = [g.name for g in mesh.vertex_groups]
+    body = []
+    for v, c in zip(mesh.data.vertices, co):
+        g = max(v.groups, key=lambda g: g.weight, default=None)
+        n = names[g.group] if g else ''
+        if not ((n.startswith('Tail') and n != 'Tail1') or n == 'Head' or 'Front' in n or 'Arm' in n) and abs(c.x - hp.x) < .12: body.append(c)
+    seat = min((c.z for c in body), default=hp.z - .1)
+    s = min(2.0 / (max(c.z for c in co) - seat), 2.1 / (max(c.x for c in co) - min(c.x for c in co)))
+    T = Matrix.Scale(s, 4) @ Matrix.Translation((-hp.x - .12, -hp.y, -seat)) @ R
+    return T, s * (max(c.z for c in co) - min(c.z for c in co))
+
+def al_volante(name, arm, mesh, T, H, side, up, fwd, turn):
+    """dobla hombro y codo para que cada mano quede sobre el aro del volante (alarga el brazo si no llega)"""
+    P = arm.pose.bones; W = arm.matrix_world; Wi = W.inverted()
+    escala = min(1.5, 2.7 / H)          # la misma escala con que el juego pone al dino
+    names = [g.name for g in mesh.vertex_groups]
+    for s in ('L', 'R'):
+        base = s + ('_Front' if s + '_Front1' in P else '_Arm')
+        b1, b2, b3 = P[base + '1'], P[base + '2'], P[base + '3']
+        lado = 1 if (T @ (W @ b1.head)).y > 0 else -1
+        meta = Vector(((VOLANTE[0] - ASIENTO[0]) / escala, lado * VOLANTE[2] / escala, (VOLANTE[1] - ASIENTO[1]) / escala))
+        meta = Wi @ (T.inverted() @ meta)        # al espacio del esqueleto
+        fuera = side if (b1.head - P['Hips'].head).dot(side) > 0 else -side
+        def mano():
+            co = evaluados(mesh); pts = []
+            for v in mesh.data.vertices:
+                g = max(v.groups, key=lambda g: g.weight, default=None)
+                if g and names[g.group] == base + '3': pts.append(co[v.index])
+            return Wi @ (sum(pts, Vector()) / len(pts)) if pts else b3.head.copy()
+        for paso in range(4):
+            S = b1.head.copy(); E = b2.head.copy(); Wr = b3.head.copy()
+            obj = meta - (mano() - Wr)            # donde debe quedar la muneca
+            l1 = (E - S).length; l2 = (Wr - E).length
+            d = obj - S; dist = d.length
+            if paso == 0 and dist > .96 * (l1 + l2):
+                k = min(1.9, dist / (.96 * (l1 + l2))); b1.scale = b1.scale * k; upd(); continue
+            dist = max(abs(l1 - l2) + 1e-4, min(l1 + l2 - 1e-4, dist)); d.normalize()
+            a = math.acos(max(-1, min(1, (l1*l1 + dist*dist - l2*l2) / (2*l1*dist))))
+            codo = fuera * .8 - up * .6; codo = (codo - d * codo.dot(d)).normalized()
+            d1 = (d * math.cos(a) + codo * math.sin(a)).normalized()
+            turn(b1, (b2.head - b1.head).normalized().rotation_difference(d1))
+            turn(b2, (b3.head - b2.head).normalized().rotation_difference((S + d * dist - b2.head).normalized()))
+        print('MANO', name, s, 'error', round((mano() - meta).length * T.to_scale().x * escala, 3))
+
 def build(name):
     sc = reset()
     bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'art', 'fuente', 'dinos', name + '.glb'))
@@ -65,9 +125,6 @@ def build(name):
         k = 1 if (P[s + '_Hind1'].head - P['Hips'].head).dot(side) > 0 else -1
         aim(s + '_Hind1', s + '_Hind2', V(1, .12, .32 * k))
         aim(s + '_Hind2', s + '_Hind3', V(.75, -.65, .05 * k))
-        arm_ = s + ('_Front' if s + '_Front1' in P else '_Arm')
-        aim(arm_ + '1', arm_ + '2', V(.65, -.6, .2 * k))
-        aim(arm_ + '2', arm_ + '3', V(1, .12, -.12 * k))
     tails = [n for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5') if n in P]
     curve = [(-1, .12), (-.8, .6), (-.45, .9), (-.1, 1), (.2, 1)]
     for i in range(len(tails) - 1):
@@ -75,6 +132,8 @@ def build(name):
     # proporciones de dibujo animado: cabeza grande y cola corta (de atras se ve el dino, no un palito)
     P['Head'].scale = P['Head'].scale * 1.42; upd()
     P['Tail1'].scale = P['Tail1'].scale * .78; upd()
+    T, H = encuadre(mesh, arm, fwd)
+    al_volante(name, arm, mesh, T, H, side, up, fwd, turn)
     joints = {'hd': W @ P['Head'].head, 'tl': W @ P['Tail1'].head}
     for s in ('L', 'R'):
         n = s + ('_Front1' if s + '_Front1' in P else '_Arm1'); joints['sh_' + s] = W @ P[n].head
@@ -101,14 +160,6 @@ def build(name):
     bpy.data.objects.remove(arm)
     for o in list(sc.objects):
         if o != mesh: bpy.data.objects.remove(o)
-    # orientar a +X, asentar y escalar
-    R = Matrix.Rotation(-math.atan2(wf.y, wf.x), 4, 'Z')
-    co = [R @ v.co for v in mesh.data.vertices]
-    hp = R @ hips
-    body = [c for c, w in zip(co, weights) if w == 'body' and abs(c.x - hp.x) < .12]
-    seat = min((c.z for c in body), default=hp.z - .1)
-    s = min(2.0 / (max(c.z for c in co) - seat), 2.1 / (max(c.x for c in co) - min(c.x for c in co)))
-    T = Matrix.Scale(s, 4) @ Matrix.Translation((-hp.x - .12, -hp.y, -seat)) @ R
     mesh.data.transform(T)
     # mas redondo: inflar cuerpo y sobre todo cuello; las costuras comparten normal para que no se abran
     def llave(v): return (round(v.co.x, 4), round(v.co.y, 4), round(v.co.z, 4))
