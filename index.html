@@ -1363,6 +1363,7 @@ function dustUpd(k){if(!k.dust)return;const g=k.hy<.1&&k.spd>5&&state!='over';k.
 function tutor(){if(S.tut)return;S.tut=1;save();[[gasManual()?'Mantén ACELERA para correr':'Toca DERRAPE sin parar para acelerar el motor',300],['Gira con ◀ ▶',4600],['Mantén DERRAPE en una curva y suelta: ¡turbo!',8200],['Toca el ítem para usar power-ups',12000]].forEach(([t,d])=>setTimeout(()=>{if(state=='race'||state=='cd')toast(t,2400)},d))}
 /* ===== modos: eliminación, batalla de huevos e historia ===== */
 let modo='',MD={t:''},AR=0;
+const MODOS={elim:'Eliminación',bat:'Batalla de huevos'};
 const ARENA=Object.assign({},L[4],{n:'El Nido del Cráter',glb:'arena',dec:2,fs:500,fe:2600});
 const nuevoMD=(t,x)=>Object.assign({t,lvl:null,v:3,hist:null},x);
 const mundoDe=()=>MD.t==='bat'?ARENA:L[MD.lvl!=null?MD.lvl:S.lvl];

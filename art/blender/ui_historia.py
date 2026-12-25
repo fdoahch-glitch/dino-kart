@@ -75,7 +75,7 @@ def trueno():
             pts += [o.matrix_world @ Vector(c) for c in o.bound_box]
     lo = Vector([min(p[i] for p in pts) for i in range(3)]); hi = Vector([max(p[i] for p in pts) for i in range(3)])
     c = (lo + hi)/2; d = max(hi - lo)
-    cam_look(sc, c + Vector((d*.95, -d*1.25, d*.45)), c, 55)
+    cam_look(sc, c + Vector((d*.95, -d*1.25, d*.45)), c, 135)
     sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.image_settings.quality = 90
     render(sc, os.path.join(OUT, 'trueno.webp'), 480, 480, 40)
 
