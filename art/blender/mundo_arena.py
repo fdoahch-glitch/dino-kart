@@ -22,7 +22,7 @@ def datos():
     for k in range(24):
         x, y = polar(35, (k + .5)/24*math.tau)
         if all(math.hypot(x - a, y - b) > 7 for a, b in PILARES):
-            amb.append([round(x, 2), 0, round(y, 2)])
+            amb.append([round(x, 2), .9, round(y, 2)])
     pads = []
     for k in range(4):
         a = k*math.pi/2 + math.pi/4
