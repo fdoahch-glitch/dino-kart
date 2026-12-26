@@ -34,7 +34,11 @@ def encuadre(mesh, arm, fwd):
         n = names[g.group] if g else ''
         if not ((n.startswith('Tail') and n != 'Tail1') or n == 'Head' or 'Front' in n or 'Arm' in n) and abs(c.x - hp.x) < .12: body.append(c)
     seat = min((c.z for c in body), default=hp.z - .1)
-    s = min(2.0 / (max(c.z for c in co) - seat), 2.1 / (max(c.x for c in co) - min(c.x for c in co)))
+    sin_cola = []   # la cola puede sobresalir del kart: no achica al dino
+    for v, c in zip(mesh.data.vertices, co):
+        g = max(v.groups, key=lambda g: g.weight, default=None)
+        if not (g and names[g.group].startswith('Tail')): sin_cola.append(c.x)
+    s = min(2.35 / (max(c.z for c in co) - seat), 2.7 / (max(sin_cola) - min(sin_cola)))
     T = Matrix.Scale(s, 4) @ Matrix.Translation((-hp.x - .12, -hp.y, -seat)) @ R
     return T, s * (max(c.z for c in co) - min(c.z for c in co))
 
