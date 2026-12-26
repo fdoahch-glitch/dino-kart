@@ -10,7 +10,7 @@ on:
       modelo:
         description: Script de art/blender a ejecutar
         type: choice
-        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo, modelos_pilotos, ui_carga, ui_menu, ui_premios, ui_redondos, kart_acc, mundo_arena, ui_historia, kart_juego]
+        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo, modelos_pilotos, ui_carga, ui_menu, ui_premios, ui_redondos, kart_acc, mundo_arena, ui_historia, kart_juego, ui_roca]
         default: mundo_toqui
 permissions:
   contents: write
@@ -41,7 +41,7 @@ jobs:
         env:
           MODELO: ${{ inputs.modelo || 'mundo_toqui' }}
         run: |
-          if [ "$MODELO" = ui_carga ] || [ "$MODELO" = ui_menu ] || [ "$MODELO" = ui_premios ] || [ "$MODELO" = ui_redondos ] || [ "$MODELO" = ui_historia ] || [ "$MODELO" = kart_juego ]; then echo "M=$MODELO" >> "$GITHUB_ENV"; exit 0; fi
+          if [ "$MODELO" = ui_carga ] || [ "$MODELO" = ui_menu ] || [ "$MODELO" = ui_premios ] || [ "$MODELO" = ui_redondos ] || [ "$MODELO" = ui_historia ] || [ "$MODELO" = kart_juego ] || [ "$MODELO" = ui_roca ]; then echo "M=$MODELO" >> "$GITHUB_ENV"; exit 0; fi
           if [ "$MODELO" = modelos_pilotos ]; then
             # Un GLB por dino; sin aplanar para conservar los nodos que se animan.
             echo "M=modelos_pilotos" >> "$GITHUB_ENV"
@@ -85,6 +85,8 @@ jobs:
             git add assets/ui/letra_*.webp assets/ui/gran_huevo.webp assets/ui/trueno.webp assets/models/preview/ui_historia.png
           elif [ "$M" = kart_juego ]; then
             git add assets/data/modelos.js assets/models/preview/kart_juego.png
+          elif [ "$M" = ui_roca ]; then
+            git add assets/ui/fondo_roca.webp assets/ui/losa*.webp assets/ui/hojas.webp assets/ui/ico_*.webp assets/models/preview/ui_roca.png
           elif [ "$M" = kart_acc ]; then
             git add assets/models/kart_acc.glb assets/models/raw/kart_acc.glb assets/ui/acc_*.webp assets/models/preview/kart_acc.png
           elif [ "$M" = modelos_pilotos ]; then
