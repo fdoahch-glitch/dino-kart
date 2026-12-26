@@ -113,7 +113,11 @@ def build(name):
         k = 1 if (P[s + '_Hind1'].head - P['Hips'].head).dot(side) > 0 else -1
         aim(s + '_Hind1', s + '_Hind2', V(1, .12, .32 * k))
         aim(s + '_Hind2', s + '_Hind3', V(.75, -.65, .05 * k))
-    repartir([n for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5') if n in P], -giro * 1.5)
+    # la cola sube apenas sale de la cadera y se enrosca hacia arriba: no atraviesa el kart ni el suelo
+    tails = [n for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5') if n in P]
+    curva = [(-.6, .8), (-.65, .76), (-.5, .87), (-.25, .97), (.05, 1)]
+    for i in range(len(tails) - 1): aim(tails[i], tails[i + 1], V(*curva[i]))
+    P['Tail1'].scale = P['Tail1'].scale * .68; upd()
     P['Head'].scale = P['Head'].scale * 1.15; upd()    # apenas mas cabeza; lo demas, como el modelo original
     T, H = encuadre(mesh, arm, fwd)
     al_volante(name, arm, mesh, T, H, side, up, fwd, turn)
