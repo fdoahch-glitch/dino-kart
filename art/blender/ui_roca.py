@@ -234,6 +234,53 @@ hojas()
 for n, f in (('historia', i_historia), ('jugador', i_jugador), ('elim', i_elim), ('batalla', i_batalla), ('multi', i_multi), ('premios', i_premios), ('ajustes', i_ajustes), ('garaje', i_garaje)):
     icono(n, f)
 
+# ---------- boton principal: piel de dino con placas de estegosaurio y huellas ----------
+def boton_jugar():
+    sc = escena(5.0, .65)
+    piel = piedra('piel', (.012, .17, .02), (.07, .42, .05), .42, 2.0, .2)
+    nt = piel.node_tree; tc = nt.nodes.new('ShaderNodeTexCoord'); vo = nt.nodes.new('ShaderNodeTexVoronoi')
+    vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 7
+    nt.links.new(tc.outputs['Object'], vo.inputs['Vector'])
+    bu = nt.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .9; bu.inputs['Distance'].default_value = .12
+    nt.links.new(vo.outputs['Distance'], bu.inputs['Height']); nt.links.new(bu.outputs['Normal'], nt.nodes['Principled BSDF'].inputs['Normal'])
+    ambar = mat('borde', (.90, .42, .02), .2); placas = mat('placa', (.95, .24, .01), .3); crema = m_hueso()
+    for i, x in enumerate((-1.55, -1.03, -.51, .01, .53, 1.05, 1.57)):   # placas del lomo
+        g = 1.0 - abs(i - 3)*.09
+        o = placa([(x - .27*g, .42), (x, .42 + .40*g), (x + .27*g, .42)], .06, .34, .07, placas)
+    placa(contorno(2.20, .62, .56, 10, .015, 4), .02, .42, .12, ambar).location = (0, 0, -.06)
+    placa(contorno(2.05, .50, .46, 10, .012, 5), -.16, .25, .14, piel).location = (0, 0, -.06)
+    huella(-1.56, -.07, .42, -.24, crema, .25); huella(1.56, -.07, .42, -.24, crema, -.25)
+    guardar(sc, 'losa_jugar', 900, 300)
+
+def disco():
+    """boton redondo de piedra para sonido y ajustes"""
+    sc = escena(2.16, .65)
+    n = 40
+    placa([(math.cos(2*math.pi*i/n)*(1.02 + .025*math.sin(i*2.7)), math.sin(2*math.pi*i/n)*(1.02 + .025*math.sin(i*1.9))) for i in range(n)], .05, .4, .14, piedra('aro', (.34, .18, .07), (.66, .42, .20), .7, 2, .5))
+    placa([(math.cos(2*math.pi*i/n)*.80, math.sin(2*math.pi*i/n)*.80) for i in range(n)], -.08, .2, .07, piedra('centro', (.72, .55, .30), (.92, .78, .50), .7, 1.4, .25))
+    guardar(sc, 'losa_disco', 192, 192)
+
+def cuerno():
+    """cuerno de hueso que suena (icono de sonido)"""
+    m = piedra('cuerno', (.30, .15, .05), (.55, .32, .12), .35, 5, .2)
+    pts = [(-.78, 0, -.38), (-.52, 0, -.40), (-.26, 0, -.30), (-.04, 0, -.12), (.12, 0, .12)]
+    curva(pts, [.07, .12, .19, .28, .40], m)
+    aro = [(.12 + .40*math.cos(a)*.83, -.05, .12 - .40*math.cos(a)*.56 + .0) for a in (0,)]
+    boca = [(.14 + math.cos(a)*.34, -.04, .15 - math.cos(a)*.22 + math.sin(a)*.22) for a in [2*math.pi*i/28 for i in range(29)]]
+    curva(boca, [.085]*29, m_hueso())
+    for x in (-.55, -.3): sphere((x, -.04, -.37 if x < -.4 else -.30), (.07, .2, .2), m_ambar(), 20, 12)
+
+def i_son():
+    cuerno(); h = mat('onda', (.02, .30, .55), .3)
+    for r in (.34, .60):
+        curva([(.26 + r*math.cos(a), 0, .26 + r*math.sin(a)) for a in [math.radians(5 + 80*i/12) for i in range(13)]], [.02] + [.075]*11 + [.02], h)
+
+def i_mudo():
+    cuerno(); r = mat('no', (.80, .02, .01), .25)
+    curva([(.30, -.3, .30), (.86, -.3, .86)], [.11, .11], r); curva([(.30, -.3, .86), (.86, -.3, .30)], [.11, .11], r)
+
+boton_jugar(); disco(); icono('son', i_son); icono('mudo', i_mudo)
+
 # vista previa: una hoja de contacto con todo lo generado
 def vista():
     sc = escena(16, 1.0, .0)
@@ -250,5 +297,7 @@ def vista():
     for i, n in enumerate(('losa', 'losa_ambar', 'losa_oscura')): plano(n, -5 + i*4.2, 1.8, 4, 3)
     for i, n in enumerate(('historia', 'jugador', 'elim', 'batalla', 'multi', 'premios', 'ajustes', 'garaje')): plano('ico_' + n, -6.3 + i*1.8, -1.2, 1.6, 1.6)
     plano('hojas', -6, -2.8, 3.6, 3.6, -.2)
+    plano('losa_jugar', -.5, -3.0, 4.8, 1.6, -.2); plano('losa_disco', 2.8, -3.0, 1.5, 1.5, -.2)
+    plano('ico_son', 4.6, -3.0, 1.5, 1.5); plano('ico_mudo', 6.3, -3.0, 1.5, 1.5)
     render(sc, os.path.join(PV, 'ui_roca.png'), 640, 360, 8, False)
 vista()
