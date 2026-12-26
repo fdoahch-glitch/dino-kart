@@ -46,7 +46,7 @@ jobs:
             # Un GLB por dino; sin aplanar para conservar los nodos que se animan.
             echo "M=modelos_pilotos" >> "$GITHUB_ENV"
             for d in chilesaurus atacamatitan arackar gonkoken stegouros; do
-              gltf-transform optimize "assets/models/raw/dino_$d.glb" "assets/models/dino_$d.glb" --compress false --texture-compress webp --texture-size 512 --simplify false --palette false --join false --flatten false --instance false
+              gltf-transform optimize "assets/models/raw/dino_$d.glb" "assets/models/dino_$d.glb" --compress false --texture-compress webp --texture-size 1024 --simplify false --palette false --join false --flatten false --instance false
             done
             exit 0
           fi

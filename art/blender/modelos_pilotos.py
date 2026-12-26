@@ -4,30 +4,12 @@ Miran hacia +X, Z arriba, asiento en el origen."""
 import sys, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib import *
 import bmesh
-import numpy as np
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Quaternion
 
 DINOS = ['chilesaurus', 'atacamatitan', 'arackar', 'gonkoken', 'stegouros']
-# inclinacion del tronco (grados) y direcciones del cuello (adelante, arriba) por especie
-POSE = {'chilesaurus': (40, (.4, .92)), 'atacamatitan': (50, (.3, .95)), 'arackar': (55, (.35, .94)),
-        'gonkoken': (60, (.35, .94)), 'stegouros': (55, (.55, .84))}
+# inclinacion del tronco al sentarse (grados), por especie
+POSE = {'chilesaurus': 30, 'atacamatitan': 32, 'arackar': 34, 'gonkoken': 38, 'stegouros': 30}
 def upd(): bpy.context.view_layer.update()
-
-def aclarar():
-    """piel mas clara y saturada: en el juego se mira de espaldas y la textura original se veia oscura"""
-    vistas = set()
-    for m in bpy.data.materials:
-        if not m.use_nodes: continue
-        b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
-        if not b or not b.inputs['Base Color'].is_linked: continue
-        n = b.inputs['Base Color'].links[0].from_node
-        if n.type != 'TEX_IMAGE' or not n.image or n.image.name in vistas: continue
-        im = n.image; vistas.add(im.name)
-        a = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(a); a = a.reshape(-1, 4)
-        rgb = np.power(np.clip(a[:, :3], 0, 1), .72)
-        gris = rgb @ np.array([.3, .59, .11], np.float32)
-        a[:, :3] = np.clip(gris[:, None] + (rgb - gris[:, None]) * 1.18, 0, 1)
-        im.pixels.foreach_set(a.ravel()); im.update(); im.pack()
 
 # volante del kart del juego (assets/data/modelos.js), en coordenadas del kart: adelante, arriba, al lado
 VOLANTE = (.46, .52, .29)
@@ -112,26 +94,23 @@ def build(name):
         if a not in P or b not in P: return
         cur = (P[b].head - P[a].head).normalized()
         turn(P[a], cur.rotation_difference(d))
-    pitch, neck = POSE[name]
-    a = math.radians(pitch)
-    turn(P['Hips'], fwd.rotation_difference(V(math.cos(a), math.sin(a))))
-    necks = [n for n in ('Neck1', 'Neck2', 'Neck3', 'Neck4') if n in P] + ['Head']
-    for i in range(len(necks) - 1):
-        t = i / max(1, len(necks) - 2)
-        aim(necks[i], necks[i + 1], V(neck[0] + .35 * t, neck[1] - .25 * t))
+    a = math.radians(POSE[name])
+    sentar = fwd.rotation_difference(V(math.cos(a), math.sin(a)))
+    eje, giro = sentar.to_axis_angle()
+    turn(P['Hips'], sentar)
+    def repartir(huesos, total):
+        """reparte un giro entre varias articulaciones: sin quiebres ni pliegues en la malla"""
+        for n in huesos: turn(P[n], Quaternion(eje, total / len(huesos)))
+    # el cuello y la cola recuperan casi su direccion original: se conserva la silueta del modelo
+    repartir([n for n in ('Neck1', 'Neck2', 'Neck3', 'Neck4') if n in P], -giro * .75)
     # la cabeza queda mirando al frente, como en reposo
     h = P['Head']; m = rest_head.to_matrix().to_4x4(); m.translation = h.head.copy(); h.matrix = m; upd()
     for s in ('L', 'R'):
         k = 1 if (P[s + '_Hind1'].head - P['Hips'].head).dot(side) > 0 else -1
         aim(s + '_Hind1', s + '_Hind2', V(1, .12, .32 * k))
         aim(s + '_Hind2', s + '_Hind3', V(.75, -.65, .05 * k))
-    tails = [n for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5') if n in P]
-    curve = [(-1, .12), (-.8, .6), (-.45, .9), (-.1, 1), (.2, 1)]
-    for i in range(len(tails) - 1):
-        aim(tails[i], tails[i + 1], V(*curve[i]))
-    # proporciones de dibujo animado: cabeza grande y cola corta (de atras se ve el dino, no un palito)
-    P['Head'].scale = P['Head'].scale * 1.42; upd()
-    P['Tail1'].scale = P['Tail1'].scale * .78; upd()
+    repartir([n for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5') if n in P], -giro * 1.5)
+    P['Head'].scale = P['Head'].scale * 1.15; upd()    # apenas mas cabeza; lo demas, como el modelo original
     T, H = encuadre(mesh, arm, fwd)
     al_volante(name, arm, mesh, T, H, side, up, fwd, turn)
     joints = {'hd': W @ P['Head'].head, 'tl': W @ P['Tail1'].head}
@@ -149,10 +128,6 @@ def build(name):
                     'sh_' + n[0] if n[:2] in ('L_', 'R_') and ('Front' in n or 'Arm' in n) else 'body')
             acc[part] = acc.get(part, 0) + g.weight
         weights.append(max(acc, key=acc.get) if acc else 'body')
-    cuello = []   # cuanto pertenece cada vertice al cuello, para engrosarlo
-    for v in mesh.data.vertices:
-        tot = sum(g.weight for g in v.groups) or 1
-        cuello.append(sum(g.weight for g in v.groups if names[g.group].startswith('Neck')) / tot)
     bpy.context.view_layer.objects.active = mesh
     for m in list(mesh.modifiers):
         if m.type == 'ARMATURE': bpy.ops.object.modifier_apply(modifier=m.name)
@@ -161,18 +136,6 @@ def build(name):
     for o in list(sc.objects):
         if o != mesh: bpy.data.objects.remove(o)
     mesh.data.transform(T)
-    # mas redondo: inflar cuerpo y sobre todo cuello; las costuras comparten normal para que no se abran
-    def llave(v): return (round(v.co.x, 4), round(v.co.y, 4), round(v.co.z, 4))
-    normal = {}
-    for v in mesh.data.vertices:
-        normal[llave(v)] = normal.get(llave(v), Vector()) + v.normal
-    mover = []
-    for v, w, c in zip(mesh.data.vertices, weights, cuello):
-        g = .045 if w == 'body' else .012
-        mover.append(normal[llave(v)].normalized() * (g + .075 * c))
-    for v, m in zip(mesh.data.vertices, mover): v.co += m
-    mesh.data.update()
-    aclarar()
     joints = {k: T @ v for k, v in joints.items()}
     if joints['sh_L'].y > joints['sh_R'].y:  # en el juego sh_L es el del lado -Y
         joints['sh_L'], joints['sh_R'] = joints['sh_R'], joints['sh_L']
