@@ -59,7 +59,7 @@ def piloto(dino, root):
         for sl in getattr(o, 'material_slots', []):
             nt = sl.material.node_tree
             b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
-            for nombre, valor in (('Roughness', .42), ('Metallic', 0.0)):
+            for nombre, valor in (('Roughness', .62), ('Metallic', 0.0)):
                 for l in list(b.inputs[nombre].links): nt.links.remove(l)
                 b.inputs[nombre].default_value = valor
     e.parent = root; e.location = (-.3, 0, -.1); e.scale = (1.5,) * 3
