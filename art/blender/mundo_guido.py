@@ -20,5 +20,7 @@ CFG = dict(
                  estratos=[(.66, .52, .46), (.50, .40, .40), (.76, .62, .50), (.44, .36, .38), (.70, .50, .40)]),
     nieve=True, tex_suelo=suelo)
 
+CFG['detalle'] = True   # camino, pianos, pasto, bosque, nidos y banderines, como Hornitos
+
 if __name__ == '__main__':
     construir(CFG)

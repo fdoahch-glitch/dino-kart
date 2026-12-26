@@ -55,4 +55,11 @@ def piloto(dino, root):
     e = bpy.data.objects.new('p_' + dino, None); sc.collection.objects.link(e)
     for o in nuevos:
         if o.parent is None: o.parent = e
+    for o in nuevos:   # piel limpia como en Dino Run: el mapa de brillo granulado la hacia ver como plasticina
+        for sl in getattr(o, 'material_slots', []):
+            nt = sl.material.node_tree
+            b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+            for nombre, valor in (('Roughness', .42), ('Metallic', 0.0)):
+                for l in list(b.inputs[nombre].links): nt.links.remove(l)
+                b.inputs[nombre].default_value = valor
     e.parent = root; e.location = (-.3, 0, -.1); e.scale = (1.5,) * 3
