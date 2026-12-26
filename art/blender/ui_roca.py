@@ -279,6 +279,17 @@ def i_mudo():
     cuerno(); r = mat('no', (.80, .02, .01), .25)
     curva([(.30, -.3, .30), (.86, -.3, .86)], [.11, .11], r); curva([(.30, -.3, .86), (.86, -.3, .30)], [.11, .11], r)
 
+def moneda():
+    """cara de la moneda de ambar: oro brillante con borde redondeado y huella en relieve"""
+    sc = escena(2.04, .8)
+    oro = mat('oro', (1.0, .56, .02), .18, metal=.55); claro = mat('oro_claro', (1.0, .80, .10), .14, metal=.45); hondo = mat('oro_hondo', (.80, .30, .0), .3, metal=.4)
+    cyl((0, .2, 0), 1.0, .3, oro, (math.pi/2, 0, 0), 64)
+    curva([(.88*math.cos(a), 0, .88*math.sin(a)) for a in [2*math.pi*i/64 for i in range(65)]], [.12]*65, claro)
+    cyl((0, .04, 0), .74, .06, hondo, (math.pi/2, 0, 0), 64)
+    huella(0, -.04, .66, -.05, claro)
+    guardar(sc, 'ico_moneda', 160, 160)
+
+moneda()
 boton_jugar(); disco(); icono('son', i_son); icono('mudo', i_mudo)
 
 # vista previa: una hoja de contacto con todo lo generado
@@ -298,6 +309,6 @@ def vista():
     for i, n in enumerate(('historia', 'jugador', 'elim', 'batalla', 'multi', 'premios', 'ajustes', 'garaje')): plano('ico_' + n, -6.3 + i*1.8, -1.2, 1.6, 1.6)
     plano('hojas', -6, -2.8, 3.6, 3.6, -.2)
     plano('losa_jugar', -.5, -3.0, 4.8, 1.6, -.2); plano('losa_disco', 2.8, -3.0, 1.5, 1.5, -.2)
-    plano('ico_son', 4.6, -3.0, 1.5, 1.5); plano('ico_mudo', 6.3, -3.0, 1.5, 1.5)
+    plano('ico_son', 4.6, -3.0, 1.5, 1.5); plano('ico_mudo', 6.3, -3.0, 1.5, 1.5); plano('ico_moneda', -6.4, .2, 1.3, 1.3, -.2)
     render(sc, os.path.join(PV, 'ui_roca.png'), 640, 360, 8, False)
 vista()
