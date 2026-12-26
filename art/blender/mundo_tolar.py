@@ -19,5 +19,8 @@ CFG = dict(
                  estratos=[(.92, .48, .24), (.80, .34, .20), (.98, .66, .34), (.72, .28, .20), (.96, .56, .30)]),
     flores=.3, tex_suelo=suelo)
 
+CFG['pinos'] = 0   # Atacama: sin pinos ni bosque
+CFG['detalle'] = True   # camino, pianos, pasto, bosque, nidos y banderines, como Hornitos
+
 if __name__ == '__main__':
     construir(CFG)

@@ -69,7 +69,7 @@ def al_volante(name, arm, mesh, T, H, side, up, fwd, turn):
                 k = min(1.9, dist / (.96 * (l1 + l2))); b1.scale = b1.scale * k; upd(); continue
             dist = max(abs(l1 - l2) + 1e-4, min(l1 + l2 - 1e-4, dist)); d.normalize()
             a = math.acos(max(-1, min(1, (l1*l1 + dist*dist - l2*l2) / (2*l1*dist))))
-            codo = fuera * .8 - up * .6; codo = (codo - d * codo.dot(d)).normalized()
+            codo = fuera * 1.3 - up * .3; codo = (codo - d * codo.dot(d)).normalized()
             d1 = (d * math.cos(a) + codo * math.sin(a)).normalized()
             turn(b1, (b2.head - b1.head).normalized().rotation_difference(d1))
             turn(b2, (b3.head - b2.head).normalized().rotation_difference((S + d * dist - b2.head).normalized()))
@@ -133,7 +133,7 @@ def build(name):
         for g in v.groups:
             n = names[g.group]
             part = ('tl' if n.startswith('Tail') and n != 'Tail1' else 'hd' if n == 'Head' else
-                    'sh_' + n[0] if n[:2] in ('L_', 'R_') and ('Front' in n or 'Arm' in n) else 'body')
+                    'body')   # los brazos quedan unidos al cuerpo: cortarlos dejaba huecos y manchas en el pecho
             acc[part] = acc.get(part, 0) + g.weight
         weights.append(max(acc, key=acc.get) if acc else 'body')
     bpy.context.view_layer.objects.active = mesh
@@ -149,7 +149,9 @@ def build(name):
         joints['sh_L'], joints['sh_R'] = joints['sh_R'], joints['sh_L']
         weights = [{'sh_L': 'sh_R', 'sh_R': 'sh_L'}.get(w, w) for w in weights]
     face = [max((weights[i] for i in p.vertices), key=[weights[i] for i in p.vertices].count) for p in mesh.data.polygons]
-    for part in ('hd', 'tl', 'sh_L', 'sh_R', 'body'):
+    for part in ('sh_L', 'sh_R'):   # el juego busca estos nodos; quedan vacios
+        e = bpy.data.objects.new(part, None); sc.collection.objects.link(e); e.location = joints[part]
+    for part in ('hd', 'tl', 'body'):
         o = mesh.copy(); o.data = mesh.data.copy(); sc.collection.objects.link(o); o.name = 'm_' + part
         bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
         bmesh.ops.delete(bm, geom=[bf for bf in bm.faces if face[bf.index] != part], context='FACES')

@@ -858,7 +858,7 @@ def construir(cfg):
             for m in range(NS):
                 n2 = (m + 1) % NS
                 F.append((base + q*NS + m, base + q*NS + n2, base + (q + 1)*NS + n2, base + (q + 1)*NS + m))
-        if det:   # bosque en las faldas
+        if det and cfg.get('pinos', 1.0) > 0:   # bosque en las faldas (no en el desierto)
             for _ in range(70):
                 t = rs.rand()*6.283; zz = rs.uniform(.03, .42)
                 rr = 1.0 - (1.0 - .74)*zz/.24 if zz < .24 else .74 - (.74 - .5)*(zz - .24)/.28

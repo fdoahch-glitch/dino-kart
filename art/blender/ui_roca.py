@@ -252,6 +252,20 @@ def boton_jugar():
     huella(-1.56, -.07, .42, -.24, crema, .25); huella(1.56, -.07, .42, -.24, crema, -.25)
     guardar(sc, 'losa_jugar', 900, 300)
 
+def boton_ancho():
+    """boton principal de los menus: piel de dino con borde de ambar y huellas (se estira por el centro)"""
+    sc = escena(4.0, .65)
+    piel = piedra('piel2', (.012, .17, .02), (.07, .42, .05), .42, 2.0, .2)
+    nt = piel.node_tree; tc = nt.nodes.new('ShaderNodeTexCoord'); vo = nt.nodes.new('ShaderNodeTexVoronoi')
+    vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 8
+    nt.links.new(tc.outputs['Object'], vo.inputs['Vector'])
+    bu = nt.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .9; bu.inputs['Distance'].default_value = .1
+    nt.links.new(vo.outputs['Distance'], bu.inputs['Height']); nt.links.new(bu.outputs['Normal'], nt.nodes['Principled BSDF'].inputs['Normal'])
+    placa(contorno(1.98, .48, .44, 10, .012, 14), .02, .42, .11, mat('borde2', (.90, .42, .02), .2))
+    placa(contorno(1.84, .36, .34, 10, .008, 15), -.16, .25, .12, piel)
+    for x, g in ((-1.50, .25), (1.50, -.25)): huella(x, -.03, .30, -.24, m_hueso(), g)
+    guardar(sc, 'losa_pri', 640, 160)
+
 def disco():
     """boton redondo de piedra para sonido y ajustes"""
     sc = escena(2.16, .65)
@@ -290,7 +304,7 @@ def moneda():
     guardar(sc, 'ico_moneda', 160, 160)
 
 moneda()
-boton_jugar(); disco(); icono('son', i_son); icono('mudo', i_mudo)
+boton_jugar(); boton_ancho(); disco(); icono('son', i_son); icono('mudo', i_mudo)
 
 # vista previa: una hoja de contacto con todo lo generado
 def vista():

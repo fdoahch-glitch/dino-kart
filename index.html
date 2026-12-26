@@ -197,7 +197,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .fossil .panel{border:22px solid transparent!important;border-image:url(assets/ui/marco-fosil.png) 90/22px stretch!important;background-clip:padding-box!important;border-radius:0!important;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
 .amon{width:84px;height:84px;display:block;margin:0 auto 10px;animation:amspin 2.6s linear infinite}@keyframes amspin{to{transform:rotate(360deg)}}
 .stone .pri,.stone #playbtn{box-sizing:border-box!important;border-style:solid!important;border-color:transparent!important;border-width:0 30px!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 6px 4px rgba(0,0,0,.28))}
-.stone .pri{border-image:url(assets/ui/boton-piedra.png) 0 120 fill/0 30px stretch!important;text-shadow:0 2px 0 rgba(70,30,5,.6)}
+.stone .pri{border-width:0 36px!important;border-image:url(assets/ui/losa_pri.webp) 0 130 fill/0 36px stretch!important;text-shadow:0 2px 0 rgba(5,40,10,.8)}
 .stone #playbtn{border-image:url(assets/ui/boton-piedra-verde.png) 0 120 fill/0 30px stretch!important;padding:12px clamp(8px,3vw,34px) 16px!important;text-shadow:0 3px 0 rgba(10,60,20,.6)}
 
 /* ===== Menús estilo kart: franja diagonal a la izquierda, escena 3D con el kart a la derecha ===== */
@@ -454,6 +454,8 @@ img.es.no{filter:grayscale(1) brightness(.75);opacity:.6}
 .roca #hud #pz,.roca #hud #rs{border:0!important;background:url(assets/ui/losa_disco.webp) center/100% 100% no-repeat!important;color:#3a2312;text-shadow:none;box-shadow:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.4))}
 .ic-r{width:1.5em;height:1.5em;object-fit:contain;vertical-align:-.4em;filter:saturate(1.5) contrast(1.2) drop-shadow(0 1px 1px #3a1c06) drop-shadow(0 0 1px #3a1c06)}
 .roca #menu.full.s-track .bg{filter:sepia(.55) saturate(1.2) brightness(.9)}
+/* celular: la seleccion de mundo mas compacta para que entre casi sin achicarse */
+@media(orientation:landscape) and (max-height:500px){#menu.full.s-track .mwrap{gap:4px}#menu.full.s-track .mh{min-height:36px}#menu.full.s-track .mh .eyebrow{display:none}#menu.full.s-track .wt img{height:14vh}#menu.full.s-track .wt .meds{display:none}#menu.full.s-track .wt span{min-height:2em}#menu.full.s-track .wi{padding:2px 10px}#menu.full.s-track .mode-row .b{min-height:28px;padding-top:2px;padding-bottom:2px}#menu.full.s-track .pc-options .b{min-height:26px;padding-top:0;padding-bottom:0}#menu.full.s-track .mf .b{min-height:36px}}
 .roca #menu.panel,.roca.fossil #menu.panel,.roca #over.panel,.roca.fossil #over.panel{background:linear-gradient(115deg,rgba(24,10,3,.34),rgba(24,10,3,.12)),url(assets/ui/fondo_roca.webp) center/cover}
 .roca #menu.panel.full,.roca.fossil #menu.panel.full{background:url(assets/ui/fondo_roca.webp) center/cover}
 .roca #menu.full.s-pick .bg,.roca #menu.full.s-diff .bg{background:radial-gradient(ellipse at 24% 62%,rgba(255,200,90,.5),transparent 55%),url(assets/ui/fondo_roca.webp) center/cover!important}
@@ -468,7 +470,7 @@ img.es.no{filter:grayscale(1) brightness(.75);opacity:.6}
 /* losas talladas: border-image-width no cambia el tamano de los botones */
 .roca #menu .b,.roca #over .b,.roca #menu .mbtn,.roca #menu .lvl,.roca #menu .gc,.roca #menu .wt,.roca #menu .cap,.roca #menu .egg,.roca #menu .side .dl2 .dc,.roca #menu .globo,.roca #menu #updatebtn{border:3px solid transparent;border-image:url(assets/ui/losa.webp) 62 fill/13px stretch;background:none;border-radius:0;box-shadow:none;outline:0;color:#3a2312;text-shadow:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}
 .roca #menu .b.on,.roca #menu .mbtn.on,.roca #menu .mbtn:hover,.roca #menu .lvl.on,.roca #menu .gc.on,.roca #menu .wt.on,.roca #menu .cap.on,.roca #menu .egg.ya,.roca #menu .side .dl2 .dc.on{border-image-source:url(assets/ui/losa_ambar.webp);background:none;outline:0;color:#3a1a00;filter:drop-shadow(0 0 7px #ffb000) drop-shadow(0 4px 3px rgba(0,0,0,.45))}
-.roca #menu .pri,.roca #over .pri{border-width:0 30px;border-image:url(assets/ui/boton-piedra.png) 0 120 fill/0 30px stretch;color:#fff;text-shadow:0 2px 0 rgba(70,30,5,.7)}
+.roca #menu .pri,.roca #over .pri{border-width:0 36px;border-image:url(assets/ui/losa_pri.webp) 0 130 fill/0 36px stretch;color:#fff;text-shadow:0 2px 0 rgba(5,40,10,.85)}
 .roca #menu .b[disabled],.roca #menu .mbtn[disabled]{opacity:.55}
 .roca #menu .mbtn,.roca #menu .mbtn>*{transform:none}
 .roca #menu .mbtn{border-image-width:16px;width:100%;padding-top:clamp(6px,2.2vh,13px);padding-bottom:clamp(6px,2.2vh,13px)}
@@ -1056,11 +1058,11 @@ function mkKartGK(P){gkDec();const n=new B.TransformNode('k',scene);n.parent=wor
  {const d=new B.TransformNode('dino',scene);d.parent=n;o.dn=d;swapDino(o,n,d,P)}{const L=P.letter||(P.n=='Atacamatitan'?'T':P.n=='Chilesaurus'?'CH':P.n[0]),dt2=new B.DynamicTexture('bd',128,scene,true),c2=dt2.getContext();c2.fillStyle='#fff8e6';c2.beginPath();c2.arc(64,64,60,0,6.2832);c2.fill();c2.fillStyle='rgb('+P.car.map(v=>Math.round(v*200))+')';c2.beginPath();c2.arc(64,64,50,0,6.2832);c2.fill();c2.fillStyle='#fff';c2.font='bold '+(L.length>1?62:80)+'px "Baloo 2","Arial Black",sans-serif';c2.textAlign='center';c2.textBaseline='middle';c2.fillText(L,64,70);dt2.update();dt2.hasAlpha=true;const bm=new B.StandardMaterial('bdm',scene);bm.diffuseTexture=dt2;bm.useAlphaFromDiffuseTexture=true;bm.emissiveColor=new B.Color3(.55,.55,.55);bm.specularColor=B.Color3.Black();{const hp=MB.CreatePlane('bdh',{size:.72,sideOrientation:B.Mesh.DOUBLESIDE});hp.material=bm;hp.parent=n;hp.position.set(0,.36,1.1);hp.rotation.x=2.154;hp.rotation.z=Math.PI}for(const s3 of [-1,1]){const pl=MB.CreatePlane('bdg',{size:.62,sideOrientation:B.Mesh.DOUBLESIDE});pl.material=bm;pl.parent=n;pl.position.set(s3*1.03,.3,-.2);pl.rotation.y=-s3*Math.PI/2}{const bp=MB.CreatePlane('bdt',{size:.56,sideOrientation:B.Mesh.DOUBLESIDE});bp.material=bm;bp.parent=n;bp.position.set(0,.04,-1.745)}}extras(o,P,n);return o}
 const GDC={};
 async function swapDino(o,n,d,P){swPend++;try{return await swapDino0(o,n,d,P)}finally{swPend--}}async function swapDino0(o,n,d,P){let w=null;try{const f='dino_'+P.n.split(' ')[0].toLowerCase();
- if(!GDC[f])GDC[f]=B.SceneLoader.LoadAssetContainerAsync('assets/models/',f+'.glb',scene).then(ac=>{/* mismo material que el kart: los PBR se veian blancos sin entorno */const cv=new Map();for(const m of ac.meshes){const old=m.material;if(!old)continue;let sm=cv.get(old);if(!sm){const tx2=old.albedoTexture||old.diffuseTexture;sm=mat([1,1,1],.16,0,28);sm.name='piel_'+f;if(tx2){sm.diffuseTexture=tx2;tx2.level=1.45;sm.emissiveTexture=null}sm.emissiveColor=new B.Color3(.2,.2,.2);sm.backFaceCulling=false;cv.set(old,sm)}m.material=sm}return ac});const ac=await GDC[f];
+ if(!GDC[f])GDC[f]=B.SceneLoader.LoadAssetContainerAsync('assets/models/',f+'.glb',scene).then(ac=>{/* mismo material que el kart: los PBR se veian blancos sin entorno */const cv=new Map();for(const m of ac.meshes){const old=m.material;if(!old)continue;let sm=cv.get(old);if(!sm){const tx2=old.albedoTexture||old.diffuseTexture;sm=mat([1,1,1],.16,0,28);sm.name='piel_'+f;if(tx2){sm.diffuseTexture=tx2;tx2.level=1.22;sm.emissiveTexture=null}sm.emissiveColor=new B.Color3(.2,.2,.2);sm.backFaceCulling=false;cv.set(old,sm)}m.material=sm}return ac});const ac=await GDC[f];
  if(o.dn!==d||d.isDisposed()||n.isDisposed())return;const ins=ac.instantiateModelsToScene(x=>x,false,P.fan?{doNotInstantiate:true}:undefined)/* el fantasma usa mallas propias: se ve translúcido sin tocar al jugador */,root=ins.rootNodes[0];
  w=new B.TransformNode('dinoG',scene);w.parent=n;w.position.set(0,PILOTO.y,PILOTO.z);w.scaling.setAll(PILOTO.s);w.rotation.y=Math.PI/2;root.parent=w;
  const g=nm=>{const t=root.getChildTransformNodes(false).find(x=>x.name==nm);if(t)t.rotationQuaternion=null;return t};
- const hd=g('hd'),tl=g('tl'),L=g('sh_L'),R=g('sh_R');if(!hd||!tl||!L||!R)throw new Error('nodos');
+ /* los brazos van unidos al cuerpo (sin cortes): sh_L y sh_R quedan como nodos vacios */const vacio=nm=>{const t=new B.TransformNode(nm,scene);t.parent=root;return t};const hd=g('hd'),tl=g('tl'),L=g('sh_L')||vacio('sh_L'),R=g('sh_R')||vacio('sh_R');if(!hd||!tl)throw new Error('nodos');
  /* nunca mas alto que 2.7: el kart tiene que verse */let bb=root.getHierarchyBoundingVectors(true);const h0=(bb.max.y-bb.min.y)/n.scaling.y;if(h0>2.7){w.scaling.setAll(PILOTO.s*2.7/h0);bb=root.getHierarchyBoundingVectors(true)}
  if(window.__dkTestMode){const body=root.getChildMeshes(false).find(m=>m.name==='m_body')||root,b2=body.getHierarchyBoundingVectors(true),c=new V3((b2.min.x+b2.max.x)/2,0,(b2.min.z+b2.max.z)/2),inv=n.getWorldMatrix().clone();n.computeWorldMatrix(true);n.getWorldMatrix().invertToRef(inv);(window.__dkDinoScaleAudit=window.__dkDinoScaleAudit||[]).push({species:P.n,targetHeight:+Math.min(2.7,h0).toFixed(3),finalHeight:+((bb.max.y-bb.min.y)/n.scaling.y).toFixed(3),centerOffset:+Math.abs(B.Vector3.TransformCoordinates(c,inv).x).toFixed(3)})}
  P.hd=hd;P.tl=tl;P.arms=[{s:-1,sh:L},{s:1,sh:R}];o.dn=w;d.dispose()}catch(e){if(w&&o.dn!==w)w.dispose();console.warn('dino GLB',e)}}
@@ -1593,7 +1595,7 @@ const fondoDino=i=>{const c=D[i].car.map(v=>v*255|0);return `radial-gradient(ell
 const stat=(l,v)=>`<div class=st><span>${l}</span><i><b style="width:${v*20}%"></b></i></div>`;
 function screen(){const p=$('#menu');ocultarPodio();$('#over').style.display='none';$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='none';setViews(1);if(!pipe)mkPipe();if(nH==1&&S.set.q>1&&dres>=.8)dl.shadowEnabled=true;
 document.body.appendChild(updateButton);updateButton.style.display='none';
- const full=state=='main'||state=='pick'||state=='diff'||state=='track'||state=='prizes'||state=='hist'||state=='cine';p.className='panel'+(full?' full s-'+state:'');
+ const full=state=='main'||state=='pick'||state=='diff'||state=='track'||state=='prizes'||state=='hist'||state=='cine'||state=='set';p.className='panel'+(full?' full s-'+state:'');
  if(state=='title'){$('#title').style.display='flex';p.style.display='none';return}$('#title').style.display='none';
  if(state=='cine'){pantallaCine(p);p.style.display='block';return}
  if(state=='hist'){pantallaHistoria(p);p.style.display='block';return}
@@ -1758,8 +1760,15 @@ let dgSt='',qualitySlow=0,qualityFast=0;engine.runRenderLoop(()=>{const dm=engin
 }
 
 </script><script>(function(){function t(f,c,cb){var i=new Image();i.onload=function(){document.documentElement.classList.add(c);if(cb)cb()};i.src='assets/ui/'+f}
-t('boton-piedra.png','stone');t('ambar.png','amberimg');t('marco-fosil.png','fossil');
+t('losa_pri.webp','stone');t('ambar.png','amberimg');t('marco-fosil.png','fossil');
 t('fondo_roca.webp','roca',function(){if(window.__sndU)__sndU();var g=document.getElementById('gear');if(g)g.innerHTML='<img class=ic-r src="assets/ui/ico_ajustes.webp" alt="Ajustes">'});
 document.addEventListener('pointerdown',function(e){if(!e.target.closest||!e.target.closest('button,.b'))return;for(var k=0;k<7;k++){var d=document.createElement('div'),a=k*.9;d.className='polvo';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';d.style.setProperty('--x',Math.cos(a)*34+'px');d.style.setProperty('--y',Math.sin(a)*22-8+'px');document.body.appendChild(d);setTimeout(function(n){n.remove()},600,d)}},true);
-t('amonite.png','amon-ok',function(){var l=document.getElementById('load');if(l&&l.style.display!='none'){var m=document.createElement('img');m.src='assets/ui/amonite.png';m.className='amon';l.insertBefore(m,l.firstChild)}})})()</script>
+t('amonite.png','amon-ok',function(){var l=document.getElementById('load');if(l&&l.style.display!='none'){var m=document.createElement('img');m.src='assets/ui/amonite.png';m.className='amon';l.insertBefore(m,l.firstChild)}})})()
+;
+/* menus: si no caben (barra de estado, letra grande, pantallas bajas) se achican enteros para que ningun boton quede fuera */
+(()=>{let pend=0;const ajustar=()=>{pend=0;for(const m of document.querySelectorAll('#menu>.mwrap,#over>.rw')){const e=m.style;e.transform=e.width=e.height=e.maxWidth='';const a=m.clientHeight,n=m.scrollHeight;if(a&&n>a+2){const z=Math.max(.6,a/n);e.transformOrigin='0 0';e.width=e.height=100/z+'%';e.maxWidth='none';e.transform='scale('+z+')'}}};
+const pedir=()=>{if(!pend)pend=requestAnimationFrame(ajustar)};const o=new MutationObserver(pedir);
+for(const id of ['menu','over']){const el=document.getElementById(id);o.observe(el,{childList:true,subtree:true});el.addEventListener('load',pedir,true)}
+addEventListener('resize',pedir);document.fonts&&document.fonts.ready.then(pedir)})();
+</script>
 <script>(function(){var b=document.getElementById('snd');function u(){if(document.documentElement.classList.contains('roca'))b.innerHTML='<img class=ic-r src="assets/ui/ico_'+(SND.muted()?'mudo':'son')+'.webp" alt="">';else b.textContent=SND.muted()?'🔇':'🔊'}window.__sndU=u;u();b.addEventListener('click',function(){SND.unlock();SND.mute();u()});addEventListener('keydown',function(e){if(e.key=='m'||e.key=='M'){SND.mute();u()}});setInterval(function(){var h=document.getElementById('hud'),r=h&&h.style.display=='block';b.style.display=r?'none':'block'},500)})()</script></body></html>

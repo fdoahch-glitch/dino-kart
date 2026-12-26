@@ -21,5 +21,7 @@ CFG = dict(
     tex_suelo=suelo)
 CFG['pinos'] = 1.0
 
+CFG['detalle'] = True   # camino, pianos, pasto, bosque, nidos y banderines, como Hornitos
+
 if __name__ == '__main__':
     construir(CFG)
