@@ -571,6 +571,7 @@ var api={
   else{roar(i,h,1.5)}},
  hit:function(h,i){var v=h?1:.35;noise(.4,.6*v,3000,200,'lowpass');tone(320,50,.45,'sawtooth',.4*v);if(h)roar(i,1,.5)},
  egg:function(h){var v=h?1:.35;noise(.35,.55*v,1500,300,'bandpass');tone(200,60,.3,'sine',.6*v)},
+ suelo:function(f){noise(.16,.45*f,320,70,'lowpass');tone(85,42,.18,'sine',.6*f)},
  shield:function(h){var v=h?1:.35;tone(1400,900,.25,'triangle',.4*v);tone(1800,1200,.25,'sine',.25*v,.04)},
  tail:function(h){var v=h?1:.4;noise(.35,.5*v,300,4000,'bandpass');tone(160,70,.3,'sine',.6*v)},
  amber:function(n){tone(1100+n*70,1700+n*70,.14,'sine',.3)},
@@ -1152,7 +1153,7 @@ if(window.__dkTestMode)window.__dkRoadMaterialProbe=()=>{
  metMat=mat([1,.5,.1],0,1);metMat.disableLighting=true;
  {const mt=new B.DynamicTexture('mk',128,scene,true),mg=mt.getContext();mg.strokeStyle='rgba(255,40,30,.95)';mg.lineWidth=12;mg.beginPath();mg.arc(64,64,50,0,7);mg.stroke();mg.fillStyle='rgba(255,60,30,.25)';mg.fill();mt.hasAlpha=true;mt.update();markMat=new B.StandardMaterial('mm2',scene);markMat.diffuseTexture=mt;markMat.useAlphaFromDiffuseTexture=true;markMat.disableLighting=true;markMat.emissiveColor=new B.Color3(1,.2,.1);markMat.zOffset=-3;markMat.fogEnabled=false}
  mkKarts();mdEscena();drawMap(true)}
-function grid(){if(!Array.isArray(K)||!K.length)return;K.forEach((k,j)=>{const i=baseTrackIndex((BASE_NP-8*(j>>1)-10)%BASE_NP),s=(j%2?1:-1)*3;k.x=C[i].x+Nr[i].x*s;k.z=C[i].z+Nr[i].z*s;k.psi=Math.atan2(Tg[i].x,Tg[i].z);k.vx=k.vz=k.spd=0;k.idx=k.pi=i;k.lap=-1;k.gy=HT[i];k.sl=0;k.amb=0;k.draft=0;k.dg=0;k.stk=0;k.ramp=null;k.boost=k.charge=0;k.dr=0;k.gl=null;k.fin=0;k.pr=0;k.s=0;k.spin=0;k._wcolT=0;k.sy=0;k.shield=0;k.inv=0;k.item=-1;k.hold=0;k.tb=0;k.fuel=0;k.tcd=0;if(k.hm){k.hm.dispose();k.hm=null};k.hy=k.hv=0;k.n.position.set(k.x,0,k.z);k.n.rotation.y=k.psi});projs.forEach(p=>{p.m.dispose();if(p.mk)p.mk.dispose()});projs=[];fxm.forEach(f=>{f.m.dispose();f.mt.dispose()});fxm=[];ambers.forEach(a=>{a.on=1;a.m.setEnabled(true)});hallado=lleno=0;if(fosil){fosil.on=1;fosil.m.setEnabled(true)}boxes.forEach(b=>{b.t=0;b.o.setEnabled(true);b.r.setEnabled(true)});mdReinicia();if(AR){const q=TRK.arena.salidas;K.forEach((k,j)=>{const [x,z,a]=q[j%q.length];k.x=x;k.z=z;k.psi=a;k.gy=0;k.idx=k.pi=0;k.n.position.set(x,0,z);k.n.rotation.y=a})}camH=K[0].psi;cams.forEach((c,i)=>{c.h=(K[i]||K[0]).psi});$('#it').textContent=''}
+function grid(){if(!Array.isArray(K)||!K.length)return;K.forEach((k,j)=>{const i=baseTrackIndex((BASE_NP-8*(j>>1)-10)%BASE_NP),s=(j%2?1:-1)*3;k.x=C[i].x+Nr[i].x*s;k.z=C[i].z+Nr[i].z*s;k.psi=Math.atan2(Tg[i].x,Tg[i].z);k.vx=k.vz=k.spd=0;k.idx=k.pi=i;k.lap=-1;k.gy=HT[i];k.sl=0;k.amb=0;k.draft=0;k.dg=0;k.stk=0;k.ramp=null;k.boost=k.charge=0;k.dr=0;k.gl=null;k.fin=0;k.pr=0;k.s=0;k.spin=0;k._wcolT=0;k.sy=0;k.shield=0;k.inv=0;k.item=-1;k.hold=0;k.tb=0;k.fuel=0;k.tcd=0;if(k.hm){k.hm.dispose();k.hm=null};k.hy=k.hv=0;k.sus=k.susV=k.cab=0;k.spdAnt=0;k.n.position.set(k.x,0,k.z);k.n.rotation.y=k.psi});projs.forEach(p=>{p.m.dispose();if(p.mk)p.mk.dispose()});projs=[];fxm.forEach(f=>{f.m.dispose();f.mt.dispose()});fxm=[];ambers.forEach(a=>{a.on=1;a.m.setEnabled(true)});hallado=lleno=0;if(fosil){fosil.on=1;fosil.m.setEnabled(true)}boxes.forEach(b=>{b.t=0;b.o.setEnabled(true);b.r.setEnabled(true)});mdReinicia();if(AR){const q=TRK.arena.salidas;K.forEach((k,j)=>{const [x,z,a]=q[j%q.length];k.x=x;k.z=z;k.psi=a;k.gy=0;k.idx=k.pi=0;k.n.position.set(x,0,z);k.n.rotation.y=a})}camH=K[0].psi;cams.forEach((c,i)=>{c.h=(K[i]||K[0]).psi});$('#it').textContent=''}
 /* ---------- física de kart (arcade): dirección suave, agarre lateral, derrape con salto y turbo por niveles ---------- */
 function itemPress(k){if(k.item<0||k.rollT>0)return;if(k.item==0&&k.hum>=0){k.tb=1;SND.turbo(2);return}if(k.item==7){sumar(k,'item');k.n3--;k.cel=1.3;SND.use(1,k.hum>=0,DI(k));throwAt(k,1,srcBone.createInstance('p'));const e=$(nH==1?'#it':'#m'+k.hum+'it');if(k.n3<=0)k.item=-1;if(e&&k.hum>=0)e.textContent=k.n3>0?'🦴×'+k.n3:'';return}if(k.item==1||k.item==2||k.item==5)k.hold=1;else useItem(k)}
 function turboUpd(k,dt){if(k.item!=0){k.tb=0;return}if(!k.tb||k.spin>0||state!='race')return;k.boost=Math.max(k.boost,.25);k.fuel-=dt/(k.amb>=10?4.5:3);if(k.fuel<=0){k.fuel=0;k.tb=0;k.item=-1;if(k.hum>=0){const e=$(nH==1?'#it':'#m'+k.hum+'it');if(e)e.textContent=''}}}
@@ -1180,15 +1181,15 @@ function settleLanding(k,i){
  if(speed>8){const align=clamp(.18+Math.abs(side)/speed*.28,.18,.48);k.vx=tx*(forward>0?forward:speed)*(1-align)+tx*speed*align;k.vz=tz*(forward>0?forward:speed)*(1-align)+tz*speed*align}
  k._landingQuality=clamp(1-Math.abs(corrected)/8,0,1);k._landingCorrection=excess;
  const trick=jumpTrickReward(airTime,maxLat,k._landingQuality);k._jumpTrickTier=trick.tier;
- if(airTime>.5){const base=Math.min(1.35,airTime*.72),precision=trick.tier?trick.tier*.18:0;k.boost=Math.max(k.boost,Math.min(2,base+precision))}
+ if(airTime>.42){const base=Math.min(1.35,airTime*.85),precision=trick.tier?trick.tier*.18:0;k.boost=Math.max(k.boost,Math.min(2,base+precision))}
  if(trick.tier){k._jumpTrickCount=(k._jumpTrickCount||0)+1;if(k.hum>=0)ptoast(k,trick.label,1000)}
- else if(airTime>.5&&k.hum>=0)ptoast(k,'¡Buen aterrizaje!',700);
+ else if(airTime>.42&&k.hum>=0)ptoast(k,'¡Buen aterrizaje!',700);
  k._lastLandingLat=corrected;k._lastLandingQuality=k._landingQuality;
 }
 function jumpTrickReward(airTime,maxLat,landingQuality){
- let tier=0;if(airTime>=1.05&&maxLat>=3.8&&landingQuality>=.48)tier=3;
- else if(airTime>=.78&&maxLat>=2.5&&landingQuality>=.38)tier=2;
- else if(airTime>=.52&&maxLat>=1.35&&landingQuality>=.25)tier=1;
+ let tier=0;if(airTime>=.9&&maxLat>=3.8&&landingQuality>=.48)tier=3;
+ else if(airTime>=.66&&maxLat>=2.5&&landingQuality>=.38)tier=2;
+ else if(airTime>=.44&&maxLat>=1.35&&landingQuality>=.25)tier=1;
  return {tier,label:tier===3?'¡TRUCO ULTRA!':tier===2?'¡TRUCO SUPER!':tier===1?'¡TRUCO!':'',boost:[0,.18,.32,.48][tier]};
 }
 function updateAirControl(k,dt){
@@ -1202,25 +1203,32 @@ const vPunta=(k)=>(37+k.P.stats.v*.7)*(1+(k.hum<0&&!AR&&K[0]?Math.max(k.amb||0,(
 const gasManual=()=>(!window.__dkTestMode||window.__dkManualGas)&&!isPC&&nH==1&&S.set.acc!==0;
 /* cuánto va el kart por delante (+) o por detrás (-) del punto i de la ruta, en tramos */
 const avance=(k,i)=>clamp(((k.x-C[i].x)*Tg[i].x+(k.z-C[i].z)*Tg[i].z)/SEG,-1,1);
+/* motor con peso: desde parado llega a la punta en unos 2,5 s (antes menos de 1); el turbo sigue siendo un golpe */
+function empuje(k,vf,meta,dt,soltado,road){
+ if(k.boost>0)return vf+(meta-vf)*Math.min(1,dt*4);
+ if(meta<vf)return vf+(meta-vf)*Math.min(1,dt*(soltado?.6:road?1.3:2.6));
+ return Math.min(meta,vf+(22+k.P.stats.a*1.6)*(1-.65*clamp(vf/(meta||1),0,1))*dt)}
+/* golpe contra el suelo: la carrocería se hunde en la suspensión */
+function golpeSuelo(k,vel){const f=clamp(vel/14,0,1);k.susV=(k.susV||0)-4.6*f;if(f>.3){k.shk=Math.max(k.shk||0,.3*f);if(k.hum>=0)SND.suelo(f)}}
 function drive(k,dt,st,dr){
  if(!k||!Number.isFinite(dt))return;dt=clamp(dt,0,.06);st=Number.isFinite(st)?clamp(st,-1,1):0;dr=!!dr;
  if(k.sl){k.vx-=Math.sin(k.psi)*k.sl*8*dt;k.vz-=Math.cos(k.psi)*k.sl*8*dt}
  const T=k.P.stats,vmx=vPunta(k),road=Math.abs(k.lat)<7.9;
  k.boost=Math.max(0,k.boost-dt);k.shield=Math.max(0,k.shield-dt);k._wcolT=Math.max(0,(k._wcolT||0)-dt);if(k.spin>0){k.spin=Math.max(0,k.spin-dt);st=0;dr=0}
  const f0x=Math.sin(k.psi),f0z=Math.cos(k.psi);let vf=k.vx*f0x+k.vz*f0z;const v0=vf;
- const soltado=gasManual()&&k.hum===0&&!PI[0].a&&k.boost<=0;vf+=((soltado?0:road?vmx:vmx*.55)-vf)*Math.min(1,dt*(soltado?.7:k.boost>0?5:1.1+T.a*.4));if(k.spin>0)vf*=1-1.6*dt;k.vx+=f0x*(vf-v0);k.vz+=f0z*(vf-v0);
+ const soltado=gasManual()&&k.hum===0&&!PI[0].a&&k.boost<=0;vf=empuje(k,vf,soltado?0:road?vmx:vmx*.55,dt,soltado,road);if(k.spin>0)vf*=1-1.6*dt;k.vx+=f0x*(vf-v0);k.vz+=f0z*(vf-v0);
  k.s+=(st-k.s)*Math.min(1,dt*(Math.abs(st)>Math.abs(k.s)?6:10));
  const low=ss(1,8,vf),lim=1-.18*clamp(vf/vmx,0,1);
- if(dr&&!k.dr&&Math.abs(k.s)>.25&&vf>16&&k.hy<.05){k.dr=1;k.dd=Math.sign(k.s);k.charge=0;k.hv=5.2}
+ if(dr&&!k.dr&&Math.abs(k.s)>.25&&vf>16&&k.hy<.05){k.dr=1;k.dd=Math.sign(k.s);k.charge=0;k.hv=4.4}
  if(k.dr&&(!dr||vf<11)){const t=driftTier(k.charge);if(t){if(t==3)k.cel=.9;if(k.hum>=0)SND.turbo(t);sumar(k,'derr');k.boost=[.7,1.2,1.8][t-1]*(1+T.t*.07);if(k.hum>=0)ptoast(k,['','Mini turbo','Super turbo','¡ULTRA TURBO!'][t],800)}k.dr=0;k.charge=0}
  let yaw;if(k.dr){k.charge=Math.min(3.8,k.charge+driftChargeGain(k,dt,vf,T));yaw=k.dd*(.95+.55*k.s*k.dd)*low*(1+T.h*.05)}else yaw=k.s*lim*low*(1.65+T.h*.16);
  if(k.hy>.05)yaw*=.7;k.psi+=yaw*dt;
  const fx=Math.sin(k.psi),fz=Math.cos(k.psi),rx=fz,rz=-fx,sp0=hp(k.vx,k.vz);let f=k.vx*fx+k.vz*fz,l=(k.vx*rx+k.vz*rz)*Math.exp(-(k.spin>0?.6:k.dr?2.4:12)*dt);
  let nx=fx*f+rx*l,nz=fz*f+rz*l;const sp1=hp(nx,nz)||1,keep=Math.max(sp1,sp0*(k.dr?.995:.985));k.vx=nx/sp1*keep;k.vz=nz/sp1*keep;
  if(!k.ramp){for(const r of ramps){const dx=k.x-r.x,dz=k.z-r.z,al=dx*r.fx+dz*r.fz,la=dx*r.fz-dz*r.fx,routeAhead=routeGap(k.idx,r.i),heightError=Math.abs((Number.isFinite(k.gy)?k.gy:0)-r.y);if(routeAhead>=0&&routeAhead<=5&&heightError<1.8&&Math.abs(la)<3.8&&al>-3&&al<-2.3&&vf>12&&k.hy<.1&&state!='title'){k.ramp=r;break}}}
- if(k.ramp){const r=k.ramp,al=(k.x-r.x)*r.fx+(k.z-r.z)*r.fz,la=(k.x-r.x)*r.fz-(k.z-r.z)*r.fx;k.hy=Math.max(k.hy,clamp((al+3)/6,0,1)*.9);k.hv=0;if(al>=3||Math.abs(la)>4.2){k.hv=3.2+vf*.12+(dr?1.4:0);if(dr&&k.hum>=0)ptoast(k,'¡Salto perfecto!',700);k.ramp=null;k.fly=1;k.air=0;k._airRoutePos=Number.isFinite(k.idx)?k.idx+avance(k,k.idx):0;k._airLat=clamp(Number(k.lat)||0,-7.2,7.2);k._airLatV=0;k._landingAssist=0;k._jumpCount=(k._jumpCount||0)+1;k._jumpMaxLat=0}}
+ if(k.ramp){const r=k.ramp,al=(k.x-r.x)*r.fx+(k.z-r.z)*r.fz,la=(k.x-r.x)*r.fz-(k.z-r.z)*r.fx;k.hy=Math.max(k.hy,clamp((al+3)/6,0,1)*.9);k.hv=0;if(al>=3||Math.abs(la)>4.2){k.hv=(3.2+vf*.12+(dr?1.4:0))*1.15;if(dr&&k.hum>=0)ptoast(k,'¡Salto perfecto!',700);k.ramp=null;k.fly=1;k.air=0;k._airRoutePos=Number.isFinite(k.idx)?k.idx+avance(k,k.idx):0;k._airLat=clamp(Number(k.lat)||0,-7.2,7.2);k._airLatV=0;k._landingAssist=0;k._jumpCount=(k._jumpCount||0)+1;k._jumpMaxLat=0}}
  if(!k.gl&&state!='title'&&Number.isFinite(k.idx))for(const g of GLIDES){if((k.idx-g.a+4+NP)%NP<=6&&k.hy<6){k.gl={g,y0:kartWorldY(k)};k.ramp=null;k.fly=1;k.air=0;k.dr=0;k.charge=0;k._airRoutePos=k.idx+avance(k,k.idx);k._airLat=clamp(Number(k.lat)||0,-7.2,7.2);k._airLatV=0;k._landingAssist=0;k._jumpCount=(k._jumpCount||0)+1;k._jumpMaxLat=0;if(k.hum>=0){sumar(k,'vuelo');ptoast(k,'¡A volar!',900);SND.turbo(2)}break}}
- if(!k.ramp&&!k.gl&&(k.hv!=0||k.hy>0)){k.hv-=24*dt;k.hy+=k.hv*dt;if(k.hy>0){k.air+=dt;if(k.fly)k._jumpMaxLat=Math.max(k._jumpMaxLat||0,Math.abs(k.lat||0))}if(k.hy<=0){k.hy=0;k.hv=0;if(k.fly){k._lastJumpAirTime=k.air;k._lastJumpMaxLat=k._jumpMaxLat||0;k._justLanded=1;k._landingAssist=.3}k.fly=0;k.air=0}}
+ if(!k.ramp&&!k.gl&&(k.hv!=0||k.hy>0)){k.hv-=32*dt;k.hy+=k.hv*dt;if(k.hy>0){k.air+=dt;if(k.fly)k._jumpMaxLat=Math.max(k._jumpMaxLat||0,Math.abs(k.lat||0))}if(k.hy<=0){golpeSuelo(k,-k.hv);k.hy=0;k.hv=0;if(k.fly){k._lastJumpAirTime=k.air;k._lastJumpMaxLat=k._jumpMaxLat||0;k._justLanded=1;k._landingAssist=.3}k.fly=0;k.air=0}}
  if((k.fly||k._justLanded||(k._landingAssist||0)>0)&&Number.isFinite(k._airRoutePos)){
   const airSpeed=Math.max(k.gl?34:8,hp(k.vx,k.vz));
   k._airRoutePos+=airSpeed*dt/Math.max(.5,SEG);
@@ -1234,7 +1242,7 @@ function drive(k,dt,st,dr){
  }else{k.x+=k.vx*dt;k.z+=k.vz*dt;worldCollision(k)}
  k.spd=hp(k.vx,k.vz);
  if(AR){arenaLimite(k,dt);return}
- const routeLocked=(k.fly||k._justLanded||(k._landingAssist||0)>0)&&Number.isFinite(k._airRoutePos),routePos=routeLocked?((k._airRoutePos%NP)+NP)%NP:0,routeIndex=routeLocked?Math.floor(routePos):0,routeFrac=routeLocked?routePos-routeIndex:0;const i=routeLocked?routeIndex:near(k.x,k.z,k.idx,k.gy);k.idx=i;k.lat=(k.x-C[i].x)*Nr[i].x+(k.z-C[i].z)*Nr[i].z;if(k.fly)k._jumpMaxLat=Math.max(k._jumpMaxLat||0,Math.abs(k.lat));const tramo=routeLocked?routeFrac:avance(k,i);k.gy=HT[i]+(tramo>=0?HT[(i+1)%NP]-HT[i]:HT[i]-HT[(i-1+NP)%NP])*tramo;k.sl=(HT[(i+2)%NP]-HT[(i-2+NP)%NP])/(4*SEG);if(k.gl){const g=k.gl.g,len=(g.b-g.a+NP)%NP;let d=(k._airRoutePos-g.a+NP)%NP;if(d>NP/2)d-=NP;const u=clamp(d/len,0,1);k.sl=0;k.air+=dt;k.hy=Math.max(0,k.gl.y0*(1-u)+HT[g.b]*u+g.arc*Math.sin(Math.PI*u)-k.gy);if(u>=1){k.gl=null;k.hy=0;k.hv=0;k._lastJumpAirTime=k.air;k._lastJumpMaxLat=k._jumpMaxLat||0;k._justLanded=1;k._landingAssist=.3;k.fly=0;k.air=0}}const globalNearest=window.__dkTestMode&&k.hum===0?near(k.x,k.z,null,k.gy):null,routeContinuityError=Number.isInteger(globalNearest)?Math.min(Math.abs(globalNearest-i),NP-Math.abs(globalNearest-i)):null;k._globalNearest=globalNearest;k._routeContinuityError=routeContinuityError;if(k._justLanded){k._lastLandingRouteError=routeContinuityError;k._lastLandingIdx=i;settleLanding(k,i);k.lat=(k.x-C[i].x)*Nr[i].x+(k.z-C[i].z)*Nr[i].z;k._justLanded=0}
+ const routeLocked=(k.fly||k._justLanded||(k._landingAssist||0)>0)&&Number.isFinite(k._airRoutePos),routePos=routeLocked?((k._airRoutePos%NP)+NP)%NP:0,routeIndex=routeLocked?Math.floor(routePos):0,routeFrac=routeLocked?routePos-routeIndex:0;const i=routeLocked?routeIndex:near(k.x,k.z,k.idx,k.gy);k.idx=i;k.lat=(k.x-C[i].x)*Nr[i].x+(k.z-C[i].z)*Nr[i].z;if(k.fly)k._jumpMaxLat=Math.max(k._jumpMaxLat||0,Math.abs(k.lat));const tramo=routeLocked?routeFrac:avance(k,i);k.gy=HT[i]+(tramo>=0?HT[(i+1)%NP]-HT[i]:HT[i]-HT[(i-1+NP)%NP])*tramo;k.sl=(HT[(i+2)%NP]-HT[(i-2+NP)%NP])/(4*SEG);if(k.gl){const g=k.gl.g,len=(g.b-g.a+NP)%NP;let d=(k._airRoutePos-g.a+NP)%NP;if(d>NP/2)d-=NP;const u=clamp(d/len,0,1);k.sl=0;k.air+=dt;k.hy=Math.max(0,k.gl.y0*(1-u)+HT[g.b]*u+g.arc*Math.sin(Math.PI*u)-k.gy);if(u>=1){golpeSuelo(k,12);k.gl=null;k.hy=0;k.hv=0;k._lastJumpAirTime=k.air;k._lastJumpMaxLat=k._jumpMaxLat||0;k._justLanded=1;k._landingAssist=.3;k.fly=0;k.air=0}}const globalNearest=window.__dkTestMode&&k.hum===0?near(k.x,k.z,null,k.gy):null,routeContinuityError=Number.isInteger(globalNearest)?Math.min(Math.abs(globalNearest-i),NP-Math.abs(globalNearest-i)):null;k._globalNearest=globalNearest;k._routeContinuityError=routeContinuityError;if(k._justLanded){k._lastLandingRouteError=routeContinuityError;k._lastLandingIdx=i;settleLanding(k,i);k.lat=(k.x-C[i].x)*Nr[i].x+(k.z-C[i].z)*Nr[i].z;k._justLanded=0}
  if(Math.abs(k.lat)>9.3){const sg2=Math.sign(k.lat),e=Math.abs(k.lat)-9.3,vn=k.vx*Nr[i].x*sg2+k.vz*Nr[i].z*sg2;k.x-=Nr[i].x*sg2*e;k.z-=Nr[i].z*sg2*e;if(vn>0){k.vx-=Nr[i].x*sg2*vn*1.2;k.vz-=Nr[i].z*sg2*vn*1.2;k.vx*=1-Math.min(.2,vn*.01);k.vz*=1-Math.min(.2,vn*.01)}k.psi+=ang(Math.atan2(Tg[i].x,Tg[i].z)-k.psi)*Math.min(1,dt*2.5)}
  if(k.pi>NP*.75&&i<NP*.25)k.lap++;else if(k.pi<NP*.25&&i>NP*.75)k.lap--;k.pi=i;k.pr=k.lap*NP+i;
  for(const p of pads)if(Math.abs(p.position.x-k.x)<3&&Math.abs(p.position.z-k.z)<4&&heightNear(k,p.position.y,1.8))k.boost=Math.max(k.boost,1.2)}
@@ -1337,7 +1345,7 @@ function rocaUpd(dt){if(state!=='race'){while(rocas.length)rocaFuera(rocas[0]);r
   if(r.t>9&&rocas.includes(r))rocaFuera(r)}}
 function hitEgg(k,by){if(k.inv>0)return;if(k.hold&&k.item>=0){holdBreak(k);return}if(k.shield>0){k.shield=0;SND.shield(k.hum>=0);if(k.hum>=0)ptoast(k,'¡Escudo!',700);return}k.inv=1.5;SND.egg(k.hum>=0);k.splat=4.5;k.vx*=.75;k.vz*=.75;k.amb=Math.floor((k.amb||0)*.7);if(k.hum>=0){splat(k);ptoast(k,'¡Huevazo!',800)}golpe(k,by)}
 function raceCam(c,p,dt){const gy=p.gy||0,ar=engine.getRenderWidth()*(c.vw||1)/(engine.getRenderHeight()*(c.vh||1));c.fovMode=ar<1?B.Camera.FOVMODE_HORIZONTAL_FIXED:B.Camera.FOVMODE_VERTICAL_FIXED;
- c.h+=ang(p.psi+p.dof*.5-c.h)*Math.min(1,dt*3.2);const landscape=ar>=1.45,back=(landscape?8.1:8.2)+(p.boost>0?1.3:0)+p.spd*.03,sx=Math.sin(c.h),cz0=Math.cos(c.h);let cx=p.x-sx*back,cz2=p.z-cz0*back,cy=gy+(landscape?2.95:3.7)+p.hy*.4;
+ c.h+=ang(p.psi+p.dof*.5-c.h)*Math.min(1,dt*3.2);const landscape=ar>=1.45,back=(landscape?8.1:8.2)+(p.boost>0?1.3:0)+p.spd*.03+(p.cab||0)*9,sx=Math.sin(c.h),cz0=Math.cos(c.h);let cx=p.x-sx*back,cz2=p.z-cz0*back,cy=gy+(landscape?2.95:3.7)+p.hy*.4;
  if(AR){const r=hp(cx,cz2),m=AR+1;if(r>m){cx*=m/r;cz2*=m/r}}else{const ci=p.idx,lt=(cx-C[ci].x)*Nr[ci].x+(cz2-C[ci].z)*Nr[ci].z;if(Math.abs(lt)>9.4){const e=Math.min(5,Math.abs(lt)-9.4)*Math.sign(lt);cx-=Nr[ci].x*e;cz2-=Nr[ci].z*e}const dd=hp(cx-p.x,cz2-p.z);if(dd>back+1.5){cx=p.x+(cx-p.x)/dd*back;cz2=p.z+(cz2-p.z)/dd*back}cy=p.gl?gy+p.hy+4.4:Math.min(Math.max(cy,gy+2.85),gy+8);
   /* en las bajadas el suelo bajo la cámara queda más alto que el kart: sin esto la cámara se metía bajo tierra */
   if(!p.gl){const j=near(cx,cz2,ci,gy),al=avance({x:cx,z:cz2},j),suelo=HT[j]+(al>=0?HT[(j+1)%NP]-HT[j]:HT[j]-HT[(j-1+NP)%NP])*al;cy=Math.max(cy,suelo+2.4)}
@@ -1355,7 +1363,7 @@ function aviso(k){if(projs.some(o=>o.t==4&&o.tgt===k))return '☄️ ¡METEORO! 
  return ''}
 function mhud(){const r=rank();for(let i=0;i<nH;i++){const k=K[i],tier=k.charge>3?3:k.charge>1.8?2:k.charge>.9?1:0;tx('#m'+i+'pos',ORD[r.indexOf(i)]);tx('#m'+i+'lap',clamp(k.lap+1,1,3)+'/3');tx('#m'+i+'amb',k.amb);{const av=aviso(k);st('#m'+i+'w','display',av?'block':'none');if(av)tx('#m'+i+'w',av)}st('#m'+i+'nit','width',Math.round(clamp(k.dr?k.charge/3:0,0,1)*100)+'%');st('#m'+i+'nit','background',['#fff3b0','#3aa0ff','#ff8a1f','#c24dff'][tier])}}
 function pollPads(){const g=navigator.getGamepads?navigator.getGamepads():[];for(let i=0;i<4;i++){const p=g&&g[i],q=PI[i];if(!q)continue;q.ax=0;q.gd=q.gi=q.gt=0;if(!p)continue;const raw=Number(p.axes&&p.axes[0]),x=Number.isFinite(raw)?clamp(raw,-1,1):0,b=n=>!!(p.buttons&&p.buttons[n]&&p.buttons[n].pressed);q.ax=Math.abs(x)>.15?x:0;q.gd=b(0)||b(7)||b(5);q.gi=b(2)||b(1)||b(6);q.gt=b(3)||b(4)}}
-function respawn(k){if(AR&&k){const q=TRK.arena.salidas,[x,z,a]=q[K.indexOf(k)%q.length];k.x=x;k.z=z;k.psi=a;k.vx=k.vz=k.spd=0;k.spin=0;k.stk=0;k.boost=0;k.shield=Math.max(k.shield,2.5);return true}if(!k||!Array.isArray(C)||!Array.isArray(Tg)||!C.length||C.length!==Tg.length)return false;const raw=Number.isFinite(k.idx)?Math.trunc(k.idx):0;let i=((raw%C.length)+C.length)%C.length;for(const g of GLIDES)if((i-g.a+4+C.length)%C.length<=(g.b-g.a+C.length)%C.length+4)i=(g.b+2)%C.length;const tx=Tg[i].x,tz=Tg[i].z;k.x=C[i].x;k.z=C[i].z;k.psi=Math.atan2(tx,tz);k.vx=tx*8;k.vz=tz*8;k.spd=8;k.spin=0;k._wcolT=.25;k.sy=0;k.boost=0;k.charge=0;k.dr=0;k.hy=k.hv=0;k.gl=null;k.fly=0;k.ramp=null;k.shield=Math.max(k.shield,2.5);k.stk=0;if(k.hum>=0)ptoast(k,'¡Reaparece!',800);return true}
+function respawn(k){if(AR&&k){const q=TRK.arena.salidas,[x,z,a]=q[K.indexOf(k)%q.length];k.x=x;k.z=z;k.psi=a;k.vx=k.vz=k.spd=0;k.spin=0;k.stk=0;k.boost=0;k.shield=Math.max(k.shield,2.5);return true}if(!k||!Array.isArray(C)||!Array.isArray(Tg)||!C.length||C.length!==Tg.length)return false;const raw=Number.isFinite(k.idx)?Math.trunc(k.idx):0;let i=((raw%C.length)+C.length)%C.length;for(const g of GLIDES)if((i-g.a+4+C.length)%C.length<=(g.b-g.a+C.length)%C.length+4)i=(g.b+2)%C.length;const tx=Tg[i].x,tz=Tg[i].z;k.x=C[i].x;k.z=C[i].z;k.psi=Math.atan2(tx,tz);k.spdAnt=8;k.vx=tx*8;k.vz=tz*8;k.spd=8;k.spin=0;k._wcolT=.25;k.sy=0;k.boost=0;k.charge=0;k.dr=0;k.hy=k.hv=0;k.gl=null;k.fly=0;k.ramp=null;k.shield=Math.max(k.shield,2.5);k.stk=0;if(k.hum>=0)ptoast(k,'¡Reaparece!',800);return true}
 function rank(){if(rkF===frameN)return rkV;rkF=frameN;const val=MD.t==='bat'?k=>k.pts*10+k.vidas:k=>k.pr;rkV=K.map((k,i)=>i).sort((a,b)=>val(K[b])-val(K[a]));return rkV}
 const E={};const el=q=>E[q]||(E[q]=$(q));function tx(q,v){const e=el(q);if(e._t!==v){e._t=v;e.textContent=v}}function st(q,p,v){const e=el(q);if(e['_'+p]!==v){e['_'+p]=v;e.style[p]=v}}
 const TV=new V3(0,0,0);
@@ -1379,6 +1387,9 @@ if(window.__dkTestMode)window.__dkSetRaceIndex=(index,targetSpeed)=>{
 if(window.__dkTestMode)window.__dkSetTestSteer=v=>{if(!PI[0]||state!=='race')return false;PI[0].ax=clamp(Number(v)||0,-1,1);return true;};
 if(window.__dkTestMode)window.__dkSetTestAutoDrive=v=>{window.__dkTestAutoDrive=v!==false;return true;};
 if(window.__dkTestMode)window.__dkPhysicsProbe=()=>{const A={x:0,z:0,vx:8,vz:0,idx:1,hum:0,P:{n:'Atacamatitan'}},Q={x:0,z:0,vx:-8,vz:0,idx:2,hum:1,P:{n:'Arackar licanantay'}};let hits=0;for(let i=0;i<120;i++)if(resolveKartPair(A,Q))hits++;const distance=Math.hypot(Q.x-A.x,Q.z-A.z),finite=[A.x,A.z,A.vx,A.vz,Q.x,Q.z,Q.vx,Q.vz].every(Number.isFinite);return {hits,distance,finite};};
+/* resorte de la carrocería (las ruedas se quedan en el suelo) y cabeceo al acelerar o frenar */
+function suspension(k,dt,sp){const h=Math.min(dt,.033);k.susV=(k.susV||0)+(-190*(k.sus||0)-13*(k.susV||0))*h;k.sus=clamp((k.sus||0)+k.susV*h,-.26,.14);
+ const ac=h>0?clamp((k.spd-(k.spdAnt??k.spd))/h,-40,40):0;k.spdAnt=k.spd;k.cab=(k.cab||0)+(clamp(ac*.0032,-.07,.08)-(k.cab||0))*Math.min(1,dt*6)}
 function step(dt){
  dt=Number.isFinite(dt)?clamp(dt,0,.06):0;frameN++;tAcc+=dt;SND.tick(state,paused,state=='cd'?rev*22:K[0].spd,K[0].boost>0,K[0].dr,K[0].spin>0,MD.t==='bat'?5:MD.lvl!=null?MD.lvl:S.lvl);if(S.set.tilt&&tiltOK){if(tiltBase===null)tiltBase=tiltRaw;const d=tiltRaw-tiltBase;tiltSt=Math.abs(d)<4?0:clamp((Math.abs(d)-4)/18,0,1)*Math.sign(d)}else tiltSt=0;const p=K[0],race=state=='race';
  if(state=='cd'){if(cdHold){cd=3.99;step.n=4}else cd-=dt;if(cd<1.2&&!step.cal){step.cal=1;tiltBase=tiltRaw}const n=Math.ceil(cd);if(n!=step.n){step.n=n;SND.cd(n,DI(K[0]));toast(n>0?String(n):'¡YA!',n>0?900:700)}
@@ -1416,8 +1427,8 @@ function step(dt){
  for(let j=0;j<K.length;j++){const k=K[j],sk=k.s,sp=clamp(k.spd/25,0,1);if(MD.t==='bat')huevosVida(k);if(k.rollT>0)k.rollT-=dt;if(k.splat>0)k.splat-=dt;if(k.shk>0)k.shk-=dt;{const on=k.shield>0;if(!on)k.fire=0;if(k._sh!==on){k._sh=on;k.shb.setEnabled(on)}if(k._fu!==!!k.fire){k._fu=!!k.fire;const c=k.fire?new B.Color3(1,.28,.02):new B.Color3(1,.8,.35),m=k.shb.material;m.diffuseColor=c;m.emissiveColor=c;m.alpha=k.fire?.36:.28}
   /* escudo de fuego: quema al que se acerca */if(k.fire&&state==='race')for(const o of K)if(o!==k&&!(o.inv>0)&&hp(o.x-k.x,o.z-k.z)<3.6&&heightNear(k,kartWorldY(o),2.4))hit(o,k);if(on)k.shb.scaling.setAll(1+.04*Math.sin(tAcc*8))}
   k.dof+=((k.dr?k.dd*(.38+.14*sk*k.dd):0)-k.dof)*Math.min(1,dt*7);k.inv=Math.max(0,(k.inv||0)-dt);k.tcd=Math.max(0,(k.tcd||0)-dt);holdUpd(k,dt);{const ev=!k._hide&&(k.inv<=0||Math.floor(tAcc*16)%2==0);if(k._ev!==ev){k._ev=ev;k.n.setEnabled(ev)}const bv=!k._hide;if(k._bv!==bv){k._bv=bv;k.bs.setEnabled(bv)}}if(k.spin>0)k.sy+=dt*13;else k.sy*=Math.max(0,1-dt*10);
-  wings(k,!!k.gl&&!PT3);k.n.position.set(k.x,.56*KS+k.gy+k.hy+.02*Math.sin(tAcc*13+j)*sp,k.z);k.bs.position.set(k.x,k.gl?-500:k.gy+.07,k.z);k.bs.rotation.y=k.psi;k.bs.scaling.setAll(Math.max(.5,1-k.hy*.18));k.n.rotation.y=k.psi+k.dof+k.sy;k.n.rotation.z=-sk*sp*.1-k.dof*.1;k.n.rotation.x=(k.boost>0?-.05:0)+(k.hv>0?-.1:k.hy>0?.08:0)-Math.atan(k.sl||0);
-  k.w.forEach(w=>w.rotation.x+=Math.max(k.spd,k.dsp||0)*dt/.5);k.fp.forEach(q=>q.rotation.y=sk*.5);{const fb=k.boost>0;if(k._fb!==fb){k._fb=fb;k.f.forEach(f=>f.setEnabled(fb))}}
+  wings(k,!!k.gl&&!PT3);suspension(k,dt,sp);k.n.position.set(k.x,.56*KS+k.gy+k.hy+k.sus+.02*Math.sin(tAcc*13+j)*sp,k.z);k.bs.position.set(k.x,k.gl?-500:k.gy+.07,k.z);k.bs.rotation.y=k.psi;k.bs.scaling.setAll(Math.max(.5,1-k.hy*.18));k.n.rotation.y=k.psi+k.dof+k.sy;k.n.rotation.z=sk*sp*.05-k.dof*.07;k.n.rotation.x=-k.cab+(k.hv>0?-.1:k.hy>0?.08:0)-Math.atan(k.sl||0);
+  k.w.forEach(w=>{w.rotation.x+=Math.max(k.spd,k.dsp||0)*dt/.5;w.position.y=-k.sus/(3.4*KS*(w.parent.scaling.y||1))});k.fp.forEach(q=>q.rotation.y=sk*.5);{const fb=k.boost>0;if(k._fb!==fb){k._fb=fb;k.f.forEach(f=>f.setEnabled(fb))}}
   const tier=k.charge>3?3:k.charge>1.8?2:k.charge>.9?1:0,cc=[[1,.9,.5],[.3,.65,1],[1,.55,.1],[.85,.35,1]][tier];if(k.dr||k._sp){k._sp=!!k.dr;k.sp.forEach(m=>{m.setEnabled(!!k.dr);m.scaling.setAll(.6+Math.random()*.7)})}k.spm.emissiveColor.set(cc[0],cc[1],cc[2]);
   const jo=(state=='title'&&j==0)||k.cel>0?.85:k.boost>0?.55:k.dr?.4:.18;k.jo+=(jo-k.jo)*Math.min(1,dt*8);if(k.P.jaw)k.P.jaw.rotation.z=-k.jo;{const dx=k.x-p.x,dz=k.z-p.z,far=j>0&&state=='race'&&dx*dx+dz*dz>3600;if(far){k._lod=(k._lod||0)+dt;k._lf=(k._lf|0)+1;if(k._lf%3==0){anim(k,k._lod);k._lod=0}}else{k._lod=0;anim(k,dt)}dustUpd(k)}}
  for(const b of boxes){b.o.position.y=b.y0+.2*Math.sin(tAcc*2+b.x);b.r.position.y=b.o.position.y;b.r.scaling.setAll(1+.07*Math.sin(tAcc*5+b.x));b.o.rotation.y+=dt*1.2}
