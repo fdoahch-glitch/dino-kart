@@ -170,7 +170,7 @@ def utileria(cfg, r, h):
 def fosil_gigante(especie, r, malla, m):
     """esqueleto que la pista atraviesa: craneo con sus huecos, vertebras, costillas, cinturas, patas y cola"""
     S, T, R, N, a = r['S'], r['T'], r['R'], r['N'], r['fosil']
-    hueso = np.array((.95, .88, .70)); sombra = np.array((.48, .36, .23)); oscuro = np.array((.07, .04, .025)); diente = np.array((.98, .95, .82))
+    hueso = np.array((.70, .53, .30)); sombra = np.array((.10, .06, .035)); oscuro = np.array((.07, .04, .025)); diente = np.array((.98, .95, .82))
     V = []; F = []; C = []; up = np.array([0, 0, 1.])
     def nz(v): return v/(np.linalg.norm(v) or 1)
     def marco(k):
@@ -179,11 +179,12 @@ def fosil_gigante(especie, r, malla, m):
         return c, np.array([R[i, 0], R[i, 1], 0.]), np.array([T[i, 0], T[i, 1], 0.])
     def P(k, lat, z):
         c, rr, _ = marco(k); return c + rr*lat + up*z
+    luz = nz(np.array((.45, -.35, .82)))   # sombreado pintado: el juego no ilumina el mundo
     def tinte(p, n, base=None):
-        t = max(0., min(1., .62 + .42*n[2]))
+        t = max(0., min(1., .50 + .55*float(np.dot(n, luz))))**1.25
         c = sombra*(1 - t) + (hueso if base is None else base)*t
-        veta = math.sin(p[0]*2.3 + math.sin(p[1]*1.7)*2)*math.sin(p[2]*3.1 + p[1]*.9)   # manchas de hueso viejo
-        return np.clip(c*(1 + .13*veta), 0, 1)
+        veta = .6*math.sin(p[0]*2.3 + math.sin(p[1]*1.7)*2)*math.sin(p[2]*3.1 + p[1]*.9) + .4*math.sin(p[0]*7.1 + p[2]*5.3)*math.sin(p[1]*6.7)
+        return np.clip(c*(1 + .22*veta), 0, 1)
     def tubo(pts, radios, lados=7, plano=1.0, eje=None, color=None):
         """tubo de seccion eliptica: 'plano' achata en la direccion 'eje'"""
         base = len(V); n_p = len(pts)
