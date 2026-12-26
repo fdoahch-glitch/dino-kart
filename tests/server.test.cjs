@@ -105,3 +105,30 @@ test("la puntuación multijugador no admite retrocesos ni saltos imposibles", as
   a.emit("player-score", { roomId: "r-score", score: 900 });
   assert.ok(await silent(b, "score-update"));
 });
+
+test("salas con código: solo se reparten datos del kart propio", async () => {
+  const a = await connect(), b = await connect(), c = await connect();
+  const call = (s, ev, d) => new Promise((r) => s.emit(ev, d, r));
+  const sala = await call(a, "sala-crear", { d: 0 });
+  assert.ok(sala.ok && /^[A-Z]{4}$/.test(sala.code));
+  assert.equal((await call(b, "sala-unir", { code: sala.code, d: 0 })).d, 1, "un dino repetido se cambia por uno libre");
+  assert.equal((await call(c, "sala-unir", { code: "ZZZZ", d: 2 })).ok, false);
+  b.emit("sala-empezar", { lvl: 0, df: 1 });
+  assert.ok(await silent(a, "sala-inicio"), "solo quien creó la sala empieza");
+  const inicio = once(b, "sala-inicio");
+  a.emit("sala-empezar", { lvl: 2, df: 1 });
+  assert.equal((await inicio).lvl, 2);
+  const kart = (d) => [d, ...Array(18).fill(1)];
+  const llega = once(a, "sala-datos");
+  b.emit("sala-datos", { k: [kart(0), kart(1), kart(3), [1, 2], ["x"]], e: [{ d: 0, it: 1 }, { d: 1, it: 99 }, { d: 1, it: 3 }] });
+  const r = await llega;
+  assert.deepEqual(r.k.map((k) => k[0]), [1]);
+  assert.deepEqual(r.e, [{ d: 1, it: 3 }]);
+});
+
+test("contadores anónimos: solo acepta eventos conocidos", async () => {
+  await fetch(url + "/m", { method: "POST", body: "carrera" });
+  await fetch(url + "/m", { method: "POST", body: "__proto__" });
+  const datos = Object.values(await (await fetch(url + "/m")).json())[0];
+  assert.deepEqual(Object.keys(datos), ["carrera"]);
+});
