@@ -15,11 +15,25 @@ def mat(nombre, col, rough):
 def boton(col, ruta, px=256):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
-    bpy.ops.mesh.primitive_torus_add(major_radius=.93, minor_radius=.11, major_segments=96, minor_segments=24)
-    aro = bpy.context.object; bpy.ops.object.shade_smooth(); aro.data.materials.append(mat('aro', (.86, .82, .70), .22))
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=.9)
-    d = bpy.context.object; d.scale = (1, 1, .34); bpy.ops.object.shade_smooth(); d.data.materials.append(mat('gema', col, .16))
-    cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = 2.14
+    # aro de piedra con nudos de hueso y centro de piel escamosa (tema dino)
+    def liso(o, m): o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
+    bpy.ops.mesh.primitive_torus_add(major_radius=.88, minor_radius=.13, major_segments=96, minor_segments=24)
+    aro = liso(bpy.context.object, mat('aro', (.33, .17, .06), .65))
+    ruido = aro.modifiers.new('p', 'DISPLACE'); tx = bpy.data.textures.new('n', 'CLOUDS'); tx.noise_scale = .28; ruido.texture = tx; ruido.strength = .07; ruido.mid_level = .5
+    hueso = mat('hueso', (.93, .84, .62), .4)
+    for i in range(8):
+        a = math.radians(22.5 + 45*i)
+        for k in (-1, 1):
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=.085, location=(.93*math.cos(a + k*.07), .93*math.sin(a + k*.07), .08))
+            liso(bpy.context.object, hueso)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=.82)
+    d = bpy.context.object; d.scale = (1, 1, .34); piel = mat('piel', col, .24); liso(d, piel)
+    nt = piel.node_tree; tc = nt.nodes.new('ShaderNodeTexCoord'); vo = nt.nodes.new('ShaderNodeTexVoronoi')
+    vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 5.5
+    nt.links.new(tc.outputs['Object'], vo.inputs['Vector'])
+    bu = nt.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .8; bu.inputs['Distance'].default_value = .09
+    nt.links.new(vo.outputs['Distance'], bu.inputs['Height']); nt.links.new(bu.outputs['Normal'], nt.nodes['Principled BSDF'].inputs['Normal'])
+    cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = 2.1
     co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); co.location = (0, 0, 5); sc.camera = co
     for nm, loc, e, sz, rot in (('k', (-2.2, 2.4, 3), 110, 1.6, (-40, -32, 0)), ('f', (2.4, -2, 2.5), 35, 4, (38, 42, 0))):
         L = bpy.data.lights.new(nm, 'AREA'); L.energy = e; L.size = sz

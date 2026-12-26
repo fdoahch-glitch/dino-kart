@@ -168,100 +168,194 @@ def utileria(cfg, r, h):
     return out
 
 def fosil_gigante(especie, r, malla, m):
-    """esqueleto gigante que la pista atraviesa: craneo a un lado, costillas y columna por encima, cola al final"""
+    """esqueleto que la pista atraviesa: craneo con sus huecos, vertebras, costillas, cinturas, patas y cola"""
     S, T, R, N, a = r['S'], r['T'], r['R'], r['N'], r['fosil']
-    hueso = np.array((.96, .90, .72)); sombra = np.array((.62, .54, .40)); oscuro = np.array((.16, .10, .06))
+    hueso = np.array((.70, .53, .30)); sombra = np.array((.10, .06, .035)); oscuro = np.array((.07, .04, .025)); diente = np.array((.98, .95, .82))
     V = []; F = []; C = []; up = np.array([0, 0, 1.])
+    def nz(v): return v/(np.linalg.norm(v) or 1)
     def marco(k):
-        i = (a + int(k)) % N; j = (i + 1) % N; f = k - int(k)
+        i = (a + int(math.floor(k))) % N; j = (i + 1) % N; f = k - math.floor(k)
         c = S[i]*(1 - f) + S[j]*f
         return c, np.array([R[i, 0], R[i, 1], 0.]), np.array([T[i, 0], T[i, 1], 0.])
     def P(k, lat, z):
         c, rr, _ = marco(k); return c + rr*lat + up*z
-    def tinte(n):
-        t = max(0., min(1., .55 + .45*n[2])); return sombra*(1 - t) + hueso*t
-    def tubo(pts, radios, lados=8):
-        base = len(V)
+    luz = nz(np.array((.45, -.35, .82)))   # sombreado pintado: el juego no ilumina el mundo
+    def tinte(p, n, base=None):
+        t = max(0., min(1., .50 + .55*float(np.dot(n, luz))))**1.25
+        c = sombra*(1 - t) + (hueso if base is None else base)*t
+        veta = .6*math.sin(p[0]*2.3 + math.sin(p[1]*1.7)*2)*math.sin(p[2]*3.1 + p[1]*.9) + .4*math.sin(p[0]*7.1 + p[2]*5.3)*math.sin(p[1]*6.7)
+        return np.clip(c*(1 + .22*veta), 0, 1)
+    def tubo(pts, radios, lados=7, plano=1.0, eje=None, color=None):
+        """tubo de seccion eliptica: 'plano' achata en la direccion 'eje'"""
+        base = len(V); n_p = len(pts)
         for q, p in enumerate(pts):
-            d = pts[min(q + 1, len(pts) - 1)] - pts[max(q - 1, 0)]; d = d/(np.linalg.norm(d) or 1)
-            u = np.cross(d, up if abs(d[2]) < .9 else np.array([1., 0, 0])); u /= np.linalg.norm(u); w = np.cross(d, u)
+            d = nz(pts[min(q + 1, n_p - 1)] - pts[max(q - 1, 0)])
+            ref = eje if eje is not None else (up if abs(d[2]) < .9 else np.array([1., 0, 0]))
+            u = nz(np.cross(d, ref)); w = np.cross(d, u)
             for k in range(lados):
-                t = 2*math.pi*k/lados; n = u*math.cos(t) + w*math.sin(t)
-                V.append(p + n*radios[q]); C.append(tinte(n))
-        for q in range(len(pts) - 1):
+                t = 2*math.pi*k/lados; off = u*math.cos(t) + w*math.sin(t)*plano
+                v = p + off*radios[q]; V.append(v); C.append(color if color is not None else tinte(v, nz(off)))
+        for q in range(n_p - 1):
             for k in range(lados):
                 x = base + q*lados + k; y = base + q*lados + (k + 1) % lados
                 F.append((x, y, y + lados, x + lados))
-        F.append(tuple(base + k for k in range(lados))[::-1]); F.append(tuple(base + (len(pts) - 1)*lados + k for k in range(lados)))
-    def bola(c, rx, ry, rz, ejes, color=None, seg=14, an=9):
-        ex, ey, ez = ejes; base = len(V)
-        for j in range(an + 1):
-            f = math.pi*j/an - math.pi/2
-            for i in range(seg):
-                t = 2*math.pi*i/seg
-                v = np.array([math.cos(f)*math.cos(t), math.cos(f)*math.sin(t), math.sin(f)])
-                V.append(c + ex*v[0]*rx + ey*v[1]*ry + ez*v[2]*rz)
-                C.append(color if color is not None else tinte(ex*v[0] + ey*v[1] + ez*v[2]))
-        for j in range(an):
-            for i in range(seg):
-                x = base + j*seg + i; y = base + j*seg + (i + 1) % seg
-                F.append((x, y, y + seg, x + seg))
+        F.append(tuple(base + k for k in range(lados))[::-1]); F.append(tuple(base + (n_p - 1)*lados + k for k in range(lados)))
+    def camino(ctrl, n):
+        """curva suave que pasa por los puntos de control"""
+        Q = [ctrl[0]] + list(ctrl) + [ctrl[-1]]; out = []
+        for q in range(n + 1):
+            s = q/n*(len(ctrl) - 1); i = min(int(s), len(ctrl) - 2); t = s - i
+            p0, p1, p2, p3 = Q[i], Q[i + 1], Q[i + 2], Q[i + 3]
+            out.append(.5*(2*p1 + (p2 - p0)*t + (2*p0 - 5*p1 + 4*p2 - p3)*t*t + (3*p1 - p0 - 3*p2 + p3)*t**3))
+        return out
+    def vertebra(p, d, s, espina):
+        """cuerpo en carrete, apofisis espinosa y dos transversas"""
+        d = nz(d); lat = nz(np.cross(d, up)); arr = np.cross(lat, d)
+        tubo([p - d*s*.62, p - d*s*.45, p, p + d*s*.45, p + d*s*.62], [s*.55, s*.78, s*.48, s*.78, s*.55], 8)
+        if espina > 0:
+            tubo([p + arr*s*.45, p + arr*(s*.6 + espina*.55) - d*s*.15, p + arr*(s*.6 + espina) - d*s*.45],
+                 [s*.42, s*.30, s*.38], 6, .34, d)
+        for l in (-1, 1):
+            tubo([p + lat*l*s*.4, p + lat*l*s*1.15 + arr*s*.18, p + lat*l*s*1.55 - d*s*.2], [s*.30, s*.17, s*.20], 5, .6)
+    def hueso_largo(p0, p1, g):
+        d = p1 - p0
+        us = (0, .06, .16, .35, .55, .78, .9, .96, 1)
+        rad = (1.05, 1.5, 1.05, .68, .66, .80, 1.25, 1.45, .9)
+        tubo([p0 + d*u for u in us], [g*x for x in rad], 10, .8)
     largo_cuello = {'titan': 1.0, 'stego': .35, 'gonk': .55, 'chile': .65}[especie]
-    # columna y costillas (la pista pasa por debajo: 12,8 de semiancho y mas de 9 de alto)
     alto = lambda k: 10.5 + 1.8*math.sin(math.pi*max(0, min(1, (k - 3)/14)))
-    lomo = [P(k, 0, alto(k)) for k in range(3, 18)]
-    tubo(lomo, [.75]*len(lomo))
-    for k in range(3, 18):
+    # columna dorsal
+    k = 3.0
+    while k <= 17.01:
         c, rr, tt = marco(k)
-        bola(P(k, 0, alto(k) + .25), .95, .95, .8, (tt, rr, up), seg=10, an=6)
-        punta = 2.8 if especie == 'stego' else 1.5
-        tubo([P(k, 0, alto(k) + .6), P(k - .25, 0, alto(k) + .6 + punta)], [.45, .06], 6)
-        if especie == 'stego' and k % 2:   # placas
-            bola(P(k, 0, alto(k) + 2.3), 1.3, .22, 1.7, (tt, rr, up), np.array((.93, .66, .34)), 10, 6)
-    for k in range(5, 17, 2):
+        punta = (2.3 if especie == 'stego' else 1.6) + .5*math.sin(math.pi*(k - 3)/14)
+        vertebra(P(k, 0, alto(k)), tt, .80, punta)
+        k += .58
+    if especie == 'stego':   # placas en rombo, alternadas
+        for q, k in enumerate(np.arange(4.0, 17, 1.6)):
+            c, rr, tt = marco(k); s = 1.0 + .5*math.sin(math.pi*(k - 3)/14); base = P(k, .55 if q % 2 else -.55, alto(k) + 1.6)
+            tubo([base, base + up*s*.9, base + up*s*1.8, base + up*s*2.7], [s*.5, s*1.15, s*.75, .06], 8, .18, rr, np.array((.78, .50, .26)))
+    # costillas planas y curvas, mas cortas en los extremos (la pista pasa por debajo)
+    ks = np.arange(5.0, 15.9, 1.22)
+    for q, k in enumerate(ks):
+        corte = [.80, .90, 1, 1, 1, 1, 1, .92, .80][q % 9]
         for lado in (-1, 1):
             pts = []; rad = []
-            for q in range(11):
-                u = q/10; th = u*math.pi/2
-                pts.append(P(k + .7*(1 - u), lado*(.4 + 12.6*math.sin(th)**.8), -.6 + (alto(k) + .6)*math.cos(th)**.6))
-                rad.append(.72 - .3*u)
-            tubo(pts, rad)
-    # cuello que baja hasta el craneo, apoyado a la derecha de la entrada
-    H = 10.5 + 5*largo_cuello
-    cuello = [P(3, 0, alto(3)), P(1.2, 3, H), P(-.6, 9, H - 1.5), P(-1.8, 14.5, 7.5), P(-2.2, 17, 3.6)]
-    finos = []
-    for q in range(len(cuello) - 1):
-        for u in (0, .5):
-            finos.append(cuello[q]*(1 - u) + cuello[q + 1]*u)
-    finos.append(cuello[-1])
-    tubo(finos, [.8]*len(finos))
-    for p in finos[1:-1]:
-        bola(p, 1.1, 1.1, .9, (np.array([1., 0, 0]), np.array([0, 1., 0]), up), seg=10, an=6)
-    c, rr, tt = marco(-2.2)
-    fr = -tt; ejes = (fr, rr, up); o = P(-2.2, 17, 2.9)
-    bola(o, 3.0, 2.3, 2.3, ejes)
-    pico = {'titan': (2.2, 1.5, 1.2), 'stego': (1.9, 1.6, 1.1), 'gonk': (3.0, 2.2, .6), 'chile': (2.6, 1.2, .9)}[especie]
-    bola(o + fr*3.1 - up*.5, pico[0], pico[1], pico[2], ejes)
-    bola(o + fr*2.6 - up*2.1, pico[0]*1.1, pico[1]*.85, .45, ejes)
-    for lado in (-1, 1):
-        bola(o + fr*1.4 + rr*lado*1.9 + up*.6, .75, .55, .75, ejes, oscuro, 10, 6)
-        bola(o + fr*4.6 + rr*lado*.6 + up*.1, .24, .2, .24, ejes, oscuro, 8, 5)
-        for d in range(5):
-            tubo([o + fr*(2.0 + d*.7) + rr*lado*pico[1]*.6 - up*1.1, o + fr*(2.0 + d*.7) + rr*lado*pico[1]*.6 - up*1.9], [.22, .03], 6)
-    # cola que se va hacia la izquierda
-    cola = [P(17, 0, alto(17)), P(19, -4, 11), P(20.5, -10, 8.5), P(21.5, -14.5, 4.5), P(23, -16.5, 2.2), P(25, -18, 1.4)]
-    tubo(cola, [.8, .72, .62, .5, .38, .25])
-    for p in cola[1:-1]:
-        bola(p, .85, .85, .7, (np.array([1., 0, 0]), np.array([0, 1., 0]), up), seg=10, an=6)
-    if especie == 'stego':   # la cola en forma de macana
-        c, rr, tt = marco(25)
-        for k in range(4):
-            bola(P(24 + k*.75, -18 - k*.1, 1.4), 1.3, 2.6 - k*.35, .35, (tt, rr, up), seg=10, an=6)
-    # patas: dos pares fuera de la pista
-    for k in (6, 14):
+            for j in range(13):
+                u = j/12*corte; th = u*math.pi/2
+                pts.append(P(k + .75*(1 - u) - .2*u*u, lado*(.7 + 12.3*math.sin(th)**.8), -.6 + (alto(k) + .4)*max(0, math.cos(th))**.6))
+                rad.append((.62 - .34*u) if j else .36)
+            c, rr, tt = marco(k)
+            tubo(pts, rad, 7, .48, np.cross(tt, up)*0 + tt)
+    # omoplatos y cadera que unen la columna con las patas
+    for k, cadera in ((6, False), (14, True)):
         for lado in (-1, 1):
-            tubo([P(k, lado*12.2, 7.5), P(k + .6, lado*14.2, 4), P(k + .2, lado*13.8, -.8)], [1.0, .85, .7])
-            bola(P(k + .5, lado*14.2, 4), 1.15, 1.15, 1.15, (np.array([1., 0, 0]), np.array([0, 1., 0]), up), seg=10, an=6)
+            tope = P(k, lado*12.0, 7.6)
+            hoja = camino([P(k - (.9 if not cadera else -.2), lado*4.0, alto(k) + .3), P(k - .3, lado*9.0, alto(k) - .9), tope], 10)
+            tubo(hoja, [.55, 1.1, 1.45, 1.55, 1.35, 1.05, .8, .68, .72, .9, .8], 10, .24, marco(k)[2])
+            if cadera:
+                tubo(camino([tope, P(k + 1.6, lado*10.0, 8.6), P(k + 2.6, lado*7.0, 8.9)], 7), [.7, .55, .45, .4, .42, .5, .55, .4], 7, .5)
+            rodilla = P(k + .65, lado*14.1, 4.2); pie = P(k + .15, lado*13.7, .5)
+            hueso_largo(tope, rodilla, .78)
+            hueso_largo(rodilla + P(k, lado*.4, 0) - P(k, 0, 0), pie + P(k, lado*.4, 0) - P(k, 0, 0), .46)
+            hueso_largo(rodilla - (P(k, lado*.5, 0) - P(k, 0, 0)), pie - (P(k, lado*.5, 0) - P(k, 0, 0)), .36)
+            c, rr, tt = marco(k)
+            for dx in (-.9, 0, .9):   # dedos
+                tubo([pie + up*.1, pie - tt*1.2 + rr*dx*.7 - up*.5, pie - tt*2.3 + rr*dx*1.2 - up*1.0], [.45, .34, .10], 6)
+    # cuello: vertebras largas que bajan hasta el craneo
+    H = 10.5 + 5*largo_cuello
+    ctrl = [P(3, 0, alto(3)), P(1.2, 3, H), P(-.6, 9, H - 1.5), P(-1.8, 14.5, 7.5), P(-2.2, 17, 3.9)]
+    cu = camino(ctrl, 60)
+    for i in range(3, 58, 4):
+        s = .98 - .36*i/60
+        vertebra(cu[i], cu[i + 2] - cu[i - 2], s, s*.8)
+        d = nz(cu[i + 2] - cu[i - 2]); l = nz(np.cross(d, up))
+        for lado in (-1, 1):   # costillas cervicales
+            tubo([cu[i] + l*lado*s*.8 - up*s*.3, cu[i] + l*lado*s*1.0 - up*s*1.3 + d*s*1.0, cu[i] + l*lado*s*.7 - up*s*1.5 + d*s*2.3], [s*.22, s*.14, .04], 5)
+    tubo(cu[::3], [.34]*len(cu[::3]), 6)
+    # cola: vertebras cada vez mas chicas, con chevrones por debajo
+    co = camino([P(17, 0, alto(17)), P(19, -4, 11), P(20.5, -10, 8.5), P(21.5, -14.5, 4.5), P(23, -16.5, 2.2), P(25, -18, 1.4)], 90)
+    i = 3
+    while i < 89:
+        s = .80 - .52*i/90
+        vertebra(co[i], co[i + 1] - co[i - 1], s, s*1.2 if i < 60 else 0)
+        if i < 66:
+            tubo([co[i] - up*s*.5, co[i] - up*s*1.9 + nz(co[i + 1] - co[i - 1])*s*.7], [s*.24, .05], 5)
+        i += max(2, int(round(s*5.2)))
+    tubo(co[::3], [.26]*len(co[::3]), 6)
+    if especie == 'stego':   # macana en la punta
+        c, rr, tt = marco(25)
+        for q in range(4):
+            p = P(24 + q*.75, -18 - q*.1, 1.4)
+            for l in (-1, 1):
+                tubo([p, p + tt*l*(1.4 - q*.15), p + tt*l*(2.8 - q*.35) - rr*.8], [.5, .42, .05], 6, .3, up)
+    # ---- craneo: superficie con los huecos de ojos, nariz y sienes, mandibula abierta y dientes
+    c, rr, tt = marco(-2.2)
+    fr = -tt; o = P(-2.2, 17, 3.3)
+    largo, alto_c, ancho, pico_w, pico_h = {'titan': (8.4, 2.5, 2.2, 1.25, 1.0), 'stego': (7.0, 2.0, 1.9, .75, .7),
+                                            'gonk': (9.6, 2.3, 1.8, 1.75, .55), 'chile': (8.0, 2.0, 1.6, .65, .75)}[especie]
+    def perfil(u):   # u: 0 nuca, 1 punta del hocico -> (x, semiancho, techo, base)
+        x = -2.8 + largo*u
+        w = np.interp(u, [0, .08, .28, .5, .75, .92, 1], [ancho*.55, ancho*.95, ancho, ancho*.68, pico_w*.95, pico_w, pico_w*.35])
+        h = np.interp(u, [0, .08, .25, .42, .6, .8, .93, 1], [alto_c*.45, alto_c*.92, alto_c, alto_c*.78, alto_c*.56, pico_h*1.05, pico_h*.85, pico_h*.2])
+        b = np.interp(u, [0, .25, .5, 1], [-.9, -.95, -.75, -.5])
+        return x, w, h, b
+    def sup(u, th, f=1.0):   # th: 0 lado derecho, 90 techo, 180 lado izquierdo, 270 paladar
+        x, w, h, b = perfil(u); cs, sn = math.cos(th), math.sin(th)
+        y = math.copysign(abs(cs)**.8, cs)*w*f; z = math.copysign(abs(sn)**.8, sn)*(h if sn >= 0 else -b)*f
+        return o + fr*x + rr*y + up*z
+    huecos = []
+    for lado_th in (math.radians(28), math.radians(152)):
+        huecos += [(.27, lado_th, .085, .40), (.49, lado_th - .05 if lado_th < 1.6 else lado_th + .05, .075, .30), (.075, lado_th + (.25 if lado_th < 1.6 else -.25), .05, .36)]
+    huecos += [(.80, math.radians(62), .07, .30), (.80, math.radians(118), .07, .30)]
+    def en_hueco(u, th):
+        return any(((u - hu)/du)**2 + (math.atan2(math.sin(th - ht), math.cos(th - ht))/dt)**2 < 1 for hu, ht, du, dt in huecos)
+    nu, nt = 44, 40
+    base = len(V)
+    for i in range(nu + 1):
+        u = i/nu
+        for j in range(nt):
+            th = 2*math.pi*j/nt; p = sup(u, th); V.append(p)
+            n = nz(rr*math.cos(th) + up*math.sin(th)); C.append(tinte(p, n))
+    for i in range(nu):
+        for j in range(nt):
+            th = 2*math.pi*(j + .5)/nt
+            if not en_hueco((i + .5)/nu, th):
+                x = base + i*nt + j; y = base + i*nt + (j + 1) % nt
+                F.append((x, y, y + nt, x + nt))
+    for f, col in ((.80, oscuro),):   # interior oscuro que se ve por los huecos
+        base = len(V)
+        for i in range(nu//2 + 1):
+            u = i/(nu//2)*.96 + .02
+            for j in range(20):
+                V.append(sup(u, 2*math.pi*j/20, f)); C.append(col)
+        for i in range(nu//2):
+            for j in range(20):
+                x = base + i*20 + j; y = base + i*20 + (j + 1) % 20
+                F.append((x, y, y + 20, x + 20))
+        F.append(tuple(base + j for j in range(20))[::-1]); F.append(tuple(base + (nu//2)*20 + j for j in range(20)))
+    for hu, ht, du, dt in huecos:   # reborde de cada hueco
+        aro = [sup(max(.01, hu + du*math.cos(q)), ht + dt*math.sin(q), 1.01) for q in np.linspace(0, 2*math.pi, 21)]
+        tubo(aro, [.17]*21, 6)
+    for lado in (-1, 1):
+        def borde(u): 
+            x, w, h, b = perfil(u); return o + fr*x + rr*lado*w*.9 + up*b*.85
+        arriba = [borde(u) for u in np.linspace(.12, .98, 14)]
+        tubo(arriba, [.26]*14, 6)
+        for d, u in enumerate(np.linspace(.50, .96, 9)):
+            p = borde(u); lg = (.62 if d % 2 else .85)*(.6 if especie == 'stego' else 1)
+            tubo([p, p - up*lg*.55 - fr*.04, p - up*lg - fr*.18], [.17, .11, .015], 6, color=diente)
+        # mandibula abierta
+        def mand(u):
+            x, w, h, b = perfil(u)
+            z = np.interp(u, [.05, .2, .45, 1], [-.7, -2.1, -2.35, -2.9])
+            return o + fr*x*.97 + rr*lado*w*np.interp(u, [.05, 1], [.95, .72]) + up*z
+        md = camino([mand(u) for u in (.05, .2, .4, .65, .88, 1.0)], 20)
+        tubo(md, list(np.interp(np.linspace(0, 1, 21), [0, .2, .5, 1], [.35, .72, .48, .26])), 8, .5, rr)
+        for d, u in enumerate(np.linspace(.55, .95, 7)):
+            p = mand(u) + up*.25; lg = .55 if d % 2 else .42
+            tubo([p, p + up*lg], [.15, .015], 5, color=diente)
+    tubo([o + fr*(perfil(1)[0]*.97) + rr*s*pico_w*.72 - up*2.9 for s in (-1, 0, 1)], [.26, .3, .26], 6)
     malla('fosil', V, F, C, m)
 
 def datos(cfg, r, props):
