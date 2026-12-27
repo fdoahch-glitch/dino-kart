@@ -1015,6 +1015,8 @@ let swPend=0,egPend=0;
 /* elementos propios de cada mundo (art/blender/modelos_elementos.py): caja-huevo, piedra ardiente, cajones, peñascos y moneda */
 const ELEMS=['hornitos','tolar','toqui','loma','guido'];let ELEM=null,elemP=Promise.resolve(null);
 async function elemCargar(id){const w=world;ELEM=null;if(!ELEMS.includes(id))return null;egPend++;try{
+ /* la textura ya trae la luz horneada: se muestra tal cual, sin pasarla a espacio lineal */
+ B.SceneLoader.OnPluginActivatedObservable.addOnce(pl=>{if(pl.name==='gltf')pl.useSRGBBuffers=false});
  const c=await B.SceneLoader.LoadAssetContainerAsync('assets/models/','elem_'+id+'.glb',scene);if(w!==world)return null;const o={},mats=new Map();
  for(const src of c.meshes){if(!src.getTotalVertices())continue;const m=src.clone(src.name,null);m.makeGeometryUnique();m.setParent(null);src.computeWorldMatrix(true);m.position.set(0,0,0);m.rotationQuaternion=null;m.rotation.set(0,0,0);m.scaling.set(1,1,1);m.bakeTransformIntoVertices(src.getWorldMatrix());
   const fz=m.getVerticesData(B.VertexBuffer.ColorKind);if(fz){const d=Float32Array.from(fz),st=d.length/m.getTotalVertices();for(let i=0;i<d.length;i++)if(st<4||i%4<3)d[i]=Math.pow(Math.max(0,d[i]),1/2.2);m.setVerticesData(B.VertexBuffer.ColorKind,d,false,st);m.useVertexColors=true;m.hasVertexAlpha=false}
@@ -1027,9 +1029,9 @@ function elemMonedas(o){if(!o.moneda)return;for(const a of ambers){const n=o.mon
 /* cajones y peñascos a la orilla, tras la cerca: solo en rectas, lejos de vuelos, tunel, muros y otros tramos */
 function elemOrilla(o){const J=Lv.glb&&TRK[Lv.glb];if(!J||!J.pista||AR)return;const tun=J.tunnel&&J.pts?J.tunnel.map(i=>i/J.pts.length):null,MUR=[[.05,.14],[.19,.27],[.57,.66],[.87,.95]],L={caja:new Map(),penasco:new Map()};let n=0;
  for(let i=20;i<NP-12;i+=Math.max(4,Math.round(42/SEG))){const f=i/NP,j=(i+8)%NP;if(MUR.some(([a,b])=>f>a-.01&&f<b+.01)||(tun&&f>tun[0]-.02&&f<tun[1]+.02)||GLIDES.some(g=>(i-g.a+22+NP)%NP<(g.b-g.a+NP)%NP+44)||Tg[i].x*Tg[j].x+Tg[i].z*Tg[j].z<.97)continue;
-  const lado=n%2?1:-1,tipo=n%3==2?'caja':'penasco',d=tipo==='caja'?14.2:15,x=C[i].x+Nr[i].x*d*lado,z=C[i].z+Nr[i].z*d*lado;n++;
+  const lado=n%2?1:-1,tipo=n%3==2?'caja':'penasco',d=tipo==='caja'?14.4:15.6,x=C[i].x+Nr[i].x*d*lado,z=C[i].z+Nr[i].z*d*lado;n++;
   if(C.some(p=>(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z)<169))continue;
-  const e=.85+((n*37)%10)/30,ry=Math.atan2(Tg[i].x,Tg[i].z)+(n*53%7-3)*.14+(lado>0?Math.PI/2:-Math.PI/2),k=Math.floor(x/260)+','+Math.floor(z/260),lista=L[tipo].get(k)||L[tipo].set(k,[]).get(k);
+  const e=(tipo==='caja'?1.2:1.3)+((n*37)%10)/40,ry=Math.atan2(Tg[i].x,Tg[i].z)+(n*53%7-3)*.14+(lado>0?Math.PI/2:-Math.PI/2),k=Math.floor(x/260)+','+Math.floor(z/260),lista=L[tipo].get(k)||L[tipo].set(k,[]).get(k);
   lista.push(B.Matrix.Compose(new V3(e,e,e),B.Quaternion.FromEulerAngles(0,ry,0),new V3(x,HT[i]-.4,z)))}
  for(const tipo in L){if(!o[tipo])continue;for(const lista of L[tipo].values()){const m=o[tipo].clone('orilla_'+tipo,world);m.makeGeometryUnique();const b=new Float32Array(lista.length*16);lista.forEach((q,i)=>q.copyToArray(b,i*16));m.isVisible=true;m.thinInstanceSetBuffer('matrix',b,16,true);m.thinInstanceRefreshBoundingInfo(false);m.freezeWorldMatrix()}}}
 async function eggBoxes(){egPend++;try{return await eggBoxes0()}finally{egPend--}}async function eggBoxes0(){const bx=boxes;try{const el=await elemP,src=el?el.huevo:await loadGLB('huevo_item');if(!src||bx!==boxes)return;for(const b of bx){const o=src.createInstance('egg');o.parent=world;o.position.set(b.x,b.y0,b.z);o.scaling.setAll(1.95);b.o.dispose();b.o=o}}catch(e){}}

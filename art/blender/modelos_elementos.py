@@ -212,7 +212,8 @@ S_JUNCO = [(linea((0, -.5), (0, .1), (0, .5)), .09), (linea((0, -.45), (-.25, -.
 S_CACTUS = [(linea((0, -.5), (0, .5)), .12), (linea((0, -.08), (-.28, -.08), (-.28, .28)), .085), (linea((0, -.22), (.28, -.22), (.28, .12)), .085)]
 S_HELECHO = [(linea((-.05, -.52), (.02, 0), (.08, .52)), .06)] + [(linea((x, z), (x + s*.28, z + .16)), .055) for x, z in ((-.03, -.3), (.01, -.05), (.04, .2)) for s in (-1, 1)]
 S_AMONITE = [([(math.cos(a)*(.06 + a*.043), math.sin(a)*(.06 + a*.043)) for a in [i*.32 for i in range(33)]], .07)]
-S_HUELLA = [(linea((math.sin(a)*.5, -.3 + math.cos(a)*.75), (math.sin(a)*.52, -.3 + math.cos(a)*.77)), .16) for a in (-.7, 0, .7)] + [(linea((0, -.3), (math.sin(a)*.5, -.3 + math.cos(a)*.75)), .09) for a in (-.7, 0, .7)] + [(linea((0, -.5), (0, -.28)), .15)]
+S_CERRO = [(linea((-.52, -.32), (-.18, .22), (.02, -.06), (.22, .42), (.54, -.32)), .085), (linea((-.54, -.34), (.56, -.34)), .085),
+           (linea((.1, .2), (.2, .13), (.28, .24), (.34, .18)), .05)]
 
 # ---------------------------------------------------------------- piedra ardiente y fuego
 def roca_fuego(w):
@@ -406,7 +407,7 @@ def mundos():
             a = PI/4 + k*PI/2
             out.append(cono((math.cos(a)*r, math.sin(a)*r, z), (math.cos(a)*(r + .26), math.sin(a)*(r + .26), z + .10), .09, m, 0, 8, True))
         return out
-    W['guido'] = dict(semilla=27, simbolo=S_HUELLA, borde=(.22, .02, .20),
+    W['guido'] = dict(semilla=27, simbolo=S_CERRO, borde=(.22, .02, .20),
         huevo=((.66, .12, .72), (.40, .06, .58)), cascara=dict(motas=((1, .50, .10), 6, .26)),
         adorno_huevo=lambda: [nieve((0, 0, .60), (.30, .30, .17), 51)] + puas(.02, .52, (1, .86, .55)) + puas(-.34, .46, (1, .86, .55)),
         brasa=((.26, .22, .38), (.12, .10, .22)), lava=(1, .12, .22), fuego=((.95, .05, .18), (1, .55, .05)),
