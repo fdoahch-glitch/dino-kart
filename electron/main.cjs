@@ -14,12 +14,17 @@ let updating = false;
 const UPDATE_PUBLIC_KEY = "MCowBQYDK2VwAyEA3QX5Rt+fJmX819PLtOBuu07+LIm6jruhJJhMsZhGp7Y=";
 const crypto = require("node:crypto");
 
+const faro = require("./faro.cjs");
+ipcMain.handle("dk-salas", (event) => (trusted(event) ? faro.salas() : []));
+ipcMain.on("dk-salas-fin", (event) => { if (trusted(event)) faro.dejarDeBuscar(); });
+
 // "Abrir sala en este computador": sirve el juego a la red local en el puerto 8080.
 ipcMain.handle("dk-host", async (event) => {
   if (!trusted(event)) return { ok: false };
   try {
     process.env.PORT = "8080";
-    require("../server/server.js");
+    const { abiertas } = require("../server/server.js");
+    faro.anunciar(abiertas);
     const ips = Object.values(os.networkInterfaces())
       .flat()
       .filter((i) => i && i.family === "IPv4" && !i.internal)

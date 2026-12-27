@@ -105,7 +105,9 @@ const salas = new Map(); // code -> { code, host, j: Map(socketId -> {d, listo})
 const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ";
 const entero = (v, min, max) => (Number.isInteger(v) && v >= min && v <= max ? v : null);
 const salaDe = (socket) => salas.get(socket.data.sala) || null;
-const vistaSala = (s) => ({ code: s.code, host: s.host, j: [...s.j].map(([id, q]) => ({ id, d: q.d })) });
+const vistaSala = (s) => ({ code: s.code, host: s.host, j: [...s.j].map(([id, q]) => ({ id, d: q.d, r: !!q.r })) });
+// salas a las que todavía se puede entrar, para anunciarlas en la red Wi-Fi
+const abiertas = () => [...salas.values()].filter((s) => !s.corriendo && s.j.size < 5).map((s) => ({ c: s.code, k: s.j.size, d: s.j.get(s.host).d }));
 const avisar = (s) => io.to("sala:" + s.code).emit("sala", vistaSala(s));
 const libre = (s, d) => {
   const usados = new Set([...s.j.values()].map((q) => q.d));
@@ -167,8 +169,14 @@ function eventosSala(socket, bucket) {
     if (!s || s.host !== socket.id || s.corriendo || lvl === null || df === null) return;
     s.corriendo = true;
     s.esperando = true;
-    for (const q of s.j.values()) q.listo = false;
+    for (const q of s.j.values()) q.listo = q.r = false;
     io.to("sala:" + s.code).emit("sala-inicio", { lvl, df, j: vistaSala(s).j });
+  });
+  safe(socket, bucket, "sala-preparado", (data) => {
+    const s = salaDe(socket);
+    if (!s || s.corriendo) return;
+    s.j.get(socket.id).r = data.v === true;
+    avisar(s);
   });
   safe(socket, bucket, "sala-listo", () => {
     const s = salaDe(socket);
@@ -350,4 +358,4 @@ server.listen(PORT, () => {
 });
 
 // Exportar para testing
-module.exports = { app, server, io };
+module.exports = { app, server, io, abiertas };

@@ -41,6 +41,7 @@ public final class SalaServer {
     private static final class Jugador {
         int d;
         boolean listo;
+        boolean r; // marcó "Listo" en la sala
     }
 
     private static final class Sala {
@@ -110,6 +111,16 @@ public final class SalaServer {
                 if (puerto.isClosed()) return;
             }
         }
+    }
+
+    /** Salas a las que todavía se puede entrar, para anunciarlas en la red. */
+    synchronized List<JSONObject> abiertas() throws Exception {
+        List<JSONObject> a = new ArrayList<>();
+        for (Sala s : salas.values()) {
+            if (s.corriendo || s.j.size() >= 5) continue;
+            a.add(new JSONObject().put("c", s.code).put("k", s.j.size()).put("d", s.j.get(s.host).d));
+        }
+        return a;
     }
 
     /* Engine.IO: el servidor manda el latido; sin él el navegador corta a los 45 s. */
@@ -262,6 +273,12 @@ public final class SalaServer {
             case "sala-crear": crear(c, d, ack); break;
             case "sala-unir": unir(c, d, ack); break;
             case "sala-empezar": empezar(c, d); break;
+            case "sala-preparado":
+                if (c.sala != null && !c.sala.corriendo) {
+                    c.sala.j.get(c).r = d.optBoolean("v");
+                    avisar(c.sala);
+                }
+                break;
             case "sala-listo":
                 if (c.sala != null) {
                     c.sala.j.get(c).listo = true;
@@ -302,7 +319,7 @@ public final class SalaServer {
     private JSONArray jugadores(Sala s) throws Exception {
         JSONArray a = new JSONArray();
         for (Map.Entry<Cliente, Jugador> e : s.j.entrySet()) {
-            a.put(new JSONObject().put("id", e.getKey().id).put("d", e.getValue().d));
+            a.put(new JSONObject().put("id", e.getKey().id).put("d", e.getValue().d).put("r", e.getValue().r));
         }
         return a;
     }
@@ -377,7 +394,7 @@ public final class SalaServer {
         if (s == null || s.host != c || s.corriendo || lvl < 0 || df < 0) return;
         s.corriendo = true;
         s.esperando = true;
-        for (Jugador q : s.j.values()) q.listo = false;
+        for (Jugador q : s.j.values()) q.listo = q.r = false;
         emitir(s, null, "sala-inicio", new JSONObject().put("lvl", lvl).put("df", df).put("j", jugadores(s)));
     }
 

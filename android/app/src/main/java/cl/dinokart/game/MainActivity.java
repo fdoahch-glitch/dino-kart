@@ -25,9 +25,22 @@ public class MainActivity extends BridgeActivity {
             "https://github.com/fdoahch-glitch/dino-kart/releases/latest";
     private volatile boolean downloading = false;
     private SalaServer sala;
+    private Faro faro;
+
+    private synchronized Faro faro() {
+        if (faro == null) faro = new Faro(this);
+        return faro;
+    }
+
+    @Override
+    public void onStop() {
+        if (faro != null) faro.dejarDeBuscar();
+        super.onStop();
+    }
 
     @Override
     public void onDestroy() {
+        if (faro != null) faro.cerrar();
         if (sala != null) sala.cerrar();
         sala = null;
         super.onDestroy();
@@ -145,6 +158,8 @@ public class MainActivity extends BridgeActivity {
         public String host() {
             try {
                 if (sala == null) sala = new SalaServer(8080);
+                faro().dejarDeBuscar();
+                faro().anunciar(sala);
                 return new org.json.JSONObject()
                         .put("ok", true)
                         .put("ips", new org.json.JSONArray(SalaServer.direcciones()))
@@ -153,6 +168,18 @@ public class MainActivity extends BridgeActivity {
                 android.util.Log.w("DinoKart", "No se pudo abrir la sala", e);
                 return "{\"ok\":false}";
             }
+        }
+
+        /** Salas que se ven en la Wi-Fi; la primera llamada empieza a buscarlas. */
+        @JavascriptInterface
+        public String salas() {
+            faro().buscar();
+            return faro().salas();
+        }
+
+        @JavascriptInterface
+        public void dejarDeBuscar() {
+            faro().dejarDeBuscar();
         }
 
         /** Menú "compartir" de Android: texto y, si viene, una foto o video del juego. */
