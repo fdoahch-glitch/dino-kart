@@ -656,6 +656,39 @@ def construir(cfg):
                 cen = c + np.array([dx, dx*.4, e[2]*.55 + alto*.45])
                 pts = [(p, p*np.array([.26, .26, alto*.55])*(1 if p[2] < 0 else np.array([.25, .25, 1.3]))) for p in hexa]
                 una(cen, pts, hexf, lambda p, q: np.array([.25, .92, .95])*(.75 + .25*max(p[2], p[0])))
+    def cerca_mundo(i, p0, p1, d, lat, up, L2, cv, cf, cc):
+        """cada mundo cerca su pista con lo suyo"""
+        madera = np.array(col['madera']); med = (p0 + p1)/2; largo = L2/2 + .12
+        if mundo == 'hornitos':   # estacas blancas de sal con cuerda turquesa
+            if i % 2 == 0:
+                caja(p0 + up*.7, d*.16, lat*.16, up*.8, (.97, .95, .88), cv, cf, cc)
+                caja(p0 + up*1.62, d*.22, lat*.22, up*.14, (.10, .72, .74), cv, cf, cc)
+            for alt in (.75, 1.22):
+                caja(med + up*alt, d*largo, lat*.06, up*.07, (.12, .66, .70), cv, cf, cc)
+        elif mundo == 'tolar':    # tapia de adobe con remate claro
+            caja(med + up*.45, d*largo, lat*.26, up*.5, (.86, .50, .26), cv, cf, cc)
+            caja(med + up*1.02, d*largo, lat*.34, up*.1, (.99, .80, .52), cv, cf, cc)
+            if i % 4 == 0:
+                caja(p0 + up*.75, d*.34, lat*.34, up*.85, (.74, .38, .20), cv, cf, cc)
+        elif mundo == 'toqui':    # cañas verdes amarradas
+            for k in (-.55, 0, .55):
+                alto = .72 + .14*((i*3 + int(k*4)) % 3)
+                caja(med + d*k*L2/2 + up*alto, d*.11, lat*.11, up*alto, (.52, .70, .18), cv, cf, cc)
+            for alt in (.5, 1.1):
+                caja(med + up*alt, d*largo, lat*.14, up*.07, (.62, .44, .16), cv, cf, cc)
+        elif mundo == 'loma':     # troncos de mar con boyas naranjas
+            if i % 2 == 0:
+                caja(p0 + up*.6, d*.24, lat*.24, up*.72, (.70, .68, .66), cv, cf, cc)
+                if i % 6 == 0:
+                    caja(p0 + up*1.52, d*.3, lat*.3, up*.24, (1.0, .46, .06), cv, cf, cc)
+            for alt in (.55, 1.05):
+                caja(med + up*(alt + .08*math.sin(i*1.7)), d*largo, lat*.14, up*.15, (.62, .60, .58), cv, cf, cc)
+        else:                     # pirca de piedra laja con nieve
+            caja(med + up*.36, d*largo, lat*.34, up*.4, (.46, .44, .56) if i % 2 else (.56, .53, .64), cv, cf, cc)
+            caja(med + up*.82, d*(L2/2 - .08), lat*.28, up*.1, (.95, .97, 1.0), cv, cf, cc)
+            if i % 3 == 0:
+                caja(p0 + up*.95, d*.14, lat*.14, up*.5, madera*.85, cv, cf, cc)
+            caja(med + up*1.28, d*largo, lat*.08, up*.09, madera, cv, cf, cc)
     for n, (a, b) in enumerate(tramos):
         V = []; F = []; C = []; cv = []; cf = []; cc = []; UR = []
         for i in range(a, b):
@@ -677,11 +710,7 @@ def construir(cfg):
                     j1 = (j + 1) % N
                     p1 = np.array([S[j1, 0] + R[j1, 0]*off, S[j1, 1] + R[j1, 1]*off, S[j1, 2]])
                     d = p1 - p0; L2 = np.linalg.norm(d); d /= L2; lat = np.array([R[j, 0], R[j, 1], 0.]); up = np.array([0, 0, 1.])
-                    madera = np.array(col['madera'])
-                    if i % 2 == 0:
-                        caja(p0 + up*.65, d*.2, lat*.2, up*.75, madera*.9, cv, cf, cc)
-                    for alt in (.62, 1.15):
-                        caja((p0 + p1)/2 + up*alt, d*(L2/2 + .12), lat*.11, up*.13, madera, cv, cf, cc)
+                    cerca_mundo(i, p0, p1, d, lat, up, L2, cv, cf, cc)
         if F: malla('piedras%d' % n, V, F, C, mpiedra, UR, redonda)
         if cf: malla('cercas%d' % n, cv, cf, cc, mliso, liso=False)
 
@@ -777,33 +806,61 @@ def construir(cfg):
         m_ = mancha(x, y)
         return np.clip((np.array(col['suelo1'])*(1 - m_) + np.array(col['suelo2'])*m_)*luz((0, 0, 1))*.97, 0, 1)
 
-    # pinos redondeados en grupos, algo mas atras de la cerca
+    # bosque de cada mundo, algo mas atras de la cerca
     pinos = []
+    estilo = cfg.get('arbol', 'pino')
     cp = np.array(col.get('pino', (.16, .52, .22)))
+    PINO = ((.75, -.25, .6), (1.0, .0, .85), (.62, .42, 1.0), (.0, 1.0, 1.25))
+    COPA = ((.45, -.05, .6), (1.0, .34, .85), (.78, .74, 1.08), (.0, 1.0, 1.3))
+    PLATO = ((.55, -.12, .65), (1.0, .05, .9), (.55, .45, 1.1), (.0, .62, 1.25))
     for n, (a, b) in enumerate(tramos):
         V = []; F = []; C = []
+        def piso(x, y, z, zz0, ancho, alto, perfil, tono, e, NS=10):
+            base = len(V)
+            for rr, zz, luzz in perfil:
+                for m in range(NS):
+                    t = m*6.283/NS
+                    V.append((x + math.cos(t)*ancho*e*rr, y + math.sin(t)*ancho*e*rr, z + (zz0 + alto*zz)*e))
+                    C.append(np.clip(tono*luzz*luz((math.cos(t)*.8, math.sin(t)*.8, .6)), 0, 1))
+            for k in range(len(perfil) - 1):
+                for m in range(NS):
+                    m2 = (m + 1) % NS
+                    F.append((base + k*NS + m, base + k*NS + m2, base + (k + 1)*NS + m2, base + (k + 1)*NS + m))
+        def tronco(x, y, z, alto, grueso, tono):
+            caja(np.array([x, y, z + alto/2]), np.array([grueso, 0, 0]), np.array([0, grueso, 0]), np.array([0, 0, alto/2]), tono, V, F, C)
         for i in range(a, b, 7):
             j = i % N
-            if hueco[j]: continue
+            if hueco[j] or estilo == 'ninguno': continue
             lado = 1 if rs.rand() < .5 else -1
             off = lado*rs.uniform(23, 44)
             for q in range(rs.randint(1, 4)):
                 if rs.rand() > cfg.get('pinos', 1.0): continue
                 x = S[j, 0] + R[j, 0]*off + rs.uniform(-6, 6); y = S[j, 1] + R[j, 1]*off + rs.uniform(-6, 6)
                 if h(x, y)[1][0] < 19: continue
-                z = zg(x, y); e = rs.uniform(.8, 1.35); NS = 10; pinos.append((x, y, 3.0*e))
-                for tronco_z, ancho, alto in ((1.0, 3.1, 4.0), (3.1, 2.45, 3.6), (5.0, 1.75, 3.4)):
-                    base = len(V); tono = cp*rs.uniform(.9, 1.1)
-                    for rr, zz, luzz in ((.75, -.25, .6), (1.0, .0, .85), (.62, .42, 1.0), (.0, 1.0, 1.25)):
-                        for m in range(NS):
-                            t = m*6.283/NS
-                            V.append((x + math.cos(t)*ancho*e*rr, y + math.sin(t)*ancho*e*rr, z + (tronco_z + alto*zz)*e))
-                            C.append(np.clip(tono*luzz*luz((math.cos(t)*.8, math.sin(t)*.8, .6)), 0, 1))
-                    for k in range(3):
-                        for m in range(NS):
-                            m2 = (m + 1) % NS
-                            F.append((base + k*NS + m, base + k*NS + m2, base + (k + 1)*NS + m2, base + (k + 1)*NS + m))
-                caja(np.array([x, y, z + .6*e]), np.array([.45*e, 0, 0]), np.array([0, .45*e, 0]), np.array([0, 0, .8*e]), np.array(col['madera'])*.8, V, F, C)
+                z = zg(x, y); e = rs.uniform(.8, 1.35); mad = np.array(col['madera'])*.8
+                pinos.append((x, y, 3.0*e))
+                if estilo == 'sal':          # montones de sal blancos y rosados
+                    tono = np.array([(1.0, .97, .92), (1.0, .72, .76), (.86, .97, .96)][(i + q) % 3])*.86
+                    piso(x, y, z, 0, 2.8, 2.6, ((1.0, 0, .8), (.62, .45, 1.0), (.25, .82, 1.15), (.0, 1.0, 1.2)), tono, e, 8)
+                    piso(x + 2.1*e, y, z, 0, 1.4, 1.5, PINO, tono, e, 8)
+                elif estilo == 'araucaria':  # tronco alto y copas en plato
+                    tronco(x, y, z, 7.6*e, .34*e, mad)
+                    for zz0, ancho, alto in ((4.6, 3.4, 1.5), (6.0, 2.7, 1.4), (7.3, 1.8, 1.8)):
+                        piso(x, y, z, zz0, ancho, alto, PLATO, np.array((.06, .44, .24))*rs.uniform(.9, 1.15), e)
+                elif estilo == 'viento':     # arboles peinados por el viento de la costa
+                    tronco(x, y, z, 2.0*e, .4*e, mad)
+                    for k, (zz0, ancho, alto) in enumerate(((1.6, 2.6, 1.5), (2.6, 2.1, 1.4), (3.5, 1.4, 1.3))):
+                        piso(x + k*1.25*e, y + k*.5*e, z, zz0, ancho, alto, PLATO, np.array((.10, .48, .42))*rs.uniform(.9, 1.15), e)
+                elif estilo == 'lenga':      # lengas de otoño
+                    tono = np.array([(.92, .20, .05), (1.0, .50, .04), (.98, .76, .08), (.70, .08, .10)][(i//7 + q) % 4])*.9
+                    tronco(x, y, z, 2.6*e, .36*e, mad)
+                    piso(x, y, z, 1.9, 2.9, 3.4, COPA, tono, e)
+                    piso(x + 1.3*e, y - .6*e, z, 3.6, 1.8, 2.2, COPA, tono*1.08, e)
+                else:
+                    tono = cp*rs.uniform(.9, 1.1)
+                    for zz0, ancho, alto in ((1.0, 3.1, 4.0), (3.1, 2.45, 3.6), (5.0, 1.75, 3.4)):
+                        piso(x, y, z, zz0, ancho, alto, PINO, tono, e)
+                    tronco(x, y, z, 1.4*e, .45*e, mad)
         if F: malla('pinos%d' % n, V, F, C, mliso)
 
     # sombras de contacto horneadas bajo arboles, arbustos y rocas
@@ -879,39 +936,65 @@ def construir(cfg):
 
     # cordillera de fondo: cerros conicos redondeados
     cen = (S[:, :2].min(0) + S[:, :2].max(0))/2; radio = np.linalg.norm(S[:, :2].max(0) - S[:, :2].min(0))/2
-    cm = col.get('monte', (.30, .66, .30)); nieve = cfg.get('nieve', False)
+    cm = col.get('monte', (.30, .66, .30)); forma = cfg.get('monte_forma', 'cono')
     V = []; F = []; C = []
-    perfil_ = ((1.0, 0), (.74, .24), (.5, .52), (.29, .76), (.13, .93), (0, 1.0))
-    for k in range(18):
-        a = k*6.283/18 + rs.uniform(-.12, .12); d = radio + rs.uniform(300, 560)
-        cx, cy = cen[0] + math.cos(a)*d, cen[1] + math.sin(a)*d
-        alto = rs.uniform(110, 230); ancho = alto*rs.uniform(.7, 1.0); base = len(V); NS = 20
-        tinte = rs.uniform(.0, .45)   # mas lejos, mas azulado
-        for q, (rr, zz) in enumerate(perfil_):
-            for m in range(NS):
-                t = m*6.283/NS; ond = 1 + .09*math.sin(5*t + k) + .05*math.sin(11*t)
-                nrm = np.array([math.cos(t), math.sin(t), .75]); nrm /= np.linalg.norm(nrm)
-                V.append((cx + math.cos(t)*ancho*rr*ond, cy + math.sin(t)*ancho*rr*ond, -12 + alto*zz))
-                c_ = np.array(cm)*(.8 + .35*zz)
-                if nieve and zz > .7: c_ = np.array([.96, .97, 1.0])
-                C.append(np.clip((c_*(1 - tinte) + np.array([.50, .72, .95])*tinte)*luz(nrm), 0, 1))
-        for q in range(len(perfil_) - 1):
-            for m in range(NS):
-                n2 = (m + 1) % NS
-                F.append((base + q*NS + m, base + q*NS + n2, base + (q + 1)*NS + n2, base + (q + 1)*NS + m))
-        if det and cfg.get('pinos', 1.0) > 0:   # bosque en las faldas (no en el desierto)
-            for _ in range(70):
-                t = rs.rand()*6.283; zz = rs.uniform(.03, .42)
-                rr = 1.0 - (1.0 - .74)*zz/.24 if zz < .24 else .74 - (.74 - .5)*(zz - .24)/.28
-                m = t*NS/6.283; ond = 1 + .09*math.sin(5*t + k) + .05*math.sin(11*t)
-                bx_, by_ = cx + math.cos(t)*ancho*rr*ond, cy + math.sin(t)*ancho*rr*ond
-                bz = -12 + alto*zz; e = rs.uniform(5, 9); b0 = len(V)
-                tono = np.clip(np.array(cm)*rs.uniform(.62, .85)*(1 - tinte) + np.array([.50, .72, .95])*tinte, 0, 1)
-                for q in range(6):
-                    u = q*6.283/6
-                    V.append((bx_ + math.cos(u)*e, by_ + math.sin(u)*e, bz - 1)); C.append(np.clip(tono*luz((math.cos(u), math.sin(u), .5)), 0, 1))
-                V.append((bx_, by_, bz + e*2.4)); C.append(np.clip(tono*1.25, 0, 1))
-                F += [(b0 + q, b0 + (q + 1) % 6, b0 + 6) for q in range(6)]
+    # (perfil radio/altura, cantidad, alto, ancho/alto)
+    perfil_, cuantos, altos, grueso = dict(
+        cono=(((1.0, 0), (.74, .24), (.5, .52), (.29, .76), (.13, .93), (0, 1.0)), 18, (110, 230), (.7, 1.0)),
+        volcan=(((1.0, 0), (.70, .26), (.46, .54), (.27, .80), (.17, .94), (.12, .86), (0, .84)), 11, (130, 230), (.9, 1.2)),
+        mesa=(((1.0, 0), (.86, .16), (.70, .22), (.66, .48), (.57, .52), (.54, .98), (.48, 1.0), (0, 1.0)), 16, (80, 190), (.7, 1.3)),
+        karst=(((1.0, 0), (.92, .30), (.86, .60), (.70, .84), (.42, .97), (0, 1.0)), 30, (90, 210), (.24, .36)),
+        costa=(((1.0, 0), (.66, .30), (.42, .56), (.20, .82), (.09, .95), (0, 1.0)), 9, (120, 200), (.8, 1.1)),
+        torres=(((1.0, 0), (.66, .18), (.36, .34), (.30, .72), (.22, .90), (0, 1.0)), 9, (200, 330), (.42, .55)))[forma]
+    def radio_en(zz):
+        for (r0, z0), (r1, z1) in zip(perfil_, perfil_[1:]):
+            if z0 <= zz <= z1: return r0 + (r1 - r0)*(zz - z0)/max(z1 - z0, 1e-6)
+        return .5
+    for k in range(cuantos):
+        a = k*6.283/cuantos + rs.uniform(-.12, .12); d = radio + rs.uniform(300, 560)
+        mx, my = cen[0] + math.cos(a)*d, cen[1] + math.sin(a)*d
+        alto0 = rs.uniform(*altos); ancho0 = alto0*rs.uniform(*grueso)
+        tinte = rs.uniform(.0, .45) if forma != 'mesa' else rs.uniform(.0, .22)
+        # las torres van de a tres, como las del Paine
+        grupo = ((0, 0, 1.0), (1.05, .25, .78), (-.95, -.2, .62)) if forma == 'torres' else ((0, 0, 1.0),)
+        for gx_, gy_, esc_ in grupo:
+            cx, cy = mx - math.sin(a)*gx_*ancho0 + math.cos(a)*gy_*ancho0, my + math.cos(a)*gx_*ancho0 + math.sin(a)*gy_*ancho0
+            alto, ancho = alto0*esc_, ancho0*esc_; base = len(V); NS = 20
+            for q, (rr, zz) in enumerate(perfil_):
+                for m in range(NS):
+                    t = m*6.283/NS; ond = 1 + .09*math.sin(5*t + k) + .05*math.sin(11*t)
+                    nrm = np.array([math.cos(t), math.sin(t), .75]); nrm /= np.linalg.norm(nrm)
+                    V.append((cx + math.cos(t)*ancho*rr*ond, cy + math.sin(t)*ancho*rr*ond, -12 + alto*zz))
+                    c_ = np.array(cm)*(.8 + .35*zz)
+                    if forma == 'mesa' and q % 2: c_ = np.array([.99, .76, .46])
+                    if forma == 'volcan' and zz > .7: c_ = np.array([.98, .97, 1.0]) if zz < .9 else np.array([1.0, .50, .20])
+                    if forma == 'costa' and zz > .55: c_ = np.array([.96, .98, 1.0])
+                    if forma == 'torres':
+                        c_ = np.array([.96, .97, 1.0]) if zz < .34 and zz > .1 else np.array([.92, .70, .60]) if zz > .5 else np.array(cm)
+                    C.append(np.clip((c_*(1 - tinte) + np.array([.50, .72, .95])*tinte)*luz(nrm), 0, 1))
+            for q in range(len(perfil_) - 1):
+                for m in range(NS):
+                    n2 = (m + 1) % NS
+                    F.append((base + q*NS + m, base + q*NS + n2, base + (q + 1)*NS + n2, base + (q + 1)*NS + m))
+            if det and forma in ('cono', 'karst'):   # bosque en las faldas
+                for _ in range(70 if forma == 'cono' else 34):
+                    t = rs.rand()*6.283; zz = rs.uniform(.03, .42) if forma == 'cono' else rs.uniform(.3, .99)
+                    rr = radio_en(zz)
+                    ond = 1 + .09*math.sin(5*t + k) + .05*math.sin(11*t)
+                    bx_, by_ = cx + math.cos(t)*ancho*rr*ond, cy + math.sin(t)*ancho*rr*ond
+                    bz = -12 + alto*zz; e = rs.uniform(5, 9); b0 = len(V)
+                    tono = np.clip(np.array(cm)*rs.uniform(.62, .85)*(1 - tinte) + np.array([.50, .72, .95])*tinte, 0, 1)
+                    for q in range(6):
+                        u = q*6.283/6
+                        V.append((bx_ + math.cos(u)*e, by_ + math.sin(u)*e, bz - 1)); C.append(np.clip(tono*luz((math.cos(u), math.sin(u), .5)), 0, 1))
+                    V.append((bx_, by_, bz + e*2.4)); C.append(np.clip(tono*1.25, 0, 1))
+                    F += [(b0 + q, b0 + (q + 1) % 6, b0 + 6) for q in range(6)]
+    if 'horizonte' in col:   # mar, salar o desierto hasta donde alcanza la vista
+        b0 = len(V); hz = np.array(col['horizonte'])
+        V.append((cen[0], cen[1], -13.0)); C.append(hz)
+        for k in range(48):
+            a = k*6.283/48; V.append((cen[0] + math.cos(a)*(radio + 620), cen[1] + math.sin(a)*(radio + 620), -13.0)); C.append(np.clip(hz*1.12, 0, 1))
+        F += [(b0, b0 + 1 + k, b0 + 1 + (k + 1) % 48) for k in range(48)]
     if det:   # viaducto de madera a lo lejos
         mad = np.array(col['madera']); ux = np.array([math.cos(2.0), math.sin(2.0), 0.]); uy = np.array([-ux[1], ux[0], 0.])
         med = np.array([cen[0], cen[1], 0.]) + ux*(radio + 190); up = np.array([0, 0, 1.])
