@@ -1058,10 +1058,10 @@ async function escenaJefe(j){const w=world,J=TRK[Lv.glb];egPend++;try{
   M.push(B.Matrix.Compose(new V3(1,1,1),B.Quaternion.FromEulerAngles(0,Math.atan2(Tg[i].x,Tg[i].z)+Math.PI,0),new V3(x,HT[i]-.4,z)))}
  if(o.poste&&M.length){const m=o.poste.clone('postes',w);m.makeGeometryUnique();const b=new Float32Array(M.length*16);M.forEach((q,i)=>q.copyToArray(b,i*16));m.isVisible=true;m.thinInstanceSetBuffer('matrix',b,16,true);m.thinInstanceRefreshBoundingInfo(false);m.freezeWorldMatrix()}
  /* la estatua del jefe junto a la partida */
- if(j<5&&o.pedestal){const i=Math.floor(12/SEG*3)%NP,lado=solo(C[i].x+Nr[i].x*18,C[i].z+Nr[i].z*18,i)?1:-1,x=C[i].x+Nr[i].x*18*lado,z=C[i].z+Nr[i].z*18*lado,p=o.pedestal.clone('pedestal',w);p.isVisible=true;p.position.set(x,HT[i]-.4,z);p.freezeWorldMatrix();
+ if(j<5&&o.pedestal){const i=Math.round(6/SEG),lado=solo(C[i].x+Nr[i].x*17,C[i].z+Nr[i].z*17,i)?1:-1,x=C[i].x+Nr[i].x*17*lado,z=C[i].z+Nr[i].z*17*lado,p=o.pedestal.clone('pedestal',w);p.isVisible=true;p.position.set(x,HT[i]-.4,z);p.freezeWorldMatrix();
   const ac=await pielDino('dino_'+D[JEFES[j].d].n.split(' ')[0].toLowerCase());if(w!==world)return;
   const ins=ac.instantiateModelsToScene(q=>q,false),g=new B.TransformNode('estatua',scene);ins.rootNodes.forEach(r=>r.parent=g);estatua=g;
-  const bb=g.getHierarchyBoundingVectors(true),e=7.5/Math.max(.1,bb.max.y-bb.min.y);g.scaling.setAll(e);g.position.set(x,HT[i]+1.8-bb.min.y*e,z);g.rotation.y=Math.atan2(-Nr[i].x*lado-Tg[i].x,-Nr[i].z*lado-Tg[i].z)}
+  const bb=g.getHierarchyBoundingVectors(true),e=9/Math.max(.1,bb.max.y-bb.min.y);g.scaling.setAll(e);g.position.set(x,HT[i]+1.8-bb.min.y*e,z);g.rotation.y=Math.atan2(-Nr[i].x*lado-Tg[i].x,-Nr[i].z*lado-Tg[i].z)}
 }catch(e){console.warn('escenario',e)}finally{egPend--}}
 /* cajones y peñascos a la orilla, tras la cerca: solo en rectas, lejos de vuelos, tunel, muros y otros tramos */
 function elemOrilla(o){const J=Lv.glb&&TRK[Lv.glb];if(!J||!J.pista||AR)return;const tun=J.tunnel&&J.pts?J.tunnel.map(i=>i/J.pts.length):null,MUR=[[.05,.14],[.19,.27],[.57,.66],[.87,.95]],L={caja:new Map(),penasco:new Map()};let n=0;
