@@ -506,5 +506,6 @@ def construir(ident):
     for o in horneados + llamas: print(ident, o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), 'triangulos')
     preview(ident, horneados + llamas)
 
-for ident in ('hornitos', 'tolar', 'toqui', 'loma', 'guido'):
-    construir(ident)
+if __name__ == '__main__':
+    for ident in ('hornitos', 'tolar', 'toqui', 'loma', 'guido'):
+        construir(ident)

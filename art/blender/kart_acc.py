@@ -10,7 +10,7 @@ def colores():
     return dict(hueso=mat('hueso', (.95, .88, .68), .45), oro=mat('oro', (1, .6, .02), .25, metal=.4),
                 rojo=mat('rojo', (.85, .05, .04), .35), verde=mat('verde', (.07, .5, .1), .5), verde2=mat('verde2', (.3, .72, .12), .5),
                 morado=mat('morado', (.3, .1, .55), .45), naranja=mat('naranja', (1, .3, .02), .4), celeste=mat('celeste', (.2, .65, .85), .4),
-                crema=mat('crema', (1, .92, .7), .4))
+                crema=mat('crema', (1, .92, .7), .4), sombra=mat('sombra', (.10, .05, .03), .8))
 
 def palo(a, b, r, m):
     d = b - a; return cyl((a + b) / 2, r, d.length, m, d.to_track_quat('Z', 'Y').to_euler(), 12)
@@ -96,7 +96,103 @@ def ala_helecho(c):
                 out.append(lamina([G(*p), G(p.x + s * .1, p.y + .02, p.z + lado * t), G(p.x + s * .24, p.y + .06, p.z + lado * t * .6)], .018, c['verde2']))
     return out
 
-PIEZAS = dict(ad_bandera=bandera, ad_corona=corona, ad_cuernos=cuernos, ad_huevo=huevo, ala_hueso=ala_hueso, ala_ptero=ala_ptero, ala_helecho=ala_helecho)
+# ---- carroceria: piezas que cambian la silueta del kart (ruedas en x=±.95, z=.7 y -.99; el dino va al centro)
+def ca_pico(c):
+    """trompa de pico de pterodactilo con cresta"""
+    out = [cono(G(0, .05, 1.45), G(0, -.12, 2.75), .42, c['naranja'], .03), cono(G(0, -.22, 1.5), G(0, -.34, 2.3), .27, c['crema'], .03)]
+    for s in (-1, 1):
+        out += [bola(G(s*.34, .27, 1.55), .13, c['crema']), bola(G(s*.39, .29, 1.64), .07, c['morado'])]
+    out.append(lamina([G(0, .34, 1.55), G(0, .95, 1.0), G(0, .42, 1.05)], .06, c['rojo']))
+    return out
+
+def ca_placas(c):
+    """placas de estegosaurio en los costados y atras"""
+    out = []
+    for s in (-1, 1):
+        for i, z in enumerate((.12, -.28, -.68)):
+            h = .42 + .2*(i == 1)
+            v = [G(s*1.02, .3, z + .2), G(s*1.12, .3 + h, z), G(s*1.02, .3, z - .2), G(s*.98, .2, z)]
+            out.append(lamina(v, .06, c['verde2'] if i % 2 else c['naranja']))
+        out.append(palo(G(s*1.0, .28, .34), G(s*1.0, .28, -.9), .07, c['verde']))
+        out.append(cono(G(s*.5, .3, -1.7), G(s*.85, .75, -2.45), .12, c['hueso']))
+    return out
+
+def ca_frill(c):
+    """parachoques con la gola y los cuernos del triceratops"""
+    out = [bola(G(0, -.04, 1.78), (.62, .14, .46), c['celeste'])]
+    for i in range(7):
+        a = math.pi*(i/6 - .5)
+        out.append(bola(G(.6*math.sin(a), .12 + .34*math.cos(a)*.6, 1.72), .12, c['naranja']))
+    for s in (-1, 1):
+        out += [cono(G(s*.36, .05, 1.9), G(s*.52, .42, 2.55), .14, c['hueso'])]
+    out.append(cono(G(0, -.08, 2.1), G(0, .08, 2.55), .1, c['hueso']))
+    return out
+
+# ---- karts fosiles: esqueletos completos sobre el kart
+def costillas(c, z0, n, paso, alto, ancho=1.06):
+    out = []
+    for s in (-1, 1):
+        for i in range(n):
+            z = z0 - i*paso; k = 1 - .12*abs(i - (n - 1)/2)
+            a, b, d = G(s*.62, .34*k + alto, z), G(s*ancho*k + s*.06, .2 + alto*.5, z - .05), G(s*ancho*.96, -.3, z - .12)
+            out += [palo(a, b, .065, c['hueso']), palo(b, d, .052, c['hueso']), bola(b, .07, c['hueso'])]
+    return out
+
+def cola_huesos(c, n, z0, y0, sube, fin):
+    out = []; pts = [G(0, y0 + sube*math.sin(i/(n - 1)*math.pi*.8), z0 - .26*i) for i in range(n)]
+    for i, p in enumerate(pts):
+        r = .15*(1 - .6*i/n)
+        out.append(bola(p, r, c['hueso']))
+        out.append(cono(p, p + Vector((0, 0, r*2.1)), r*.45, c['hueso']))
+        if i: out.append(palo(pts[i - 1], p, r*.5, c['hueso']))
+    return out + fin(c, pts[-1])
+
+def craneo(c, y, z, e=1.0):
+    """calavera sobre la trompa, con orbitas y dientes"""
+    out = [bola(G(0, y, z), (.36*e, .34*e, .27*e), c['hueso']), bola(G(0, y - .09*e, z + .42*e), (.24*e, .36*e, .16*e), c['hueso'])]
+    for s in (-1, 1):
+        out += [bola(G(s*.25*e, y + .08*e, z + .14*e), .12*e, c['sombra']), bola(G(s*.1*e, y - .02*e, z + .75*e), .045*e, c['sombra'])]
+        for i in range(4):
+            p = G(s*.17*e, y - .2*e, z + (.18 + .14*i)*e)
+            out.append(cono(p, p - Vector((0, 0, .14*e)), .045*e, c['crema']))
+    return out
+
+def fo_titan(c):
+    punta = lambda c, p: [bola(p, .07, c['hueso'])]
+    return craneo(c, .18, 1.72, 1.1) + costillas(c, .22, 4, .33, .1) + cola_huesos(c, 8, -1.62, .3, .55, punta)
+
+def fo_stego(c):
+    def puas(c, p):
+        return [cono(p, p + Vector((sx*.36, .26, sz)), .09, c['crema']) for sx in (-1, 1) for sz in (.26, -.06)]
+    out = craneo(c, .08, 1.7, .9) + costillas(c, .12, 3, .36, 0) + cola_huesos(c, 6, -1.62, .3, .3, puas)
+    for s in (-1, 1):
+        for i, z in enumerate((.1, -.3, -.7)):
+            h = .5 + .16*(i == 1)
+            out.append(lamina([G(s*.86, .38, z + .2), G(s*1.04, .38 + h, z), G(s*.86, .38, z - .2)], .05, c['crema']))
+    return out
+
+def concha(c, centro, r, s):
+    """amonite: espiral que crece, con costillas"""
+    cx, cy, cz = centro; out = []; ant = None
+    for i in range(34):
+        a = i*.36; rr = r*(.08 + .92*i/33)
+        p = G(cx + s*.02*(i % 2), cy + math.sin(a)*rr, cz + math.cos(a)*rr)
+        gr = r*(.07 + .2*i/33)
+        out.append(bola(p, gr, c['crema'] if (i//2) % 2 else c['hueso']))
+        ant = p
+    return out
+
+def fo_amonite(c):
+    out = []
+    for s in (-1, 1):
+        out += concha(c, (s*1.08, .12, -.2), .46, s)
+        out.append(palo(G(s*.7, .1, -.2), G(s*1.05, .12, -.2), .09, c['hueso']))
+    out += concha(c, (0, .72, -1.78), .48, 1)
+    out += [palo(G(s*.3, .3, -1.6), G(s*.1, .5, -1.75), .07, c['hueso']) for s in (-1, 1)]
+    out += craneo(c, .1, 1.7, .72)
+    return out
+
+PIEZAS = dict(ca_pico=ca_pico, ca_placas=ca_placas, ca_frill=ca_frill, fo_titan=fo_titan, fo_stego=fo_stego, fo_amonite=fo_amonite, ad_bandera=bandera, ad_corona=corona, ad_cuernos=cuernos, ad_huevo=huevo, ala_hueso=ala_hueso, ala_ptero=ala_ptero, ala_helecho=ala_helecho)
 
 def unir(nombre, objs):
     o = join(objs); o.name = nombre; o.data.name = nombre; return o
