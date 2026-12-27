@@ -22,9 +22,9 @@ def cono(a, b, r, m, punta=0.01):
     bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=r, radius2=punta, depth=d.length, location=(a + b) / 2, rotation=d.to_track_quat('Z', 'Y').to_euler())
     o = bpy.context.object; o.data.materials.append(m); smooth(o); return o
 
-def lamina(puntos, grueso, m):
+def lamina(puntos, grueso, m, eje=(0, 0, 1)):
     """Polígono con un poco de grosor (vuelo de bandera, membrana de ala, hoja)."""
-    n = len(puntos); V = [p + Vector((0, 0, grueso)) for p in puntos] + [p - Vector((0, 0, grueso)) for p in puntos]
+    n = len(puntos); d = Vector(eje)*grueso; V = [p + d for p in puntos] + [p - d for p in puntos]
     F = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)]
     me = bpy.data.meshes.new('l'); me.from_pydata(V, [], F); me.update(); me.materials.append(m)
     o = bpy.data.objects.new('l', me); bpy.context.scene.collection.objects.link(o); return o
@@ -102,7 +102,7 @@ def ca_pico(c):
     out = [cono(G(0, .05, 1.45), G(0, -.12, 2.75), .42, c['naranja'], .03), cono(G(0, -.22, 1.5), G(0, -.34, 2.3), .27, c['crema'], .03)]
     for s in (-1, 1):
         out += [bola(G(s*.34, .27, 1.55), .13, c['crema']), bola(G(s*.39, .29, 1.64), .07, c['morado'])]
-    out.append(lamina([G(0, .34, 1.55), G(0, .95, 1.0), G(0, .42, 1.05)], .06, c['rojo']))
+    out.append(lamina([G(0, .34, 1.55), G(0, .95, 1.0), G(0, .42, 1.05)], .06, c['rojo'], (1, 0, 0)))
     return out
 
 def ca_placas(c):
@@ -112,7 +112,7 @@ def ca_placas(c):
         for i, z in enumerate((.12, -.28, -.68)):
             h = .42 + .2*(i == 1)
             v = [G(s*1.02, .3, z + .2), G(s*1.12, .3 + h, z), G(s*1.02, .3, z - .2), G(s*.98, .2, z)]
-            out.append(lamina(v, .06, c['verde2'] if i % 2 else c['naranja']))
+            out.append(lamina(v, .06, c['verde2'] if i % 2 else c['naranja'], (1, 0, 0)))
         out.append(palo(G(s*1.0, .28, .34), G(s*1.0, .28, -.9), .07, c['verde']))
         out.append(cono(G(s*.5, .3, -1.7), G(s*.85, .75, -2.45), .12, c['hueso']))
     return out
@@ -168,7 +168,7 @@ def fo_stego(c):
     for s in (-1, 1):
         for i, z in enumerate((.1, -.3, -.7)):
             h = .5 + .16*(i == 1)
-            out.append(lamina([G(s*.86, .38, z + .2), G(s*1.04, .38 + h, z), G(s*.86, .38, z - .2)], .05, c['crema']))
+            out.append(lamina([G(s*.86, .38, z + .2), G(s*1.04, .38 + h, z), G(s*.86, .38, z - .2)], .05, c['crema'], (1, 0, 0)))
     return out
 
 def concha(c, centro, r, s):
@@ -177,7 +177,7 @@ def concha(c, centro, r, s):
     for i in range(34):
         a = i*.36; rr = r*(.08 + .92*i/33)
         p = G(cx + s*.02*(i % 2), cy + math.sin(a)*rr, cz + math.cos(a)*rr)
-        gr = r*(.07 + .2*i/33)
+        gr = r*(.1 + .34*i/33)
         out.append(bola(p, gr, c['crema'] if (i//2) % 2 else c['hueso']))
         ant = p
     return out

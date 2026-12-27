@@ -231,7 +231,7 @@ for n, f in enumerate(ESCENARIOS):
     for o, maximo in zip(objs, (3600, 1100, 700)):
         tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
         if tris > maximo*1.25: aligerar(o, maximo/tris)
-    hornear(objs)
+    hornear(objs, paso=45)   # separados: el arco mide 30 de ancho y taparia a los demas
     export_glb('jefe_%d' % n)
     for o in objs: print(n, o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), 'triangulos')
     preview(n, objs)

@@ -421,9 +421,9 @@ def mundos():
     return W
 
 # ---------------------------------------------------------------- hornear, exportar y previsualizar
-def hornear(objs, lado=1024):
+def hornear(objs, lado=1024, paso=12):
     sc = bpy.context.scene
-    for i, o in enumerate(objs): o.location.x = i*12
+    for i, o in enumerate(objs): o.location.x = i*paso
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
         while o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers[0])
