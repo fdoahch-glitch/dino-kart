@@ -497,7 +497,8 @@ def construir(ident):
     w = mundos()[ident]
     horneados = [huevo(w), roca_fuego(w), cajon(w)]
     pen = unir(w['penasco'](), 'penasco')
-    if len(pen.data.polygons) > 2500: aligerar(pen, 2200/len(pen.data.polygons)); horneados += [pen, moneda(w['simbolo'])]
+    if len(pen.data.polygons) > 2500: aligerar(pen, 2200/len(pen.data.polygons))
+    horneados += [pen, moneda(w['simbolo'])]
     hornear(horneados)
     llamas = fuego(w)
     export_glb('elem_' + ident)
