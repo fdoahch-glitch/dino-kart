@@ -431,25 +431,63 @@ img.es.no{filter:grayscale(1) brightness(.75);opacity:.6}
 #menu.full.s-main .mlist,#menu.full.s-main .mf{max-width:min(520px,60%)}
 #menu .mlist .mbtn{font-size:clamp(12px,3.9vh,20px);padding-left:12px;padding-right:8px}
 #menu .mode-row[hidden]{display:none}
-#menu .caps{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-content:center}
-#menu .cap{position:relative;display:flex;flex-direction:column;padding:0 0 4px;overflow:hidden;border:3px solid #fff;border-radius:14px;background:linear-gradient(#fff,#d7e8fb);color:#18324f;font:800 clamp(9px,2.8vh,14px) "Baloo 2",sans-serif}
-#menu .cap em{display:block;position:relative;height:clamp(52px,23vh,160px);background:#123a78;font-style:normal}
-#menu .cap em img{width:100%;height:100%;object-fit:cover}
-#menu .cap.fin em img{object-fit:contain}
-#menu .cap em img.jefe{position:absolute;right:0;bottom:0;width:66%;height:80%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
-#menu .cap b{display:flex;align-items:center;justify-content:center;min-height:2.4em;padding:0 3px;line-height:1.05}
-#menu .cap span{display:flex;justify-content:center;gap:5px}
-#menu .cap u{width:11px;height:11px;border-radius:50%;background:#b8c6d8}
-#menu .cap u.ok{background:#2fbf5b}#menu .cap u.ya{background:#ffb400;box-shadow:0 0 0 2px #fff,0 0 8px #ffb400}
-#menu .cap.on{outline:4px solid #ffcb45;transform:translateY(-4px);background:linear-gradient(#fff6c9,#ffd75e)}
-#menu .cap.lock em img{filter:grayscale(1) brightness(.55)}
+#menu .tabla .tb{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.9fr);gap:10px}
+#menu .rank{display:flex;flex-direction:column;gap:4px;min-height:0}
+#menu .rank .fila{flex:1;min-height:0;display:flex;align-items:center;gap:6px;padding:0 8px;border:2px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(8,28,64,.72);color:#fff;font:800 clamp(10px,3.3vh,16px) "Baloo 2",sans-serif;text-align:left}
+#menu .rank .fila em{font-style:normal;color:#ffd23f;min-width:1em}
+#menu .rank .fila img{height:100%;max-height:56px;aspect-ratio:1;object-fit:contain}
+#menu .rank .fila b{flex:1;white-space:nowrap;overflow:hidden}
+#menu .rank .fila u{text-decoration:none}
+#menu .rank .fila.on{border-color:#ffcb45;background:linear-gradient(#ffe36b,#ffb400);color:#3a2200}
+#menu .rank .fila.on em{color:#3a2200}
+#menu .rank .fila.lock img{filter:brightness(0) opacity(.55)}
+#menu .rank .fila.lock{opacity:.7}
+#menu .det{min-height:0;display:flex;flex-direction:column;gap:clamp(4px,1.6vh,10px)}
+#menu .jf{display:flex;align-items:center;gap:10px}
+#menu .jf>img{width:clamp(56px,22vh,130px);aspect-ratio:1;object-fit:contain}
+#menu .jf>div{flex:1;min-width:0}
+#menu .jf h2{margin:0;font-size:clamp(13px,4.6vh,24px);color:#ffd23f}
+#menu .jf p{margin:2px 0;font-weight:700;font-size:clamp(10px,3.1vh,15px);color:#e4f0ff}
+#menu .evs{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#menu .ev{display:flex;flex-direction:column;justify-content:center;gap:clamp(1px,.8vh,6px);min-height:0;overflow:hidden;padding:4px 7px;border:3px solid #fff;border-radius:14px;background:linear-gradient(#fff,#d7e8fb);color:#18324f;font-family:"Baloo 2",sans-serif;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+#menu .ev b{font-size:clamp(10.5px,3.4vh,17px);line-height:1.1}
+#menu .ev i{font-style:normal;font-weight:700;font-size:clamp(9px,2.75vh,13px);line-height:1.1;color:#4a6486}
+#menu .ev i.ok{color:#a86200}
+#menu .det .reto{flex:0 0 auto;min-height:clamp(34px,11vh,52px)}
+#menu .det .reto:disabled{opacity:.7;filter:grayscale(.6)}
+#menu .premioGh{flex:1;min-height:0;object-fit:contain}
+#menu .premio .habla{flex:1;min-height:0;object-fit:contain}
+#menu .huevos{display:flex;justify-content:center;gap:5%}
+#menu .huevos button{width:clamp(70px,26vh,150px);aspect-ratio:1;padding:4px;border:3px solid #fff;border-radius:20px;background:rgba(255,255,255,.16);animation:pu 1.1s ease-in-out infinite}
+#menu .huevos img{width:100%;height:100%;object-fit:contain}
+#menu .vs{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4%}
+#menu .vs figure{margin:0;height:100%;width:38%;display:flex;flex-direction:column;animation:entra .4s cubic-bezier(.2,1.4,.4,1)}
+#menu .vs img{flex:1;min-height:0;width:100%;object-fit:contain}
+#menu .vs .rival img{transform:scaleX(-1);filter:drop-shadow(0 0 14px rgba(255,80,40,.9))}
+#menu .vs figcaption{text-align:center;color:#fff;font-weight:900;font-size:clamp(14px,5vh,24px)}
+#menu .vs em{font-weight:900;font-size:clamp(34px,18vh,100px);color:#ffd23f;text-shadow:0 5px 0 #b33a12}
+#metas{position:fixed;z-index:12;pointer-events:none;left:calc(env(safe-area-inset-left,0px) + 112px);top:calc(env(safe-area-inset-top,0px) + 52px);display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+#metas i{font:800 clamp(10px,3vh,13px) "Baloo 2",sans-serif;font-style:normal;color:#fff;background:rgba(8,28,64,.55);border-radius:999px;padding:0 8px}
+#metas i.ok{background:rgba(31,138,76,.85)}#metas i.va{color:#ffe36b}
+#habla{position:fixed;z-index:30;pointer-events:none;left:50%;top:calc(env(safe-area-inset-top,0px) + 44px);transform:translate(-50%,-10px);display:flex;align-items:center;gap:8px;padding:4px 16px 4px 4px;border:3px solid #fff;border-radius:999px;background:linear-gradient(#fff,#e4f0ff);color:#18324f;font:800 clamp(12px,3.8vh,17px) "Baloo 2",sans-serif;opacity:0;transition:.25s;white-space:nowrap}
+#habla.on{opacity:1;transform:translate(-50%,0)}
+#habla img{width:clamp(34px,13vh,60px);aspect-ratio:1;object-fit:contain}
+#habla b{display:block;color:#c25a00;line-height:1}
+#over .rt.hist .hz{list-style:none;margin:0;padding:0}
+#over .rt.hist li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-weight:800;opacity:.75}
+#over .rt.hist li.ok{opacity:1}
+#over .rt.hist li b{color:#ffd23f;white-space:nowrap}
+#over .burla{font-size:1.15em;font-weight:800;text-align:center}
+.fbar{display:flex;align-items:center;gap:8px;margin-top:4px;font-weight:900;font-size:clamp(10px,3.2vh,15px)}
+.fbar i{flex:1;height:12px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}
+.fbar b{display:block;height:100%;background:linear-gradient(90deg,#43d79a,#ffd23f)}
 #menu .cine{justify-content:flex-end}
 #menu .cine .habla{flex:1;min-height:0;width:100%;object-fit:contain;animation:entra .35s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 10px 10px rgba(0,0,0,.4))}
 #menu .cine .habla.mala{filter:drop-shadow(0 0 18px rgba(255,80,40,.9))}
 #menu .globo{margin:6px 0 10px;padding:clamp(6px,2vh,14px) 18px;border:3px solid #fff;border-radius:22px;background:linear-gradient(#fff,#e4f0ff);color:#18324f;box-shadow:0 6px 0 rgba(0,0,0,.28)}
 #menu .globo b{color:#c25a00;font-size:clamp(12px,3.6vh,18px)}
 #menu .globo p{margin:2px 0 0;font-weight:800;font-size:clamp(14px,4.8vh,24px);line-height:1.2}
-@media(orientation:portrait){#menu .caps{grid-template-columns:repeat(3,minmax(0,1fr))}#menu.full.s-main .mlist,#menu.full.s-main .mf{max-width:100%}}
+@media(orientation:portrait){#menu .tabla .tb{grid-template-columns:1fr;overflow:auto}#menu .evs{grid-template-columns:1fr}#menu.full.s-main .mlist,#menu.full.s-main .mf{max-width:100%}}
 /* ===== Interfaz prehistorica: roca, fosiles y selva (arte: art/blender/ui_roca.py) ===== */
 .roca #hud #amb:before{background:url(assets/ui/ico_moneda.webp) center/contain no-repeat;box-shadow:none;border-radius:0;width:26px;height:26px}
 .roca #hud #pz,.roca #hud #rs{border:0!important;background:url(assets/ui/losa_disco.webp) center/100% 100% no-repeat!important;color:#3a2312;text-shadow:none;box-shadow:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.4))}
@@ -800,7 +838,7 @@ const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-
 const MIS={amb:['Junta 20 de ámbar',20],derr:['Haz 6 turbos derrapando',6],item:['Usa 5 ítems',5],vuelo:['Vuela 3 veces',3],car:['Termina 2 carreras',2],podio:['Sube 2 veces al podio',2],win:['Gana una carrera',1]};
 const PREMIO_MISION=100;
 function misiones(){const h=hoy(),ids=Object.keys(MIS);if(!S.mis||S.mis.d!==h||!Array.isArray(S.mis.l)||S.mis.l.length!==3||!S.mis.l.every(m=>m&&MIS[m.id])){let n=0;for(const c of h)n=(n*31+c.charCodeAt(0))%100003;const l=[0,1,2].map(j=>({id:ids[(n+j*2)%ids.length],n:0}));S.mis={d:h,l};save()}return S.mis.l}
-function sumar(k,id){if(k!==K[0]||nH>1||state!=='race')return;for(const m of misiones())if(m.id===id&&m.n<MIS[id][1]){m.n++;if(m.n>=MIS[id][1]){S.coins+=PREMIO_MISION;toast('¡Misión cumplida! +'+PREMIO_MISION+' de ámbar',1600)}save()}}
+function sumar(k,id){if(k!==K[0]||nH>1||state!=='race')return;if(MD.c&&id in MD.c)MD.c[id]++;for(const m of misiones())if(m.id===id&&m.n<MIS[id][1]){m.n++;if(m.n>=MIS[id][1]){S.coins+=PREMIO_MISION;toast('¡Misión cumplida! +'+PREMIO_MISION+' de ámbar',1600)}save()}}
 const HUEVOS={dia:['Huevo del día','Vuelve cada día',50,100],piedra:['Huevo de piedra','Termina 3 carreras',80,150],ambar:['Huevo de ámbar','Podio en la copa',200,300],fosil:['Huevo de fósil','Gana la copa en Difícil',500,600]};
 const huevos=id=>id==='dia'?(S.dia===hoy()?0:1):S.eg[id];
 const pendientes=()=>Object.keys(HUEVOS).reduce((n,id)=>n+huevos(id),0);
@@ -1195,7 +1233,7 @@ function settleLanding(k,i){
  if(airTime>.42){const base=Math.min(1.35,airTime*.85),precision=trick.tier?trick.tier*.18:0;k.boost=Math.max(k.boost,Math.min(2,base+precision))}
  if(trick.tier){k._jumpTrickCount=(k._jumpTrickCount||0)+1;if(k.hum>=0)ptoast(k,trick.label,1000)}
  else if(airTime>.42&&k.hum>=0)ptoast(k,'¡Buen aterrizaje!',700);
- if(k.truco){k.truco=0;k.boost=Math.max(k.boost,1.1);if(k.hum>=0){sumar(k,'derr');ptoast(k,'¡Truco con turbo!',900);SND.turbo(1)}}
+ if(k.truco){k.truco=0;k.boost=Math.max(k.boost,1.1);if(k.hum>=0){if(k===K[0]&&MD.c)MD.c.truco++;sumar(k,'derr');ptoast(k,'¡Truco con turbo!',900);SND.turbo(1)}}
  k._lastLandingLat=corrected;k._lastLandingQuality=k._landingQuality;
 }
 function jumpTrickReward(airTime,maxLat,landingQuality){
@@ -1313,7 +1351,7 @@ function useItem(k){if(k.item<0||k.rollT>0)return;const t=k.item;if(t==7){while(
 /* hueso / huevo lanzado: corre por la pista rebotando; si hay alguien adelante le apunta; si no le da a nadie se pierde */
 const ALCANCE=170;
 function boneTarget(k){let best=selectAttackTarget(k);if(best)return best;let gap=60;for(const o of K){if(o===k||o.fin||o.out)continue;const d=routeGap(k.idx,o.idx);if(d>=1&&d<gap){gap=d;best=o}}return best}
-function throwAt(k,t,m){m.parent=world;if(MD.t==='final'&&k.hum>=0&&t!=5&&tiroTrueno(k,m))return;if(AR){tiroLibre(k,t,m);return}const i=k.idx,o={y:kartWorldY(k),m,t,own:k,target:null,life:9,dist:0,rp:i+3/SEG,lat:clamp(Number(k.lat)||0,-7.5,7.5),lv:(Math.random()<.5?-1:1)*9,x:k.x,z:k.z,vx:0,vz:0};o.target=boneTarget(k);if(t==8)o.hits=new Set();projs.push(o);boneUpd(o,0)}
+function throwAt(k,t,m){m.parent=world;if(MD.tr&&MD.tr.on&&k.hum>=0&&t!=5&&tiroTrueno(k,m))return;if(AR){tiroLibre(k,t,m);return}const i=k.idx,o={y:kartWorldY(k),m,t,own:k,target:null,life:9,dist:0,rp:i+3/SEG,lat:clamp(Number(k.lat)||0,-7.5,7.5),lv:(Math.random()<.5?-1:1)*9,x:k.x,z:k.z,vx:0,vz:0};o.target=boneTarget(k);if(t==8)o.hits=new Set();projs.push(o);boneUpd(o,0)}
 function boneUpd(o,dt){const V=64;o.rp+=V*dt/SEG;o.dist+=V*dt;const p=((o.rp%NP)+NP)%NP,i=Math.floor(p),j=(i+1)%NP,f=p-i,tg=o.target;
  if(tg&&!tg.fin&&routeGap(i,tg.idx)>-3){o.lat+=clamp((Number(tg.lat)||0)-o.lat,-14*dt,14*dt)}else{o.lat+=o.lv*dt;if(Math.abs(o.lat)>8.2){o.lat=Math.sign(o.lat)*8.2;o.lv=-o.lv}}
  const x=C[i].x+(C[j].x-C[i].x)*f+Nr[i].x*o.lat,z=C[i].z+(C[j].z-C[i].z)*f+Nr[i].z*o.lat;o.vx=dt?(x-o.x)/dt:0;o.vz=dt?(z-o.z)/dt:0;o.x=x;o.z=z;o.y=HT[i]+(HT[j]-HT[i])*f;
@@ -1496,7 +1534,7 @@ const ARENA=Object.assign({},L[4],{n:'El Nido del Cráter',glb:'arena',dec:2,fs:
 const nuevoMD=(t,x)=>Object.assign({t,lvl:null,v:3,hist:null},x);
 const mundoDe=()=>MD.t==='bat'?ARENA:L[MD.lvl!=null?MD.lvl:S.lvl];
 const nombre=k=>D[k.did].n.split(' ')[0];
-function mdReinicia(){MD.cortes=[.25,.5,.75];MD.fuera=0;MD.tiempo=120;MD.letras=[];MD.n=0;MD.jt=6;MD.gana=0;MD.tr={p:null,vida:5,o:null,rt:3,golpe:0};
+function mdReinicia(){MD.cortes=[.25,.5,.75];MD.fuera=0;MD.tiempo=120;MD.letras=[];MD.n=0;MD.jt=6;MD.gana=0;MD.tr={p:null,vida:5,o:null,rt:3,golpe:0,on:MD.t==='final'};MD.c={derr:0,truco:0,amb:0,golpe:0,ay:0};MD.lider=null;MD.tb=0;MD.cazado=MD.cazaFin=0;
  K.forEach(k=>{k.out=0;k._hide=false;k.vidas=3;k.pts=0})}
 /* arena: muro redondo en vez de bordes de pista */
 function arenaLimite(k,dt){k.idx=k.pi=0;k.lat=0;k.gy=0;k.sl=0;const r=hp(k.x,k.z),m=AR-2;
@@ -1517,7 +1555,7 @@ function tiroLibre(k,t,m){const fx=Math.sin(k.psi),fz=Math.cos(k.psi);let tg=nul
  const o={y:kartWorldY(k),m,t,own:k,target:tg,life:t==8?5:3.6,x:k.x+fx*3,z:k.z+fz*3,vx:fx*55,vz:fz*55,libre:1};if(t==8)o.hits=new Set();m.position.set(o.x,o.y+.6,o.z);projs.push(o)}
 function rebote(o,dt){const r=hp(o.x,o.z),m=AR-1;if(r>m){const nx=o.x/r,nz=o.z/r,vn=o.vx*nx+o.vz*nz;if(vn>0){o.vx-=2*vn*nx;o.vz-=2*vn*nz}o.x=nx*m;o.z=nz*m;o.target=null}o.m.rotation.y+=dt*14}
 /* ---- batalla: cada huevo roto es un punto ---- */
-function golpe(v,by){if(MD.t!=='bat'||state!=='race')return;v.vidas--;if(by&&by!==v){by.pts++;if(by===K[0])toast('¡Rompiste un huevo de '+nombre(v)+'! +1',1100)}
+function golpe(v,by){if(MD.c&&state==='race'){if(by===K[0]&&v!==K[0])MD.c.golpe++;if(v===K[0])MD.c.ay++}if(MD.t!=='bat'||state!=='race')return;v.vidas--;if(by&&by!==v){by.pts++;if(by===K[0])toast('¡Rompiste un huevo de '+nombre(v)+'! +1',1100)}
  if(v.vidas<=0){v.pts=Math.floor(v.pts/2);v.vidas=3;v.shield=Math.max(v.shield,3);v.fire=0;ptoast(v,'¡Sin huevos! Vuelves con 3',1500)}}
 function robo(a,v){if(MD.t!=='bat'||!(a.boost>0)||v.boost>0||v.inv>0||v.shield>0||a.vidas>=5)return;v.inv=2.4;v.spin=.8;a.vidas++;SND.egg(a.hum>=0||v.hum>=0);if(a===K[0])toast('¡Le robaste un huevo!',1000);golpe(v,a)}
 function huevosVida(k){if(!k.hv3||k.hv3[0].isDisposed()){const src=srcEgg.clone('vida');src.makeGeometryUnique();src.parent=world;col(src,(x,y,z)=>Math.sin(x*31+y*17)*Math.sin(z*29+y*11)>.45?k.P.car:[1,.97,.86]);src.isVisible=false;
@@ -1540,9 +1578,9 @@ function truenoPaso(dt){const tr=MD.tr,k=K[0];if(!tr.o&&PT3){tr.o=ptNuevo(8)}
 /* los huesos del jugador salen disparados hacia Trueno si está a tiro */
 function tiroTrueno(k,m){if(MD.tr.p==null||(MD.tr.p-k.pr)*SEG>65)return false;m.parent=world;projs.push({t:10,own:k,m,life:2.5,x:k.x,z:k.z,y:kartWorldY(k),vx:0,vz:0});return true}
 function huesoTrueno(o,dt){const q=truenoPos(),dx=q.x-o.x,dz=q.z-o.z,dy=q.y+4-o.y,d=Math.hypot(dx,dz,dy)||1,s=Math.min(1,85*dt/d);o.x+=dx*s;o.z+=dz*s;o.y+=dy*s;o.m.position.set(o.x,o.y+.6,o.z);o.m.rotation.y+=dt*16;
- if(d<3.5){MD.tr.vida--;MD.tr.golpe=.8;SND.hit(true,0);if(MD.tr.vida>0)toast('¡Le diste a Trueno! Faltan '+MD.tr.vida,1100);return true}return o.life<=0}
+ if(d<3.5){MD.tr.vida--;MD.tr.golpe=.8;SND.hit(true,0);if(MD.tr.vida>0&&MD.tr.on)toast('¡Le diste a Trueno! Faltan '+MD.tr.vida,1100);return true}return o.life<=0}
 function jefePaso(dt){const j=K[1];MD.jt-=dt;if(MD.jt>0||!j)return;MD.jt=[10,8,6][DF()];if(j.item>=0||j.spin>0)return;j.item=MD.poder;j.n3=j.item==7?3:0;j.fuel=1;j.itT=1.2;toast('⚠️ ¡'+nombre(j)+' usa su poder: '+INAME[j.item].replace(/[¡!].*botón/,'turbo')+'!',1400)}
-function mdPaso(dt){const t=MD.t;
+function mdPaso(dt){const t=MD.t;historiaPaso(dt);
  if(t==='elim')elimPaso();else if(t==='letras')letrasPaso();else if(t==='jefe')jefePaso(dt);
  else if(t==='bat'){MD.tiempo-=dt;if(MD.tiempo<=0)endRace()}
  else if(t==='final'){if(MD.tr.vida<=0){MD.gana=1;endRace()}else truenoPaso(dt)}}
@@ -1551,70 +1589,128 @@ function mdHud(p){const v=clamp(p.lap+1,1,MD.v)+'/'+MD.v;
  if(MD.t==='elim'){const vivos=K.filter(k=>!k.out).length;return v+' · '+vivos+' en carrera'+(MD.cortes.length&&vivos>2?' · corte en '+Math.max(0,Math.round((NP*MD.v*MD.cortes[0]-p.pr)*SEG))+' m':' · ¡FINAL!')}
  if(MD.t==='letras')return v+' · '+[...'HUEVO'].map((c,j)=>MD.letras[j]&&!MD.letras[j].on?c:'_').join(' ');
  if(MD.t==='final')return v+' · Trueno '+'❤'.repeat(Math.max(0,MD.tr.vida));
- return v+' · '+fmt(rt)}
+ return v+' · '+fmt(rt)+(MD.caza&&MD.tr.on?' · Trueno '+'❤'.repeat(Math.max(0,MD.tr.vida)):'')}
 function mdAviso(p){if(MD.t!=='elim'||!MD.cortes.length)return '';const vivos=K.filter(k=>!k.out),r=rank();return vivos.length>2&&r[vivos.length-1]===0&&(NP*MD.v*MD.cortes[0]-p.pr)*SEG<350?'⚠️ ¡Vas último! Te pueden eliminar':''}
-/* ---------- historia: la leyenda del Gran Huevo ---------- */
-/* quién habla: 0-4 un dino, 'T' Trueno, 'H' el narrador, 'Y' tu piloto */
-const CAP=[
- {n:'El mapa del caliche',w:0,jefe:2,des:'letras',poder:7,
-  intro:[[2,'¿Trueno? Pasó volando sobre mi laguna con algo que brillaba.'],['Y','¡Es el Gran Huevo! ¿Hacia dónde fue?'],[2,'Primero demuestra que sabes manejar. ¡Corre en mi humedal!']],
-  reto:[[2,'Nada mal. Pero el fragmento del mapa es mío.'],[2,'Carrera de dos. Si me ganas, es tuyo… ¡y voy contigo!']],
-  vence:[[2,'Ganaste en buena ley. Toma el fragmento. Trueno voló a la Quebrada del Tolar.'],['Y','¡Gracias! Bienvenido al equipo.']]},
- {n:'El rugido de la quebrada',w:1,jefe:1,des:'elim',poder:6,
-  intro:[[1,'En mi quebrada nadie pasa sin correr. ¡Ni por un huevo!'],['T','¡Ja, ja! Búsquenme si pueden, lagartijas con ruedas.']],
-  reto:[[1,'Sigues en pie. Ahora te las verás con mi rugido.']],
-  vence:[[1,'¡Qué carrera! Trueno escondió algo en el nido del cráter, camino a Aysén.']]},
- {n:'La batalla del nido',w:2,jefe:0,des:'bat',poder:0,
-  intro:[[0,'¡Llegaste! Los secuaces de Trueno quieren romper los huevos del valle.'],['Y','Entonces vamos a defender los nuestros.']],
-  reto:[[0,'Soy el más rápido del Toqui. ¿Seguro que quieres un duelo de turbos?']],
-  vence:[[0,'Me ganaste corriendo. Vi a Trueno rumbo al sur, a Loma Koken. ¡Voy contigo!']]},
- {n:'Las letras de la costa',w:3,jefe:3,des:'letras',poder:5,
-  intro:[[3,'El viento dejó letras de ámbar por todo mi camino. Forman una palabra.'],['H','Junta las cinco y sabrás qué esconde Trueno.']],
-  reto:[[3,'Cuidado con mis huevos podridos. No perdono ni una curva.']],
-  vence:[[3,'Trueno se refugia en las torres de Cerro Guido. Solo falta un fragmento.']]},
- {n:'El guardián del cerro',w:4,jefe:4,des:'elim',poder:9,
-  intro:[[4,'Nadie sube a mis torres sin sobrevivir a la eliminación.'],['T','¡No lo van a lograr! El huevo se queda conmigo.']],
-  reto:[[4,'Mi escudo de fuego quema al que se acerca. ¡Inténtalo!']],
-  vence:[[4,'El mapa está completo. ¡Todos juntos contra Trueno!'],['T','¡Vengan, entonces!']]}];
-const INTRO=[['H','Cada verano, los dinos del sur celebran la fiesta del Gran Huevo.'],['T','¡Qué huevo tan brillante! Ahora es MÍO. ¡Adiós!'],['Y','¡Se lo lleva volando! ¡A los karts!'],['H','Recorre cinco mundos, gana aliados y reúne los fragmentos del mapa.']];
-const ANTES_FINAL=[['T','¿Me siguieron hasta aquí? ¡Entonces coman rocas!'],['H','Lánzale huesos 5 veces antes de la tercera vuelta. Las cajas solo dan huesos y escudos.']];
-const DESPUES=[['T','¡Ay, ay! Está bien… Yo solo quería que me invitaran a la fiesta.'],['Y','Podías pedirlo. Ven, corre con nosotros el próximo año.'],['H','El Gran Huevo volvió al nido. ¡Fin… por ahora!']];
-const FINAL_N=CAP.length*3;
-S.hist=entero(S.hist,FINAL_N+1);
-const etapaTipo=s=>s>=FINAL_N?'final':['carrera',CAP[Math.floor(s/3)].des,'jefe'][s%3];
-const RETOS={carrera:['Carrera','Termina entre los 3 primeros'],letras:['Letras','Junta H-U-E-V-O y termina entre los 3 primeros'],elim:['Eliminación','Llega a la final de dos'],bat:['Batalla','Queda 1º o 2º en la batalla de huevos'],jefe:['Duelo','Gánale al guardián'],final:['Gran final','Dale 5 huesos a Trueno']};
-function correrEtapa(s){const c=s>=FINAL_N?CAP[4]:CAP[Math.floor(s/3)],t=etapaTipo(s);if(!S.own[S.dino]){S.dino=0;save()}
- const va=()=>{MD=nuevoMD(t,{hist:s,lvl:c.w,poder:c.poder,riv:t==='jefe'?[c.jefe]:null,v:t==='jefe'?2:3});cup.on=0;tt=0;nH=1;state='hist';go()};
- const lineas=s>=FINAL_N?ANTES_FINAL:s%3===0?c.intro:s%3===2?c.reto:null;if(lineas)cine(lineas,va,c.w);else va()}
-function cine(l,fin,w){window._cine={l,i:0,fin,w:w==null?0:w};state='cine';screen()}
+/* ---------- historia: la Tabla de Piedra ---------- */
+/* Cinco jefes en una lista. Se junta fama cumpliendo retos en sus carreras, se les desafía en dos mangas
+   y al ganarles se unen al equipo. Arriba de la tabla espera Trueno. */
+const JEFES=[
+ {ap:'Rayas',d:2,w:0,poder:7,esp:'letras',lema:'La reina del salar. Lanza huesos de a tres.',
+  intro:[[2,'Así que quieres subir en la Tabla de Piedra… Aquí nadie me reta sin fama.'],[2,'Corre en mi humedal, cumple retos y después hablamos.']],
+  reto:['Juntaste fama. Bien. Dos mangas: gana las dos y mi puesto es tuyo.'],vence:'Me ganaste en buena ley. Voy contigo: el Gigante me debe una revancha.',burla:'¡Vuelve cuando sepas tomar las curvas!',pasa:'¡Chao, caracol!',pasado:'¡Oye! ¡Ese era mi carril!',
+  ev:[{n:'Vuelta al humedal',t:'carrera',h:['podio','derr:2','amb:12']},{n:'Letras de ámbar',t:'letras',h:['letras','podio','derr:3']},{n:'Barro y huesos',t:'carrera',h:['gana','golpe:2','limpio:2']}]},
+ {ap:'El Gigante',d:1,w:1,poder:6,esp:'elim',lema:'Grande, lento para enojarse. Su rugido no perdona.',
+  intro:[[1,'¿Le ganaste a Rayas? Mi quebrada es otra cosa, chiquitín.']],
+  reto:['Se habla de ti en todo el desierto. Veamos si aguantas mi rugido.'],vence:'¡Ja! Hacía años que nadie me movía del puesto. Cuenta conmigo.',burla:'Ni me despeiné. Y eso que no tengo pelo.',pasa:'¡Permiso, voy pasando!',pasado:'¡Grrr! ¡No te vayas tan rápido!',
+  ev:[{n:'Último en pie',t:'elim',h:['dos','golpe:2','derr:3']},{n:'Salto de la quebrada',t:'carrera',h:['podio','truco:2','amb:15']},{n:'Dunas de fuego',t:'carrera',h:['gana','derr:4','limpio:2']}]},
+ {ap:'Chispa',d:0,w:2,poder:0,esp:'bat',lema:'Turbo en las patas. No se queda quieto nunca.',
+  intro:[[0,'¡Hola-hola! Dos puestos arriba en la Tabla y ya te crees rápido, ¿ah?']],
+  reto:['¡Por fin! Primero una carrera y después a romper huevos en el nido.'],vence:'¡Qué carrera! Vi a Trueno rondando la costa. Vamos juntos.',burla:'¡Parpadeaste y ya me fui!',pasa:'¡Turbo-turbo!',pasado:'¡Eh! ¡Eso no vale!',
+  ev:[{n:'Batalla del nido',t:'bat',h:['dos','golpe:5','gana']},{n:'Carrera relámpago',t:'carrera',h:['podio','derr:5','golpe:3']},{n:'Deletrea el valle',t:'letras',h:['letras','gana','truco:1']}]},
+ {ap:'Marea',d:3,w:3,poder:5,esp:'carrera',lema:'Tranquila como el mar, hasta que llueven huevos.',
+  intro:[[3,'La costa es larga y yo conozco cada piedra. Muéstrame tu fama.']],
+  reto:['Vienes con tres jefes a la espalda. Aun así, el mar decide.'],vence:'El mar decidió. Cuidado en el cerro: Mazo no saluda.',burla:'Las olas te devolvieron a la orilla.',pasa:'Con permiso…',pasado:'Mmm. Interesante.',
+  ev:[{n:'Ruta de las araucarias',t:'carrera',h:['podio','truco:3','amb:18']},{n:'Marejada',t:'elim',h:['dos','derr:3','limpio:2']},{n:'Mensaje en la costa',t:'letras',h:['letras','gana','golpe:3']}]},
+ {ap:'Mazo',d:4,w:4,poder:9,esp:'elim',lema:'El número dos de la Tabla. Escudo de fuego y cola de piedra.',
+  intro:[[4,'Trueno me ofreció el huevo si nadie pasaba de aquí. Y nadie pasa.']],
+  reto:['Llegaste. Si me ganas las dos mangas, te abro el camino a Trueno.'],vence:'Perdí. Y la verdad, Trueno nunca pensó compartir ese huevo. ¡A por él!',burla:'La montaña no se mueve.',pasa:'¡Fuera de mi camino!',pasado:'¡Imposible!',
+  ev:[{n:'Torres de roca',t:'elim',h:['dos','golpe:3','truco:2']},{n:'Fuego en el nido',t:'bat',h:['dos','golpe:6','limpio:3']},{n:'Cumbre roja',t:'carrera',h:['gana','derr:5','amb:20']}]}];
+const FAMA=[300,750,1200,1650,2100];
+const HAZ={podio:[()=>'Termina entre los 3 primeros',(n,r)=>r.pl<=2],dos:[()=>'Queda 1º o 2º',(n,r)=>r.pl<=1],gana:[()=>'Llega primero',(n,r)=>r.pl===0],
+ letras:[()=>'Junta las 5 letras de HUEVO',()=>MD.n>=5],derr:[n=>'Haz '+n+' turbos',n=>MD.c.derr>=n],truco:[n=>n>1?'Haz '+n+' trucos en el aire':'Haz un truco en el aire',n=>MD.c.truco>=n],
+ amb:[n=>'Junta '+n+' de ámbar',n=>MD.c.amb>=n],golpe:[n=>'Golpea '+n+' veces',n=>MD.c.golpe>=n],limpio:[n=>'Recibe máximo '+n+' golpes',(n,r)=>MD.c.ay<=n&&r.pl<=2]};
+const haz=h=>{const [c,n]=h.split(':');return{txt:HAZ[c][0](+n),ok:r=>HAZ[c][1](+n,r),n:+n,c}};
+const ICONO={carrera:'🏁',letras:'🔤',elim:'❌',bat:'🥚',jefe:'⚔️',final:'⚡'};
+const INTRO=[['H','Cada verano, los dinos del sur celebran la fiesta del Gran Huevo.'],['T','Cinco jefes, una Tabla de Piedra… y ahora un huevo MÍO. ¡Si lo quieren, lleguen arriba!'],['Y','Voy a subir esa tabla. ¡A los karts!'],['H','Cumple retos para ganar fama, desafía a cada jefe y súmalo a tu equipo.']];
+const ANTES_FINAL=[['T','¿Llegaste al primer puesto de la Tabla? ¡Entonces coman rocas!'],['H','Lánzale huesos 5 veces antes de la tercera vuelta. Las cajas solo dan huesos y escudos.']];
+const DESPUES=[['T','¡Ay, ay! Está bien… Yo solo quería que me invitaran a la fiesta.'],['Y','Podías pedirlo. Ven, corre con nosotros el próximo año.'],['H','El Gran Huevo volvió al nido y tu nombre quedó arriba en la Tabla. Ahora, por las coronas: revancha en Difícil.']];
+{const h=S.his=S.his&&typeof S.his==='object'?S.his:{};
+ if(h.v!==1){const viejo=entero(S.hist,16);h.n=Math.min(5,Math.floor(viejo/3));h.f=h.n?FAMA[h.n-1]:0;h.fin=viejo>15?1:0;h.v=1}
+ h.n=entero(h.n,5);h.f=entero(h.f,1e6);h.ma=entero(h.ma,5);h.fin=h.fin?1:0;h.m=h.m&&typeof h.m==='object'?h.m:{};h.c=h.c&&typeof h.c==='object'?h.c:{}}
+const medallas2=(j,e)=>entero(S.his.m[j+'-'+e],7);
+/* ---- salir a correr ---- */
+function correr(md){if(!S.own[S.dino]){S.dino=0}save();cup.on=0;tt=0;nH=1;MD=md;state='hist';go()}
+function correrEvento(j,e){const q=JEFES[j],v=q.ev[e];if(j>S.his.n)return;correr(nuevoMD(v.t,{his:{j,e},lvl:q.w,caza:S.his.n>0&&(v.t==='carrera'||v.t==='letras')&&Math.random()<.5}))}
+function correrDuelo(j){const q=JEFES[j];if(j>S.his.n||j===S.his.n&&S.his.f<FAMA[j])return;const m2=S.his.ma===j+1,t=m2?q.esp:'jefe';
+ const va=()=>correr(nuevoMD(t,{his:{j,duelo:m2?2:1},lvl:q.w,poder:q.poder,riv:m2?null:[q.d],v:m2?3:2}));
+ cine(m2?[['V','Segunda manga: '+MANGA2[q.esp]+' '+q.ap+'.']]:[[q.d,q.reto[0]],['V','Manga 1 de 2: carrera mano a mano.']],va,q.w,j)}
+const MANGA2={letras:'junta las letras y llega delante de',elim:'sobrevive a la eliminación y deja atrás a',bat:'gana la batalla de huevos contra',carrera:'carrera de todos; llega delante de'};
+function correrFinal(){if(S.his.n<5)return;cine(ANTES_FINAL,()=>correr(nuevoMD('final',{his:{j:5},lvl:4})),4)}
+/* ---- durante la carrera: metas a la vista, el jefe que habla y las emboscadas de Trueno ---- */
+let hablaT=0;
+function habla(q,txt){let e=$('#habla');if(!e){e=document.createElement('div');e.id='habla';document.body.appendChild(e)}e.innerHTML=`<img src="${q?retrato(q.d):'assets/ui/trueno.webp'}" alt=""><span><b>${q?q.ap:'Trueno'}</b>${txt}</span>`;e.className='on';clearTimeout(hablaT);hablaT=setTimeout(()=>e.className='',2600)}
+function metas(txt){let e=$('#metas');if(!e){e=document.createElement('div');e.id='metas';document.body.appendChild(e)}if(e._t!==txt){e._t=txt;e.innerHTML=txt}}
+function historiaPaso(dt){const h=MD.his;if(!h)return;
+ if(h.j<5){const q=JEFES[h.j],p=K[0],jefe=K.find((k,i)=>i&&k.did===q.d);
+  if(h.duelo&&jefe){const delante=p.pr>jefe.pr;if(MD.lider==null)MD.lider=delante;MD.tb=(MD.tb||0)-dt;if(delante!==MD.lider&&MD.tb<=0&&rt>6){MD.lider=delante;MD.tb=6;habla(q,delante?q.pasado:q.pasa)}}
+  const pl=rank().indexOf(0),r={pl};
+  metas(h.duelo?`<i>⚔️ ${h.duelo===1?'Gánale a '+q.ap:(MD.t==='letras'?'Letras y delante de ':'Deja atrás a ')+q.ap}</i>`:q.ev[h.e].h.map(x=>{const g=haz(x),cuenta={derr:MD.c.derr,truco:MD.c.truco,amb:MD.c.amb,golpe:MD.c.golpe,letras:MD.n}[g.c],fija=!['podio','dos','gana','limpio'].includes(g.c);
+   return `<i class="${g.ok(r)?fija?'ok':'va':''}">${g.ok(r)?fija?'✅':'◉':'○'} ${g.txt}${fija&&g.n&&!g.ok(r)?' ('+cuenta+')':''}</i>`}).join(''))}
+ else metas('<i>⚡ Dale 5 huesos a Trueno</i>');
+ if(MD.caza){const tr=MD.tr,p=K[0];if(!tr.on&&!MD.cazaFin&&p.lap===1){tr.on=1;tr.vida=3;habla(null,'¡Emboscada! ¡Rocas para todos!');toast('¡Trueno! Dale 3 huesos: +80 de fama',1800)}
+  if(tr.on){if(tr.vida<=0){MD.cazado=1;cazaFuera();habla(null,'¡Ay! ¡Me voy, me voy!')}else if(p.lap>=2){cazaFuera();habla(null,'¡Ja! No me alcanzan.')}else truenoPaso(dt)}}}
+function cazaFuera(){MD.tr.on=0;MD.cazaFin=1;if(MD.tr.o)ptVer(MD.tr.o,false)}
+function historiaLimpia(){for(const q of ['metas','habla']){const e=$('#'+q);if(e)e.remove()}}
+/* ---- resultado ---- */
+function finHistoria(){historiaLimpia();const h=MD.his,s=S.his,r=rank(),pl=r.indexOf(0),t=MD.t,nuevo=[],q=JEFES[h.j],res={pl};let pasa,titulo,lineas='',sig='';
+ const boton=(a,txt,pri)=>`<button class="b ${pri?'pri':''}" data-a=${a}>${txt}</button>`;
+ if(h.j===5){pasa=!!MD.gana;titulo=pasa?'¡Recuperaste el Gran Huevo!':'¡Trueno escapó!';
+  if(pasa&&!s.fin){s.fin=1;S.coins+=500;S.eg.fosil++;S.gar.pint.mio[7]=true;nuevo.push('🟠 +500','🦴 Huevo de fósil','🎨 Pintura dorada')}
+  sig=pasa?boton('hsig','Continuar →',1):boton('go','Reintentar',1)}
+ else if(h.duelo){const jefe=K.findIndex((k,i)=>i&&k.did===q.d),delante=jefe<0||pl<r.indexOf(jefe);
+  pasa=t==='jefe'?pl===0:t==='letras'?MD.n>=5&&delante&&pl<=2:delante&&pl<=1;
+  if(pasa&&h.duelo===1){s.ma=h.j+1;titulo='¡Primera manga para ti!';sig=boton('hduelo','Manga 2 →',1)}
+  else if(pasa){s.ma=0;titulo='¡Venciste a '+q.ap+'!';if(h.j===s.n){s.n++;window._premio={j:h.j}}if(DF()===2&&!s.c[h.j]){s.c[h.j]=1;nuevo.push('👑 Corona de '+q.ap)}sig=boton('hsig','Continuar →',1)}
+  else{titulo=t==='letras'&&MD.n<5?'Faltaron letras':q.ap+' gana esta vez';lineas=`<p class=burla>«${q.burla}»</p>`;sig=boton('go','Revancha',1)}}
+ else{const v=q.ev[h.e],id=h.j+'-'+h.e,antes=medallas2(h.j,h.e),antesF=s.f;let gan=0,bits=antes;
+  lineas='<ul class=hz>'+v.h.map((x,i)=>{const g=haz(x),ok=g.ok(res),ya=antes&1<<i,pts=ok&&!ya?(i?50:100):0;if(ok)bits|=1<<i;gan+=pts;return `<li class="${ok||ya?'ok':''}">${ok||ya?'✅':'❌'} ${g.txt}<b>${pts?'+'+pts+' fama':ya?'ya lograda':''}</b></li>`}).join('')+'</ul>';
+  pasa=haz(v.h[0]).ok(res);if(!gan&&pasa)gan=15;if(MD.cazado){gan+=80;nuevo.push('⚡ Ahuyentaste a Trueno +80')}
+  s.m[id]=bits;s.f+=gan;const pago=30+Math.round(gan/2);S.coins+=pago;nuevo.push('⭐ +'+gan+' de fama','🟠 +'+pago);
+  titulo=pasa?'¡Reto superado!':t==='letras'&&MD.n<5?'Faltaron letras':'Casi…';
+  const meta=FAMA[s.n];if(s.n<5){lineas+=famaBarra(s.f,meta);if(antesF<meta&&s.f>=meta)titulo='¡Ya puedes retar a '+JEFES[s.n].ap+'!'}
+  sig=boton('go','Otra vez')+(s.n<5&&s.f>=meta?boton('hduelo','⚔️ Retar a '+JEFES[s.n].ap,1):boton('hmapa','Seguir →',1))}
+ save();state='over';SND.fin(pasa,DI(K[0]));$('#hud').style.display=$('#pad').style.display='none';
+ window._duelo=h.duelo?h.j:s.n;
+ $('#over').innerHTML=`<div class=rw><div class=rh><h1>${titulo}</h1><div class=rb>${nuevo.map(x=>`<span class=hot>${x}</span>`).join('')}</div></div><div class="rt hist">${lineas}</div><div class=rf>${boton('hmapa','Tabla')}${sig}</div></div>`;
+ if(pasa&&K[0])K[0].cel=5;$('#over').style.display='block';if(h.duelo&&pasa)mostrarPodio(r.filter(j=>!K[j].out),-1);if(S.set.dg){DG.stop('carrera completada');setTimeout(()=>{DG.download();DG.show()},650)}}
+const famaBarra=(f,m)=>`<div class=fbar><i><b style="width:${Math.min(100,Math.round(f/m*100))}%"></b></i><span>⭐ ${f} / ${m}</span></div>`;
+/* ---- cine ---- */
+function cine(l,fin,w,j){window._cine={l,i:0,fin,w:w==null?0:w,j};state='cine';screen()}
 function cineSigue(saltar){const q=window._cine;if(!q)return;if(!saltar&&++q.i<q.l.length){screen();return}window._cine=null;state='hist';q.fin()}
-const quien=w=>w==='T'?['Trueno','assets/ui/trueno.webp']:w==='H'?['La leyenda','assets/ui/gran_huevo.webp']:[D[w==='Y'?S.dino:w].n,retrato(w==='Y'?S.dino:w)];
-function pantallaCine(p){const q=window._cine,[w,txt]=q.l[q.i],[n,img]=quien(w);
- p.innerHTML=`<div class=bg style="background:linear-gradient(rgba(7,26,62,.35),rgba(7,26,62,.9)),url(assets/ui/mundo_${L[q.w].glb}.webp) center/cover"></div><div class="mwrap cine"><img class="habla ${w==='T'?'mala':''}" src="${img}" alt=""><div class=globo><b>${n}</b><p>${txt}</p></div><div class=mf><button class=b data-a=csal>Saltar</button><button class="b pri" data-a=csig>${q.i<q.l.length-1?'Siguiente →':'¡Vamos!'}</button></div></div>`}
-function pantallaHistoria(p){const hecho=S.hist,sig=Math.min(hecho,FINAL_N),sel=window._et!=null&&window._et<=sig?window._et:sig,cs=sel>=FINAL_N?5:Math.floor(sel/3),t=etapaTipo(sel),r=RETOS[t],c=CAP[Math.min(cs,4)];
- const cartas=CAP.map((q,i)=>{const ab=sig>=i*3,pts=[0,1,2].map(e=>{const s=i*3+e;return `<u class="${hecho>s?'ok':s===sig?'ya':''}"></u>`}).join('');return `<button class="cap ${cs===i?'on':''} ${ab?'':'lock'}" data-a=hcap data-i=${i} ${ab?'':'disabled'}><em><img src="assets/ui/mundo_${L[q.w].glb}.webp" alt=""><img class=jefe src="${retrato(q.jefe)}" alt=""></em><b>${i+1}. ${q.n}</b><span>${pts}</span></button>`}).join('')+`<button class="cap fin ${cs===5?'on':''} ${hecho>=FINAL_N?'':'lock'}" data-a=hcap data-i=5 ${hecho>=FINAL_N?'':'disabled'}><em><img src="assets/ui/gran_huevo.webp" alt=""><img class=jefe src="assets/ui/trueno.webp" alt=""></em><b>Final: Trueno</b><span><u class="${hecho>FINAL_N?'ok':hecho===FINAL_N?'ya':''}"></u></span></button>`;
- const etapas=cs<5?[0,1,2].map(e=>{const s=cs*3+e;return `<button class="b ${s===sel?'on':''}" data-a=het data-i=${s} ${s<=sig?'':'disabled'}>${hecho>s?'✅':s<=sig?'▶':'🔒'} ${RETOS[etapaTipo(s)][0]}</button>`}).join(''):'';
- p.innerHTML=`<div class=bg style="background:linear-gradient(rgba(7,26,62,.6),rgba(7,26,62,.93)),url(assets/ui/portada.webp) center/cover"></div><div class=mwrap><div class=mh><div><p class=eyebrow>Fragmentos del mapa ${Math.min(5,Math.floor(hecho/3))}/5${hecho>FINAL_N?' · ¡Huevo recuperado!':''}</p><h1>La leyenda del Gran Huevo</h1></div><span class=chip>🟠 ${S.coins}</span></div>
- <div class=caps>${cartas}</div><div class=wi><b>${cs<5?c.n+' · '+L[c.w].n:'La gran final · '+L[4].n}</b><br>🎯 ${r[1]}</div><div class=mode-row>${etapas}</div>
- <div class=mode-row>${['Fácil','Normal','Difícil'].map((n,i)=>`<button class="b ${DF()==i?'on':''}" data-a=set data-k=diff data-i=${i}>${n}</button>`).join('')}</div>
- <div class=mf><button class=b data-a=back>← Menú</button><button class=b data-a=hdino>🦖 ${D[S.dino].n.split(' ')[0]}</button><button class="b pri" data-a=hgo data-i=${sel}>¡Jugar! 🏁</button></div></div>`}
-/* premio de una etapa superada */
-function histGana(s,nuevo){if(s!==S.hist)return;S.hist++;let premio=60;
- if(s===FINAL_N){premio=500;S.eg.fosil++;S.gar.pint.mio[7]=true;nuevo.push('🦴 Huevo de fósil','🎨 Pintura dorada')}
- else if(s%3===2){const j=CAP[Math.floor(s/3)].jefe;premio=160;nuevo.push('🗺️ Fragmento del mapa');if(!S.own[j]){S.own[j]=1;nuevo.push('🤝 '+D[j].n.split(' ')[0]+' se une a tu equipo')}}
- S.coins+=premio;nuevo.push('🟠 +'+premio)}
-function finModo(){const r=rank(),t=MD.t,s=MD.hist,enHist=s!=null,pl=r.indexOf(0),nuevo=[];
- const pasa=t==='carrera'?pl<=2:t==='letras'?MD.n>=5&&pl<=2:t==='jefe'?pl===0:t==='final'?!!MD.gana:pl<=(enHist?1:0);
- let pay=0;if(enHist){if(pasa)histGana(s,nuevo)}else{pay=Math.round((PAY[pl]+nitros*10)*[1,1.3,1.7][DF()]);S.coins+=pay}save();
+const quien=w=>w==='T'?['Trueno','assets/ui/trueno.webp']:w==='H'?['La leyenda','assets/ui/gran_huevo.webp']:w==='Y'?[D[S.dino].n,retrato(S.dino)]:[JEFES.find(q=>q.d===w).ap+' · '+D[w].n,retrato(w)];
+function pantallaCine(p){const q=window._cine,[w,txt]=q.l[q.i],vs=w==='V',[n,img]=vs?['Duelo','']:quien(w),j=JEFES[q.j];
+ p.innerHTML=`<div class=bg style="background:linear-gradient(rgba(7,26,62,.35),rgba(7,26,62,.9)),url(assets/ui/mundo_${L[q.w].glb}.webp) center/cover"></div><div class="mwrap cine">${vs?`<div class=vs><figure><img src="${retrato(S.dino)}" alt=""><figcaption>Tú</figcaption></figure><em>VS</em><figure class=rival><img src="${retrato(j.d)}" alt=""><figcaption>${j.ap}</figcaption></figure></div>`:`<img class="habla ${w==='T'?'mala':''}" src="${img}" alt="">`}<div class=globo><b>${n}</b><p>${txt}</p></div><div class=mf><button class=b data-a=csal>Saltar</button><button class="b pri" data-a=csig>${q.i<q.l.length-1?'Siguiente →':'¡Vamos!'}</button></div></div>`}
+/* ---- la Tabla ---- */
+function pantallaHistoria(p){const s=S.his;
+ if(window._premio){const j=window._premio.j,q=JEFES[j],g=window._premio.g;
+  p.innerHTML=`<div class=bg style="background:linear-gradient(rgba(7,26,62,.6),rgba(7,26,62,.93)),url(assets/ui/mundo_${L[q.w].glb}.webp) center/cover"></div><div class="mwrap premio"><div class=mh><div><p class=eyebrow>Botín del jefe</p><h1>${g?g:'Elige uno de sus huevos'}</h1></div><span class=chip>🟠 ${S.coins}</span></div><img class=habla src="${retrato(q.d)}" alt=""><div class=huevos>${g?'':['ambar','piedra','fosil'].map((h,i)=>`<button data-a=hpremio data-i=${i}><img src="assets/ui/huevo_${h}.webp" alt="Huevo ${i+1}"></button>`).join('')}</div><div class=mf>${g?'<button class="b pri" data-a=hmapa>Ver la Tabla →</button>':''}</div></div>`;return}
+ const sel=window._jef!=null&&window._jef<=Math.min(s.n,5)?window._jef:Math.min(s.n,5),q=JEFES[sel];
+ const filas=[5,4,3,2,1,0].map(j=>{const b=JEFES[j],ab=j<=s.n,hecho=j<s.n||j===5&&s.fin;return `<button class="fila ${sel===j?'on':''} ${ab?'':'lock'} ${hecho?'hecho':''}" data-a=hj data-i=${j} ${ab?'':'disabled'}><em>${6-j}</em><img src="${b?retrato(b.d):'assets/ui/trueno.webp'}" alt=""><b>${b?b.ap:'Trueno'}</b><u>${hecho?s.c[j]?'👑':'✅':ab?'▶':'🔒'}</u></button>`}).join('');
+ let det;
+ if(sel===5)det=`<div class=jf><img src="assets/ui/trueno.webp" alt=""><div><h2>Trueno, el número 1</h2><p>${s.fin?'Ya le quitaste el huevo, pero pide revancha.':'Se llevó el Gran Huevo y vuela sobre Cerro Guido.'} Dale 5 huesos antes de la tercera vuelta.</p></div></div><img class=premioGh src="assets/ui/gran_huevo.webp" alt=""><button class="b pri reto" data-a=hfinal>⚡ ¡La gran final!</button>`;
+ else{const listo=sel<s.n||s.f>=FAMA[sel],m2=s.ma===sel+1;
+  det=`<div class=jf><img src="${retrato(q.d)}" alt=""><div><h2>${q.ap} · ${L[q.w].n}</h2><p>${q.lema}</p>${sel===s.n?famaBarra(s.f,FAMA[sel]):`<p class=venc>Ya está en tu equipo.${s.c[sel]?' Tienes su corona 👑':' Gánale en Difícil y ganas su corona 👑'}</p>`}</div></div>
+  <div class=evs>${q.ev.map((v,e)=>{const bits=medallas2(sel,e);return `<button class=ev data-a=hev data-i=${e}><b>${ICONO[v.t]} ${v.n}</b>${v.h.map((x,i)=>`<i class="${bits&1<<i?'ok':''}">${bits&1<<i?'★':'☆'} ${haz(x).txt}</i>`).join('')}</button>`}).join('')}</div>
+  <button class="b pri reto" data-a=hduelo ${listo?'':'disabled'}>${listo?(m2?'⚔️ Manga 2 contra '+q.ap:sel<s.n?'⚔️ Revancha':'⚔️ Retar a '+q.ap):'🔒 Te faltan '+(FAMA[sel]-s.f)+' de fama'}</button>`}
+ window._duelo=sel;
+ p.innerHTML=`<div class=bg style="background:linear-gradient(rgba(7,26,62,.78),rgba(7,26,62,.94)),url(assets/ui/mundo_${(q||JEFES[4]).w>=0?L[(q||JEFES[4]).w].glb:'guido'}.webp) center/cover"></div><div class="mwrap tabla"><div class=mh><div><p class=eyebrow>La leyenda del Gran Huevo</p><h1>La Tabla de Piedra</h1></div><span class=chip>⭐ ${s.f} · 🟠 ${S.coins}</span></div>
+ <div class=tb><div class=rank>${filas}</div><div class=det>${det}</div></div>
+ <div class=mf><button class=b data-a=back>← Menú</button><button class=b data-a=hdino>🦖 ${D[S.dino].n.split(' ')[0]}</button><button class=b data-a=hdif>Nivel: ${['Fácil','Normal','Difícil'][DF()]}</button></div></div>`}
+function premioJefe(i){const w=window._premio;if(!w||w.g)return;const j=JEFES[w.j],nuevos=[];
+ if(!S.own[j.d]){S.own[j.d]=true;nuevos.push(j.ap+' se une a tu equipo')}
+ const libres=['pint','rueda','alas','adorno'].flatMap(t=>GARAJE[t].map((x,n)=>({t,n,x}))).filter(y=>y.n&&!(y.t==='pint'&&y.n===7)&&!S.gar[y.t].mio[y.n]),x=libres[Math.floor(Math.random()*libres.length)];
+ if(i!==0&&x&&(i===1||Math.random()<.5)){S.gar[x.t].mio[x.n]=true;nuevos.push({pint:'Pintura ',rueda:'Ruedas ',alas:'Ala ',adorno:'Adorno '}[x.t]+(x.t==='pint'?x.x[0]:x.x.n))}else{const a=150+Math.floor(Math.random()*4)*50;S.coins+=a;nuevos.push('+'+a+' de ámbar')}
+ w.g=nuevos.join(' · ');SND.item();save();screen()}
+/* volver a la Tabla (con la escena del menú) y, si corresponde, contar lo que pasó */
+function alMapa(conEscena){const h=MD.his;historiaLimpia();window._jef=null;cup.r=0;state='title';build(1);state='hist';if(!conEscena){window._premio=null}
+ if(conEscena&&h){if(h.j===5){cine(DESPUES,screen,4);return}const q=JEFES[h.j];cine([[q.d,q.vence]],screen,q.w);return}screen()}
+function finModo(){if(MD.his){finHistoria();return}const r=rank(),t=MD.t,pl=r.indexOf(0),pasa=pl===0;
+ const pay=Math.round((PAY[pl]+nitros*10)*[1,1.3,1.7][DF()]);S.coins+=pay;save();
  state='over';SND.fin(pasa,DI(K[0]));$('#hud').style.display=$('#pad').style.display='none';
- const titulo=enHist?(pasa?'¡Reto superado!':t==='letras'&&MD.n<5?'Faltaron letras':t==='final'?'¡Trueno escapó!':'¡Inténtalo otra vez!'):t==='bat'?(pl===0?'¡Ganaste la batalla!':'¡Quedaste '+ORD[pl]+'!'):(pl===0?'¡Sobreviviste a todos!':'Eliminado: '+ORD[pl]+' lugar');
- const filas=(t==='final'?[0]:r).map((j,i)=>`<div class="rrow ${j==0?'me':''}"><span class=n>${i+1}</span><span class=av2><img src="${D[K[j].did].img}" alt=""></span><span>${D[K[j].did].n}</span><b>${t==='bat'?K[j].pts+' pts':K[j].out?'❌':t==='final'?5-Math.max(0,MD.tr.vida)+'/5':'🏁'}</b></div>`).join('');
- const sig=enHist?(pasa?'<button class="b pri" data-a=hsig>Continuar →</button>':'<button class="b pri" data-a=go>Reintentar</button>'):'<button class="b pri" data-a=go>Otra vez</button>';
- $('#over').innerHTML=`<div class=rw><div class=rh><h1>${titulo}</h1><div class=rb><span>${enHist?'📖 '+RETOS[t][0]:'🎮 '+MODOS[t]}</span>${pay?'<span>🟠 +'+pay+'</span>':''}${nuevo.map(x=>`<span class=hot>${x}</span>`).join('')}</div></div><div class=rt>${filas}</div><div class="rf"><button class="b" data-a="${enHist?'hmapa':'menu'}" style="flex:1">${enHist?'Mapa':'Menú'}</button>${sig}</div></div>`;
- if(pasa&&K[0])K[0].cel=5;$('#over').style.display='block';if(t!=='final')mostrarPodio(r.filter(j=>!K[j].out),-1);if(S.set.dg){DG.stop('carrera completada');setTimeout(()=>{DG.download();DG.show()},650)}}
-/* volver al mapa (con la escena del menú) y, si corresponde, contar lo que pasó */
-function alMapa(conEscena){const s=MD.hist;window._et=null;cup.r=0;state='title';build(1);state='hist';
- const l=conEscena&&s!=null?(s>=FINAL_N?DESPUES:s%3===2?CAP[Math.floor(s/3)].vence:null):null;if(l)cine(l,screen,s>=FINAL_N?4:CAP[Math.floor(s/3)].w);else screen()}
+ const titulo=t==='bat'?(pl===0?'¡Ganaste la batalla!':'¡Quedaste '+ORD[pl]+'!'):(pl===0?'¡Sobreviviste a todos!':'Eliminado: '+ORD[pl]+' lugar');
+ const filas=r.map((j,i)=>`<div class="rrow ${j==0?'me':''}"><span class=n>${i+1}</span><span class=av2><img src="${D[K[j].did].img}" alt=""></span><span>${D[K[j].did].n}</span><b>${t==='bat'?K[j].pts+' pts':K[j].out?'❌':'🏁'}</b></div>`).join('');
+ $('#over').innerHTML=`<div class=rw><div class=rh><h1>${titulo}</h1><div class=rb><span>🎮 ${MODOS[t]}</span><span>🟠 +${pay}</span></div></div><div class=rt>${filas}</div><div class="rf"><button class="b" data-a="menu" style="flex:1">Menú</button><button class="b pri" data-a=go>Otra vez</button></div></div>`;
+ if(pasa&&K[0])K[0].cel=5;$('#over').style.display='block';mostrarPodio(r.filter(j=>!K[j].out),-1);if(S.set.dg){DG.stop('carrera completada');setTimeout(()=>{DG.download();DG.show()},650)}}
 /* ---------- pantallas ---------- */
 const crown='<svg viewBox="0 0 120 70" width="90"><path d="M10 60 L16 22 Q30 40 38 30 Q44 10 60 6 Q76 10 82 30 Q90 40 104 22 L110 60 Z" fill="#ffc531" stroke="#a96a00" stroke-width="4" stroke-linejoin="round"/><path d="M26 22 Q22 8 30 2 M60 6 Q52 -4 62 -6 M94 22 Q98 8 90 2" stroke="#fff3b0" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
 function endRace(){if(state!=='race')return;clearRaceControls();if(MD.red||MD.dia||MD.reto){finExtra();return}if(MD.t){finModo();return}const r0=rank(),pl=r0.indexOf(0),pay=Math.round((PAY[pl]+nitros*10)*[1,1.3,1.7][DF()]);S.coins+=pay;const nuevo=[];if(nH==1){const solo=!!tt;sumar(K[0],'car');if(!solo&&pl<3)sumar(K[0],'podio');if(!solo&&pl==0)sumar(K[0],'win');
@@ -1631,7 +1727,7 @@ let puesto=-1;if(cup.on&&cup.r==L.length-1&&nH==1){puesto=r0.slice().sort((a,b)=
 const retrato=i=>'assets/ui/piloto_'+D[i].n.split(' ')[0].toLowerCase()+'.webp';
 const fondoDino=i=>{const c=D[i].car.map(v=>v*255|0);return `radial-gradient(ellipse at 24% 62%,rgba(${c},.95),rgba(${c},.45) 34%,transparent 68%),linear-gradient(150deg,#1f5fc4,#0b2452)`};
 const stat=(l,v)=>`<div class=st><span>${l}</span><i><b style="width:${v*20}%"></b></i></div>`;
-function screen(){const p=$('#menu');ocultarPodio();$('#over').style.display='none';$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='none';setViews(1);if(!pipe)mkPipe();if(nH==1&&S.set.q>1&&dres>=.8)dl.shadowEnabled=true;
+function screen(){const p=$('#menu');ocultarPodio();historiaLimpia();$('#over').style.display='none';$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='none';setViews(1);if(!pipe)mkPipe();if(nH==1&&S.set.q>1&&dres>=.8)dl.shadowEnabled=true;
 document.body.appendChild(updateButton);updateButton.style.display='none';
  const full=state=='x'||state=='main'||state=='pick'||state=='diff'||state=='track'||state=='prizes'||state=='hist'||state=='cine'||state=='set';p.className='panel'+(full?' full s-'+state:'');
  if(state=='title'){$('#title').style.display='flex';p.style.display='none';return}$('#title').style.display='none';
@@ -1674,7 +1770,7 @@ async function warmWorld(){const ms=curAC?curAC.meshes:[],t0=performance.now(),s
  window.__dkLoadTrace=null;DG.loadMs=0;const _t0=performance.now();DG.ev=[];$('#ld2').style.display='flex';$('#menu').style.display=$('#over').style.display='none';ldProg(0,'Cargando '+l.n+'…');
  return loadWorldAssets(l).then(async()=>{go2();cdHold=1;step.n=4;ldProg(.9,'Cargando dinos y huevos…');const t0=performance.now();while((swPend>0||egPend>0)&&performance.now()-t0<8000)await new Promise(r=>setTimeout(r,60));return warmWorld()})
  .then(async()=>{if(NET.on){ldProg(.97,'Esperando a tus amigos…');await redListo()}}).then(()=>{DG.loadMs=Math.round(performance.now()-_t0);if(window.__dkLoadTrace){window.__dkLoadTrace.phases.worldWarmupMs=Math.max(0,DG.loadMs-window.__dkLoadTrace.phases.assetContainerTotalMs);window.__dkLoadTrace.totalMs=DG.loadMs;window.__dkLoadTrace.completed=true;window.__dkLoadTrace.sceneMeshes=scene.meshes.length;window.__dkLoadTrace.sceneMaterials=scene.materials.length;window.__dkLoadTrace.sceneTextures=scene.textures.length;}ldProg(1,'¡Listo!');setTimeout(()=>{$('#ld2').style.display='none';cdHold=0;step.n=4},350);return true}).catch(e=>{if(window.__dkLoadTrace){window.__dkLoadTrace.completed=false;window.__dkLoadTrace.errors.push(String(e&&e.message||e));window.__dkLoadTrace.totalMs=Math.round(performance.now()-_t0);}DG.add('FALLÓ CARGA DEL MUNDO: '+(e&&e.message||e));console.warn('mundo',e);cdHold=0;$('#ld2').style.display='none';l.glb=null;go2();return false})}
-function go2(){clearRaceControls();rev=0;ocultarPodio();lastRk=-1;lastLap=-1;rt=0;paused=0;momentosInicio();build();redKarts();medir('carrera');nitros=0;step.n=0;rayoListo=tAcc+20;if(cup.on&&cup.r==0)cup.pts=[0,0,0,0,0];state='cd';fanRec=[];ultimoFantasma=null;$('#pad').classList.toggle('auto',!gasManual());cd=3.99;if(nH==1&&!NET.on)tutor();$('#menu').style.display=$('#over').style.display=$('#title').style.display='none';if(nH>1){if(pipe){pipe.dispose();pipe=null}setViews(nH);panels();$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='block'}else{$('#hud').style.display='block';$('#pad').style.display='flex';$('#mh').style.display='none';setViews(1)}document.body.classList.toggle('tilt',!!(S.set.tilt&&tiltOK&&nH==1));tiltBase=null;step.cal=0}
+function go2(){clearRaceControls();rev=0;historiaLimpia();ocultarPodio();lastRk=-1;lastLap=-1;rt=0;paused=0;momentosInicio();build();redKarts();medir('carrera');nitros=0;step.n=0;rayoListo=tAcc+20;if(cup.on&&cup.r==0)cup.pts=[0,0,0,0,0];state='cd';fanRec=[];ultimoFantasma=null;$('#pad').classList.toggle('auto',!gasManual());cd=3.99;if(nH==1&&!NET.on)tutor();$('#menu').style.display=$('#over').style.display=$('#title').style.display='none';if(nH>1){if(pipe){pipe.dispose();pipe=null}setViews(nH);panels();$('#hud').style.display=$('#pad').style.display='none';$('#mh').style.display='block'}else{$('#hud').style.display='block';$('#pad').style.display='flex';$('#mh').style.display='none';setViews(1)}document.body.classList.toggle('tilt',!!(S.set.tilt&&tiltOK&&nH==1));tiltBase=null;step.cal=0}
 if(new URLSearchParams(location.search).has('dkTest'))window.__dkAuditAllWorlds=async()=>{const original=S.lvl,out=[];try{for(let i=0;i<L.length;i++){S.lvl=i;const expectedGLB=!!L[i].glb,loadOk=await go();paused=1;cdHold=1;await new Promise(resolve=>setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)),400));const r=DG.reviewTrack(1),mi=r.meshInventory||{};out.push({index:i,world:L[i].n,expectedGLB,loadOk,kind:r.kind,available:r.available,actualPoints:r.actualPoints,raySampleStep:r.raySampleStep,raySampleCount:r.raySampleCount,invalidPoints:r.invalidPointCount||0,duplicatePoints:r.duplicatePointCount||0,maxSegment:r.segmentLength&&r.segmentLength.max||0,sharpTurns:r.sharpTurnCount||0,terrainAboveSamples:r.terrainAboveRoad&&r.terrainAboveRoad.firstSamples||[],terrainEdgeSamples:r.terrainEdgeIntrusions&&r.terrainEdgeIntrusions.points&&r.terrainEdgeIntrusions.points.slice(0,8)||[],fenceGapSamples:r.fences&&r.fences.gaps&&r.fences.gaps.slice(0,8)||[],metrics:{roads:(mi.road||[]).length,terrain:(mi.terrain||[]).length,fences:(r.fences&&r.fences.meshNames||[]).length,badBounds:r.badBoundsCount||0,centerMissing:r.roadAlignment&&r.roadAlignment.centerMissingCount||0,edgeMissing:r.roadEdges&&r.roadEdges.missingCount||0,sideCoverageMissing:r.roadAlignment&&r.roadAlignment.leftOrRightEdgeMissingCount||0,terrainAbove:r.terrainAboveRoad&&r.terrainAboveRoad.count||0,terrainEdgeIntrusions:r.terrainEdgeIntrusions&&r.terrainEdgeIntrusions.count||0,overlaps:r.overlappingSurfaces&&r.overlappingSurfaces.count||0,fenceIntrusions:r.fences&&r.fences.intrusionCount||0,fenceGaps:r.fences&&r.fences.gapCount||0,bridgeMissing:r.bridge&&r.bridge.missingPointCount||0,tunnelMissing:r.tunnel&&r.tunnel.coverage&&r.tunnel.coverage.missingPointCount||0}})}}finally{S.lvl=original;paused=0;cdHold=0;await go();await new Promise(resolve=>setTimeout(resolve,400))}return out};
 /* ===== compartir, retos, carrera del día, álbum, amigos en red y momentos ===== */
 /* dirección pública del juego (queda vacía hasta publicar la versión web) */
@@ -1849,9 +1945,10 @@ if(location.hash.startsWith('#reto=')){const h=location.hash.slice(6);history.re
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,i=+t.dataset.i;
  if(a=='play'){state='main';grid();screen()}else if(a=='m1'){modo='';nH=1;S.nh=1;mkKarts();state='pick';screen()}else if(a=='m2'){if(!isPC)return;modo='';nH=S.nh=clamp(+t.dataset.i||2,2,4);cup.on=0;tt=0;mkKarts();state='pick';screen()}else if(a=='df'){state='diff';screen()}
  else if(a=='melim'||a=='mbat'){modo=a=='melim'?'elim':'bat';nH=1;cup.on=0;tt=0;mkKarts();state='pick';screen()}
- else if(a=='hist'){modo='hist';nH=1;cup.on=0;tt=0;window._et=null;mkKarts();grid();if(!S.hist&&!window._vista){window._vista=1;cine(INTRO,screen,0)}else{state='hist';screen()}}
- else if(a=='hcap'){window._et=i>=CAP.length?FINAL_N:Math.min(S.hist,i*3);screen()}else if(a=='het'){window._et=i;screen()}else if(a=='hdino'){state='pick';screen()}
- else if(a=='hgo'){correrEtapa(i)}else if(a=='csig'){cineSigue()}else if(a=='csal'){cineSigue(1)}else if(a=='hsig'){alMapa(1)}else if(a=='hmapa'){alMapa()}
+ else if(a=='hist'){modo='hist';nH=1;cup.on=0;tt=0;window._jef=null;window._premio=null;mkKarts();grid();if(!S.his.n&&!S.his.f&&!window._vista){window._vista=1;cine(INTRO,screen,0)}else{state='hist';screen()}}
+ else if(a=='hj'){window._jef=i;screen()}else if(a=='hev'){correrEvento(window._duelo,i)}else if(a=='hfinal'){correrFinal()}else if(a=='hdino'){state='pick';screen()}else if(a=='hdif'){S.set.diff=(DF()+1)%3;save();screen()}
+ else if(a=='hduelo'){const j=window._duelo;if(state==='over'){state='title';build(1);state='hist'}correrDuelo(j)}else if(a=='hpremio'){premioJefe(i)}
+ else if(a=='csig'){cineSigue()}else if(a=='csal'){cineSigue(1)}else if(a=='hsig'){alMapa(1)}else if(a=='hmapa'){if(state==='over')alMapa();else{window._premio=null;window._jef=null;screen()}}
  else if(a=='ds'){S.dino=i;save();mkKarts();if(K[0])K[0].cel=1.4;screen()}
  else if(a=='garaje'){state='garage';mkKarts();grid();screen()}else if(a=='gtab'){window._gtab=t.dataset.k;screen()}
  else if(a=='gar'){const tab=window._gtab||'pint',q=GARAJE[tab][i],g=S.gar[tab],precio=tab=='pint'?q[2]:q.c;if(!g.mio[i]){if(S.coins<precio){toast('Te faltan '+(precio-S.coins)+' de ámbar',1600);return}S.coins-=precio;g.mio[i]=true;SND.item()}g.uso[S.dino]=i;save();mkKarts();grid();if(K[0])K[0].cel=1.4;screen()}
