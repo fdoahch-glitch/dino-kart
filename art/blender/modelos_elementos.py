@@ -142,6 +142,12 @@ def hoja(base, ang, largo, ancho, m, sube=.5, cae=.8):
         F += [(k, k + 1, k + 4, k + 3), (k + 1, k + 2, k + 5, k + 4)]
     return _obj('hoja', V, F, m)
 
+def aligerar(o, razon):
+    bpy.context.view_layer.objects.active = o
+    md = o.modifiers.new('d', 'DECIMATE'); md.ratio = razon
+    bpy.ops.object.modifier_apply(modifier=md.name)
+    return o
+
 def unir(objs, nombre):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
@@ -182,7 +188,7 @@ def huevo(w):
     objs = [cascara(pintura('cascara', *w['huevo'], esc=2.5, brillo=.22, **w.get('cascara', {})))]
     objs += signos(blanco, borde)
     objs += w['adorno_huevo']()
-    return unir(objs, 'huevo')
+    return aligerar(unir(objs, 'huevo'), .4)
 
 # ---------------------------------------------------------------- moneda de ambar
 def moneda(simbolo):
@@ -206,7 +212,7 @@ S_JUNCO = [(linea((0, -.5), (0, .1), (0, .5)), .09), (linea((0, -.45), (-.25, -.
 S_CACTUS = [(linea((0, -.5), (0, .5)), .12), (linea((0, -.08), (-.28, -.08), (-.28, .28)), .085), (linea((0, -.22), (.28, -.22), (.28, .12)), .085)]
 S_HELECHO = [(linea((-.05, -.52), (.02, 0), (.08, .52)), .06)] + [(linea((x, z), (x + s*.28, z + .16)), .055) for x, z in ((-.03, -.3), (.01, -.05), (.04, .2)) for s in (-1, 1)]
 S_AMONITE = [([(math.cos(a)*(.06 + a*.043), math.sin(a)*(.06 + a*.043)) for a in [i*.32 for i in range(33)]], .07)]
-S_HUELLA = [(linea((0, -.3), (math.sin(a)*.5, -.3 + math.cos(a)*.75)), .09) for a in (-.7, 0, .7)] + [(linea((0, -.5), (0, -.28)), .15)]
+S_HUELLA = [(linea((math.sin(a)*.5, -.3 + math.cos(a)*.75), (math.sin(a)*.52, -.3 + math.cos(a)*.77)), .16) for a in (-.7, 0, .7)] + [(linea((0, -.3), (math.sin(a)*.5, -.3 + math.cos(a)*.75)), .09) for a in (-.7, 0, .7)] + [(linea((0, -.5), (0, -.28)), .15)]
 
 # ---------------------------------------------------------------- piedra ardiente y fuego
 def roca_fuego(w):
@@ -216,23 +222,31 @@ def roca_fuego(w):
     return unir(objs, 'roca')
 
 def fuego(w):
-    """dos coronas de lenguas de fuego (sin hornear: el juego las pinta con su color y las hace bailar)"""
-    out = []
-    for nombre, col, n, r, alto, gr in (('llamaA', w['fuego'][0], 9, .95, 2.4, .42), ('llamaB', w['fuego'][1], 6, .55, 1.9, .34)):
+    """dos coronas de lenguas de fuego, amarillas abajo y del color del mundo en la punta (sin hornear)"""
+    out = []; punta_c, base_c = w['fuego']
+    for nombre, n, r, alto, gr in (('llamaA', 7, .98, 2.5, .34), ('llamaB', 5, .50, 2.0, .28)):
         m = bpy.data.materials.new('fuego_' + nombre); m.use_nodes = True
-        b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*col, 1)
+        nt = m.node_tree; vc = nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'Col'
+        nt.links.new(vc.outputs['Color'], nt.nodes['Principled BSDF'].inputs['Base Color'])
         objs = []
         for k in range(n):
-            a = k*2*PI/n + (.3 if nombre == 'llamaB' else 0); h = alto*(.75 + .5*((k*7) % 5)/5)
-            base = Vector((math.cos(a)*r*.75, math.sin(a)*r*.75, .15))
-            medio = Vector((math.cos(a + .35)*r, math.sin(a + .35)*r, h*.5))
-            punta = Vector((math.cos(a - .15)*r*.35, math.sin(a - .15)*r*.35, h))
-            V = []; F = []; lados = 6
-            for p, rr in ((base, gr*.6), (medio, gr), (punta, .01)):
-                V += [p + Vector((math.cos(q*2*PI/lados), math.sin(q*2*PI/lados), 0))*rr for q in range(lados)]
-            for i in range(2):
+            a = k*2*PI/n + (.4 if nombre == 'llamaB' else 0); h = alto*(.6 + .65*((k*7) % 5)/5)
+            perfil = (((math.cos(a)*r*.7, math.sin(a)*r*.7, .1), gr*.55, 0.0),
+                      ((math.cos(a + .3)*r, math.sin(a + .3)*r, h*.33), gr, .15),
+                      ((math.cos(a + .1)*r*.72, math.sin(a + .1)*r*.72, h*.66), gr*.55, .6),
+                      ((math.cos(a - .35)*r*.55, math.sin(a - .35)*r*.55, h), .01, 1.0))
+            V = []; F = []; C = []; lados = 6
+            for p, rr, t in perfil:
+                col = tuple(base_c[i]*(1 - t) + punta_c[i]*t for i in range(3))
+                V += [Vector(p) + Vector((math.cos(q*2*PI/lados), math.sin(q*2*PI/lados), 0))*rr for q in range(lados)]
+                C += [col]*lados
+            for i in range(len(perfil) - 1):
                 F += [(i*lados + q, i*lados + (q + 1) % lados, (i + 1)*lados + (q + 1) % lados, (i + 1)*lados + q) for q in range(lados)]
-            objs.append(_obj('lengua', V, F, m))
+            o = _obj('lengua', V, F, m)
+            at = o.data.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
+            at.data.foreach_set('color', [x for c in C for x in (*c, 1)])
+            o.data.color_attributes.active_color = at
+            objs.append(o)
         out.append(unir(objs, nombre))
     return out
 
@@ -258,7 +272,7 @@ def cajon(w):
             objs.append(bloque(R(k*L*.47, 0, L/2), (L*.05, L*1.08, L*.12), hierro, .015, (k*.75, 0, giro)))
     una(-.55, 0, 0, 1.5, .15); una(.95, .15, 0, 1.15, -.35); una(-.35, .05, 1.5, 1.05, -.2)
     objs += w['adorno_caja']()
-    return unir(objs, 'caja')
+    return aligerar(unir(objs, 'caja'), .45)
 
 # ---------------------------------------------------------------- mundos
 def verdes(a, b): return pintura('hoja', a, b, esc=4)
@@ -465,7 +479,7 @@ def preview(ident, objs):
             if m.name in vistos: continue
             vistos.add(m.name); n = m.node_tree.nodes
             tex = next((x for x in n if x.type == 'TEX_IMAGE'), None)
-            plano(m, None if tex else tuple(n['Principled BSDF'].inputs['Base Color'].default_value), tex)
+            plano(m, None, tex or next((x for x in n if x.type == 'VERTEX_COLOR'), None))
     por = {o.name: o for o in objs}
     sitio = dict(huevo=(-4.2, 0, 4.6), roca=(0, 0, 4.2), llamaA=(0, 0, 4.2), llamaB=(0, 0, 4.2),
                  moneda=(4.2, 0, 4.6), caja=(-3.0, 0, 0), penasco=(3.0, 0, 0))
@@ -482,7 +496,8 @@ def construir(ident):
     reset(); random.seed(5)
     w = mundos()[ident]
     horneados = [huevo(w), roca_fuego(w), cajon(w)]
-    pen = unir(w['penasco'](), 'penasco'); horneados += [pen, moneda(w['simbolo'])]
+    pen = unir(w['penasco'](), 'penasco')
+    if len(pen.data.polygons) > 2500: aligerar(pen, 2200/len(pen.data.polygons)); horneados += [pen, moneda(w['simbolo'])]
     hornear(horneados)
     llamas = fuego(w)
     export_glb('elem_' + ident)

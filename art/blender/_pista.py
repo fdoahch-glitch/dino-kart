@@ -607,8 +607,57 @@ def construir(cfg):
     entunel = set()
     if 'tunel' in cfg:
         entunel = {(r['idx'](cfg['tunel']) + k) % N for k in range(int(48/DS))}
+    mundo = cfg['id']; redonda = mundo == 'loma'
+    mpiedra = material('piedra', TX.roca(mundo))
+    hexa = [np.array((math.cos(q*math.pi/3), math.sin(q*math.pi/3), z_)) for z_ in (-1, 1) for q in range(6)]
+    hexf = [(q, (q + 1) % 6, 6 + (q + 1) % 6, 6 + q) for q in range(6)] + [tuple(range(6, 12)), tuple(range(5, -1, -1))]
+    def roca_mundo(c, e, tono, k, V, F, C, UR):
+        """una roca con la forma y el color propios del mundo"""
+        def una(centro, verts, caras, pintar):
+            base = len(V)
+            for p, q in verts:
+                V.append(centro + q); C.append(np.clip(pintar(p, q), 0, 1)); UR.append(((q[0] + q[1])/6.0 + k*.37, q[2]/4.0))
+            F.extend([tuple(base + x for x in f) for f in caras])
+        if mundo == 'toqui':   # columnas de basalto con musgo arriba
+            for n_, (dx, dy, alto, ancho) in enumerate(((0, 0, 1.55, .62), (.72, .3, 1.05, .52), (-.6, -.4, .8, .5))):
+                cen = c + np.array([dx*e[0], dy*e[1], (alto - 1)*e[2]*.8])
+                cs_ = np.array([ancho*e[0], ancho*e[1], alto*e[2]])
+                base = len(V)
+                una(cen, [(p, p*cs_) for p in hexa], hexf[:6], lambda p, q: tono*np.array([.62, .66, .74])*(1.0 if p[2] > 0 else .72)*(.8 + .3*abs(p[0])))
+                tapa = [(p, p*cs_*np.array([1.06, 1.06, 1])) for p in hexa[6:]]
+                una(cen + np.array([0, 0, .03]), tapa, [tuple(range(6))], lambda p, q: np.array([.34, .72, .12])*(.9 + .1*p[0]))
+            return
+        def forma(p):
+            q = p*e*(1 + .12*math.sin(p[0]*5 + k) + .08*math.sin(p[1]*7))
+            if mundo in ('tolar', 'hornitos'):   # estratos escalonados
+                paso = e[2]*.5; nivel = math.floor(q[2]/paso + .5)
+                q = np.array([q[0]*(1.12 if nivel % 2 else .9), q[1]*(1.12 if nivel % 2 else .9), nivel*paso*.75 + q[2]*.25])
+                if mundo == 'hornitos': q = q*np.array([1.18, 1.18, .72])
+            elif mundo == 'guido':   # agujas de pizarra
+                f = 1 - .55*max(0.0, p[2])
+                q = np.array([q[0]*f*.82, q[1]*f*.82, q[2]*(1.9 if p[2] > 0 else .8)])
+            return q
+        def pintar(p, q):
+            base = tono*luz(p)*(.78 + .22*min(1, max(0, p[2] + .7)))
+            if mundo in ('tolar', 'hornitos'):
+                banda = int(math.floor(q[2]/(e[2]*.5) + .5)) % 2
+                claro = np.array([1.0, .86, .62]) if mundo == 'tolar' else np.array([1.0, .97, .90])
+                if banda: base = base*.45 + claro*luz(p)*.58
+            elif mundo == 'guido':
+                base = base*np.array([.86, .85, 1.06])
+                if p[2] > .62: base = np.array([.95, .97, 1.0])*(.9 + .1*p[2])
+            elif mundo == 'loma':
+                base = base*np.array([.92, 1.0, 1.08])
+                if math.sin(p[0]*6 + k)*math.sin(p[1]*5.5 + 2*k)*math.sin(p[2]*5) > .2: base = np.array([1.0, .62, .10])*luz(p)
+            return base
+        una(c, [(p, forma(p)) for p in iv], iff, pintar)
+        if mundo == 'hornitos' and k % 7 == 0:   # cristales de sal turquesa
+            for n_, (dx, alto) in enumerate(((0, 1.5), (.5, 1.0), (-.45, .8))):
+                cen = c + np.array([dx, dx*.4, e[2]*.55 + alto*.45])
+                pts = [(p, p*np.array([.26, .26, alto*.55])*(1 if p[2] < 0 else np.array([.25, .25, 1.3]))) for p in hexa]
+                una(cen, pts, hexf, lambda p, q: np.array([.25, .92, .95])*(.75 + .25*max(p[2], p[0])))
     for n, (a, b) in enumerate(tramos):
-        V = []; F = []; C = []; cv = []; cf = []; cc = []
+        V = []; F = []; C = []; cv = []; cf = []; cc = []; UR = []
         for i in range(a, b):
             if hueco[i % N] or hueco[(i + 1) % N]:
                 continue
@@ -620,11 +669,7 @@ def construir(cfg):
                     if alto > 1 and i % 2: continue
                     c = np.array([S[j, 0] + R[j, 0]*lado*(13.6 + alto*.4), S[j, 1] + R[j, 1]*lado*(13.6 + alto*.4), S[j, 2] + alto])
                     e = np.array([esc*rs.uniform(1.0, 1.35), esc*rs.uniform(1.0, 1.35), esc*rs.uniform(.75, 1.0)])
-                    base = len(V); tono = np.array(col['piedra'])*rs.uniform(.9, 1.08)
-                    for p in iv:
-                        V.append(c + p*e*(1 + .12*math.sin(p[0]*5 + i) + .08*math.sin(p[1]*7)))
-                        C.append(np.clip(tono*luz(p), 0, 1))
-                    F += [tuple(base + k for k in f) for f in iff]
+                    roca_mundo(c, e, np.array(col['piedra'])*rs.uniform(.9, 1.08), i, V, F, C, UR)
             if j not in entunel:
                 for lado in (-1, 1):
                     off = lado*11.6
@@ -637,7 +682,7 @@ def construir(cfg):
                         caja(p0 + up*.65, d*.2, lat*.2, up*.75, madera*.9, cv, cf, cc)
                     for alt in (.62, 1.15):
                         caja((p0 + p1)/2 + up*alt, d*(L2/2 + .12), lat*.11, up*.13, madera, cv, cf, cc)
-        if F: malla('piedras%d' % n, V, F, C, mliso)
+        if F: malla('piedras%d' % n, V, F, C, mpiedra, UR, redonda)
         if cf: malla('cercas%d' % n, cv, cf, cc, mliso, liso=False)
 
     # carteles de curva (flechas rojas y blancas, pintadas con geometria)
@@ -710,7 +755,7 @@ def construir(cfg):
     # muro de piedras grandes detras de la cerca
     M_ = muros(cfg, r)
     for n, (a, b) in enumerate(tramos):
-        V = []; F = []; C = []
+        V = []; F = []; C = []; UR = []
         for i in range(a, b):
             j = i % N
             for lado in (-1, 1):
@@ -720,12 +765,8 @@ def construir(cfg):
                     k_ = M_[lado][j]
                     c = np.array([S[j, 0] + R[j, 0]*lado*off, S[j, 1] + R[j, 1]*lado*off, S[j, 2] + alto*k_])
                     e = np.array([e0*rs.uniform(1.0, 1.25), e0*rs.uniform(1.0, 1.25), e0*rs.uniform(.8, 1.05)])*(.5 + .5*k_)
-                    base = len(V); tono = np.array(col['piedra'])*rs.uniform(.86, 1.14)*np.array([1.06, 1.0, .92])
-                    for p in iv:
-                        V.append(c + p*e*(1 + .14*math.sin(p[0]*5 + i) + .10*math.sin(p[1]*7 + fila)))
-                        C.append(np.clip(tono*luz(p)*(.78 + .22*min(1, max(0, p[2] + .7))), 0, 1))
-                    F += [tuple(base + q for q in f) for f in iff]
-        if F: malla('muro_piedra%d' % n, V, F, C, mliso)
+                    roca_mundo(c, e, np.array(col['piedra'])*rs.uniform(.86, 1.14), i + fila*3, V, F, C, UR)
+        if F: malla('muro_piedra%d' % n, V, F, C, mpiedra, UR, redonda)
 
     def zg(x, y):   # altura de la malla del terreno
         fx = min(max((x - lo[0])/paso, 0), Z.shape[1] - 1.001); fy = min(max((y - lo[1])/paso, 0), Z.shape[0] - 1.001)
@@ -911,12 +952,15 @@ def construir(cfg):
             for a_ in range(3):
                 F += [(base + a_*NS + q, base + a_*NS + (q + 1) % NS, base + (a_ + 1)*NS + (q + 1) % NS, base + (a_ + 1)*NS + q) for q in range(NS)]
             for q, e in enumerate((1.15, .9, .8)):
-                u = q*2.2 + k; mota = [(.95, .55, .15), (.35, .75, .3), (.25, .55, .95), (.95, .35, .55)][(k + q) % 4]
+                u = q*2.2 + k
+                mota, fondo = dict(hornitos=((.96, 1.0, .94), (.10, .74, .76)), tolar=((.70, .12, .04), (1.0, .60, .10)),
+                                   toqui=((.86, .96, .24), (.24, .70, .12)), loma=((.70, .90, 1.0), (.12, .42, .94)),
+                                   guido=((1.0, .55, .12), (.66, .14, .70)))[cfg['id']]
                 c_ = np.array([x + math.cos(u)*1.15, y + math.sin(u)*1.15, z + e*1.25]); base = len(V)
                 for p_ in iv:
                     V.append(c_ + p_*np.array([e, e, e*1.35])*(1 - .09*p_[2]))
                     es = math.sin(p_[0]*5.3 + q)*math.sin(p_[1]*4.7)*math.sin(p_[2]*5.9 + 2*k) > .2
-                    C.append(np.clip(np.array(mota if es else (.98, .95, .84))*luz(p_), 0, 1))
+                    C.append(np.clip(np.array(mota if es else fondo)*luz(p_), 0, 1))
                 F += [tuple(base + q_ for q_ in f) for f in iff]
     if F: malla('huevos', V, F, C, mliso)
 
