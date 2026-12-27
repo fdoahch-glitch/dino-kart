@@ -24,6 +24,14 @@ public class MainActivity extends BridgeActivity {
     private static final String RELEASE_PAGE =
             "https://github.com/fdoahch-glitch/dino-kart/releases/latest";
     private volatile boolean downloading = false;
+    private SalaServer sala;
+
+    @Override
+    public void onDestroy() {
+        if (sala != null) sala.cerrar();
+        sala = null;
+        super.onDestroy();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -132,6 +140,21 @@ public class MainActivity extends BridgeActivity {
     }
 
     private final class UpdateBridge {
+        /** "Abrir sala en este aparato": los demás celulares de la red Wi-Fi entran a esta dirección. */
+        @JavascriptInterface
+        public String host() {
+            try {
+                if (sala == null) sala = new SalaServer(8080);
+                return new org.json.JSONObject()
+                        .put("ok", true)
+                        .put("ips", new org.json.JSONArray(SalaServer.direcciones()))
+                        .toString();
+            } catch (Exception e) {
+                android.util.Log.w("DinoKart", "No se pudo abrir la sala", e);
+                return "{\"ok\":false}";
+            }
+        }
+
         /** Menú "compartir" de Android: texto y, si viene, una foto o video del juego. */
         @JavascriptInterface
         public void share(String text, String base64, String mime, String name) {
