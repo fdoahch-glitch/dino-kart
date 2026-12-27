@@ -132,6 +132,34 @@ public class MainActivity extends BridgeActivity {
     }
 
     private final class UpdateBridge {
+        /** Menú "compartir" de Android: texto y, si viene, una foto o video del juego. */
+        @JavascriptInterface
+        public void share(String text, String base64, String mime, String name) {
+            try {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.putExtra(Intent.EXTRA_TEXT, text);
+                send.setType("text/plain");
+                if (base64 != null && !base64.isEmpty() && base64.length() < 40_000_000
+                        && name != null && name.matches("dino-kart\\.(jpg|mp4|webm)")) {
+                    File dir = new File(getCacheDir(), "share");
+                    if (!dir.exists() && !dir.mkdirs()) return;
+                    File file = new File(dir, name);
+                    try (OutputStream out = new FileOutputStream(file)) {
+                        out.write(android.util.Base64.decode(base64, android.util.Base64.DEFAULT));
+                    }
+                    Uri uri = FileProvider.getUriForFile(
+                            MainActivity.this, getPackageName() + ".fileprovider", file);
+                    send.putExtra(Intent.EXTRA_STREAM, uri);
+                    send.setClipData(android.content.ClipData.newRawUri("", uri));
+                    send.setType(mime);
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                }
+                startActivity(Intent.createChooser(send, "Compartir"));
+            } catch (Exception e) {
+                android.util.Log.w("DinoKart", "No se pudo compartir", e);
+            }
+        }
+
         @JavascriptInterface
         public String saveDiagnostic(String filename, String content) {
             if (filename == null || !filename.matches("^DinoKart-Diagnostico-[0-9TZ_\\-]+\\.json$")

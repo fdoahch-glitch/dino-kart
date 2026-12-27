@@ -1,11 +1,14 @@
 // Servidor local de Dino Kart Chile (juego en navegador + multijugador Socket.IO)
 const express = require("express");
 const http = require("http");
+const crypto = require("crypto");
 const socketIO = require("socket.io");
 const path = require("path");
 const cors = require("cors");
 const helmet = require("helmet");
 
+// Bajo `node --test` no se escribe en la salida: los avisos se mezclan con el protocolo del corredor y lo rompen.
+const log = process.env.NODE_TEST_CONTEXT ? () => {} : console.log;
 const app = express();
 const server = http.createServer(app);
 // Por defecto solo mismo origen; para otro origen: ALLOWED_ORIGIN=https://mi-sitio
@@ -28,6 +31,8 @@ app.use(helmet({
       mediaSrc: ["'self'", "data:", "blob:"],
       workerSrc: ["'self'", "blob:"],
       connectSrc: ["'self'", "data:", "blob:", "ws:", "wss:", "https://api.github.com"],
+      // en la red de la casa se juega por http://IP:8080: forzar https rompería la carga
+      upgradeInsecureRequests: null,
     },
   },
 }));
@@ -94,13 +99,127 @@ function safe(socket, bucket, name, fn) {
   });
 }
 
+// ---------- Salas con código (amigos en la misma red o por internet) ----------
+// El servidor solo reparte mensajes, pero valida forma, tamaño y dueño de cada kart.
+const salas = new Map(); // code -> { code, host, j: Map(socketId -> {d, listo}), corriendo }
+const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ";
+const entero = (v, min, max) => (Number.isInteger(v) && v >= min && v <= max ? v : null);
+const salaDe = (socket) => salas.get(socket.data.sala) || null;
+const vistaSala = (s) => ({ code: s.code, host: s.host, j: [...s.j].map(([id, q]) => ({ id, d: q.d })) });
+const avisar = (s) => io.to("sala:" + s.code).emit("sala", vistaSala(s));
+const libre = (s, d) => {
+  const usados = new Set([...s.j.values()].map((q) => q.d));
+  if (!usados.has(d)) return d;
+  for (let i = 0; i < 5; i++) if (!usados.has(i)) return i;
+  return null;
+};
+function revisarListos(s) {
+  if (s.esperando && [...s.j.values()].every((q) => q.listo)) {
+    s.esperando = false;
+    io.to("sala:" + s.code).emit("sala-ya", {});
+  }
+}
+function salirSala(socket) {
+  const s = salaDe(socket);
+  if (!s) return;
+  s.j.delete(socket.id);
+  socket.leave("sala:" + s.code);
+  socket.data.sala = null;
+  if (!s.j.size) return void salas.delete(s.code);
+  if (s.host === socket.id) s.host = s.j.keys().next().value;
+  avisar(s);
+  revisarListos(s);
+}
+function entrar(socket, s, d, ack) {
+  s.j.set(socket.id, { d, listo: false });
+  socket.data.sala = s.code;
+  socket.join("sala:" + s.code);
+  ack({ ok: true, code: s.code, d });
+  avisar(s);
+}
+function eventosSala(socket, bucket) {
+  safe(socket, bucket, "sala-crear", (data, ack) => {
+    const d = entero(data.d, 0, 4);
+    if (typeof ack !== "function" || d === null) return;
+    if (salaDe(socket)) return ack({ ok: false, error: "Ya estás en una sala" });
+    if (salas.size >= MAX_ROOMS) return ack({ ok: false, error: "Servidor lleno" });
+    let code;
+    do code = Array.from({ length: 4 }, () => LETRAS[crypto.randomInt(LETRAS.length)]).join("");
+    while (salas.has(code));
+    const s = { code, host: socket.id, j: new Map(), corriendo: false, esperando: false };
+    salas.set(code, s);
+    entrar(socket, s, d, ack);
+  });
+  safe(socket, bucket, "sala-unir", (data, ack) => {
+    const d = entero(data.d, 0, 4);
+    if (typeof ack !== "function" || d === null) return;
+    if (salaDe(socket)) return ack({ ok: false, error: "Ya estás en una sala" });
+    const s = typeof data.code === "string" && /^[A-Z]{4}$/.test(data.code) ? salas.get(data.code) : null;
+    if (!s) return ack({ ok: false, error: "No existe una sala con ese código" });
+    if (s.corriendo) return ack({ ok: false, error: "Esa carrera ya empezó" });
+    const dino = libre(s, d);
+    if (dino === null) return ack({ ok: false, error: "La sala está llena" });
+    entrar(socket, s, dino, ack);
+  });
+  safe(socket, bucket, "sala-empezar", (data) => {
+    const s = salaDe(socket);
+    const lvl = entero(data.lvl, 0, 4), df = entero(data.df, 0, 2);
+    if (!s || s.host !== socket.id || s.corriendo || lvl === null || df === null) return;
+    s.corriendo = true;
+    s.esperando = true;
+    for (const q of s.j.values()) q.listo = false;
+    io.to("sala:" + s.code).emit("sala-inicio", { lvl, df, j: vistaSala(s).j });
+  });
+  safe(socket, bucket, "sala-listo", () => {
+    const s = salaDe(socket);
+    if (!s) return;
+    s.j.get(socket.id).listo = true;
+    revisarListos(s);
+  });
+  safe(socket, bucket, "sala-volver", () => {
+    const s = salaDe(socket);
+    if (!s) return;
+    s.corriendo = false;
+    avisar(s);
+  });
+  safe(socket, bucket, "sala-datos", (data) => {
+    const s = salaDe(socket);
+    if (!s || !s.corriendo || !Array.isArray(data.k) || !Array.isArray(data.e) || data.k.length > 5 || data.e.length > 6) return;
+    const humanos = new Map([...s.j].map(([id, q]) => [q.d, id]));
+    // cada uno mueve su dino; quien creó la sala mueve además a los rivales sin jugador
+    const mio = (d) => entero(d, 0, 4) !== null && (humanos.get(d) === socket.id || (s.host === socket.id && !humanos.has(d)));
+    const k = data.k.filter((a) => Array.isArray(a) && a.length === 19 && a.every((v) => num(v) !== null) && mio(a[0]));
+    const e = data.e
+      .filter((q) => isObj(q) && mio(q.d) && (entero(q.it, 0, 11) !== null || q.it === 100))
+      .map((q) => ({ d: q.d, it: q.it }));
+    socket.to("sala:" + s.code).emit("sala-datos", { k, e });
+  });
+}
+
+// ---------- Contadores anónimos del juego (sin identificadores) ----------
+const EVENTOS = new Set(["abre", "vuelve", "carrera", "carrera_red", "termina", "comparte", "reto_creado", "reto_jugado"]);
+const contadores = {};
+let medidas = 0, medidasDesde = Date.now();
+app.post("/m", express.text({ type: () => true, limit: "40b" }), (req, res) => {
+  if (Date.now() - medidasDesde > 60000) { medidas = 0; medidasDesde = Date.now(); }
+  if (++medidas <= 600 && EVENTOS.has(req.body)) {
+    const dia = new Date().toISOString().slice(0, 10);
+    contadores[dia] = contadores[dia] || {};
+    contadores[dia][req.body] = (contadores[dia][req.body] || 0) + 1;
+    for (const viejo of Object.keys(contadores).sort().slice(0, -60)) delete contadores[viejo];
+  }
+  res.status(204).end();
+});
+app.get("/m", (req, res) => res.json(contadores));
+
 io.on("connection", (socket) => {
-  console.log(`🔌 Cliente conectado: ${socket.id}`);
+  log(`🔌 Cliente conectado: ${socket.id}`);
   const bucket = { t: 120, at: Date.now(), drop: 0 }; // 60 mensajes/s sostenidos
   const myRoom = () => {
     for (const room of rooms.values()) if (room.players.has(socket.id)) return room;
     return null;
   };
+  eventosSala(socket, bucket);
   const roomOf = (data) => {
     const id = typeof data.roomId === "string" && ROOM_RE.test(data.roomId) ? data.roomId : null;
     const room = id ? rooms.get(id) : null;
@@ -147,7 +266,7 @@ io.on("connection", (socket) => {
       opponents: [...room.players.values()].filter((p) => p.id !== socket.id),
     });
     socket.to(roomId).emit("opponent-joined", { playerId: socket.id, playerData });
-    console.log(`🏁 Jugador ${playerName} se unió a la sala ${roomId}`);
+    log(`🏁 Jugador ${playerName} se unió a la sala ${roomId}`);
   });
 
   safe(socket, bucket, "player-position", (data) => {
@@ -204,13 +323,14 @@ io.on("connection", (socket) => {
 
   socket.on("disconnect", () => {
     try {
+      salirSala(socket);
       const room = myRoom();
       if (room) {
         const gone = room.players.get(socket.id);
         room.players.delete(socket.id);
         socket.to(room.id).emit("opponent-left", { playerId: socket.id, name: gone.name });
         if (room.players.size === 0) rooms.delete(room.id);
-        console.log(`👋 Jugador desconectado: ${gone.name} de la sala ${room.id}`);
+        log(`👋 Jugador desconectado: ${gone.name} de la sala ${room.id}`);
       }
       players.delete(socket.id);
     } catch (err) {
@@ -225,8 +345,8 @@ process.on("unhandledRejection", (err) => console.error("unhandledRejection:", e
 
 // Iniciar servidor
 server.listen(PORT, () => {
-  console.log(`🚀 Servidor multijugador corriendo en http://localhost:${PORT}`);
-  console.log(`📊 Health check: http://localhost:${PORT}/health`);
+  log(`🚀 Servidor multijugador corriendo en http://localhost:${PORT}`);
+  log(`📊 Health check: http://localhost:${PORT}/health`);
 });
 
 // Exportar para testing

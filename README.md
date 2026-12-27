@@ -95,7 +95,14 @@ npm start
 
 Abre `http://localhost:8080`. Babylon.js y los recursos del juego se cargan desde archivos locales. El servidor solo publica `index.html`, `babylon_libs` y `assets`.
 
-El servidor incluye salas Socket.IO para multijugador, pero el juego todavía no las usa: hoy se juega en solitario contra dinosaurios controlados por la IA.
+### Jugar con amigos
+
+- **Mismo computador:** menú «Con amigos» → «Jugar 2 aquí» (pantalla dividida).
+- **Misma red Wi-Fi:** en la app de PC, «Con amigos» → «Abrir sala en este computador» muestra la dirección; los demás la abren en el navegador (o la escriben en la app) y entran con el código de 4 letras. También sirve `cd server && npm start`.
+- **Por internet:** el mismo servidor alojado en un hosting con Node.
+- **Reto por chat:** al terminar una carrera, «Retar a un amigo» envía tu fantasma en un enlace o código.
+
+El servidor también cuenta de forma anónima carreras y usos de compartir (`GET /m`). La versión web se publica a mano con el workflow «Publicar web».
 
 ## Compilar Android
 

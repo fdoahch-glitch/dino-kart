@@ -13,6 +13,23 @@ let updating = false;
 // La clave privada vive solo como secreto UPDATE_SIGN_KEY del repositorio.
 const UPDATE_PUBLIC_KEY = "MCowBQYDK2VwAyEA3QX5Rt+fJmX819PLtOBuu07+LIm6jruhJJhMsZhGp7Y=";
 const crypto = require("node:crypto");
+
+// "Abrir sala en este computador": sirve el juego a la red local en el puerto 8080.
+ipcMain.handle("dk-host", async (event) => {
+  if (!trusted(event)) return { ok: false };
+  try {
+    process.env.PORT = "8080";
+    require("../server/server.js");
+    const ips = Object.values(os.networkInterfaces())
+      .flat()
+      .filter((i) => i && i.family === "IPv4" && !i.internal)
+      .map((i) => i.address);
+    return { ok: true, ips };
+  } catch (e) {
+    console.error("No se pudo abrir la sala:", e && e.message);
+    return { ok: false };
+  }
+});
 const { pathToFileURL } = require("node:url");
 const appUrlBase = pathToFileURL(path.join(__dirname, "..")).href;
 
