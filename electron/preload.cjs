@@ -4,6 +4,8 @@ contextBridge.exposeInMainWorld("DinoKartNative", {
   getVersion: () => ipcRenderer.sendSync("dk-version"),
   assetExt: () => ".exe",
   host: () => ipcRenderer.invoke("dk-host"),
+  salas: () => ipcRenderer.invoke("dk-salas"),
+  dejarDeBuscar: () => ipcRenderer.send("dk-salas-fin"),
   openLatestRelease: () => {
     ipcRenderer.send("dk-open");
     return true;
