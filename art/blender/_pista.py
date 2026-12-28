@@ -463,9 +463,9 @@ def construir(cfg):
 
     col = cfg['colores']
     rs = np.random.RandomState(cfg['semilla'] + 2)
-    mpista = material('pista', (TX.camino(512, **cfg.get('camino', {})) if det else TX.dirt_road(512, 2))*np.asarray(col['pista'])/np.array([.98, .88, .66]))
+    mpista = material('pista', (TX.relieve(TX.camino(512, **cfg.get('camino', dict(piedras=110, grano=.55))), 1.3) if det else TX.dirt_road(512, 2))*np.asarray(col['pista'])/np.array([.98, .88, .66]))
     msuelo = material('suelo', cfg['tex_suelo']())
-    mroca = material('roca', TX.strata(512, 4, col['estratos'], 5, False))
+    mroca = material('roca', TX.relieve(TX.strata(512, 4, col['estratos'], 5, False), 2.0))
     mliso = material('liso')
 
     s_acum = np.r_[0, np.cumsum(np.hypot(*np.diff(S[:, :2], axis=0).T))]
@@ -522,7 +522,7 @@ def construir(cfg):
                 if F: malla('borde%d_%d' % (n, lado > 0), V, F, C, mliso)
             else: cinta('borde%d_%d' % (n, lado > 0), a, b, [(o*lado, z) for o, z in (perfil if lado > 0 else perfil[::-1])], mliso, color=cbord)
             def carcen(s, off, dz):
-                return np.array(col['arcen'])*(.96 + .08*math.sin(s*.23 + off))
+                return np.array(col['arcen'])*(.96 + .08*math.sin(s*.23 + off) + .05*math.sin(s*.71 + off*2.1))
             perfil = [(10.0, .02), (12.5, -.1), (14.5, -.45)]
             cinta('arcen%d_%d' % (n, lado > 0), a, b, [(o*lado, z) for o, z in (perfil if lado > 0 else perfil[::-1])], msuelo, 9, 9, carcen)
     # bajo la pista, en los bordes del barranco: paredes de roca
@@ -553,6 +553,9 @@ def construir(cfg):
     def mancha(x, y): return .5 + .5*np.sin(x*.047 + 2.3*np.sin(y*.031))*np.sin(y*.039 + 1.7*np.sin(x*.023))
     M = mancha(X, Y)[..., None]
     Ct = (np.array(col['suelo1'])*(1 - M) + np.array(col['suelo2'])*M)*L
+    def grano(x, y):   # ruido horneado: el suelo no se ve de un solo color
+        return .6*np.sin(x*.131 + 1.9*np.sin(y*.083))*np.sin(y*.117 + 1.3*np.sin(x*.097)) + .4*np.sin(x*.29 + y*.17)*np.sin(y*.33 - x*.11)
+    Ct = Ct*(1 + .11*grano(X, Y))[..., None]
     Ct = np.where((D < 30)[..., None], Ct*.97, Ct)
     pend = 1 - Nn[..., 2]
     BL = 14   # celdas por sector
@@ -638,7 +641,7 @@ def construir(cfg):
                 q = np.array([q[0]*f*.82, q[1]*f*.82, q[2]*(1.9 if p[2] > 0 else .8)])
             return q
         def pintar(p, q):
-            base = tono*luz(p)*(.78 + .22*min(1, max(0, p[2] + .7)))
+            base = tono*luz(p)*(.60 + .40*min(1, max(0, p[2] + .7)))   # oclusion: la base de la roca mas oscura
             if mundo in ('tolar', 'hornitos'):
                 banda = int(math.floor(q[2]/(e[2]*.5) + .5)) % 2
                 claro = np.array([1.0, .86, .62]) if mundo == 'tolar' else np.array([1.0, .97, .90])
@@ -804,7 +807,7 @@ def construir(cfg):
 
     def verde(x, y):
         m_ = mancha(x, y)
-        return np.clip((np.array(col['suelo1'])*(1 - m_) + np.array(col['suelo2'])*m_)*luz((0, 0, 1))*.97, 0, 1)
+        return np.clip((np.array(col['suelo1'])*(1 - m_) + np.array(col['suelo2'])*m_)*luz((0, 0, 1))*(1 + .11*grano(x, y))*.97, 0, 1)
 
     # bosque de cada mundo, algo mas atras de la cerca
     pinos = []

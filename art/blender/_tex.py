@@ -64,6 +64,12 @@ def dirt_road(W=512, seed=2):
         ellipse(img, cx, cy, r, max(1, r-1), col, .28)
     return np.clip(img, 0, 1).astype(np.float32)
 
+def relieve(img, k=1.4):
+    """relieve pintado en la textura (como un normal map, pero sin costo en la GPU): luz por arriba a la izquierda"""
+    l = img.mean(2)
+    s = (np.roll(l, 2, 1) - np.roll(l, -2, 1))*.6 + (np.roll(l, 2, 0) - np.roll(l, -2, 0))*.8
+    return np.clip(img*np.clip(1 + k*s, .72, 1.25)[..., None], 0, 1).astype(np.float32)
+
 def camino(W=512, seed=8, piedras=380, grano=1.0):
     """Calzada con detalle: la textura cubre justo el ancho de la pista (u=0 es el eje).
     Tierra clara con manchas suaves, dos huellas de ruedas con dibujo y piedritas con volumen."""
