@@ -10,7 +10,7 @@ on:
       modelo:
         description: Script de art/blender a ejecutar
         type: choice
-        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo, modelos_pilotos, ui_carga, ui_menu, ui_premios, ui_redondos, kart_acc, mundo_arena, ui_historia, kart_juego, ui_roca, modelos_elementos, modelos_jefes]
+        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo, modelos_pilotos, ui_carga, ui_menu, ui_premios, ui_redondos, kart_acc, mundo_arena, ui_historia, kart_juego, ui_roca, modelos_elementos, modelos_jefes, modelos_ataques]
         default: mundo_toqui
 permissions:
   contents: write
@@ -66,6 +66,14 @@ jobs:
             done
             exit 0
           fi
+          if [ "$MODELO" = modelos_ataques ]; then
+            # Un GLB de ataques por mundo, con su textura horneada.
+            echo "M=modelos_ataques" >> "$GITHUB_ENV"
+            for w in hornitos tolar toqui loma guido; do
+              gltf-transform optimize "assets/models/raw/atq_$w.glb" "assets/models/atq_$w.glb" --compress false --texture-compress webp --texture-size 512 --simplify false --palette false --join false --flatten false --instance false
+            done
+            exit 0
+          fi
           case "$MODELO" in
             modelos_huevo) M=huevo_item ;;
             *) M="$MODELO" ;;
@@ -82,6 +90,8 @@ jobs:
             assets/models/preview/elem_*.png
             assets/models/jefe_*.glb
             assets/models/preview/jefe_*.png
+            assets/models/atq_*.glb
+            assets/models/preview/atq_*.png
             assets/models/preview/${{ env.M }}*.png
           if-no-files-found: warn
       - name: Guardar resultados en el repositorio
@@ -113,6 +123,8 @@ jobs:
             git add assets/models/elem_*.glb assets/models/preview/elem_*.png
           elif [ "$M" = modelos_jefes ]; then
             git add assets/models/jefe_*.glb assets/models/preview/jefe_*.png
+          elif [ "$M" = modelos_ataques ]; then
+            git add assets/models/atq_*.glb assets/models/preview/atq_*.png
           elif [ "$M" = modelos_pilotos ]; then
             git add assets/models/dino_*.glb assets/models/raw/dino_*.glb assets/models/preview/$M*.png
           else
