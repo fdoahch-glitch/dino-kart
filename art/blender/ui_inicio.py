@@ -86,9 +86,6 @@ def boton(nombre, col):
     losa('sombra', 5.86, 1.80, .78, .3, .28, base, .12)
     losa('aro', 5.86, 1.72, .80, .34, 0, aro, .15).location.z = .08
     losa('cara', 5.44, 1.32, .62, .34, -.16, cara, .16).location.z = .08
-    # reflejo superior
-    r = brillo('reflejo', (1, 1, 1), .3, .9); r.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = .38
-    losa('reflejo', 4.7, .26, .128, .02, -.34, r, .008).location.z = .50
     cam_front(sc, 6.0); luces(sc, .9)
     salida(sc, os.path.join(UI, 'btn_%s.webp' % nombre), 480, 160, 40, True)
 
