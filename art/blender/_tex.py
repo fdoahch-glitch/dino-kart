@@ -207,3 +207,20 @@ def grass2(W=512, seed=1):
         cx, cy = rs.randint(W), rs.randint(W); col = [(1, .95, .4), (1, 1, 1), (1, .6, .75)][rs.randint(3)]
         disk(img, cx, cy, 3, col); disk(img, cx, cy, 1, (1, .75, .1))
     return np.clip(img, 0, 1)
+
+def roca(kind, W=256, seed=31):
+    """grano casi blanco para las rocas de cada mundo (el color va en los vertices)"""
+    rs = np.random.RandomState(seed)
+    g = .90 + .16*fbm(W, rs, 4, 5)
+    img = np.repeat(g[..., None], 3, 2).astype(np.float32)
+    grieta = np.clip(1 - np.abs(fbm(W, rs, 3, 4) - .5)*22, 0, 1)
+    img *= (1 - {'hornitos': .12, 'tolar': .10, 'toqui': .28, 'loma': .12, 'guido': .22}[kind]*grieta)[..., None]
+    if kind in ('tolar', 'guido'):   # vetas horizontales
+        v = np.sin((np.arange(W)/W*(7 if kind == 'tolar' else 5))*2*np.pi)[:, None] + (fbm(W, rs, 3, 3) - .5)*3
+        img *= (1 - .16*np.clip(v*2, 0, 1))[..., None]
+    mota = {'hornitos': ((1.15, 1.15, 1.12), 220), 'loma': ((1.5, .95, .35), 90), 'guido': ((1.2, 1.2, 1.3), 120),
+            'toqui': ((.8, 1.15, .6), 140), 'tolar': ((1.12, 1.05, .95), 100)}[kind]
+    for _ in range(mota[1]):
+        cx, cy = rs.randint(W), rs.randint(W); r = rs.randint(1, 4)
+        ellipse(img, cx, cy, r, r, np.clip(np.array(mota[0])*.95, 0, 1.0), .7)
+    return np.clip(img, 0, 1)

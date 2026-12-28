@@ -15,12 +15,15 @@ CFG = dict(
              ('roca_1', 35, 14, 32, .8, 1.5, 3), ('roca_amonite', 90, 14, 24, 1.0, 1.4, 3), ('madero', 120, 14, 22, 1.0, 1.3, 4),
              ('gonkoken', 450, 32, 45, 1.1, 1.3, 14)],
     lejos=[('islote', 5, 130, 1.5, 2.6), ('arco', 2, 200, 1.6, 2.2), ('cabo', 3, 280, 1.0, 1.4)],
-    colores=dict(monte=(.22, .55, .42), pista=(.94, .80, .60), suelo1=(.24, .64, .26), suelo2=(.48, .78, .26), arcen=(.72, .56, .34),
+    colores=dict(horizonte=(0.08, 0.48, 0.8), monte=(0.24, 0.44, 0.62), pista=(0.86, 0.8, 0.72), suelo1=(0.22, 0.6, 0.46), suelo2=(0.52, 0.74, 0.44), arcen=(.72, .56, .34),
                  bordillo=(.96, .55, .05), piedra=(.52, .58, .66), madera=(.55, .32, .18),
                  estratos=[(.62, .66, .72), (.48, .52, .60), (.72, .74, .78), (.42, .46, .54), (.66, .62, .60)]),
     nieve=True, tex_suelo=suelo)
 
 CFG['detalle'] = True   # camino, pianos, pasto, bosque, nidos y banderines, como Hornitos
+
+# horizonte y bosque propios de este mundo
+CFG.update(monte_forma='costa', arbol='viento')
 
 if __name__ == '__main__':
     construir(CFG)

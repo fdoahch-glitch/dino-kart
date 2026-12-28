@@ -14,13 +14,16 @@ CFG = dict(
              ('flores_2', 47, 13, 18, 1.0, 1.6, 1), ('roca_1', 24, 14, 34, .8, 1.7, 3), ('roca_2', 30, 14, 36, .8, 1.6, 3.5),
              ('roca_3', 39, 15, 34, .8, 1.5, 3.5), ('roca_laja', 55, 13, 28, .9, 1.4, 4.5)],
     lejos=[('cerro_1', 6, 100, .9, 1.3), ('cerro_2', 5, 180, 1.0, 1.4), ('cerro_3', 4, 250, 1.1, 1.5)],
-    colores=dict(monte=(.86, .48, .30), pista=(.98, .76, .52), suelo1=(.97, .72, .38), suelo2=(1.0, .84, .50), arcen=(.90, .62, .32),
+    colores=dict(horizonte=(0.96, 0.66, 0.34), monte=(0.86, 0.36, 0.2), pista=(0.93, 0.6, 0.4), suelo1=(.97, .72, .38), suelo2=(1.0, .84, .50), arcen=(.90, .62, .32),
                  bordillo=(.10, .45, .90), piedra=(.78, .42, .22), madera=(.60, .34, .18),
                  estratos=[(.92, .48, .24), (.80, .34, .20), (.98, .66, .34), (.72, .28, .20), (.96, .56, .30)]),
     flores=.3, tex_suelo=suelo)
 
 CFG['pinos'] = 0   # Atacama: sin pinos ni bosque
 CFG['detalle'] = True   # camino, pianos, pasto, bosque, nidos y banderines, como Hornitos
+
+# horizonte y bosque propios de este mundo
+CFG.update(monte_forma='mesa', arbol='ninguno')
 
 if __name__ == '__main__':
     construir(CFG)
