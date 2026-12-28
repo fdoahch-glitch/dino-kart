@@ -24,7 +24,7 @@ Juego de karts con dinosaurios para niños, en Babylon.js (un solo `index.html`,
 
 ## Sonido
 - Música: archivos mp3 en `assets/audio/` generados con ACE-Step (MIT) por el workflow "Musica IA" (`art/music/`): una canción por mundo (`carrera_<mundo>.mp3`), `menu`, `seleccion`, `final`, `derrota`.
-- Efectos y rugidos: síntesis en código (Web Audio, módulo `SND`). Sin sonidos de terceros.
+- Efectos (módulo `SND`): moneda, motor y ataques en `assets/audio/sfx/`, generados con MOSS-SoundEffect (Apache 2.0); rugidos y el resto, síntesis en código. Sin grabaciones de terceros. Todo sonido nuevo lo escucha y aprueba el usuario antes de integrarlo.
 
 ## Pruebas y seguridad
 - `npm run lint` (sintaxis + CSP), `npm test` (servidor multijugador) y `npm run smoke` (carrera completa con Playwright, 0 errores) corren en CI (`tests.yml`). Antes de pedir revisión, pasarlos.
