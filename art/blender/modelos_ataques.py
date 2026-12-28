@@ -141,7 +141,7 @@ for ident, f in MUNDOS.items():
     for o, maximo in zip(objs, (900, 1100, 700, 1400)):
         tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
         if tris > maximo*1.2: aligerar(o, maximo/tris)
-    hornear(objs, 512, 8)
+    hornear(objs, 1024, 8)   # a 512 los bordes entre islas se manchan; el optimizador la reduce
     export_glb('atq_' + ident)
     for o in objs: print(ident, o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), 'triangulos')
     preview(ident, objs)
