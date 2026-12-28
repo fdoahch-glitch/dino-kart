@@ -198,7 +198,7 @@ function eventosSala(socket, bucket) {
     const mio = (d) => entero(d, 0, 4) !== null && (humanos.get(d) === socket.id || (s.host === socket.id && !humanos.has(d)));
     const k = data.k.filter((a) => Array.isArray(a) && a.length === 19 && a.every((v) => num(v) !== null) && mio(a[0]));
     const e = data.e
-      .filter((q) => isObj(q) && mio(q.d) && (entero(q.it, 0, 11) !== null || q.it === 100))
+      .filter((q) => isObj(q) && mio(q.d) && (entero(q.it, 0, 20) !== null || q.it === 100))
       .map((q) => ({ d: q.d, it: q.it }));
     socket.to("sala:" + s.code).emit("sala-datos", { k, e });
   });
