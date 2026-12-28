@@ -548,6 +548,100 @@ img.es.no{filter:grayscale(1) brightness(.75);opacity:.6}
 .xalbum{display:flex;gap:8px;overflow-x:auto;text-align:left}.xalbum article{flex:1 0 170px;background:rgba(255,255,255,.08);border-radius:14px;padding:8px;font-size:13px}.xalbum img{width:100%;height:80px;object-fit:contain}.xalbum img.no{filter:brightness(0) opacity(.45)}.xalbum p.no{opacity:.55}
 .xshare{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0;pointer-events:auto}.xshare .b{font-size:14px;padding:6px 12px}
 .xmodal{position:fixed;inset:0;z-index:99;background:rgba(7,26,62,.85);display:flex;align-items:center;justify-content:center}.xcaja{background:#fff;color:#14315f;border-radius:18px;padding:14px 20px;text-align:center;max-width:90vw}.xcaja h2{margin:0}
+
+/* ===== interfaz épica: color y textura (arte: art/blender/ui_inicio.py) ===== */
+@font-face{font-family:'Baloo 2';src:url(assets/fonts/Baloo2-ExtraBold.ttf) format('truetype');font-weight:100 900;font-display:swap}
+:root:root body #menu,:root:root body #over,:root:root body #title{font-family:'Baloo 2',system-ui,sans-serif}
+/* fondos */
+:root:root body #menu.panel.full,:root:root body #menu.panel,:root:root body #over.panel{background:url(assets/ui/fondo_inicio.webp) center bottom/cover #6b3fc0}
+:root:root body #menu.full .bg.bg.bg{background:linear-gradient(rgba(20,10,70,.18),rgba(20,10,70,.34)),url(assets/ui/fondo_inicio.webp) center bottom/cover!important;filter:none}
+:root:root body #over.panel.panel{background:linear-gradient(rgba(25,12,80,.55),rgba(25,12,80,.72)),url(assets/ui/fondo_inicio.webp) center bottom/cover}
+:root:root body #podio{background:url(assets/ui/fondo_inicio.webp) left bottom/cover}
+:root:root body #menu.panel:before,:root:root body #menu.panel:after,:root:root body #title:after{display:none}
+/* botones: píldoras de escamas con aro dorado */
+:root:root body #menu .b.b,:root:root body #over .b.b,:root:root body #menu #updatebtn{--btn:url(assets/ui/btn_azul.webp);border-style:solid;border-color:transparent;border-width:0 20px;border-image:var(--btn) 0 84 fill/0 20px stretch;background:none;border-radius:0;box-shadow:none;outline:0;color:#fff;text-shadow:0 2px 0 rgba(10,10,50,.65);font-family:'Baloo 2',sans-serif;line-height:1.1;min-height:34px;filter:drop-shadow(0 4px 3px rgba(20,5,60,.45))}
+:root:root body #menu .b.b[data-a=back],:root:root body #menu .b.b[data-a=back2],:root:root body #menu .b.b[data-a=df],:root:root body #menu .b.b[data-a=pk],:root:root body #menu .b.b[data-a=reset],:root:root body #over .b.b[data-a=quit]{--btn:url(assets/ui/btn_rojo.webp)}
+:root:root body #menu .b.b.on,:root:root body #over .b.b.on{--btn:url(assets/ui/btn_amarillo.webp);color:#4a1d00;text-shadow:0 1px 0 rgba(255,255,255,.6);filter:drop-shadow(0 0 7px #fff27a)}
+:root:root body #menu .b.b.pri,:root:root body #over .b.b.pri{--btn:url(assets/ui/btn_verde.webp);border-width:0 28px!important;border-image:var(--btn) 0 84 fill/0 28px stretch!important;color:#fff;text-shadow:0 3px 0 rgba(5,60,15,.75)}
+:root:root body #menu .b.b:active,:root:root body #over .b.b:active,:root:root body #menu .mbtn:active{transform:translateY(3px) scale(.98)}
+:root:root body #menu .b.b[disabled]{opacity:.55}
+/* títulos */
+:root:root body #menu .mh h1,:root:root body #over h1{color:#fff;-webkit-text-stroke:5px #2a1470;paint-order:stroke fill;text-shadow:0 4px 0 #2a1470}
+:root:root body #menu .mh .eyebrow{color:#ffe35b;-webkit-text-stroke:3px #2a1470;paint-order:stroke fill;text-shadow:none}
+:root:root body #menu .chip,:root:root body #over .chip{background:linear-gradient(#fff6b8,#ffc21a);border:2px solid #fff;color:#4a2400;font-weight:800;box-shadow:0 3px 0 rgba(20,5,60,.45)}
+/* paneles de información */
+:root:root body #menu .pd,:root:root body #menu .wi,:root:root body #menu .prem section,:root:root body #menu .xcuerpo section,:root:root body #menu .ribbon span,:root:root body #over .rrow{border:3px solid #ffd23f;border-image:none;border-radius:16px;background:linear-gradient(rgba(78,48,196,.94),rgba(36,22,112,.94));box-shadow:0 5px 0 rgba(20,5,60,.4),inset 0 2px 0 rgba(255,255,255,.3);filter:none;color:#fff}
+:root:root body #menu .pd p,:root:root body #menu .wi,:root:root body #menu .row,:root:root body #menu .small,:root:root body #menu .ayuda,:root:root body #menu .sgrid{color:#fff}
+:root:root body #over .rrow{border-width:2px;border-radius:8px}
+:root:root body #over .rrow.me{background:linear-gradient(#ffe84a,#ff9d00);border-color:#fff;color:#3a1a00}
+/* menú principal: una tarjeta grande y ocho de colores */
+:root:root body #menu .mgrid{flex:1;min-height:0;display:grid;grid-template-columns:1.55fr repeat(4,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:8px;padding:2px 0 4px}
+:root:root body #menu .mgrid .mbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:0;width:auto;margin:0;padding:4px 4px 2px;transform:none;border:4px solid #fff;border-image:none;border-radius:20px;color:#fff;font:800 clamp(13px,4.6vh,24px)/1 'Baloo 2',sans-serif;text-shadow:0 3px 0 rgba(20,5,60,.6);box-shadow:0 6px 0 rgba(20,5,60,.45),inset 0 -14px 18px rgba(0,0,0,.18),inset 0 12px 12px rgba(255,255,255,.35);filter:none;overflow:hidden;animation:entra .35s cubic-bezier(.2,1.4,.4,1)}
+:root:root body #menu .mgrid .mbtn:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,.2) 0 9deg,transparent 9deg 22deg);mask:radial-gradient(circle at 50% 45%,#000,transparent 72%);-webkit-mask:radial-gradient(circle at 50% 45%,#000,transparent 72%)}
+:root:root body #menu .mgrid .mbtn img{position:relative;flex:1;min-height:0;width:100%;height:0;object-fit:contain;filter:drop-shadow(0 6px 4px rgba(20,5,60,.45))}
+:root:root body #menu .mgrid .mbtn span{position:relative;transform:none;white-space:nowrap;padding:1px 0 2px}
+:root:root body #menu .mgrid .mbtn:first-child{grid-row:1/3;font-size:clamp(18px,8vh,40px)}
+:root:root body #menu .mgrid .badge{position:absolute;right:6px;top:4px;font-size:15px}
+:root:root body #menu .mgrid .mbtn.c-rojo{background:linear-gradient(#ff5a4d,#c4101e)}
+:root:root body #menu .mgrid .mbtn.c-naranja{background:linear-gradient(#ffa02b,#e24e00)}
+:root:root body #menu .mgrid .mbtn.c-amarillo{background:linear-gradient(#ffd42a,#e58a00)}
+:root:root body #menu .mgrid .mbtn.c-verde{background:linear-gradient(#43d957,#0b8a35)}
+:root:root body #menu .mgrid .mbtn.c-turquesa{background:linear-gradient(#22d8d0,#047f93)}
+:root:root body #menu .mgrid .mbtn.c-azul{background:linear-gradient(#4a9bff,#1747c4)}
+:root:root body #menu .mgrid .mbtn.c-morado{background:linear-gradient(#b06bff,#5a1fb8)}
+:root:root body #menu .mgrid .mbtn.c-rosa{background:linear-gradient(#ff62b0,#c01473)}
+/* dificultad, pistas y dinos, cada cosa con su color */
+:root:root body #menu .lvl.lvl{border:5px solid #fff;border-image:none;border-radius:24px;color:#fff;text-shadow:0 3px 0 rgba(20,5,60,.55);filter:none;box-shadow:0 7px 0 rgba(20,5,60,.45),inset 0 14px 14px rgba(255,255,255,.3)}
+:root:root body #menu .lvl.lvl:nth-child(1){background:linear-gradient(#43d957,#0b8a35)}
+:root:root body #menu .lvl.lvl:nth-child(2){background:linear-gradient(#ffa02b,#e24e00)}
+:root:root body #menu .lvl.lvl:nth-child(3){background:linear-gradient(#ff5a4d,#b4101e)}
+:root:root body #menu .lvl.lvl.on{outline:6px solid #ffe35b;box-shadow:0 12px 0 rgba(20,5,60,.45),0 0 26px #ffe35b}
+:root:root body #menu.full .wt.wt,:root:root body #menu .gc.gc,:root:root body #menu .cap.cap,:root:root body #menu .egg.egg,:root:root body #menu .side .dl2 .dc.dc,:root:root body #menu .globo{border:3px solid #fff;border-image:none;border-radius:16px;background:linear-gradient(#ffffff,#bfe3ff);color:#1d1463;text-shadow:none;filter:none;box-shadow:0 5px 0 rgba(20,5,60,.42)}
+:root:root body #menu.full .wt.wt.on,:root:root body #menu .gc.gc.on,:root:root body #menu .cap.cap.on,:root:root body #menu .egg.egg.ya,:root:root body #menu .side .dl2 .dc.dc.on{background:linear-gradient(#fff6a8,#ffb400);outline:4px solid #fff27a;box-shadow:0 5px 0 rgba(20,5,60,.42),0 0 18px #ffe35b;color:#3a1a00}
+:root:root body #menu .side .dl2 .dc.dc:nth-child(1):not(.on){background:linear-gradient(#ffd3a8,#ff8a2b)}
+:root:root body #menu .side .dl2 .dc.dc:nth-child(2):not(.on){background:linear-gradient(#ffc4c4,#f04b55)}
+:root:root body #menu .side .dl2 .dc.dc:nth-child(3):not(.on){background:linear-gradient(#bfe0ff,#3d8ef0)}
+:root:root body #menu .side .dl2 .dc.dc:nth-child(4):not(.on){background:linear-gradient(#e0c8ff,#9455e8)}
+:root:root body #menu .side .dl2 .dc.dc:nth-child(5):not(.on){background:linear-gradient(#fff0a8,#f2b80c)}
+/* pausa */
+:root:root body #over .pausa{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(8px,3.4vh,16px)}
+:root:root body #over .pausa h1{margin:0;font-size:clamp(30px,11vh,54px)}
+:root:root body #over .pausa .b.b{width:min(100%,300px);min-height:clamp(40px,13vh,56px);font-size:clamp(17px,5.6vh,26px)}
+/* portada */
+:root:root body #title{background:url(assets/ui/fondo_inicio.webp) center bottom/cover #6b3fc0}
+:root:root body #title:before{display:none}
+#title .rayos{position:absolute;left:30%;top:36%;width:150vmax;height:150vmax;margin:-75vmax;background:repeating-conic-gradient(rgba(255,244,170,.3) 0 7deg,transparent 7deg 18deg);mask:radial-gradient(circle,#000 8%,transparent 42%);-webkit-mask:radial-gradient(circle,#000 8%,transparent 42%);animation:sl2 40s linear infinite;z-index:0;pointer-events:none}
+@keyframes sl2{to{transform:rotate(360deg)}}
+:root:root body #title .tbrand{left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 2vh);z-index:2}
+#title .tbrand img{width:min(52vw,100vh);height:auto;filter:drop-shadow(0 8px 8px rgba(20,5,60,.4));animation:flota 3s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-6px) rotate(-1deg)}}
+#title .tpilotos{position:absolute;right:0;bottom:0;width:62vw;height:100%;pointer-events:none;z-index:1}
+#title .tpilotos img{position:absolute;width:auto;aspect-ratio:1;filter:drop-shadow(0 10px 8px rgba(20,5,60,.4))}
+#title .tpilotos .p-stegouros{height:36vh;right:1%;bottom:34%}
+#title .tpilotos .p-arackar{height:40vh;left:14%;bottom:32%}
+#title .tpilotos .p-atacamatitan{height:52vh;left:0;bottom:8%}
+#title .tpilotos .p-gonkoken{height:60vh;right:-2%;bottom:4%}
+#title .tpilotos .p-chilesaurus{height:76vh;right:24%;bottom:-6%;animation:flota 2.2s ease-in-out infinite}
+:root:root body #title .tact{z-index:3;left:max(30px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 11vh)}
+:root:root body #title .tact #playbtn.playbtn,:root:root body #title .tact #playbtn{display:block;width:min(38vw,360px);min-width:0;aspect-ratio:3/1;padding:0!important;border:0!important;border-image:none!important;background:url(assets/ui/btn_verde.webp) center/100% 100% no-repeat!important;font:800 clamp(28px,10vh,50px)/1 'Baloo 2',sans-serif;color:#fff;-webkit-text-stroke:6px #0c5a1f;paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.3);box-shadow:none}
+:root:root body #title .title-tip{z-index:3;text-shadow:0 2px 3px #000}
+:root:root body #gear,:root:root body #snd{background:linear-gradient(#4a9bff,#1747c4)!important;border:3px solid #ffd23f!important;box-shadow:0 4px 0 rgba(20,5,60,.45)!important}
+:root:root body #menu .xalbum article,:root:root body #menu .xcuerpo p:only-child{background:rgba(44,27,130,.92);border:3px solid #ffd23f;border-radius:14px}
+:root:root body #menu .xcuerpo p:only-child{padding:8px 14px;max-width:640px;margin:8px auto}
+:root:root body #menu .xalbum p.no{opacity:.8}
+:root:root body #menu .xcuerpo input{padding:4px 10px;font-size:16px}
+:root:root body #menu .mf .b.b[data-a=x-menu],:root:root body #menu .mf .b.b:first-child:not(.pri){--btn:url(assets/ui/btn_rojo.webp)}
+:root:root body #menu .mgrid .mbtn span{font-size:min(1em,2.5vw)}
+:root:root body #menu .mgrid .mbtn:first-child span{font-size:min(1em,4.2vw)}
+:root:root body #menu .mode-row .b.b{border-width:0 9px;border-image-width:0 9px;padding-left:0;padding-right:0;font-size:clamp(10px,1.7vw,15px);min-width:0;min-height:30px;white-space:nowrap}
+:root:root body #menu .mgrid .mbtn:not(:first-child) span{font-size:min(1em,2.2vw)}
+:root:root body #over .xshare{flex-wrap:nowrap;margin:0;flex:none}
+:root:root body #over .xshare .b.b{min-height:28px;padding:0 6px;font-size:13px;border-width:0 14px;border-image-width:0 14px}
+:root:root body #menu .mode-row .b.b{flex:1 1 auto}
+:root:root body #menu .sg .st span{width:88px}
+:root:root body #menu .mode-row .b.b[data-a=gtab]{font-size:clamp(9px,1.5vw,14px);border-width:0 8px;border-image-width:0 8px}
+:root:root body #menu .gg+.sg{padding:5px 10px;border:3px solid #ffd23f;border-radius:14px;background:rgba(44,27,130,.92)}
+:root:root body #menu .gg+.sg .st span{width:84px}
 </style></head><body>
 <div id="ld2"><div class="arte"></div><div class="logo">DINO KART<small>CHILE</small></div><div class="pie"><p id="ldtip"></p><div class="fila"><h2 id="ldtxt">Cargando…</h2><b id="ldpc">0%</b></div><div class="bar"><i id="ldbar"></i></div></div></div><div id="load">Cargando el mundo prehistórico…</div>
 <div id="rotate"><div><span>↻</span><b>Gira tu teléfono</b>Dino Kart Chile se juega en horizontal.</div></div>
@@ -556,7 +650,7 @@ img.es.no{filter:grayscale(1) brightness(.75);opacity:.6}
 <div id="finb">¡META!</div><div id="hud"><canvas id="mm" width="168" height="236"></canvas><div id="lap">🏁 <span id="lp">1/3</span></div><div id="pos"><span id="ps">4º</span></div><div id="nit"><i></i></div><button id="it"></button><button id="pz">⏸</button><button id="rs">↻</button><div id="amb">0/10</div><div id="warn">☄️ ¡METEORO! Usa el escudo 🛡️</div></div>
 <div id="fx"></div><div id="vg"></div><div id="mh"></div><div id="toast"></div>
 <div id="pad"><div><div id="stk" role="slider" aria-label="Palanca para girar"><b>◀</b><i></i><b>▶</b></div><button class="pb" id="bl">◀</button><button class="pb" id="br">▶</button></div><button class="pb" id="dr">DERRAPE</button><button class="pb" id="ac">ACELERA</button><button class="pb" id="tl">COLA</button><button class="pb" id="fr">FRENO</button></div>
-<canvas id="fw"></canvas><div id="title"><button id="gear" data-a="gear" aria-label="Abrir ajustes">⚙️</button><div class="tbrand"><div class="logo">DINO KART<small>CHILE</small></div></div><div class="tact"><button id="playbtn">¡JUGAR!</button></div><div class="title-tip"><span class="desktop-tip">🎮 Flechas o A/D para girar · Espacio para derrapar · ↓ para frenar</span><span class="touch-tip">👆 Gira con la palanca · mantén DERRAPE para cargar turbo</span></div></div>
+<canvas id="fw"></canvas><div id="title"><button id="gear" data-a="gear" aria-label="Abrir ajustes">⚙️</button><div class="rayos"></div><div class="tbrand"><img src="assets/ui/logo.webp" alt="Dino Kart Chile"></div><div class="tpilotos"><img class="p-stegouros" src="assets/ui/piloto_stegouros.webp" alt=""><img class="p-arackar" src="assets/ui/piloto_arackar.webp" alt=""><img class="p-atacamatitan" src="assets/ui/piloto_atacamatitan.webp" alt=""><img class="p-gonkoken" src="assets/ui/piloto_gonkoken.webp" alt=""><img class="p-chilesaurus" src="assets/ui/piloto_chilesaurus.webp" alt=""></div><div class="tact"><button id="playbtn">¡JUGAR!</button></div><div class="title-tip"><span class="desktop-tip">🎮 Flechas o A/D para girar · Espacio para derrapar · ↓ para frenar</span><span class="touch-tip">👆 Gira con la palanca · mantén DERRAPE para cargar turbo</span></div></div>
 <button id="snd" aria-label="Sonido" style="position:fixed;z-index:60;right:74px;top:calc(env(safe-area-inset-top,0px) + 12px);width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(20,59,101,.72);box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:22px;color:#fff;display:none">🔊</button><div id="menu" class="panel"></div><button id="updatebtn" type="button" aria-live="polite" style="display:none">🔄 Buscar actualización</button><div id="over" class="panel"></div>
 <script>
 /* Sonido: música = mp3 en assets/audio; moneda, motor y ataques = assets/audio/sfx (ver LICENCIAS.md); el resto, y el respaldo si falta un archivo, es síntesis en código (Web Audio). */
@@ -1819,8 +1913,8 @@ document.body.appendChild(updateButton);updateButton.style.display='none';
  if(state=='x'){pantallaExtra(p);p.style.display='block';return}
  if(state=='cine'){pantallaCine(p);p.style.display='block';return}
  if(state=='hist'){pantallaHistoria(p);p.style.display='block';return}
- if(state=='main'){const ml=(a,ic,t,on,dis)=>`<button class="mbtn ${on?'on':''}" data-a=${a} ${dis?'disabled':''}><i><img class=ic-r src="assets/ui/ico_${ic}.webp" alt=""></i><span>${t}</span></button>`;
-  p.innerHTML=`<div class=bg></div><div class=mwrap><div class=mh><div><p class=eyebrow>Dino Kart Chile</p><h1>¿Cómo quieres jugar?</h1></div><span class=chip>🟠 ${S.coins}</span></div><div class=mlist>${ml('hist','historia','Historia',1)}${ml('m1','jugador','Un jugador',0)}${ml('melim','elim','Eliminación',0)}${ml('mbat','batalla','Batalla',0)}${ml('x-amigos','multi','Con amigos',0)}${ml('x-dia','historia','Carrera del día',0)}${ml('x-album','premios','Álbum',0)}${ml('premios','premios','Premios'+(pendientes()?` <b class=badge>${pendientes()}</b>`:''),0)}${ml('gear','ajustes','Ajustes',0)}</div><div class=mf><button class=b data-a=back>← Inicio</button></div></div>`;p.style.display='block';return}
+ if(state=='main'){const ml=(a,t,col,img,extra)=>`<button class="mbtn c-${col}" data-a=${a}><img src="${img}" alt=""><span>${t}</span>${extra||''}</button>`,u=n=>`assets/ui/${n}.webp`;
+  p.innerHTML=`<div class=bg></div><div class=mwrap><div class=mh><button class=b data-a=back aria-label="Volver al inicio">← Inicio</button><h1>¿Cómo quieres jugar?</h1><span class=chip>🟠 ${S.coins}</span></div><div class=mgrid>${ml('m1','Un jugador','rojo',retrato(S.dino))}${ml('hist','Historia','morado',u('gran_huevo'))}${ml('mbat','Batalla','azul',u('huevo_fosil'))}${ml('melim','Eliminación','naranja',u('trueno'))}${ml('x-amigos','Con amigos','verde',u('ico_multi'))}${ml('x-dia','Carrera del día','turquesa',u('huevo_dia'))}${ml('premios','Premios','amarillo',u('copa_oro'),pendientes()?`<b class=badge>${pendientes()}</b>`:'')}${ml('x-album','Álbum','rosa',u('huevo_ambar'))}${ml('gear','Ajustes','azul',u('ico_ajustes'))}</div></div>`;p.style.display='block';return}
  if(state=='diff'){const LV=[['Fácil','🥚','Rivales tranquilos y pocas rocas. Premio normal de ámbar.'],['Normal','🥚🥚','Carrera pareja: rivales con ítems y rocas del pterodáctilo. Ámbar ×1,3.'],['Difícil','🥚🥚🥚','Rivales rápidos, muchos ataques y lluvia de rocas. Ámbar ×1,7.']];
   p.innerHTML=`<div class=bg style="background:${fondoDino(S.dino)}"></div><div class=mwrap><div class=mh><div><p class=eyebrow>${modo?MODOS[modo]+' · ':''}Paso 2 de 3 · Nivel</p><h1>Elige la dificultad</h1></div></div><div class=lvcards>${LV.map((l,i)=>`<button class="lvl ${DF()==i?'on':''}" data-a=set data-k=diff data-i=${i} aria-pressed="${DF()==i}"><em>${'<img class=ic-r src="assets/ui/ico_batalla.webp" alt="">'.repeat(i+1)}</em><span>${l[0]}</span><small>${l[2]}</small></button>`).join('')}</div><div class=mf><button class=b data-a=pk>← Dino</button>${modo==='bat'?'<button class="b pri" data-a=go>¡A la arena! 🥚</button>':'<button class="b pri" data-a=tk>Elegir pista →</button>'}</div></div>`;p.style.display='block';return}
  if(state=='prizes'){const mm2=misiones(),tot=S.st.reduce((n,v)=>n+[1,2,4].filter(b=>v&b).length,0);
@@ -2062,7 +2156,7 @@ function stickSuelta(){stickId=null;const i=document.querySelector('#stk i');if(
  for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>{if(e.pointerId===stickId){PI[0].jx=0;stickSuelta()}})}
 $('#it').addEventListener('pointerdown',e=>{e.preventDefault();if(state=='race')itemPress(K[0])});['pointerup','pointercancel','pointerleave'].forEach(n=>$('#it').addEventListener(n,()=>{if(K[0]&&K[0].item!==0)itemRelease(K[0])}));$('#tl').addEventListener('pointerdown',e=>{e.preventDefault();if(state=='race')tail(K[0])});
 $('#rs').addEventListener('pointerdown',e=>{e.preventDefault();if(state=='race')respawn(K[0])});
-$('#pz').addEventListener('pointerdown',e=>{e.preventDefault();if(state!='race'&&state!='cd')return;clearRaceControls();paused=1;if(NET.on)paused=0;/* en red la carrera sigue */$('#over').innerHTML='<h1>Pausa</h1><div class=row><button class=b data-a=cal style="flex:1">Recalibrar</button><button class=b data-a=quit style="flex:1">Salir</button><button class="b pri" data-a=resume style="flex:2">Continuar</button></div>';$('#over').style.display='block'});
+$('#pz').addEventListener('pointerdown',e=>{e.preventDefault();if(state!='race'&&state!='cd')return;clearRaceControls();paused=1;if(NET.on)paused=0;/* en red la carrera sigue */$('#over').innerHTML='<div class=pausa><h1>Pausa</h1><button class="b pri" data-a=resume>Continuar</button><button class=b data-a=cal>Recalibrar</button><button class=b data-a=quit>Salir</button></div>';$('#over').style.display='block'});
 $('#playbtn').addEventListener('click',()=>{if(!S.nr&&!S.tut&&!window.__dkTestMode){modo='';nH=1;tt=0;cup.on=0;S.lvl=0;S.set.diff=0;save();MD=nuevoMD('');mkKarts();go();return}state='main';grid();screen()});
 const updateButton=$('#updatebtn'),releasePage='https://github.com/fdoahch-glitch/dino-kart/releases/latest';
 let updateAvailable=false,updateUrl='',updateTag='';
