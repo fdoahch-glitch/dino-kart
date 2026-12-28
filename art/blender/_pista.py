@@ -463,7 +463,7 @@ def construir(cfg):
 
     col = cfg['colores']
     rs = np.random.RandomState(cfg['semilla'] + 2)
-    mpista = material('pista', (TX.camino(512) if det else TX.dirt_road(512, 2))*np.asarray(col['pista'])/np.array([.98, .88, .66]))
+    mpista = material('pista', (TX.camino(512, **cfg.get('camino', {})) if det else TX.dirt_road(512, 2))*np.asarray(col['pista'])/np.array([.98, .88, .66]))
     msuelo = material('suelo', cfg['tex_suelo']())
     mroca = material('roca', TX.strata(512, 4, col['estratos'], 5, False))
     mliso = material('liso')

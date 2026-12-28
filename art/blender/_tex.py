@@ -64,7 +64,7 @@ def dirt_road(W=512, seed=2):
         ellipse(img, cx, cy, r, max(1, r-1), col, .28)
     return np.clip(img, 0, 1).astype(np.float32)
 
-def camino(W=512, seed=8):
+def camino(W=512, seed=8, piedras=380, grano=1.0):
     """Calzada con detalle: la textura cubre justo el ancho de la pista (u=0 es el eje).
     Tierra clara con manchas suaves, dos huellas de ruedas con dibujo y piedritas con volumen."""
     rs = np.random.RandomState(seed)
@@ -72,13 +72,13 @@ def camino(W=512, seed=8):
     x = np.arange(W)/float(W); dx = np.minimum(x, 1 - x)          # distancia al eje, en anchos de pista
     huella = np.exp(-((dx - .17)/.045)**2)                          # a unos 2,8 m del eje
     t = fbm(W, rs, 4, 4)
-    img = base[None, None, :]*(.90 + .20*t)[..., None]*(.95 + .10*pn(W, 64, 64, rs))[..., None]
+    img = base[None, None, :]*(1 - .10*grano + .20*grano*t)[..., None]*(1 - .05*grano + .10*grano*pn(W, 64, 64, rs))[..., None]
     img = img*(1 - .12*huella[None, :, None]*(.7 + .6*pn(W, 6, 6, rs))[..., None])
     for y0 in range(0, W, 22):                                      # dibujo del neumatico
         for cx in (.17, .83):
             for k in (-1, 1):
                 ellipse(img, int(cx*W) + k*7, y0 + (k > 0)*9, 8, 3, (.70, .55, .36), .22)
-    for _ in range(380):                                            # piedritas: sombra, cuerpo y brillo
+    for _ in range(piedras):                                            # piedritas: sombra, cuerpo y brillo
         cx, cy = rs.randint(W), rs.randint(W); r = 2 + int(rs.rand()**3*5)
         tono = np.array([(.92, .80, .58), (.98, .93, .80), (.86, .72, .52)][rs.randint(3)])
         ellipse(img, cx + 1, cy + 2, r + 1, r, (.68, .52, .34), .45)
