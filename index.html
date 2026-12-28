@@ -559,7 +559,7 @@ img.es.no{filter:grayscale(1) brightness(.75);opacity:.6}
 <canvas id="fw"></canvas><div id="title"><button id="gear" data-a="gear" aria-label="Abrir ajustes">⚙️</button><div class="tbrand"><div class="logo">DINO KART<small>CHILE</small></div></div><div class="tact"><button id="playbtn">¡JUGAR!</button></div><div class="title-tip"><span class="desktop-tip">🎮 Flechas o A/D para girar · Espacio para derrapar · ↓ para frenar</span><span class="touch-tip">👆 Gira con la palanca · mantén DERRAPE para cargar turbo</span></div></div>
 <button id="snd" aria-label="Sonido" style="position:fixed;z-index:60;right:74px;top:calc(env(safe-area-inset-top,0px) + 12px);width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(20,59,101,.72);box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:22px;color:#fff;display:none">🔊</button><div id="menu" class="panel"></div><button id="updatebtn" type="button" aria-live="polite" style="display:none">🔄 Buscar actualización</button><div id="over" class="panel"></div>
 <script>
-/* Sonido: música = archivos mp3 en assets/audio; efectos y rugidos = síntesis en código (Web Audio). */
+/* Sonido: música = mp3 en assets/audio; moneda, motor y ataques = assets/audio/sfx (ver LICENCIAS.md); el resto, y el respaldo si falta un archivo, es síntesis en código (Web Audio). */
 window.SND=(function(){
 var ac,mg,fx,nb,en,o2,ef,eg,muted=false,cur=null,au=null,lock=0,vol=.6,duck=1,fade=0;
 var MUS={menu:1,seleccion:1,final:0,derrota:0,carrera:1};
@@ -575,7 +575,13 @@ function init(){
  en=ac.createOscillator();en.type='sawtooth';o2=ac.createOscillator();o2.type='square';
  ef=ac.createBiquadFilter();ef.type='lowpass';ef.frequency.value=400;eg=ac.createGain();eg.gain.value=0;
  en.connect(ef);o2.connect(ef);ef.connect(eg);eg.connect(fx);en.frequency.value=60;o2.frequency.value=30;en.start();o2.start();
+ cargar();
  return ac}
+/* Efectos en archivo: se decodifican una vez (XHR porque también sirve con file://) */
+var buf={},mot=null,mg2=null;
+function cargar(){['moneda.mp3','lanzar.mp3','impacto.mp3','huevo.mp3','coletazo.mp3','motor.wav'].forEach(function(f){var x=new XMLHttpRequest();x.open('GET','assets/audio/sfx/'+f);x.responseType='arraybuffer';x.onload=function(){if(x.response&&x.response.byteLength)ac.decodeAudioData(x.response,function(b){var n=f.split('.')[0];buf[n]=b;if(n=='motor'){mot=ac.createBufferSource();mot.buffer=b;mot.loop=true;mg2=ac.createGain();mg2.gain.value=0;mot.connect(mg2);mg2.connect(fx);mot.start()}},function(){})};x.send()})}
+/* devuelve false si el archivo no está listo */
+function sfx(n,v,rate){if(!ac||!buf[n])return false;var s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[n];s.playbackRate.value=rate||1;g.gain.value=v;s.connect(g);g.connect(fx);s.start();return true}
 function tone(f0,f1,d,ty,v,at,dst){if(!ac)return;var t=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);if(f1&&f1!=f0)o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dst||fx);o.start(t);o.stop(t+d+.05)}
 function noise(d,v,f0,f1,ty,at,dst){if(!ac)return;var t=ac.currentTime+(at||0),s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;f.type=ty||'lowpass';f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(dst||fx);s.start(t);s.stop(t+d+.05)}
 /* Rugido: diente de sierra con vibrato rápido (gruñido), distorsión y dos formantes que barren */
@@ -618,6 +624,7 @@ var api={
  cd:function(n,i){if(n>0)tone(440,0,.22,'square',.25);else{tone(880,0,.4,'square',.2);tone(1320,0,.4,'triangle',.15);roar(i,1,1)}},
  item:function(){[0,1,2,3].forEach(function(i){tone(N(72+[0,4,7,12][i]),0,.12,'triangle',.3,i*.06)})},
  use:function(t,h,i){var v=h?1:.4;
+  if((t==1||t==2||t==5)&&sfx('lanzar',.9*v))return;
   if(t==0){noise(.7,.4*v,500,3500,'bandpass');tone(200,700,.6,'sawtooth',.18*v)}
   else if(t==1){tone(520,160,.25,'triangle',.5*v);noise(.08,.2*v,2500,0,'highpass')}
   else if(t==2){tone(300,150,.2,'sine',.5*v);tone(90,60,.25,'sine',.5*v,.05)}
@@ -625,13 +632,13 @@ var api={
   else if(t==4){tone(1500,200,1.1,'sine',.3*v);noise(.3,.3*v,3000,800,'lowpass',.9)}
   else if(t==5){tone(420,700,.14,'sine',.5*v);noise(.06,.2*v,1800,0,'bandpass')}
   else{roar(i,h,1.5)}},
- hit:function(h,i){var v=h?1:.35;noise(.4,.6*v,3000,200,'lowpass');tone(320,50,.45,'sawtooth',.4*v);if(h)roar(i,1,.5)},
- egg:function(h){var v=h?1:.35;noise(.35,.55*v,1500,300,'bandpass');tone(200,60,.3,'sine',.6*v)},
+ hit:function(h,i){var v=h?1:.35;if(!sfx('impacto',v)){noise(.4,.6*v,3000,200,'lowpass');tone(320,50,.45,'sawtooth',.4*v)}if(h)roar(i,1,.5)},
+ egg:function(h){var v=h?1:.35;if(sfx('huevo',v))return;noise(.35,.55*v,1500,300,'bandpass');tone(200,60,.3,'sine',.6*v)},
  truco:function(){tone(500,1300,.22,'triangle',.4);noise(.2,.2,900,4000,'bandpass',.04)},
  suelo:function(f){noise(.16,.45*f,320,70,'lowpass');tone(85,42,.18,'sine',.6*f)},
  shield:function(h){var v=h?1:.35;tone(1400,900,.25,'triangle',.4*v);tone(1800,1200,.25,'sine',.25*v,.04)},
- tail:function(h){var v=h?1:.4;noise(.35,.5*v,300,4000,'bandpass');tone(160,70,.3,'sine',.6*v)},
- amber:function(n){tone(1100+n*70,1700+n*70,.14,'sine',.3)},
+ tail:function(h){var v=h?1:.4;if(sfx('coletazo',.9*v))return;noise(.35,.5*v,300,4000,'bandpass');tone(160,70,.3,'sine',.6*v)},
+ amber:function(n){if(sfx('moneda',.45,1+Math.min(n,10)*.02))return;tone(1100+n*70,1700+n*70,.14,'sine',.3)},
  turbo:function(t){noise(.4+t*.15,.4,800,5000,'bandpass');tone(220,520+t*120,.35,'sawtooth',.2)},
  lap:function(last){var r=last?[0,4,7,12,16]:[0,7,12];r.forEach(function(x,i){tone(N(72+x),0,.25,'triangle',.3,i*.09)})},
  fin:function(win,i){lock=1;music(win?'final':'derrota',false,function(){lock=0;cur=null});if(win)setTimeout(function(){roar(i,1,1.4)},300)},
@@ -645,7 +652,8 @@ var api={
   var on=racing&&!paused,sp=on?Math.max(0,Math.min(spd,70)):0;
   en.frequency.setTargetAtTime(46+sp*2.4+(boost?22:0),t,.08);o2.frequency.setTargetAtTime((46+sp*2.4+(boost?22:0))/2,t,.08);
   ef.frequency.setTargetAtTime(260+sp*14+(dr?250:0),t,.1);
-  eg.gain.setTargetAtTime(on?(.04+sp/70*.06+(boost?.03:0)+(spin?-.02:0)):0,t,.1);
+  if(mot){mot.playbackRate.setTargetAtTime(.75+sp/70*.7+(boost?.2:0),t,.08);mg2.gain.setTargetAtTime(on?(.1+sp/70*.14+(boost?.05:0)+(spin?-.04:0)):0,t,.1)}
+  eg.gain.setTargetAtTime(on&&!mot?(.04+sp/70*.06+(boost?.03:0)+(spin?-.02:0)):0,t,.1);
  }
 };
 ['pointerdown','keydown','touchstart'].forEach(function(e){window.addEventListener(e,api.unlock,{passive:true})});
