@@ -9,6 +9,8 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
 import android.provider.MediaStore;
+import android.view.Display;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import androidx.activity.EdgeToEdge;
 import androidx.core.content.FileProvider;
@@ -287,6 +289,34 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public String getVersion() {
             return BuildConfig.VERSION_NAME;
+        }
+
+        /**
+         * "Desbloquear FPS": pide a la pantalla su modo más rápido (90, 120 Hz...) o vuelve al del sistema.
+         * Devuelve los Hz máximos de la pantalla.
+         */
+        @JavascriptInterface
+        public int fpsPantalla(final boolean libre) {
+            Display display = getWindowManager().getDefaultDisplay();
+            Display.Mode actual = display.getMode();
+            Display.Mode mejor = actual;
+            for (Display.Mode m : display.getSupportedModes()) {
+                if (m.getPhysicalWidth() == actual.getPhysicalWidth()
+                        && m.getPhysicalHeight() == actual.getPhysicalHeight()
+                        && m.getRefreshRate() > mejor.getRefreshRate()) {
+                    mejor = m;
+                }
+            }
+            final int modo = libre ? mejor.getModeId() : 0;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    WindowManager.LayoutParams params = getWindow().getAttributes();
+                    params.preferredDisplayModeId = modo;
+                    getWindow().setAttributes(params);
+                }
+            });
+            return Math.round(mejor.getRefreshRate());
         }
 
         @JavascriptInterface
