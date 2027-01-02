@@ -424,7 +424,7 @@ public final class SalaServer {
             JSONObject q = e.optJSONObject(i);
             if (q == null) continue;
             int dino = entero(q.opt("d"), 0, 4), it = entero(q.opt("it"), 0, 100);
-            if (mio(c, dino) && (it >= 0 && it <= 11 || it == 100)) eventos.put(new JSONObject().put("d", dino).put("it", it));
+            if (mio(c, dino) && (it >= 0 && it <= 20 || it == 100)) eventos.put(new JSONObject().put("d", dino).put("it", it));
         }
         emitir(s, c, "sala-datos", new JSONObject().put("k", karts).put("e", eventos));
     }

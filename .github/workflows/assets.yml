@@ -10,7 +10,7 @@ on:
       modelo:
         description: Script de art/blender a ejecutar
         type: choice
-        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo, modelos_pilotos, ui_carga, ui_menu, ui_premios, ui_redondos, kart_acc, mundo_arena, ui_historia, kart_juego, ui_roca, modelos_elementos, modelos_jefes, modelos_ataques, ui_cielos, ui_inicio]
+        options: [mundo_toqui, mundo_hornitos, mundo_tolar, mundo_loma, mundo_guido, modelos_huevo, modelos_pilotos, ui_carga, ui_menu, ui_premios, ui_redondos, kart_acc, mundo_arena, ui_historia, kart_juego, ui_roca, modelos_elementos, modelos_jefes, modelos_ataques, ui_cielos, ui_inicio, modelos_mejoras]
         default: mundo_toqui
 permissions:
   contents: write
@@ -75,6 +75,7 @@ jobs:
             exit 0
           fi
           case "$MODELO" in
+            modelos_mejoras) M=mejoras ;;
             modelos_huevo) M=huevo_item ;;
             *) M="$MODELO" ;;
           esac
@@ -129,6 +130,8 @@ jobs:
             git add assets/models/jefe_*.glb assets/models/preview/jefe_*.png
           elif [ "$M" = modelos_ataques ]; then
             git add assets/models/atq_*.glb assets/models/preview/atq_*.png
+          elif [ "$M" = mejoras ]; then
+            git add assets/models/mejoras.glb assets/models/preview/mejoras.png
           elif [ "$M" = modelos_pilotos ]; then
             git add assets/models/dino_*.glb assets/models/raw/dino_*.glb assets/models/preview/$M*.png
           else
